@@ -5,23 +5,26 @@ permissions:
 
 on:
   push:
-    branches: [ "deploy_test", "deploy_barbaris", "deploy_narzan" ]
+    branches: [ "deploy_test1", "deploy_test2", "deploy_test3" ]
 
 env:
   INSTANCE_NAME: >-
-    ${{ github.ref_name == 'deploy_test' && 'test' ||
-        github.ref_name == 'deploy_barbaris' && 'barbaris' ||
-        'narzan' }}
+    ${{ github.ref_name == 'deploy_test1' && 'test1' ||
+        github.ref_name == 'deploy_test2' && 'test2' ||
+        'test3' }}
 
 jobs:
   build_reusable:
     # this will call the reusable workflow to build frontend and backend and upload the build artifacts
     uses: ./.github/workflows/build_job.yaml
     with:
-      site_url: ${{ github.ref_name == 'deploy_test' && 'https://test-comunicore.mooo.com' || github.ref_name == 'deploy_barbaris' && 'https://barbaris-comunicore.mooo.com' || 'https://narzan-comunicore.mooo.com' }}
       run_build: true
       run_tests: true
       run_lint:  true
+      site_url: >-
+        ${{ github.ref_name == 'deploy_test1' && 'https://test1.comuniway.com' ||
+            github.ref_name == 'deploy_test2' && 'https://test2.comuniway.com' ||
+            'https://test3.comuniway.com' }}
 
   deploy:
     # this will use the build artifacts from the reusable workflow
@@ -38,7 +41,7 @@ jobs:
           echo "$DEPLOY_SSH_KEY" > ./deploy_key
           chmod 600 ./deploy_key
           ssh -i ./deploy_key -o StrictHostKeychecking=no \
-              comunicore@comunicore.mooo.com ${INSTANCE_NAME} < ./comunicore_bin.tar.xz
+              comunicore@comuniway.com ${INSTANCE_NAME} < ./comunicore_bin.tar.xz
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
 
@@ -54,5 +57,8 @@ jobs:
     needs: deploy
     uses: ./.github/workflows/service_check_job.yaml
     with:
-      site_url: ${{ github.ref_name == 'deploy_test' && 'https://test-comunicore.mooo.com' || github.ref_name == 'deploy_barbaris' && 'https://barbaris-comunicore.mooo.com' || 'https://narzan-comunicore.mooo.com' }}
+      site_url: >-
+        ${{ github.ref_name == 'deploy_test1' && 'https://test1.comuniway.com' ||
+            github.ref_name == 'deploy_test2' && 'https://test2.comuniway.com' ||
+            'https://test3.comuniway.com' }}
 
