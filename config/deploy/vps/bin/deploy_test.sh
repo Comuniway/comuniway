@@ -2,9 +2,9 @@
 # ~comunicore/bin/deploy_test.sh
 # vps deploy test instance
 # $1 - instance name
+
 set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-# PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/../../../.." && pwd)"
 
 cd "$SCRIPT_DIR"
 . ./deploy_functions.sh

@@ -9,20 +9,21 @@ function test_instance_name_check() {
   fi
 
   case "${INSTANCE_NAME:-}" in
-    test)
-        echo "will deploy \"test\" instance"
+    test1)
+        echo "will deploy \"test1\" instance"
         ;;
-    narzan)
-        echo "will deploy \"narzan\" instance"
+    test2)
+        echo "will deploy \"test2\" instance"
         ;;
-    barbaris)
-        echo "will deploy \"barbaris\" instance"
+    test3)
+        echo "will deploy \"test3\" instance"
         ;;
     *)
-        echo "usage: $0 test|narzan|barbaris"
+        echo "usage: $0 test1|test2|test3"
         exit 1
         ;;
   esac
+  echo "=== instance name check OK (${INSTANCE_NAME}) ==="
 }
 function service_comunicore_production_start() {
   systemctl start "comunicore.service"
@@ -53,7 +54,7 @@ function service_comunicore_testing_stop() {
       echo "!!! error: service_comunicore_testing_stop got empty instance name" >&2
       exit 1
   fi
-  systemctl stop "comunicore_test@${INSTANCE_NAME}.service"
+  systemctl stop "comunicore_test@${INSTANCE_NAME}.service" || true
 
   echo "== previous service version stopped ... OK"
 }
@@ -94,16 +95,16 @@ function app_backup () {
   ls -al "${CURRENT_BACKUP_DIR}"
 }
 function app_dir_clear() {
-  local APP_WORK_DIR="$1"
-  if [[ -z "$APP_WORK_DIR" ]];
+  local APP_DIR="$1"
+  if [[ -z "$APP_DIR" ]];
   then
       echo "!!! error: app_dir_clear got empty app work dir" >&2
       exit 1
   fi
 
-  rm -rf "${APP_WORK_DIR:?APP_WORK_DIR is empty}"
+  rm -rf "${APP_DIR:?APP_DIR is empty}"
 
-  echo "=== Work dir ${APP_WORK_DIR} cleared ==="
+  echo "=== Work dir ${APP_DIR} cleared ==="
 }
 function archive_read() {
   local APP_WORK_DIR="$1"
@@ -155,10 +156,10 @@ function service_file_check() {
   echo "=== comunicore.service file not changed - OK ==="
 }
 function distributive_files_copy_to_dst_dir() {
-  local APP_WORK_DIR="$1"
-  if [[ -z "$APP_WORK_DIR" ]];
+  local APP_DIR="$1"
+  if [[ -z "$APP_DIR" ]];
   then
-      echo "!!! error: distributive_files_copy_to_dst_dir got empty app work dir" >&2
+      echo "!!! error: distributive_files_copy_to_dst_dir got empty app dir" >&2
       exit 1
   fi
 
@@ -167,7 +168,7 @@ function distributive_files_copy_to_dst_dir() {
   rm -rf ./comunicore
 
   echo "=== distributive files copied to app dir ==="
-  ls -la "${APP_WORK_DIR}"
+  ls -la "${APP_DIR}"
 }
 # upload_dir_hardlink APP_DIR
 function upload_dir_hardlink() {
@@ -216,27 +217,29 @@ function db_drop_tables() {
       exit 1
   fi
 
-  local DB_USER_NAME="$2"
-  if [[ -z "$DB_USER_NAME" ]];
+  local DB_USER="$2"
+  if [[ -z "$DB_USER" ]];
   then
       echo "!!! error: db_drop_tables got empty user name" >&2
       exit 1
   fi
 
-  psql -h localhost -p 5432 "${DB_NAME}" "${DB_USER_NAME}" << "DROP_TABLES_SQL"
-  do
-  $$
+  psql -h localhost -p 5432 "${DB_NAME}" "${DB_USER}" << "DROP_TABLES_SQL"
+  do $$
   declare
     l_stmt text;
   begin
-    select 'drop table ' || string_agg(format('%I.%I', schemaname, tablename), ',')
+    select string_agg(format('%I.%I', schemaname, tablename), ',')
       into l_stmt
     from pg_tables
     where schemaname in ('public');
-
-    execute l_stmt;
+    RAISE NOTICE 'l_stmt %', l_stmt;
+    if l_stmt is not null then
+      RAISE NOTICE 'Executing statement: %', l_stmt;
+      execute l_stmt;
+    end if;
   end;
-  $$;
+$$;
 DROP_TABLES_SQL
   echo "=== tables dropped ==="
 }
@@ -292,14 +295,14 @@ function db_load_from_production() {
       exit 1
   fi
 
-  local DB_USER_NAME="$2"
-  if [[ -z "$DB_USER_NAME" ]];
+  local DB_USER="$2"
+  if [[ -z "$DB_USER" ]];
   then
       echo "!!! error: db_load_from_production got empty user name" >&2
       exit 1
   fi
 
-  pg_dump --no-owner -U comunicore comunicore | psql -h localhost -p 5432 "${DB_NAME}" "${DB_USER_NAME}"
+  pg_dump --no-owner -U comunicore comunicore | psql -h localhost -p 5432 "${DB_NAME}" "${DB_USER}"
   echo "=== db copied from production ==="
 }
 # db_dump_production TARGET_DIR
