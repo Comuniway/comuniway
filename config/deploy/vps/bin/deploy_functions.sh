@@ -34,6 +34,15 @@ function service_comunicore_production_stop() {
 
   echo "== Comuniway production service stopped ... OK"
 }
+function service_comunicore_development_start() {
+  systemctl start "comunicore_dev.service"
+  echo "=== started Comuniway development service ==="
+}
+function service_comunicore_development_stop() {
+  systemctl stop "comunicore_dev.service"
+
+  echo "== Comuniway development service stopped ... OK"
+}
 
 # start comunicore_test@${INSTANCE_NAME}.service
 function service_comunicore_testing_start() {
@@ -106,31 +115,32 @@ function app_dir_clear() {
 
   echo "=== Work dir ${APP_DIR} cleared ==="
 }
+# archive_read APP_DIR
 function archive_read() {
-  local APP_WORK_DIR="$1"
-  if [[ -z "$APP_WORK_DIR" ]];
+  local APP_DIR="$1"
+  if [[ -z "$APP_DIR" ]];
   then
-      echo "!!! error: archive_read got empty app work dir" >&2
+      echo "!!! error: archive_read got empty app dir" >&2
       exit 1
   fi
   echo "=== loading archive ==="
-  cat > "${APP_WORK_DIR}/comunicore.tar.xz"
+  cat > "${APP_DIR}/comunicore.tar.xz"
 
   echo "=== got archive ==="
-  ls -la "${APP_WORK_DIR}/comunicore.tar.xz"
+  ls -la "${APP_DIR}/comunicore.tar.xz"
 }
 function archive_extract() {
   local ARCHIVE_DIR="$1"
   if [[ -z "$ARCHIVE_DIR" ]];
   then
-      echo "!!! error: archive_extract got empty app work dir" >&2
+      echo "!!! error: archive_extract got empty app archive dir" >&2
       exit 1
   fi
 
   pushd . || exit 1
   cd "$ARCHIVE_DIR" || exit 1
   tar xf "./comunicore.tar.xz"
-  rm "./comunicore.tar.xz"
+  rm -f "./comunicore.tar.xz"
   popd || exit 1
 
   echo "=== extracted ==="
@@ -189,7 +199,7 @@ function upload_dir_hardlink() {
   ls -la "${APP_DIR}/backend/upload"
   ls -la "${APP_DIR}/backend/upload/" | head
 }
-# upload_dir_symlink BACKEND_DIR
+# upload_dir_symlink BACKEND_DIR UPLOAD_DIR
 function upload_dir_symlink() {
   local BACKEND_DIR="$1"
   if [[ -z "$BACKEND_DIR" ]];
@@ -197,12 +207,18 @@ function upload_dir_symlink() {
       echo "!!! error: upload_dir_symlink got empty backend dir" >&2
       exit 1
   fi
+  local UPLOAD_DIR="$2"
+  if [[ -z "$UPLOAD_DIR" ]];
+  then
+      echo "!!! error: upload_dir_symlink got empty upload dir" >&2
+      exit 1
+  fi
 
   echo "=== Current BACKEND_DIR content ==="
   ls -la "$BACKEND_DIR" || echo "No BACKEND_DIR $BACKEND_DIR"
   ls -la "$BACKEND_DIR/upload" || echo "No $BACKEND_DIR/upload"
   [ -e "$BACKEND_DIR/upload" ] && rm -rf "$BACKEND_DIR/upload"
-  ln -s /home/comunicore/upload "$BACKEND_DIR/upload"
+  ln -s "$UPLOAD_DIR" "$BACKEND_DIR/upload"
   echo "=== upload directory symlinked ==="
   echo "directory list head (note dir not empty)"
   ls -la "${BACKEND_DIR}/upload/" | head

@@ -4,7 +4,6 @@
 
 set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-# PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/../../../.." && pwd)"
 
 . "$SCRIPT_DIR/functions.sh"
 . "$SCRIPT_DIR/deploy_functions.sh"
@@ -33,7 +32,7 @@ mv "${TMP_DIR}" "${APP_DIR}"
 chmod 755 "${APP_DIR}"
 cd "$APP_DIR"
 distributive_files_copy_to_dst_dir "${APP_DIR}"
-upload_dir_symlink "${APP_DIR}/backend"
+upload_dir_symlink "${APP_DIR}/backend" "/home/comunicore/upload"
 service_comunicore_production_start
 
 echo '=== Comuniway production started ==='
