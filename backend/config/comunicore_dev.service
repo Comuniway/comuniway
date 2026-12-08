@@ -1,0 +1,18 @@
+[Unit]
+Description=Comuniway Forum Dev Backend
+After=network.target
+
+[Service]
+User=comunicore
+Group=comunicore
+WorkingDirectory=/home/comunicore/app_dev/backend
+EnvironmentFile=/home/comunicore/.comunicore_dev.env
+ExecStartPre=/home/comunicore/app_dev/backend/bin/migrate --config ./conf/server-config.toml
+ExecStart=/home/comunicore/app_dev/backend/bin/comunicore --config ./conf/server-config.toml
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
