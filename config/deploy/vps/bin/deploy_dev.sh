@@ -24,7 +24,6 @@ archive_read "${TMP_DIR}"
 archive_extract "${TMP_DIR}"
 #service_file_check "${TMP_DIR}"
 service_comunicore_development_stop
-#app_backup "${BACKUP_DIR}" "${APP_DIR}"
 app_dir_clear "${APP_DIR}"
 
 mv "${TMP_DIR}" "${APP_DIR}"

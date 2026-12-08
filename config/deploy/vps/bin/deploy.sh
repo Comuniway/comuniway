@@ -21,8 +21,13 @@ case "${SSH_ORIGINAL_COMMAND:-}" in
         exec ./deploy_test.sh test3
         exit 0
         ;;
-    *)
+    production)
 	    exec ./deploy_production.sh
 	    exit 0
             ;;
+    *)
+	    echo "Unknown deploy command: ${SSH_ORIGINAL_COMMAND:-}" >&2
+        echo "Available commands: dev, test1, test2, test3, production" >&2
+	    exit 0
+        ;;
 esac
