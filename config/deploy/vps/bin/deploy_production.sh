@@ -23,7 +23,7 @@ trap cleanup EXIT
 
 archive_read "${TMP_DIR}"
 archive_extract "${TMP_DIR}"
-service_file_check "${TMP_DIR}"
+service_file_check "${TMP_DIR}" "comunicore.service"
 service_comunicore_production_stop
 app_backup "${BACKUP_DIR}" "${APP_DIR}"
 app_dir_clear "${APP_DIR}"
