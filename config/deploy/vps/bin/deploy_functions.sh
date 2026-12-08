@@ -153,17 +153,23 @@ function service_file_check() {
       echo "!!! error: service_file_check got empty archive dir" >&2
       exit 1
   fi
-
-  if ! diff -q "${ARCHIVE_DIR}/comunicore/comunicore.service" /etc/systemd/system/comunicore.service;
+  local SERVICE_FILE="$2"
+  if [[ -z "$SERVICE_FILE" ]];
   then
-      diff -u "${ARCHIVE_DIR}/comunicore/comunicore.service" /etc/systemd/system/comunicore.service;
-      echo "error new and installed comunicore.service differs"
+      echo "!!! error: service_file_check got empty service file" >&2
+      exit 1
+  fi
+
+  if ! diff -q "${ARCHIVE_DIR}/comunicore/$SERVICE_FILE" "/etc/systemd/system/$SERVICE_FILE";
+  then
+      diff -u "${ARCHIVE_DIR}/comunicore/$SERVICE_FILE" "/etc/systemd/system/$SERVICE_FILE";
+      echo "error new and installed $SERVICE_FILE differs"
       echo "manual fix required"
       echo "deploy stopped"
       trap - EXIT
       exit 1
   fi
-  echo "=== comunicore.service file not changed - OK ==="
+  echo "=== $SERVICE_FILE file not changed - OK ==="
 }
 function distributive_files_copy_to_dst_dir() {
   local APP_DIR="$1"
