@@ -251,11 +251,10 @@ function db_drop_tables() {
   declare
     l_stmt text;
   begin
-    select string_agg(format('%I.%I', schemaname, tablename), ',')
+    select 'drop table ' || string_agg(format('%I.%I', schemaname, tablename), ',')
       into l_stmt
     from pg_tables
     where schemaname in ('public');
-    RAISE NOTICE 'l_stmt %', l_stmt;
     if l_stmt is not null then
       RAISE NOTICE 'Executing statement: %', l_stmt;
       execute l_stmt;
