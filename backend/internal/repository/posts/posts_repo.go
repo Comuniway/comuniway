@@ -13,10 +13,10 @@ import (
 	"strings"
 	"uuid"
 
-	"github.com/comuniway/comunicore/backend/internal/apperror"
-	"github.com/comuniway/comunicore/backend/internal/repository"
-	postdDb "github.com/comuniway/comunicore/backend/internal/repository/sqlc/db"
-	"github.com/comuniway/comunicore/backend/internal/service/model"
+	"github.com/comuniway/comuniway/backend/internal/apperror"
+	"github.com/comuniway/comuniway/backend/internal/repository"
+	postdDb "github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
+	"github.com/comuniway/comuniway/backend/internal/service/model"
 
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"

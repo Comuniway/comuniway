@@ -6,8 +6,8 @@ package handler
 import (
 	"context"
 
-	api "github.com/comuniway/comunicore/backend/internal/handler/generated"
-	mediaService "github.com/comuniway/comunicore/backend/internal/service/media"
+	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
+	mediaService "github.com/comuniway/comuniway/backend/internal/service/media"
 )
 
 type MediaHandler struct {

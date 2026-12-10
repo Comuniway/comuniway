@@ -6,8 +6,8 @@ package handler
 import (
 	"context"
 
-	api "github.com/comuniway/comunicore/backend/internal/handler/generated"
-	categoriesService "github.com/comuniway/comunicore/backend/internal/service/categories"
+	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
+	categoriesService "github.com/comuniway/comuniway/backend/internal/service/categories"
 )
 
 type CategoriesHandler struct {

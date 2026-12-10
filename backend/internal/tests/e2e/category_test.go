@@ -12,8 +12,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/comuniway/comunicore/backend/internal/repository"
-	categoryRepo "github.com/comuniway/comunicore/backend/internal/repository/categories"
+	"github.com/comuniway/comuniway/backend/internal/repository"
+	categoryRepo "github.com/comuniway/comuniway/backend/internal/repository/categories"
 )
 
 func getTestDSN() string {

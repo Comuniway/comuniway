@@ -7,7 +7,7 @@ import (
 	"context"
 	"runtime/debug"
 
-	api "github.com/comuniway/comunicore/backend/internal/handler/generated"
+	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
 )
 
 type VersionHandler struct {

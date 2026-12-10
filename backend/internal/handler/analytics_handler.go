@@ -3,9 +3,9 @@ package handler
 import (
 	"context"
 
-	api "github.com/comuniway/comunicore/backend/internal/handler/generated"
-	analyticsService "github.com/comuniway/comunicore/backend/internal/service/analytics"
-	"github.com/comuniway/comunicore/backend/internal/service/model"
+	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
+	analyticsService "github.com/comuniway/comuniway/backend/internal/service/analytics"
+	"github.com/comuniway/comuniway/backend/internal/service/model"
 )
 
 type AnalyticsHandler struct {

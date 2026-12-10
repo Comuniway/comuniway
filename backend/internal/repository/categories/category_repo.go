@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"sync/atomic"
 
-	"github.com/comuniway/comunicore/backend/internal/apperror"
-	"github.com/comuniway/comunicore/backend/internal/repository"
-	categoryDb "github.com/comuniway/comunicore/backend/internal/repository/sqlc/db"
-	"github.com/comuniway/comunicore/backend/internal/service/model"
+	"github.com/comuniway/comuniway/backend/internal/apperror"
+	"github.com/comuniway/comuniway/backend/internal/repository"
+	categoryDb "github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
+	"github.com/comuniway/comuniway/backend/internal/service/model"
 )
 
 type dataCache struct {

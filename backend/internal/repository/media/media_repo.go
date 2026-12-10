@@ -12,7 +12,7 @@ import (
 	"os"
 	"path"
 
-	"github.com/comuniway/comunicore/backend/internal/lib/filetype"
+	"github.com/comuniway/comuniway/backend/internal/lib/filetype"
 )
 
 type MediaRepo struct {
