@@ -202,7 +202,6 @@ function upload_dir_hardlink() {
   )
   echo "=== upload directory hardlinked to instance ==="
   echo "directory list head (note link count 2 or more)"
-  ls -la "${APP_DIR}/backend/upload"
   ls -la "${APP_DIR}/backend/upload/" | head
 }
 # upload_dir_symlink BACKEND_DIR UPLOAD_DIR
