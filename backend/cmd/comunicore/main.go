@@ -14,8 +14,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/comuniway/comunicore/backend/internal/handler"
-	"github.com/comuniway/comunicore/backend/internal/lib/config"
+	"github.com/comuniway/comuniway/backend/internal/handler"
+	"github.com/comuniway/comuniway/backend/internal/lib/config"
 )
 
 func main() {

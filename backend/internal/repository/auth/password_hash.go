@@ -10,9 +10,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/comuniway/comunicore/backend/internal/lib/utils"
+	"github.com/comuniway/comuniway/backend/internal/lib/utils"
 
-	"github.com/comuniway/comunicore/backend/internal/apperror"
+	"github.com/comuniway/comuniway/backend/internal/apperror"
 	"golang.org/x/crypto/argon2"
 )
 

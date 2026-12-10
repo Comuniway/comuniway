@@ -1,6 +1,6 @@
-module github.com/comuniway/comunicore/backend
+module github.com/comuniway/comuniway/backend
 
-go 1.27.4
+go 1.27
 
 require (
 	github.com/gavv/httpexpect/v2 v2.17.0

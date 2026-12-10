@@ -8,10 +8,10 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/comuniway/comunicore/backend/internal/apperror"
-	api "github.com/comuniway/comunicore/backend/internal/handler/generated"
-	"github.com/comuniway/comunicore/backend/internal/service/model"
-	postsService "github.com/comuniway/comunicore/backend/internal/service/posts"
+	"github.com/comuniway/comuniway/backend/internal/apperror"
+	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
+	"github.com/comuniway/comuniway/backend/internal/service/model"
+	postsService "github.com/comuniway/comuniway/backend/internal/service/posts"
 	"github.com/samber/mo"
 )
 

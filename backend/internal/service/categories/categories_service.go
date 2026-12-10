@@ -3,7 +3,7 @@ package categories
 import (
 	"context"
 
-	"github.com/comuniway/comunicore/backend/internal/service/model"
+	"github.com/comuniway/comuniway/backend/internal/service/model"
 )
 
 type CategoryRepo interface {

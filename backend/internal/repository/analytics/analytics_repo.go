@@ -5,14 +5,15 @@ import (
 	"errors"
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/comuniway/comunicore/backend/internal/repository"
-	analyticsDb "github.com/comuniway/comunicore/backend/internal/repository/sqlc/db"
-	"github.com/comuniway/comunicore/backend/internal/service/model"
+	"github.com/comuniway/comuniway/backend/internal/repository"
+	analyticsDb "github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
+	"github.com/comuniway/comuniway/backend/internal/service/model"
 )
 
 type AnalyticsRepo struct {

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/comuniway/comunicore/backend/internal/tests"
+	"github.com/comuniway/comuniway/backend/internal/tests"
 	"github.com/gavv/httpexpect/v2"
 )
 
