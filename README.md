@@ -4,8 +4,7 @@
 
 **Comuniway** — fullstack-платформа форума/сообществ с аналитикой поведения пользователей. Это монорепозиторий с тремя основными зонами: `frontend/`, `backend/`, `config/`. Ниже — разбор технологий, подходов и архитектуры.
 
-[Comuniway](http://comuniway.com) · [Связаться в Telegram](https://t.me/Mohatma)
-
+[Comuniway](https://comuniway.com) · [Связаться в Telegram](https://t.me/Mohatma)
 
 ---
 
