@@ -25,45 +25,45 @@ function test_instance_name_check() {
   esac
   echo "=== instance name check OK (${INSTANCE_NAME}) ==="
 }
-function service_comunicore_production_start() {
-  systemctl start "comunicore.service"
+function service_comuniway_production_start() {
+  systemctl start "comuniway.service"
   echo "=== started Comuniway production service ==="
 }
-function service_comunicore_production_stop() {
-  systemctl stop "comunicore.service"
+function service_comuniway_production_stop() {
+  systemctl stop "comuniway.service"
 
   echo "== Comuniway production service stopped ... OK"
 }
-function service_comunicore_development_start() {
-  systemctl start "comunicore_dev.service"
+function service_comuniway_development_start() {
+  systemctl start "comuniway_dev.service"
   echo "=== started Comuniway development service ==="
 }
-function service_comunicore_development_stop() {
-  systemctl stop "comunicore_dev.service"
+function service_comuniway_development_stop() {
+  systemctl stop "comuniway_dev.service"
 
   echo "== Comuniway development service stopped ... OK"
 }
 
-# start comunicore_test@${INSTANCE_NAME}.service
-function service_comunicore_testing_start() {
+# start comuniway_test@${INSTANCE_NAME}.service
+function service_comuniway_testing_start() {
   local INSTANCE_NAME="$1"
   if [[ -z "$INSTANCE_NAME" ]];
   then
-      echo "!!! error: service_comunicore_testing_start got empty instance name" >&2
+      echo "!!! error: service_comuniway_testing_start got empty instance name" >&2
       exit 1
   fi
-  systemctl start "comunicore_test@${INSTANCE_NAME}.service"
+  systemctl start "comuniway_test@${INSTANCE_NAME}.service"
   echo "=== starting test instance ${INSTANCE_NAME} ==="
 }
-# stop comunicore_test@${INSTANCE_NAME}.service
-function service_comunicore_testing_stop() {
+# stop comuniway_test@${INSTANCE_NAME}.service
+function service_comuniway_testing_stop() {
   local INSTANCE_NAME="$1"
   if [[ -z "$INSTANCE_NAME" ]];
   then
-      echo "!!! error: service_comunicore_testing_stop got empty instance name" >&2
+      echo "!!! error: service_comuniway_testing_stop got empty instance name" >&2
       exit 1
   fi
-  systemctl stop "comunicore_test@${INSTANCE_NAME}.service" || true
+  systemctl stop "comuniway_test@${INSTANCE_NAME}.service" || true
 
   echo "== previous service version stopped ... OK"
 }
@@ -124,10 +124,10 @@ function archive_read() {
       exit 1
   fi
   echo "=== loading archive ==="
-  cat > "${APP_DIR}/comunicore.tar.xz"
+  cat > "${APP_DIR}/comuniway.tar.xz"
 
   echo "=== got archive ==="
-  ls -la "${APP_DIR}/comunicore.tar.xz"
+  ls -la "${APP_DIR}/comuniway.tar.xz"
 }
 function archive_extract() {
   local ARCHIVE_DIR="$1"
@@ -139,8 +139,8 @@ function archive_extract() {
 
   pushd . || exit 1
   cd "$ARCHIVE_DIR" || exit 1
-  tar xf "./comunicore.tar.xz"
-  rm -f "./comunicore.tar.xz"
+  tar xf "./comuniway.tar.xz"
+  rm -f "./comuniway.tar.xz"
   popd || exit 1
 
   echo "=== extracted ==="
@@ -160,9 +160,9 @@ function service_file_check() {
       exit 1
   fi
 
-  if ! diff -q "${ARCHIVE_DIR}/comunicore/$SERVICE_FILE" "/etc/systemd/system/$SERVICE_FILE";
+  if ! diff -q "${ARCHIVE_DIR}/comuniway/$SERVICE_FILE" "/etc/systemd/system/$SERVICE_FILE";
   then
-      diff -u "${ARCHIVE_DIR}/comunicore/$SERVICE_FILE" "/etc/systemd/system/$SERVICE_FILE";
+      diff -u "${ARCHIVE_DIR}/comuniway/$SERVICE_FILE" "/etc/systemd/system/$SERVICE_FILE";
       echo "error new and installed $SERVICE_FILE differs"
       echo "manual fix required"
       echo "deploy stopped"
@@ -179,9 +179,9 @@ function distributive_files_copy_to_dst_dir() {
       exit 1
   fi
 
-  mv ./comunicore/{backend,frontend} .
-  chmod 750 ./backend/bin/{comunicore,migrate}
-  rm -rf ./comunicore
+  mv ./comuniway/{backend,frontend} .
+  chmod 750 ./backend/bin/{comuniway,migrate}
+  rm -rf ./comuniway
 
   echo "=== distributive files copied to app dir ==="
   ls -la "${APP_DIR}"
@@ -198,7 +198,7 @@ function upload_dir_hardlink() {
   ( cd "${APP_DIR}/backend" || exit
     [ -e "upload" ] && rm -rf upload
     mkdir upload && cd upload
-    cp -al /home/comunicore/upload/./ .
+    cp -al /home/comuniway/upload/./ .
   )
   echo "=== upload directory hardlinked to instance ==="
   echo "directory list head (note link count 2 or more)"
@@ -322,7 +322,7 @@ function db_load_from_production() {
       exit 1
   fi
 
-  pg_dump --no-owner -U comunicore comunicore | psql -h localhost -p 5432 "${DB_NAME}" "${DB_USER}"
+  pg_dump --no-owner -U comuniway comuniway | psql -h localhost -p 5432 "${DB_NAME}" "${DB_USER}"
   echo "=== db copied from production ==="
 }
 # db_dump_production TARGET_DIR
@@ -334,7 +334,7 @@ function db_dump_production() {
       exit 1
   fi
 
-  pg_dump --no-owner -U comunicore comunicore > "${TARGET_DIR}/db.sql"
+  pg_dump --no-owner -U comuniway comuniway > "${TARGET_DIR}/db.sql"
   nohup xz -9 "${TARGET_DIR}/db.sql" > "${TARGET_DIR}/db.sql.xz.log" 2>&1 < /dev/null &
 
   echo "=== db dumped ==="

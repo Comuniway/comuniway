@@ -3,7 +3,7 @@ permissions:
   contents: read
 # reusable workflow for building frontend and backend
 # and upload build artifacts to be used in other workflows
-# build artifact name is comunicore_bin (file comunicore_bin.tar.xz)
+# build artifact name is comuniway_bin (file comuniway_bin.tar.xz)
 #
 # to use this workflow, call it from another workflow as job
 # example:
@@ -12,7 +12,7 @@ permissions:
 #     # this will call the reusable workflow to build frontend and backend and upload the build artifacts
 #     uses: ./.github/workflows/build_job.yaml
 #     with:
-#       site_url: 'https://comunicore.mooo.com'
+#       site_url: 'https://comuniway.com'
 #       run_build: true
 #       upload_build_artifacts: true
 #       run_tests: false
@@ -26,17 +26,17 @@ permissions:
 #       - name: Download build
 #         uses: actions/download-artifact@v8
 #         with:
-#           name: comunicore_bin
+#           name: comuniway_bin
 #       - name: extract build
 #         run: |
-#           tar xf ./comunicore_bin.tar.xz
+#           tar xf ./comuniway_bin.tar.xz
 
 on:
   workflow_call:
     inputs:
       site_url:
         type: string
-        default: 'https://comunicore.mooo.com'
+        default: 'https://comuniway.com'
       run_build:
         type: boolean
         default: true
@@ -53,8 +53,8 @@ on:
         type: boolean
         default: true
 env:
-  COMUNICORE_GO_VERSION: "1.27"
-  COMUNICORE_NODE_VERSION: "24"
+  COMUNIWAY_GO_VERSION: "1.27"
+  COMUNIWAY_NODE_VERSION: "24"
 
 jobs:
   build_frontend:
@@ -68,7 +68,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: ${{ env.COMUNICORE_NODE_VERSION }}
+          node-version: ${{ env.COMUNIWAY_NODE_VERSION }}
           cache: 'npm'
           cache-dependency-path: ./frontend/package-lock.json
 
@@ -102,18 +102,18 @@ jobs:
           TMP_DIR="$(mktemp -d ./tmp.XXXXXXXX)"
           trap 'rm -rf -- "$TMP_DIR"' EXIT
 
-          mkdir -p "$TMP_DIR"/comunicore
+          mkdir -p "$TMP_DIR"/comuniway
           . ./config/dev/dev_functions.sh
-          frontend_copy_files "$TMP_DIR"/comunicore .
-          tar cf ./comunicore_bin_frontend.tar -C "$TMP_DIR" comunicore
+          frontend_copy_files "$TMP_DIR"/comuniway .
+          tar cf ./comuniway_bin_frontend.tar -C "$TMP_DIR" comuniway
 
       - name: Upload frontend build artifacts
         id: upload_frontend
         if: inputs.run_build && inputs.upload_build_artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: comunicore_bin_frontend
-          path: ./comunicore_bin_frontend.tar
+          name: comuniway_bin_frontend
+          path: ./comuniway_bin_frontend.tar
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
@@ -130,7 +130,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v6
         with:
-          go-version: ${{ env.COMUNICORE_GO_VERSION }}
+          go-version: ${{ env.COMUNIWAY_GO_VERSION }}
           cache-dependency-path: ./backend/go.sum
 
       - name: Download go dependencies
@@ -159,18 +159,18 @@ jobs:
           TMP_DIR="$(mktemp -d ./tmp.XXXXXXXX)"
           trap 'rm -rf -- "$TMP_DIR"' EXIT
 
-          mkdir -p "$TMP_DIR"/comunicore
+          mkdir -p "$TMP_DIR"/comuniway
           . ./config/dev/dev_functions.sh
-          backend_copy_files "$TMP_DIR"/comunicore .
-          tar cf ./comunicore_bin_backend.tar -C "$TMP_DIR" comunicore
+          backend_copy_files "$TMP_DIR"/comuniway .
+          tar cf ./comuniway_bin_backend.tar -C "$TMP_DIR" comuniway
 
       - name: Upload backend build artifacts
         id: upload_backend
         if: inputs.run_build && inputs.upload_build_artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: comunicore_bin_backend
-          path: ./comunicore_bin_backend.tar
+          name: comuniway_bin_backend
+          path: ./comuniway_bin_backend.tar
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
@@ -187,30 +187,30 @@ jobs:
         if: inputs.run_build && inputs.upload_build_artifacts
         uses: actions/download-artifact@v8
         with:
-          name: comunicore_bin_frontend
+          name: comuniway_bin_frontend
 
       - name: Download backend build artifacts
         if: inputs.run_build && inputs.upload_build_artifacts
         uses: actions/download-artifact@v8
         with:
-          name: comunicore_bin_backend
+          name: comuniway_bin_backend
 
       - name: Join frontend and backend build artifacts
         if: inputs.run_build && inputs.upload_build_artifacts
         run: |
           TMP_DIR="$(mktemp -d ./tmp.XXXXXXXX)"
           trap 'rm -rf -- "$TMP_DIR"' EXIT
-          mkdir -p "$TMP_DIR"/comunicore
-          tar xf ./comunicore_bin_frontend.tar -C "$TMP_DIR"
-          tar xf ./comunicore_bin_backend.tar -C "$TMP_DIR"
-          tar cf ./comunicore_bin.tar.xz --xz -C "$TMP_DIR" comunicore
+          mkdir -p "$TMP_DIR"/comuniway
+          tar xf ./comuniway_bin_frontend.tar -C "$TMP_DIR"
+          tar xf ./comuniway_bin_backend.tar -C "$TMP_DIR"
+          tar cf ./comuniway_bin.tar.xz --xz -C "$TMP_DIR" comuniway
 
       - name: Upload combined build artifacts
         if: inputs.run_build && inputs.upload_build_artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: comunicore_bin
-          path: ./comunicore_bin.tar.xz
+          name: comuniway_bin
+          path: ./comuniway_bin.tar.xz
           if-no-files-found: error
           retention-days: 1
           compression-level: 0

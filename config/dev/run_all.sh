@@ -13,5 +13,5 @@ done
 sleep 2
 
 ./migrate --config server-config.toml
-./comunicore --config server-config.toml &
+./comuniway --config server-config.toml &
 /bin/bash

@@ -31,8 +31,8 @@ host = "localhost"
 # default 5432, cmd --database-port, env FORUM_DATABASE_PORT
 port = 5432
 # no default, must by nonempty, cmd --database-name, env FORUM_DATABASE_NAME
-name = "comunicore"
+name = "comuniway"
 # no default, must be nonempty, cmd --database-user, env FORUM_DATABASE_USER
-user = "comunicore"
+user = "comuniway"
 # no default, must by nonempty, cmd --database-password, env FORUM_DATABASE_PASSWORD
 password = ""
