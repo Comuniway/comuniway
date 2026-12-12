@@ -6,7 +6,6 @@
 
 [Comuniway](https://comuniway.com) · [Связаться в Telegram](https://t.me/Mohatma)
 
-
 ---
 
 ## Возможности
@@ -55,7 +54,7 @@ flowchart TD
 Проект представляет собой модульный монолит в монорепозитории с тремя основными зонами:
 
 ```text
-comunicore/
+comuniway/
 ├── frontend/                 # Next.js-приложение
 ├── backend/                  # Go API и бизнес-логика
 └── config/                   # OpenAPI, dev- и deploy-конфигурация
@@ -66,7 +65,7 @@ comunicore/
 Единый источник правды — спецификация **OpenAPI 3.1.2**:
 
 ```text
-config/comunicore-api.yaml
+config/comuniway-api.yaml
 ```
 
 Из неё автоматически генерируются:
@@ -132,7 +131,7 @@ HTTP → Handler → Service → Repository → PostgreSQL
 ```text
 backend/
 ├── cmd/
-│   ├── comunicore/           # точка входа API
+│   ├── comuniway/           # точка входа API
 │   └── migrate/              # запуск миграций
 └── internal/
     ├── handler/              # HTTP-адаптеры и ogen handlers
@@ -168,7 +167,7 @@ CLI flags > environment variables > TOML file
 
 ```bash
 cd backend
-go run ./cmd/comunicore --help
+go run ./cmd/comuniway --help
 ```
 
 Перед запуском настройте подключение к PostgreSQL, адрес HTTP-сервера, разрешённый CORS origin, cookie и хранилище медиафайлов.
@@ -179,7 +178,7 @@ go run ./cmd/comunicore --help
 cd backend
 go mod download
 go run ./cmd/migrate
-go run ./cmd/comunicore
+go run ./cmd/comuniway
 ```
 
 Доступные задачи автоматизации можно посмотреть командой:
@@ -209,7 +208,7 @@ npm run build
 
 ## Кодогенерация
 
-При изменении `config/comunicore-api.yaml` необходимо:
+При изменении `config/comuniway-api.yaml` необходимо:
 
 1. проверить OpenAPI-схему;
 2. перегенерировать ogen-код backend;

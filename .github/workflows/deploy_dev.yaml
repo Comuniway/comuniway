@@ -25,14 +25,14 @@ jobs:
       - name: Download build
         uses: actions/download-artifact@v8
         with:
-          name: comunicore_bin
+          name: comuniway_bin
 
       - name: Deploy archive to server
         run: |
           echo "$DEPLOY_SSH_KEY" > ./deploy_key
           chmod 600 ./deploy_key
           ssh -i ./deploy_key -o StrictHostKeychecking=no \
-              comunicore@comuniway.com dev < ./comunicore_bin.tar.xz
+              comuniway@comuniway.com dev < ./comuniway_bin.tar.xz
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
       - name: Delete deploy branch

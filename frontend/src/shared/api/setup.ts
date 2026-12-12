@@ -6,7 +6,7 @@ const isMocking =
 
 export const apiBaseUrl = isMocking
   ? '/'
-  : (process.env.NEXT_PUBLIC_API_URL ?? 'https://comunicore.mooo.com');
+  : (process.env.NEXT_PUBLIC_API_URL ?? 'https://comuniway.com');
 
 client.setConfig({
   baseUrl: apiBaseUrl,

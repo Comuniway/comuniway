@@ -1,0 +1,18 @@
+[Unit]
+Description=Comuniway Backend (test environment "%i")
+After=network.target
+
+[Service]
+Type=exec
+User=comuniway
+Group=comuniway
+WorkingDirectory=/home/comuniway/app_test/%i/backend
+EnvironmentFile=/home/comuniway/.comuniway_%i.env
+ExecStartPre=/home/comuniway/app_test/%i/backend/bin/migrate --config ./conf/server-config.toml
+ExecStart=/home/comuniway/app_test/%i/backend/bin/comuniway --config ./conf/server-config.toml
+ExecStopPost=/home/comuniway/bin/test_instance_clean.sh %i
+RuntimeMaxSec=12hour
+TimeoutStopSec=10s
+Restart=no
+StandardOutput=journal
+StandardError=journal

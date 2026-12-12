@@ -1,7 +1,7 @@
 name: Check Comuniway is running
 permissions:
   contents: read
-# Reusable workflow to check if comunicore service is running
+# Reusable workflow to check if comuniway service is running
 # with version built from the current commit.
 #
 # To use this workflow, call it from another workflow as job
@@ -10,7 +10,7 @@ permissions:
 #   check_service_running:
 #     uses: ./.github/workflows/servcice_check_job.yaml
 #     with:
-#       site_url: 'https://comunicore.mooo.com'
+#       site_url: 'https://comuniway.com'
 #   use_results:
 #     # this will use the build artifacts from the reusable workflow
 #     needs: check_service_running
@@ -23,7 +23,7 @@ on:
     inputs:
       site_url:
         type: string
-        default: 'https://comunicore.mooo.com'
+        default: 'https://comuniway.com'
 
 jobs:
   check_service_running:
