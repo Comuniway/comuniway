@@ -7,7 +7,7 @@ info:
     email: alex19srv@gmail.com
   version: '1.0'
 servers:
-  - url: https://comunicore.mooo.com/
+  - url: https://comuniway.com/
 paths:
   /api/user:
     post:
@@ -543,7 +543,7 @@ components:
         displayName: "John Doe"
         email: "test@mail.ru"
         rank: 5
-        avatarUrl: "https://comunicore.mooo.com/storage/media/avatar1.png"
+        avatarUrl: "https://comuniway.com/storage/media/avatar1.png"
     UserUpdateRequest:
       type: object
       properties:
@@ -676,7 +676,7 @@ components:
           id: 42
           username: "booblick"
           displayName: "Petr Semenov"
-          avatarUrl: "https://comunicore.mooo.com/storage/media/avatar1.png"
+          avatarUrl: "https://comuniway.com/storage/media/avatar1.png"
           rank: 5
         postsCount: 5
         postStats:
@@ -684,8 +684,8 @@ components:
           likesCount: 10
           viewsCount: 100
         files:
-          - "https://comunicore.mooo.com/storage/media/file1.png"
-          - "https://comunicore.mooo.com/storage/media/file2.png"
+          - "https://comuniway.com/storage/media/file1.png"
+          - "https://comuniway.com/storage/media/file2.png"
         createdAt: "2024-01-01T12:00:00Z"
     SeoMeta:
       type: object
@@ -702,7 +702,7 @@ components:
       required: []
       example:
         description: "This is the content of the first post."
-        ogImageUrl: "https://comunicore.mooo.com/storage/media/og-image1.png"
+        ogImageUrl: "https://comuniway.com/storage/media/og-image1.png"
         keywords: ["C++", "JavaScript", "современный Rust", "тормознутый Python"]
     PostStats:
       type: object
@@ -794,7 +794,7 @@ components:
           id: 42
           username: "booblick"
           displayName: "Petr Semenov"
-          avatarUrl: "https://comunicore.mooo.com/storage/media/avatar1.png"
+          avatarUrl: "https://comuniway.com/storage/media/avatar1.png"
           rank: 5
         tags:
           - "C++"
@@ -802,8 +802,8 @@ components:
           - "современный Rust"
           - "тормознутый Python"
         files:
-          - "https://comunicore.mooo.com/storage/media/file1.png"
-          - "https://comunicore.mooo.com/storage/media/file2.png"
+          - "https://comuniway.com/storage/media/file1.png"
+          - "https://comuniway.com/storage/media/file2.png"
         postStats:
           commentsCount: 5
           likesCount: 10
@@ -874,7 +874,7 @@ components:
           id: 42
           username: "booblick"
           displayName: "Petr Semenov"
-          avatarUrl: "https://comunicore.mooo.com/storage/media/avatar1.png"
+          avatarUrl: "https://comuniway.com/storage/media/avatar1.png"
           rank: 5
         createdAt: "2024-01-01T12:00:00Z"
         postStats:
@@ -888,9 +888,9 @@ components:
               id: 42
               username: "booblick"
               displayName: "Petr Semenov"
-              avatarUrl: "https://comunicore.mooo.com/storage/media/avatar1.png"
+              avatarUrl: "https://comuniway.com/storage/media/avatar1.png"
               rank: 5
-            authorAvatarUrl: "https://comunicore.mooo.com/storage/media/avatar1.png"
+            authorAvatarUrl: "https://comuniway.com/storage/media/avatar1.png"
             createdAt: "2024-01-01T12:00:00Z"
           - id: 2
             contentMd: "This is the content of the second post."
@@ -898,9 +898,9 @@ components:
               id: 43
               username: "annai"
               displayName: "Anna Ivanova"
-              avatarUrl: "https://comunicore.mooo.com/storage/media/avatar2.png"
+              avatarUrl: "https://comuniway.com/storage/media/avatar2.png"
               rank: 3
-            authorAvatarUrl: "https://comunicore.mooo.com/storage/media/avatar2.png"
+            authorAvatarUrl: "https://comuniway.com/storage/media/avatar2.png"
             createdAt: "2024-01-02T15:30:00Z"
             updatedAt: "2024-01-02T15:31:25Z"
     MessageAuthor:
@@ -926,7 +926,7 @@ components:
         id: 42
         username: "booblick"
         displayName: "Petr Semenov"
-        avatarUrl: "https://comunicore.mooo.com/storage/media/avatar1.png"
+        avatarUrl: "https://comuniway.com/storage/media/avatar1.png"
         rank: 5
     PostCommentItem:
       type: object
@@ -962,10 +962,10 @@ components:
           id: 42
           username: "booblick"
           displayName: "Petr Semenov"
-          avatarUrl: "https://comunicore.mooo.com/storage/media/avatar1.png"
+          avatarUrl: "https://comuniway.com/storage/media/avatar1.png"
           rank: 5
         authorName: "Petr Semenov"
-        authorAvatarUrl: "https://comunicore.mooo.com/storage/media/avatar1.png"
+        authorAvatarUrl: "https://comuniway.com/storage/media/avatar1.png"
         createdAt: "2024-01-01T12:00:00Z"
     PostCreateRequest:
       type: object
@@ -1005,8 +1005,8 @@ components:
         type: "Обсуждение"
         contentMd: "I want to learn Go, but I don't know where to start. Any advice?"
         files:
-          - "https://comunicore.mooo.com/storage/media/file1.png"
-          - "https://comunicore.mooo.com/storage/media/file2.png"
+          - "https://comuniway.com/storage/media/file1.png"
+          - "https://comuniway.com/storage/media/file2.png"
     PostCreateCommentRequest:
       type: object
       properties:
