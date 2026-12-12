@@ -12,9 +12,9 @@ export interface SessionSnapshot {
   avatarUrl: string | null;
 }
 
-export const SESSION_SNAPSHOT_KEY = 'comunicore:session';
+export const SESSION_SNAPSHOT_KEY = 'comuniway:session';
 
-const CHANGE_EVENT = 'comunicore:session-change';
+const CHANGE_EVENT = 'comuniway:session-change';
 
 let cachedRaw: string | null = null;
 let cachedSnapshot: SessionSnapshot | null = null;

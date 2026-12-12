@@ -3,7 +3,7 @@
 
 package handler
 
-//go:generate go run github.com/ogen-go/ogen/cmd/ogen@latest --target ./generated/ --clean ../../../config/comunicore-api.yaml
+//go:generate go run github.com/ogen-go/ogen/cmd/ogen@latest --target ./generated/ --clean ../../../config/comuniway-api.yaml
 
 import (
 	"context"

@@ -3,11 +3,11 @@ set shell := ["bash", "-c"]
 GO_BIN_DIR := `pwd` + "/bin"
 
 build:
-  go build -o ./target/comunicore ./cmd/comunicore
+  go build -o ./target/comuniway ./cmd/comuniway
   go build -o ./target/migrate ./cmd/migrate
 
 run +CONFIG: build
-  ./target/comunicore --config {{CONFIG}}
+  ./target/comuniway --config {{CONFIG}}
 
 generate-all: generate-ogen generate-sqlc
 

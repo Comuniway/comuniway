@@ -1,0 +1,18 @@
+[Unit]
+Description=Comuniway Forum Dev Backend
+After=network.target
+
+[Service]
+User=comuniway
+Group=comuniway
+WorkingDirectory=/home/comuniway/app_dev/backend
+EnvironmentFile=/home/comuniway/.comuniway_dev.env
+ExecStartPre=/home/comuniway/app_dev/backend/bin/migrate --config ./conf/server-config.toml
+ExecStart=/home/comuniway/app_dev/backend/bin/comuniway --config ./conf/server-config.toml
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

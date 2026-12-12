@@ -2,7 +2,7 @@ import { defineConfig } from '@hey-api/openapi-ts';
 import path from 'path';
 
 export default defineConfig({
-  input: path.resolve(__dirname, '../config/comunicore-api.yaml'),
+  input: path.resolve(__dirname, '../config/comuniway-api.yaml'),
   output: 'src/shared/api/generated',
   client: 'fetch',
   plugins: [

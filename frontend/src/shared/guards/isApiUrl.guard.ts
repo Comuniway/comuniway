@@ -1,5 +1,5 @@
 const BASE_API_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'https://comunicore.mooo.com/api';
+  process.env.NEXT_PUBLIC_API_URL || 'https://comuniway.com/api';
 
 // If you need to allow other URLs (e.g., from GitHub or LinkedIn), simply add them to this array.
 const VALID_URLS = [BASE_API_URL, '/'];
