@@ -4,6 +4,7 @@ import { BsGrid3X2GapFill } from 'react-icons/bs';
 import { LuMessageSquare } from 'react-icons/lu';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
+import type { PostScope } from './PostsSection';
 import { CategoriesSkeleton } from './PostsSkeleton';
 
 import { SelectedTags } from '@/features/filter-by-tag';
@@ -15,11 +16,15 @@ import {
 } from '@/entities/category';
 
 import { AppRouter } from '@/shared/config/app-router';
-import { Button } from '@/shared/ui';
+import { Button, SearchForm } from '@/shared/ui';
 
 const CATEGORY_QUERY_KEY = 'category';
 
-export function PostsHeader({ favorites = false }: { favorites?: boolean }) {
+export function PostsHeader({
+  favorites = false,
+  authorId,
+  guides,
+}: PostScope) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -54,25 +59,47 @@ export function PostsHeader({ favorites = false }: { favorites?: boolean }) {
       <div className='flex flex-col justify-between gap-y-3 xl:flex-row xl:items-center xl:gap-y-0'>
         <div className='grid max-w-130.5 gap-y-2 md:gap-y-3.25'>
           <h1 className='text-4xl md:text-5xl'>
-            {favorites ? 'Избранное' : 'Все посты'}
+            {favorites
+              ? 'Избранное'
+              : authorId
+                ? 'Мои посты'
+                : guides
+                  ? 'Блог сообщества'
+                  : 'Все посты'}
           </h1>
           <p className='text-gray-9e text-sm md:text-base'>
             {favorites
               ? 'Сохранённые посты видны только вам. Сначала показаны недавно добавленные.'
-              : 'Читайте обсуждения, делитесь опытом и находите ответы на интересующие вас вопросы.'}
+              : authorId
+                ? 'Ваши публикации во всех разделах форума.'
+                : guides
+                  ? 'Гайды, инструкции и практические советы участников форума.'
+                  : 'Читайте обсуждения, делитесь опытом и находите ответы на интересующие вас вопросы.'}
           </p>
         </div>
-        <Button
-          size='lg'
-          color='purple'
-          href={
-            favorites ? AppRouter.posts.root : newPostRoute(currentCategory)
-          }
-          className='w-full max-w-120 whitespace-nowrap xl:w-fit'
-        >
-          {favorites ? 'Ко всем постам' : 'Создать новый пост'}
-        </Button>
+        <div className='flex flex-wrap items-center gap-3'>
+          {authorId && (
+            <Button color='bordered' href={AppRouter.profile.root}>
+              К профилю
+            </Button>
+          )}
+          <Button
+            size='lg'
+            color='purple'
+            href={
+              favorites ? AppRouter.posts.root : newPostRoute(currentCategory)
+            }
+            className='w-full max-w-120 whitespace-nowrap xl:w-fit'
+          >
+            {favorites ? 'Ко всем постам' : 'Создать новый пост'}
+          </Button>
+        </div>
       </div>
+      <SearchForm
+        id='post-search'
+        label='Поиск по постам'
+        placeholder='Заголовок, текст или тег'
+      />
       {isPending ? (
         <CategoriesSkeleton />
       ) : (

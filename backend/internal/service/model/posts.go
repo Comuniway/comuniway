@@ -62,6 +62,8 @@ type PostRepoInfo struct {
 	UpdatedAt time.Time
 }
 type PostListParams struct {
+	AuthorID        int
+	Search          string
 	SortBy          string
 	PeriodDays      int
 	WithoutComments bool

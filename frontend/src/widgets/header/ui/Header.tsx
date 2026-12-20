@@ -97,9 +97,14 @@ export function Header(props: HeaderProps) {
         </ScrollX>
 
         <div className='flex shrink-0 items-center gap-x-6.25'>
-          <button title='Search' aria-label='Search button'>
-            <LuSearch size={30} />
-          </button>
+          <Link
+            href={`${AppRouter.posts.root}#post-search`}
+            title='Поиск по форуму'
+            aria-label='Поиск по форуму'
+            className='hover:text-purple-86'
+          >
+            <LuSearch size={30} aria-hidden />
+          </Link>
           <AuthSlot className='hidden xl:flex' skeletonClassName='h-10 w-56' />
           <Burger
             isOpen={isOpen}

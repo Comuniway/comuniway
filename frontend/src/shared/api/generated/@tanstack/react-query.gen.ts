@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { analyticsMetricsGet, analyticsVisitBatchSubmit, authLogin, authLogout, categoriesList, forumOverview, mediaGet, mediaUpload, myPostStats, type Options, postAddComment, postCreate, postGet, postSetReaction, postsList, tagsList, userCreate, userDelete, userGet, userMe, userUpdate, versionGet } from '../sdk.gen';
-import type { AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutData, AuthLogoutResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, ForumOverviewData, ForumOverviewError, ForumOverviewResponse, MediaGetData, MediaGetError, MediaGetResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, MyPostStatsData, MyPostStatsError, MyPostStatsResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostSetReactionData, PostSetReactionError, PostSetReactionResponse, PostsListData, PostsListError, PostsListResponse, TagsListData, TagsListError, TagsListResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateResponse, VersionGetData, VersionGetError, VersionGetResponse } from '../types.gen';
+import { analyticsMetricsGet, analyticsVisitBatchSubmit, authLogin, authLogout, categoriesList, forumOverview, mediaGet, mediaUpload, memberGet, membersList, myComments, myNotifications, myPostDraft, myPostStats, type Options, postAddComment, postCreate, postGet, postReport, postSetReaction, postsList, postView, profileUpdate, readNotifications, savePostDraft, tagsList, unreadNotifications, userCreate, userDelete, userGet, userMe, userUpdate, versionGet } from '../sdk.gen';
+import type { AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutData, AuthLogoutResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, ForumOverviewData, ForumOverviewError, ForumOverviewResponse, MediaGetData, MediaGetError, MediaGetResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, MemberGetData, MemberGetError, MemberGetResponse, MembersListData, MembersListResponse, MyCommentsData, MyCommentsError, MyCommentsResponse, MyNotificationsData, MyNotificationsError, MyNotificationsResponse, MyPostDraftData, MyPostDraftError, MyPostDraftResponse, MyPostStatsData, MyPostStatsError, MyPostStatsResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostReportData, PostReportError, PostReportResponse, PostSetReactionData, PostSetReactionError, PostSetReactionResponse, PostsListData, PostsListError, PostsListResponse, PostViewData, PostViewError, PostViewResponse, ProfileUpdateData, ProfileUpdateError, ProfileUpdateResponse, ReadNotificationsData, ReadNotificationsError, ReadNotificationsResponse, SavePostDraftData, SavePostDraftError, SavePostDraftResponse, TagsListData, TagsListError, TagsListResponse, UnreadNotificationsData, UnreadNotificationsError, UnreadNotificationsResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateError, UserUpdateResponse, VersionGetData, VersionGetError, VersionGetResponse } from '../types.gen';
 
 /**
  * Create a new user
@@ -92,6 +92,275 @@ export const myPostStatsOptions = (options?: Options<MyPostStatsData>) => queryO
     queryKey: myPostStatsQueryKey(options)
 });
 
+export const myPostDraftQueryKey = (options?: Options<MyPostDraftData>) => createQueryKey('myPostDraft', options);
+
+/**
+ * Read my private post draft and its current revision
+ */
+export const myPostDraftOptions = (options?: Options<MyPostDraftData>) => queryOptions<MyPostDraftResponse, MyPostDraftError, MyPostDraftResponse, ReturnType<typeof myPostDraftQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await myPostDraft({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: myPostDraftQueryKey(options)
+});
+
+/**
+ * Save my incomplete draft or clear it by omitting draft. A stale revision cannot overwrite a newer draft.
+ */
+export const savePostDraftMutation = (options?: Partial<Options<SavePostDraftData>>): UseMutationOptions<SavePostDraftResponse, SavePostDraftError, Options<SavePostDraftData>> => {
+    const mutationOptions: UseMutationOptions<SavePostDraftResponse, SavePostDraftError, Options<SavePostDraftData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await savePostDraft({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Save my public profile and optionally set or clear my private birth date
+ */
+export const profileUpdateMutation = (options?: Partial<Options<ProfileUpdateData>>): UseMutationOptions<ProfileUpdateResponse, ProfileUpdateError, Options<ProfileUpdateData>> => {
+    const mutationOptions: UseMutationOptions<ProfileUpdateResponse, ProfileUpdateError, Options<ProfileUpdateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await profileUpdate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const myCommentsQueryKey = (options?: Options<MyCommentsData>) => createQueryKey('myComments', options);
+
+/**
+ * My latest comments with their parent posts
+ */
+export const myCommentsOptions = (options?: Options<MyCommentsData>) => queryOptions<MyCommentsResponse, MyCommentsError, MyCommentsResponse, ReturnType<typeof myCommentsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await myComments({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: myCommentsQueryKey(options)
+});
+
+const createInfiniteParams = <K extends Pick<QueryKey<Options>[0], 'body' | 'headers' | 'path' | 'query'>>(queryKey: QueryKey<Options>, page: K) => {
+    const params = { ...queryKey[0] };
+    if (page.body) {
+        params.body = {
+            ...queryKey[0].body as any,
+            ...page.body as any
+        };
+    }
+    if (page.headers) {
+        params.headers = {
+            ...queryKey[0].headers,
+            ...page.headers
+        };
+    }
+    if (page.path) {
+        params.path = {
+            ...queryKey[0].path as any,
+            ...page.path as any
+        };
+    }
+    if (page.query) {
+        params.query = {
+            ...queryKey[0].query as any,
+            ...page.query as any
+        };
+    }
+    return params as unknown as typeof page;
+};
+
+export const myCommentsInfiniteQueryKey = (options?: Options<MyCommentsData>): QueryKey<Options<MyCommentsData>> => createQueryKey('myComments', options, true);
+
+/**
+ * My latest comments with their parent posts
+ */
+export const myCommentsInfiniteOptions = (options?: Options<MyCommentsData>) => infiniteQueryOptions<MyCommentsResponse, MyCommentsError, InfiniteData<MyCommentsResponse>, QueryKey<Options<MyCommentsData>>, number | Pick<QueryKey<Options<MyCommentsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<MyCommentsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await myComments({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: myCommentsInfiniteQueryKey(options)
+});
+
+export const myNotificationsQueryKey = (options?: Options<MyNotificationsData>) => createQueryKey('myNotifications', options);
+
+/**
+ * Likes and comments on my posts and direct replies to my comments
+ */
+export const myNotificationsOptions = (options?: Options<MyNotificationsData>) => queryOptions<MyNotificationsResponse, MyNotificationsError, MyNotificationsResponse, ReturnType<typeof myNotificationsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await myNotifications({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: myNotificationsQueryKey(options)
+});
+
+export const myNotificationsInfiniteQueryKey = (options?: Options<MyNotificationsData>): QueryKey<Options<MyNotificationsData>> => createQueryKey('myNotifications', options, true);
+
+/**
+ * Likes and comments on my posts and direct replies to my comments
+ */
+export const myNotificationsInfiniteOptions = (options?: Options<MyNotificationsData>) => infiniteQueryOptions<MyNotificationsResponse, MyNotificationsError, InfiniteData<MyNotificationsResponse>, QueryKey<Options<MyNotificationsData>>, number | Pick<QueryKey<Options<MyNotificationsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<MyNotificationsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await myNotifications({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: myNotificationsInfiniteQueryKey(options)
+});
+
+export const unreadNotificationsQueryKey = (options?: Options<UnreadNotificationsData>) => createQueryKey('unreadNotifications', options);
+
+/**
+ * Count my unread notifications
+ */
+export const unreadNotificationsOptions = (options?: Options<UnreadNotificationsData>) => queryOptions<UnreadNotificationsResponse, UnreadNotificationsError, UnreadNotificationsResponse, ReturnType<typeof unreadNotificationsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await unreadNotifications({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: unreadNotificationsQueryKey(options)
+});
+
+/**
+ * Mark a notification or all notifications through its id read
+ */
+export const readNotificationsMutation = (options?: Partial<Options<ReadNotificationsData>>): UseMutationOptions<ReadNotificationsResponse, ReadNotificationsError, Options<ReadNotificationsData>> => {
+    const mutationOptions: UseMutationOptions<ReadNotificationsResponse, ReadNotificationsError, Options<ReadNotificationsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await readNotifications({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const membersListQueryKey = (options?: Options<MembersListData>) => createQueryKey('membersList', options);
+
+/**
+ * Public member directory
+ */
+export const membersListOptions = (options?: Options<MembersListData>) => queryOptions<MembersListResponse, DefaultError, MembersListResponse, ReturnType<typeof membersListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await membersList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: membersListQueryKey(options)
+});
+
+export const membersListInfiniteQueryKey = (options?: Options<MembersListData>): QueryKey<Options<MembersListData>> => createQueryKey('membersList', options, true);
+
+/**
+ * Public member directory
+ */
+export const membersListInfiniteOptions = (options?: Options<MembersListData>) => infiniteQueryOptions<MembersListResponse, DefaultError, InfiniteData<MembersListResponse>, QueryKey<Options<MembersListData>>, number | Pick<QueryKey<Options<MembersListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<MembersListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await membersList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: membersListInfiniteQueryKey(options)
+});
+
+export const memberGetQueryKey = (options: Options<MemberGetData>) => createQueryKey('memberGet', options);
+
+/**
+ * Public profile without account or session information
+ */
+export const memberGetOptions = (options: Options<MemberGetData>) => queryOptions<MemberGetResponse, MemberGetError, MemberGetResponse, ReturnType<typeof memberGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await memberGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: memberGetQueryKey(options)
+});
+
 /**
  * Delete a user
  */
@@ -130,8 +399,8 @@ export const userGetOptions = (options: Options<UserGetData>) => queryOptions<Us
 /**
  * Update user information
  */
-export const userUpdateMutation = (options?: Partial<Options<UserUpdateData>>): UseMutationOptions<UserUpdateResponse, DefaultError, Options<UserUpdateData>> => {
-    const mutationOptions: UseMutationOptions<UserUpdateResponse, DefaultError, Options<UserUpdateData>> = {
+export const userUpdateMutation = (options?: Partial<Options<UserUpdateData>>): UseMutationOptions<UserUpdateResponse, UserUpdateError, Options<UserUpdateData>> => {
+    const mutationOptions: UseMutationOptions<UserUpdateResponse, UserUpdateError, Options<UserUpdateData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await userUpdate({
                 ...options,
@@ -277,35 +546,6 @@ export const postsListOptions = (options?: Options<PostsListData>) => queryOptio
     queryKey: postsListQueryKey(options)
 });
 
-const createInfiniteParams = <K extends Pick<QueryKey<Options>[0], 'body' | 'headers' | 'path' | 'query'>>(queryKey: QueryKey<Options>, page: K) => {
-    const params = { ...queryKey[0] };
-    if (page.body) {
-        params.body = {
-            ...queryKey[0].body as any,
-            ...page.body as any
-        };
-    }
-    if (page.headers) {
-        params.headers = {
-            ...queryKey[0].headers,
-            ...page.headers
-        };
-    }
-    if (page.path) {
-        params.path = {
-            ...queryKey[0].path as any,
-            ...page.path as any
-        };
-    }
-    if (page.query) {
-        params.query = {
-            ...queryKey[0].query as any,
-            ...page.query as any
-        };
-    }
-    return params as unknown as typeof page;
-};
-
 export const postsListInfiniteQueryKey = (options?: Options<PostsListData>): QueryKey<Options<PostsListData>> => createQueryKey('postsList', options, true);
 
 /**
@@ -397,6 +637,40 @@ export const postSetReactionMutation = (options?: Partial<Options<PostSetReactio
     const mutationOptions: UseMutationOptions<PostSetReactionResponse, PostSetReactionError, Options<PostSetReactionData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await postSetReaction({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Record one visible opening of a post
+ */
+export const postViewMutation = (options?: Partial<Options<PostViewData>>): UseMutationOptions<PostViewResponse, PostViewError, Options<PostViewData>> => {
+    const mutationOptions: UseMutationOptions<PostViewResponse, PostViewError, Options<PostViewData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await postView({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Submit or update my report for a post
+ */
+export const postReportMutation = (options?: Partial<Options<PostReportData>>): UseMutationOptions<PostReportResponse, PostReportError, Options<PostReportData>> => {
+    const mutationOptions: UseMutationOptions<PostReportResponse, PostReportError, Options<PostReportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await postReport({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

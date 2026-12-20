@@ -8,13 +8,18 @@ import { categoryLabel } from '@/entities/category';
 import { mapPostListItem, postListOptions } from '@/entities/post';
 import { useViewerId } from '@/entities/session';
 
+import type { PostsListData } from '@/shared/api/generated';
+
 const POSTS_PAGE_LIMIT = 20;
 
 export const usePostsList = (
   page: number,
   category: string | undefined,
   tags: string[],
-  favorites: boolean,
+  scope: Pick<
+    NonNullable<PostsListData['query']>,
+    'favorites' | 'authorId' | 'q' | 'type'
+  >,
   filters?: PostsFiltrationTypes,
 ) =>
   useQuery({
@@ -23,7 +28,7 @@ export const usePostsList = (
       limit: POSTS_PAGE_LIMIT,
       category,
       ...filters,
-      favorites,
+      ...scope,
       tags: tags.length ? tags : undefined,
     }),
     select: (data) => ({

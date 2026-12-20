@@ -1,39 +1,67 @@
 import Link from 'next/link';
 
-import { DashboardItemTypes } from '../model/dashboard-item.types';
+import type { DashboardItemTypes } from '../model/dashboard-item.types';
 
 import { DashboardItem } from './DashboardItem';
+import { DashboardSkeleton } from './DashboardSkeleton';
 
 import { Tile } from '@/shared/ui';
 
 interface DashboardCardProps {
-  href: string;
-  getItemHref?: (id: string) => string;
-  emptyText?: string;
   title: string;
+  href?: string;
+  emptyText: string;
   items: DashboardItemTypes[];
+  query: {
+    isPending: boolean;
+    isError: boolean;
+    refetch: () => Promise<unknown>;
+  };
 }
-export function DashboardCard(props: DashboardCardProps) {
-  const { href, title, items, getItemHref, emptyText } = props;
+
+export function DashboardCard({
+  title,
+  href,
+  emptyText,
+  items,
+  query,
+}: DashboardCardProps) {
   return (
-    <Tile size='lg' className='flex flex-col gap-y-7.5'>
-      <div className='flex flex-wrap justify-between gap-x-10'>
+    <Tile size='lg' className='grid min-w-0 grid-cols-1 content-start gap-y-5'>
+      <div className='flex flex-wrap justify-between gap-2'>
         <h3 className='text-lg font-bold'>{title}</h3>
-        <Link href={href} className='text-purple-86 text-lg'>
-          Смотреть все
-        </Link>
+        {href && (
+          <Link
+            href={href}
+            className='text-purple-86 text-base hover:underline'
+            aria-label={`Смотреть все — ${title}`}
+          >
+            Смотреть все
+          </Link>
+        )}
       </div>
-      {!items.length && emptyText && (
+      {query.isPending ? (
+        <DashboardSkeleton />
+      ) : query.isError ? (
+        <p role='alert' className='text-gray-9e'>
+          Не удалось загрузить список.{' '}
+          <button
+            type='button'
+            className='text-pink-d5 hover:underline'
+            onClick={() => void query.refetch()}
+          >
+            Повторить
+          </button>
+        </p>
+      ) : !items.length ? (
         <p className='text-gray-9e'>{emptyText}</p>
+      ) : (
+        <ul aria-label={title} className='grid min-w-0 grid-cols-1 gap-y-5'>
+          {items.map((item) => (
+            <DashboardItem key={item.messageId ?? item.id} {...item} />
+          ))}
+        </ul>
       )}
-      <ul className='flex flex-col gap-y-7.5'>
-        {items.map((item) => {
-          const itemHref = getItemHref
-            ? getItemHref(item.id)
-            : `${href}/${item.id}`;
-          return <DashboardItem key={item.id} {...item} href={itemHref} />;
-        })}
-      </ul>
     </Tile>
   );
 }

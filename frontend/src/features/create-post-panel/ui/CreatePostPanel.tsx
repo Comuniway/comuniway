@@ -31,8 +31,8 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const methods = useFormContext<CreatePostTypes>();
-  const { publish, signIn, status, isPublishing, hasCategories, deleteDraft } =
-    usePublishPost();
+  const { publish, signIn, status, isPublishing, hasCategories, draft } =
+    usePublishPost(formDefaultValues);
   const upload = useUploadMedia();
 
   const editorMode = searchParams.get(editorModeParam);
@@ -67,9 +67,37 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
       )}
       className='min-w-0 max-2xl:order-last'
     >
+      {draft.status === 'loading' && (
+        <p role='status' className='p-4'>
+          Загрузка черновика…
+        </p>
+      )}
+      {draft.status === 'conflict' && (
+        <div role='alert' className='flex flex-wrap gap-4 p-4'>
+          <p className='w-full'>
+            В аккаунте другая версия черновика. Какую оставить?
+          </p>
+          <button
+            type='button'
+            className='underline'
+            disabled={upload.isUploading}
+            onClick={() => draft.resolve(true)}
+          >
+            Оставить текст из редактора
+          </button>
+          <button
+            type='button'
+            className='underline'
+            disabled={upload.isUploading}
+            onClick={() => draft.resolve(false)}
+          >
+            Загрузить из аккаунта
+          </button>
+        </div>
+      )}
       <fieldset
-        disabled={isPublishing}
-        aria-busy={isPublishing}
+        disabled={isPublishing || draft.status === 'loading'}
+        aria-busy={isPublishing || draft.status === 'loading'}
         className='min-w-0'
       >
         <Tile className='flex flex-col gap-y-13.5' size='xl' color='ghost'>
@@ -92,6 +120,26 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
             </>
           )}
 
+          {draft.status === 'error' && (
+            <p role='alert'>
+              Не удалось сохранить или загрузить черновик. Скопируйте текст
+              перед выходом.{' '}
+              {status === 'authenticated' && (
+                <button
+                  type='button'
+                  className='underline'
+                  onClick={draft.retry}
+                >
+                  Попробовать снова
+                </button>
+              )}
+            </p>
+          )}
+          {draft.status === 'saved' && (
+            <p role='status' className='text-sm'>
+              Черновик сохранён в аккаунте
+            </p>
+          )}
           {errors.root?.publish?.message && (
             <ErrorMessage error={errors.root.publish.message} />
           )}
@@ -109,7 +157,7 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
               hoverStyle='purple'
               onClick={() => {
                 methods.reset(formDefaultValues);
-                deleteDraft();
+                void draft.clear();
                 upload.clearError();
 
                 if (isPreview) {
@@ -163,6 +211,7 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
                 className='disabled:cursor-wait disabled:opacity-60 max-md:w-full'
                 disabled={
                   status === 'loading' ||
+                  draft.status === 'conflict' ||
                   isPublishing ||
                   upload.isUploading ||
                   !!upload.error ||

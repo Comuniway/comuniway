@@ -68,21 +68,20 @@ export function BurgerMenu({ menuRef }: BurgerMenuProps) {
           <Link
             className='border-gray-9e/10 flex w-full items-center justify-center gap-x-2.5 border-b p-2.5'
             href={AppRouter.profile.root}
-            title={userData ? userData.name : 'user'}
+            title={userData?.name ?? 'Профиль'}
             onClick={() => setIsOpen(false)}
           >
             <ProfileAvatar
               width={60}
               height={60}
-              authorName={userData ? userData.name : 'user'}
+              className='size-15 shrink-0'
+              authorName={userData?.name ?? 'Профиль'}
               avatarUrl={userData?.avatarUrl}
             />
-            <div className='p-2.5'>
-              <h2 className='text-[18px]'>
-                {userData ? userData.name : 'Anonym'}
-              </h2>
+            <div className='min-w-0 p-2.5 wrap-anywhere'>
+              <h2 className='text-[18px]'>{userData?.name ?? 'Профиль'}</h2>
               <p className='text-gray-9e text-sm'>
-                {userData ? userData.id : 'Anonym'}
+                {userData?.userTag ? `@${userData.userTag}` : ''}
               </p>
             </div>
           </Link>

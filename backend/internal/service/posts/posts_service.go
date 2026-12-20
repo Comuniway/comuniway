@@ -15,14 +15,16 @@ import (
 type PostsRepo interface {
 	Get(ctx context.Context, postId, viewerID int) (model.PostRepoInfo, error)
 	SetReaction(ctx context.Context, postID, userID int, reaction model.PostReaction, active bool) (model.PostStats, error)
-	TagCounts(ctx context.Context, category string, viewerID int, favorites bool) ([]model.PostTagCount, error)
+	TagCounts(ctx context.Context, params model.PostListParams) ([]model.PostTagCount, error)
+	View(ctx context.Context, postID int) (int, error)
+	Report(ctx context.Context, postID, userID int, reason string) error
 	MyPostStats(ctx context.Context, userID int) (model.MyPostStats, error)
 	List(ctx context.Context, params model.PostListParams) (model.PostListResponse, error)
 	Overview(ctx context.Context) (model.ForumOverview, error)
 }
 type CommentsRepo interface {
 	Create(ctx context.Context, comment model.CommentCreate) (model.Comment, error)
-	List(ctx context.Context, postId int) ([]model.Comment, error)
+	List(ctx context.Context, postId int) ([]model.CommentListItem, error)
 }
 type UserRepo interface {
 	Get(ctx context.Context, userId int) (model.UserRepo, error)
@@ -59,16 +61,10 @@ func (s *PostsService) AddComment(ctx context.Context, comment model.CommentCrea
 		return model.CommentInfo{}, err
 	}
 	commentInfo := model.CommentInfo{
-		ID:       createdComment.ID,
-		ParentID: createdComment.ParentID,
-		PostID:   createdComment.PostID,
-		Author: model.MessageAuthor{
-			ID:          createdComment.UserID,
-			Username:    userInfo.Name,
-			DisplayName: userInfo.DisplayName,
-			AvatarUrl:   userInfo.AvatarURL,
-			Rank:        userInfo.Rank,
-		},
+		ID:        createdComment.ID,
+		ParentID:  createdComment.ParentID,
+		PostID:    createdComment.PostID,
+		Author:    userInfo.Author(),
 		Content:   createdComment.Content,
 		CreatedAt: createdComment.CreatedAt,
 		UpdatedAt: createdComment.UpdatedAt,
@@ -91,20 +87,14 @@ func (s *PostsService) Create(ctx context.Context, post model.PostCreateService)
 		return model.PostInfo{}, err
 	}
 	postInfo := model.PostInfo{
-		ID:       createdPost.ID,
-		UUID:     createdPost.UUID,
-		Category: createdPost.Category,
-		Type:     createdPost.Type,
-		Title:    createdPost.Title,
-		Content:  createdPost.Content,
-		Files:    createdPost.Files,
-		Author: model.MessageAuthor{
-			ID:          userInfo.ID,
-			Username:    userInfo.Name,
-			DisplayName: userInfo.DisplayName,
-			AvatarUrl:   userInfo.AvatarURL,
-			Rank:        userInfo.Rank,
-		},
+		ID:        createdPost.ID,
+		UUID:      createdPost.UUID,
+		Category:  createdPost.Category,
+		Type:      createdPost.Type,
+		Title:     createdPost.Title,
+		Content:   createdPost.Content,
+		Files:     createdPost.Files,
+		Author:    userInfo.Author(),
 		Tags:      createdPost.Tags,
 		PostStats: createdPost.PostStats,
 		SeoMeta:   createdPost.SeoMeta,
@@ -123,43 +113,16 @@ func (s *PostsService) GetPostWithComments(ctx context.Context, postId, viewerID
 	if err != nil {
 		return model.PostWithComments{}, err
 	}
-	var commentListItems []model.CommentListItem
-	for _, comment := range comments {
-		userInfo, err := s.userRepo.Get(ctx, comment.UserID)
-		if err != nil {
-			return model.PostWithComments{}, err
-		}
-		commentListItems = append(commentListItems, model.CommentListItem{
-			ID:       comment.ID,
-			ParentID: comment.ParentID,
-			Author: model.MessageAuthor{
-				ID:          userInfo.ID,
-				Username:    userInfo.Name,
-				DisplayName: userInfo.DisplayName,
-				AvatarUrl:   userInfo.AvatarURL,
-				Rank:        userInfo.Rank,
-			},
-			Content:   comment.Content,
-			CreatedAt: comment.CreatedAt,
-			UpdatedAt: comment.UpdatedAt,
-		})
-	}
 	userInfo, err := s.userRepo.Get(ctx, postInfo.UserID)
 	if err != nil {
 		return model.PostWithComments{}, err
 	}
 	postWithComments := model.PostWithComments{
-		ID:       postInfo.ID,
-		UUID:     postInfo.UUID,
-		Category: postInfo.Category,
-		Type:     postInfo.Type,
-		Author: model.MessageAuthor{
-			ID:          userInfo.ID,
-			Username:    userInfo.Name,
-			DisplayName: userInfo.DisplayName,
-			AvatarUrl:   userInfo.AvatarURL,
-			Rank:        userInfo.Rank,
-		},
+		ID:        postInfo.ID,
+		UUID:      postInfo.UUID,
+		Category:  postInfo.Category,
+		Type:      postInfo.Type,
+		Author:    userInfo.Author(),
 		Title:     postInfo.Title,
 		Content:   postInfo.Content,
 		Files:     postInfo.Files,
@@ -168,7 +131,7 @@ func (s *PostsService) GetPostWithComments(ctx context.Context, postId, viewerID
 		SeoMeta:   postInfo.SeoMeta,
 		CreatedAt: postInfo.CreatedAt,
 		UpdatedAt: postInfo.UpdatedAt,
-		Comments:  commentListItems,
+		Comments:  comments,
 	}
 	return postWithComments, nil
 }
@@ -184,10 +147,18 @@ func (s *PostsService) SetReaction(ctx context.Context, postID, userID int, reac
 	return s.postsRepo.SetReaction(ctx, postID, userID, reaction, active)
 }
 
-func (s *PostsService) TagCounts(ctx context.Context, category string, viewerID int, favorites bool) ([]model.PostTagCount, error) {
-	return s.postsRepo.TagCounts(ctx, category, viewerID, favorites)
+func (s *PostsService) TagCounts(ctx context.Context, params model.PostListParams) ([]model.PostTagCount, error) {
+	return s.postsRepo.TagCounts(ctx, params)
 }
 
 func (s *PostsService) MyPostStats(ctx context.Context, userID int) (model.MyPostStats, error) {
 	return s.postsRepo.MyPostStats(ctx, userID)
+}
+
+func (s *PostsService) View(ctx context.Context, postID int) (int, error) {
+	return s.postsRepo.View(ctx, postID)
+}
+
+func (s *PostsService) Report(ctx context.Context, postID, userID int, reason string) error {
+	return s.postsRepo.Report(ctx, postID, userID, reason)
 }

@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { postDetailKey } from '@/entities/post';
 import { useViewerId } from '@/entities/session';
+import { invalidateMembers } from '@/entities/user';
 
 import type {
   PostListResponse,
@@ -61,6 +62,7 @@ export function usePostReaction(postId: number) {
           client.invalidateQueries({ queryKey: tagsListQueryKey({ query }) }),
         ]);
       } else {
+        invalidateMembers(client);
         // A post can move across page boundaries after the ranking changes.
         await Promise.all(
           (['likes', 'popular'] as const).map((sortBy) =>

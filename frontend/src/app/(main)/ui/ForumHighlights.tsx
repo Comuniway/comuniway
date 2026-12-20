@@ -90,25 +90,30 @@ function Categories({ categories }: { categories: ForumCategory[] }) {
 
 function Member({ user }: { user: ForumMember }) {
   return (
-    <li className='flex min-w-0 items-center gap-3'>
-      <ProfileAvatar
-        authorName={user.name}
-        avatarUrl={user.avatarUrl}
-        width={30}
-        height={30}
-        className='size-7.5 shrink-0'
-      />
-      <span className='truncate'>{user.name}</span>
-      {user.contributions !== undefined && (
-        <span className='text-gray-9e ml-auto shrink-0 text-sm'>
-          {formatCount(
-            user.contributions,
-            'сообщение',
-            'сообщения',
-            'сообщений',
-          )}
-        </span>
-      )}
+    <li className='min-w-0'>
+      <Link
+        className='hover:text-purple-86 flex min-w-0 items-center gap-3'
+        href={AppRouter.user.getRoute(String(user.id))}
+      >
+        <ProfileAvatar
+          authorName={user.name}
+          avatarUrl={user.avatarUrl}
+          width={30}
+          height={30}
+          className='size-7.5 shrink-0'
+        />
+        <span className='truncate'>{user.name}</span>
+        {user.contributions !== undefined && (
+          <span className='text-gray-9e ml-auto shrink-0 text-sm'>
+            {formatCount(
+              user.contributions,
+              'сообщение',
+              'сообщения',
+              'сообщений',
+            )}
+          </span>
+        )}
+      </Link>
     </li>
   );
 }
@@ -135,7 +140,14 @@ function ForumSidebar({ data }: { data: ForumOverview }) {
       </div>
       {data.newUsers.length > 0 && (
         <div className='p-5'>
-          <h3 className='mb-4 text-lg font-bold'>Новые участники</h3>
+          <h3 className='mb-4 text-lg font-bold'>
+            <Link
+              className='hover:text-purple-86'
+              href={AppRouter.participants}
+            >
+              Новые участники
+            </Link>
+          </h3>
           <ul className='grid gap-3 sm:grid-cols-2 xl:grid-cols-1'>
             {data.newUsers.map((user) => (
               <Member key={user.id} user={user} />
@@ -145,7 +157,14 @@ function ForumSidebar({ data }: { data: ForumOverview }) {
       )}
       {data.activeUsers.length > 0 && (
         <div className='p-5'>
-          <h3 className='mb-1 text-lg font-bold'>Активные участники</h3>
+          <h3 className='mb-1 text-lg font-bold'>
+            <Link
+              className='hover:text-purple-86'
+              href={`${AppRouter.participants}?sortBy=active`}
+            >
+              Активные участники
+            </Link>
+          </h3>
           <p className='text-gray-9e mb-4 text-sm'>
             Посты и комментарии за 30 дней
           </p>

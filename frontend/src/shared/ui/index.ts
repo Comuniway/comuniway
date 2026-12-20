@@ -13,6 +13,7 @@ export { Pagination } from './Pagination';
 export { PreviewImageList } from './preview-image-list';
 export { ProfileAvatar } from './ProfileAvatar';
 export { ScrollX } from './ScrollX';
+export { SearchForm, searchTerm } from './SearchForm';
 export * from './select';
 export { Bone, Skeleton } from './Skeleton';
 export { Tag } from './Tag';

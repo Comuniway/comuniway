@@ -12,16 +12,32 @@ import { useViewerId } from '@/entities/session';
 import { tagsList } from '@/shared/api/generated';
 import { tagsListQueryKey } from '@/shared/api/generated/@tanstack/react-query.gen';
 import { cn } from '@/shared/lib/classNames';
+import { searchTerm } from '@/shared/ui';
 
 const POPULAR_COUNT = 8;
 
-export function FilterByTag({ favorites = false }: { favorites?: boolean }) {
+export function FilterByTag({
+  favorites = false,
+  authorId,
+  guides,
+}: {
+  favorites?: boolean;
+  authorId?: number;
+  guides?: boolean;
+}) {
   const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState('');
-  const category = useSearchParams().get('category') || undefined;
+  const params = useSearchParams();
+  const category = params.get('category') || undefined;
   const { tags, toggle } = useTagFilter();
   const viewerId = useViewerId();
-  const query = { category, favorites };
+  const query = {
+    category,
+    favorites,
+    authorId,
+    type: guides ? ('Гайд' as const) : undefined,
+    q: searchTerm(params),
+  };
   const {
     data = [],
     isPending,

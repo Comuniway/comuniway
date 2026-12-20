@@ -4,8 +4,19 @@ import { AppRouter } from '../../config/app-router';
 export function authReturn(from: string | null) {
   if (from === 'new-post')
     return { route: AppRouter.posts.new, suffix: '&from=new-post' };
-  if (from === 'favorites')
-    return { route: AppRouter.favorites, suffix: '&from=favorites' };
+  const accountRoutes = {
+    favorites: AppRouter.favorites,
+    notifications: AppRouter.notification,
+    award: AppRouter.award,
+    messages: AppRouter.profile.messages,
+    'my-posts': AppRouter.profile.posts,
+    settings: AppRouter.profile.settings,
+  } as const;
+  if (from && Object.hasOwn(accountRoutes, from))
+    return {
+      route: accountRoutes[from as keyof typeof accountRoutes],
+      suffix: `&from=${from}`,
+    };
   if (from && /^[1-9]\d{0,9}$/.test(from) && Number(from) <= 2147483647) {
     return { route: AppRouter.posts.getRoute(from), suffix: `&from=${from}` };
   }

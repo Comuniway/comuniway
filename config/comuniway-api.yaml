@@ -69,14 +69,176 @@ paths:
                 $ref: '#/components/schemas/MyPostStatsResponse'
         '401':
           $ref: '#/components/responses/AuthenticationRequired'
+  /api/user/me/post-draft:
+    get:
+      operationId: myPostDraft
+      summary: Read my private post draft and its current revision
+      responses:
+        '200':
+          description: The initial revision is zero, with no draft
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostDraftState'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+    put:
+      operationId: savePostDraft
+      summary: Save my incomplete draft or clear it by omitting draft. A stale revision cannot overwrite a newer draft.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostDraftState'
+      responses:
+        '200':
+          description: Saved draft and its new revision
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostDraftState'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '409':
+          description: The signed-in account or the draft revision has changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
+  /api/user/me/profile:
+    put:
+      operationId: profileUpdate
+      summary: Save my public profile and optionally set or clear my private birth date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+      responses:
+        '200':
+          description: Saved profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberProfile'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+  /api/user/me/comments:
+    get:
+      operationId: myComments
+      summary: My latest comments with their parent posts
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Comments ordered by creation time and id, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyCommentsPage'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+  /api/user/me/notifications:
+    get:
+      operationId: myNotifications
+      summary: Likes and comments on my posts and direct replies to my comments
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Most recent notifications first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+  /api/user/me/notifications/unread:
+    get:
+      operationId: unreadNotifications
+      summary: Count my unread notifications
+      responses:
+        '200':
+          description: Number of unread notifications
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnreadCount'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+  /api/user/me/notifications/read:
+    put:
+      operationId: readNotifications
+      summary: Mark a notification or all notifications through its id read
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReadNotificationsRequest'
+      responses:
+        '204':
+          description: Read state saved
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+  /api/members:
+    get:
+      operationId: membersList
+      summary: Public member directory
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: sortBy
+          in: query
+          description: Newest first by default, or contributions in the last 30 days
+          schema: { type: string, enum: [newest, active] }
+      responses:
+        '200':
+          description: Public member profiles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberPage'
+  /api/members/{userId}:
+    get:
+      operationId: memberGet
+      summary: Public profile without account or session information
+      security: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: Public profile and forum activity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberProfile'
+        '404':
+          description: Member not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
   /api/user/{userId}:
     parameters:
       - name: userId
         in: path
         description: User id
         required: true
-        schema:
-          type: integer
+        schema: { type: integer, minimum: 1, maximum: 2147483647 }
     get:
       operationId: userGet
       summary: Get user information
@@ -123,6 +285,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserCreateResponse'
+        '403':
+          description: Can only update your own account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
     delete:
       operationId: userDelete
       summary: Delete a user
@@ -144,7 +314,7 @@ paths:
               $ref: '#/components/schemas/AuthLoginRequest'
       responses:
         '200':
-          description: JWT token for authentication
+          description: Authenticated account and HTTP-only session cookie
           content:
             application/json:
               schema:
@@ -209,6 +379,11 @@ paths:
       parameters:
         - $ref: '#/components/parameters/PostCategory'
         - $ref: '#/components/parameters/Favorites'
+        - $ref: '#/components/parameters/PostAuthor'
+        - $ref: '#/components/parameters/Search'
+        - name: type
+          in: query
+          schema: { type: string, enum: ["Обсуждение", "Вопрос", "Гайд"] }
       responses:
         '200':
           description: Most frequently used tags first
@@ -249,6 +424,8 @@ paths:
       parameters:
         - $ref: '#/components/parameters/PostCategory'
         - $ref: '#/components/parameters/Favorites'
+        - $ref: '#/components/parameters/PostAuthor'
+        - $ref: '#/components/parameters/Search'
         - name: tags
           in: query
           description: Match all selected tags, ignoring case. Repeat the parameter for each tag.
@@ -379,6 +556,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PostWithCommentsListResponse'
+        '404':
+          $ref: '#/components/responses/PostNotFound'
         "400":
           $ref: '#/components/responses/ErrorStringDescription'
         "500":
@@ -420,17 +599,49 @@ paths:
           $ref: '#/components/responses/AuthenticationRequired'
         '404':
           $ref: '#/components/responses/PostNotFound'
+  /api/posts/{postId}/views:
+    post:
+      operationId: postView
+      summary: Record one visible opening of a post
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      responses:
+        '200':
+          description: Updated view count
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ViewCount'
+        '404':
+          $ref: '#/components/responses/PostNotFound'
+  /api/posts/{postId}/report:
+    put:
+      operationId: postReport
+      summary: Submit or update my report for a post
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostReportRequest'
+      responses:
+        '204':
+          description: Report saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/PostNotFound'
   /api/posts/{postId}/comments:
     post:
       operationId: postAddComment
       summary: Add a new comment to post
       parameters:
-        - name: postId
-          in: path
-          description: Post id
-          required: true
-          schema:
-            type: integer
+        - $ref: '#/components/parameters/PostId'
       requestBody:
         required: true
         content:
@@ -444,6 +655,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PostCommentItem'
+        '404':
+          $ref: '#/components/responses/PostNotFound'
         "400":
           $ref: '#/components/responses/ErrorStringDescription'
         "500":
@@ -602,6 +815,29 @@ paths:
           $ref: '#/components/responses/ErrorStringDescription'
 components:
   parameters:
+    PostId:
+      name: postId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    PageNumber:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 21474836, default: 1 }
+    PageSize:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Search:
+      name: q
+      in: query
+      description: Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+      schema: { type: string, maxLength: 100 }
+    PostAuthor:
+      name: authorId
+      in: query
+      description: Only posts by this member
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
     PostCategory:
       name: category
       in: query
@@ -627,6 +863,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorStringMessage'
+    InvalidInput:
+      description: Invalid request data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorStringMessage'
     InvalidPostRequest:
       description: Invalid post parameters or request body
       content:
@@ -646,9 +888,160 @@ components:
           schema:
             type: string
   schemas:
+    UserRole:
+      type: string
+      enum: [member, moderator, superAdmin, rude]
+    PostDraftState:
+      type: object
+      required: [userId, revision]
+      properties:
+        userId: { type: integer, minimum: 1, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        draft:
+          $ref: '#/components/schemas/PostDraft'
+    PostDraft:
+      type: object
+      required: [category, type, title, description]
+      properties:
+        category:
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: string, maxLength: 32 }
+            name: { type: string, maxLength: 256 }
+        type: { type: string, enum: [discussion, question, guide] }
+        title: { type: string, maxLength: 500 }
+        description: { type: string, maxLength: 20000 }
+        tags:
+          type: array
+          maxItems: 100
+          items: { type: string, maxLength: 256 }
+        fileUrl:
+          type: array
+          maxItems: 100
+          items: { type: string, maxLength: 1024 }
+    ProfileUpdateRequest:
+      type: object
+      required: [displayName, description, city, country, website, avatarUrl, bannerUrl]
+      properties:
+        birthDate: { type: string, maxLength: 10, description: 'Private YYYY-MM-DD. Omit to keep the value, send an empty string to clear it.' }
+        displayName: { type: string, minLength: 1, maxLength: 64 }
+        description: { type: string, maxLength: 500 }
+        city: { type: string, maxLength: 80 }
+        country: { type: string, maxLength: 80 }
+        website: { type: string, maxLength: 512, description: 'HTTP(S) URL or empty to clear' }
+        avatarUrl: { type: string, maxLength: 512, description: 'Uploaded image URL or empty to clear' }
+        bannerUrl: { type: string, maxLength: 512, description: 'Uploaded image URL or empty to clear' }
+    Achievement:
+      type: object
+      required: [id, name, description, earned]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        earned: { type: boolean }
+    MemberProfile:
+      type: object
+      required: [author, description, city, country, website, bannerUrl, postsCount, commentsCount, likesReceived, contributions, achievements]
+      properties:
+        author:
+          $ref: '#/components/schemas/MessageAuthor'
+        description: { type: string }
+        city: { type: string }
+        country: { type: string }
+        website: { type: string }
+        bannerUrl: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        lastActivity: { type: string, format: date-time, description: 'Most recent public post or comment' }
+        postsCount: { type: integer }
+        commentsCount: { type: integer }
+        likesReceived: { type: integer }
+        contributions: { type: integer, description: 'Posts and comments over the last 30 days' }
+        achievements:
+          type: array
+          items:
+            $ref: '#/components/schemas/Achievement'
+    MemberPage:
+      type: object
+      required: [members, total]
+      properties:
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemberProfile'
+        total: { type: integer }
+    MyCommentsPage:
+      type: object
+      required: [comments, total]
+      properties:
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyComment'
+        total: { type: integer }
+    MyComment:
+      type: object
+      required: [id, postId, title, category, contentMd, createdAt, viewsCount, commentsCount]
+      properties:
+        id: { type: integer }
+        postId: { type: integer }
+        title: { type: string }
+        category: { type: string }
+        contentMd: { type: string }
+        createdAt: { type: string, format: date-time }
+        viewsCount: { type: integer }
+        commentsCount: { type: integer }
+    NotificationPage:
+      type: object
+      required: [notifications, total, unread]
+      properties:
+        notifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/ForumNotification'
+        total: { type: integer }
+        unread: { type: integer }
+    ForumNotification:
+      type: object
+      required: [id, kind, createdAt, actor, postId, title, read]
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [like, comment, reply] }
+        createdAt: { type: string, format: date-time }
+        actor:
+          $ref: '#/components/schemas/MessageAuthor'
+        postId: { type: integer }
+        title: { type: string }
+        commentId: { type: integer }
+        excerpt: { type: string }
+        read: { type: boolean }
+    UnreadCount:
+      type: object
+      required: [unread]
+      properties:
+        unread: { type: integer }
+    ReadNotificationsRequest:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer, minimum: 1, maximum: 2147483647 }
+        through: { type: boolean, description: 'Also mark older notifications, preserving newer arrivals' }
+    ViewCount:
+      type: object
+      required: [viewsCount]
+      properties:
+        viewsCount: { type: integer }
+    PostReportRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 1000 }
     UserCreateRequest:
       type: object
       properties:
+        birthDate: { type: string, maxLength: 10, description: 'Optional private birth date as YYYY-MM-DD' }
+        policy: { type: boolean, description: 'Record acceptance when explicitly supplied by the registration form' }
         name:
           type: string
         email:
@@ -687,6 +1080,7 @@ components:
     UserCreateResponse:
       type: object
       properties:
+        birthDate: { type: string, description: 'Private birth date as YYYY-MM-DD' }
         id:
           type: integer
         name:
@@ -701,6 +1095,8 @@ components:
           format: uri
         rank:
           type: number
+        role:
+          $ref: '#/components/schemas/UserRole'
         createdAt:
           type: string
           format: date-time
@@ -710,6 +1106,7 @@ components:
         - displayName
         - email
         - rank
+        - role
       example:
         id: 1
         name: "john_doe"
@@ -741,7 +1138,10 @@ components:
       properties:
         login:
           type: string
-          format: email
+          description: Account email or username
+        rememberMe:
+          type: boolean
+          description: When false, issue a session cookie without a persistent expiry
         password:
           type: string
           format: password
@@ -1185,11 +1585,14 @@ components:
           format: uri
         rank:
           type: number
+        role:
+          $ref: '#/components/schemas/UserRole'
       required:
         - id
         - username
         - displayName
         - rank
+        - role
       example:
         id: 42
         username: "booblick"
@@ -1285,8 +1688,12 @@ components:
       properties:
         contentMd:
           type: string
+          minLength: 1
+          maxLength: 10000
         parentCommentId:
           type: integer
+          minimum: 0
+          maximum: 2147483647
           description: Optional parent comment id for nested comments
       required:
         - contentMd

@@ -4,7 +4,147 @@ export type ClientOptions = {
     baseUrl: 'https://comuniway.com/' | (string & {});
 };
 
+export type UserRole = 'member' | 'moderator' | 'superAdmin' | 'rude';
+
+export type PostDraftState = {
+    userId: number;
+    revision: number;
+    draft?: PostDraft;
+};
+
+export type PostDraft = {
+    category: {
+        id: string;
+        name: string;
+    };
+    type: 'discussion' | 'question' | 'guide';
+    title: string;
+    description: string;
+    tags?: Array<string>;
+    fileUrl?: Array<string>;
+};
+
+export type ProfileUpdateRequest = {
+    /**
+     * Private YYYY-MM-DD. Omit to keep the value, send an empty string to clear it.
+     */
+    birthDate?: string;
+    displayName: string;
+    description: string;
+    city: string;
+    country: string;
+    /**
+     * HTTP(S) URL or empty to clear
+     */
+    website: string;
+    /**
+     * Uploaded image URL or empty to clear
+     */
+    avatarUrl: string;
+    /**
+     * Uploaded image URL or empty to clear
+     */
+    bannerUrl: string;
+};
+
+export type Achievement = {
+    id: string;
+    name: string;
+    description: string;
+    earned: boolean;
+};
+
+export type MemberProfile = {
+    author: MessageAuthor;
+    description: string;
+    city: string;
+    country: string;
+    website: string;
+    bannerUrl: string;
+    createdAt?: string;
+    updatedAt?: string;
+    /**
+     * Most recent public post or comment
+     */
+    lastActivity?: string;
+    postsCount: number;
+    commentsCount: number;
+    likesReceived: number;
+    /**
+     * Posts and comments over the last 30 days
+     */
+    contributions: number;
+    achievements: Array<Achievement>;
+};
+
+export type MemberPage = {
+    members: Array<MemberProfile>;
+    total: number;
+};
+
+export type MyCommentsPage = {
+    comments: Array<MyComment>;
+    total: number;
+};
+
+export type MyComment = {
+    id: number;
+    postId: number;
+    title: string;
+    category: string;
+    contentMd: string;
+    createdAt: string;
+    viewsCount: number;
+    commentsCount: number;
+};
+
+export type NotificationPage = {
+    notifications: Array<ForumNotification>;
+    total: number;
+    unread: number;
+};
+
+export type ForumNotification = {
+    id: number;
+    kind: 'like' | 'comment' | 'reply';
+    createdAt: string;
+    actor: MessageAuthor;
+    postId: number;
+    title: string;
+    commentId?: number;
+    excerpt?: string;
+    read: boolean;
+};
+
+export type UnreadCount = {
+    unread: number;
+};
+
+export type ReadNotificationsRequest = {
+    id: number;
+    /**
+     * Also mark older notifications, preserving newer arrivals
+     */
+    through?: boolean;
+};
+
+export type ViewCount = {
+    viewsCount: number;
+};
+
+export type PostReportRequest = {
+    reason: string;
+};
+
 export type UserCreateRequest = {
+    /**
+     * Optional private birth date as YYYY-MM-DD
+     */
+    birthDate?: string;
+    /**
+     * Record acceptance when explicitly supplied by the registration form
+     */
+    policy?: boolean;
     name: string;
     email: string;
     password: string;
@@ -17,12 +157,17 @@ export type UserGetResponse = {
 };
 
 export type UserCreateResponse = {
+    /**
+     * Private birth date as YYYY-MM-DD
+     */
+    birthDate?: string;
     id: number;
     name: string;
     displayName: string;
     email: string;
     avatarUrl?: string;
     rank: number;
+    role: UserRole;
     createdAt?: string;
 };
 
@@ -33,7 +178,14 @@ export type UserUpdateRequest = {
 };
 
 export type AuthLoginRequest = {
+    /**
+     * Account email or username
+     */
     login: string;
+    /**
+     * When false, issue a session cookie without a persistent expiry
+     */
+    rememberMe?: boolean;
     password: string;
 };
 
@@ -202,6 +354,7 @@ export type MessageAuthor = {
     displayName: string;
     avatarUrl?: string;
     rank: number;
+    role: UserRole;
 };
 
 export type PostCommentItem = {
@@ -382,6 +535,22 @@ export type ErrorNotUnique = {
     data?: Array<string>;
 };
 
+export type PostId = number;
+
+export type PageNumber = number;
+
+export type PageSize = number;
+
+/**
+ * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+ */
+export type Search = string;
+
+/**
+ * Only posts by this member
+ */
+export type PostAuthor = number;
+
 /**
  * Exact category name from /api/categories
  */
@@ -475,6 +644,253 @@ export type MyPostStatsResponses = {
 
 export type MyPostStatsResponse2 = MyPostStatsResponses[keyof MyPostStatsResponses];
 
+export type MyPostDraftData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/user/me/post-draft';
+};
+
+export type MyPostDraftErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+};
+
+export type MyPostDraftError = MyPostDraftErrors[keyof MyPostDraftErrors];
+
+export type MyPostDraftResponses = {
+    /**
+     * The initial revision is zero, with no draft
+     */
+    200: PostDraftState;
+};
+
+export type MyPostDraftResponse = MyPostDraftResponses[keyof MyPostDraftResponses];
+
+export type SavePostDraftData = {
+    body: PostDraftState;
+    path?: never;
+    query?: never;
+    url: '/api/user/me/post-draft';
+};
+
+export type SavePostDraftErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * The signed-in account or the draft revision has changed
+     */
+    409: ErrorStringMessage;
+};
+
+export type SavePostDraftError = SavePostDraftErrors[keyof SavePostDraftErrors];
+
+export type SavePostDraftResponses = {
+    /**
+     * Saved draft and its new revision
+     */
+    200: PostDraftState;
+};
+
+export type SavePostDraftResponse = SavePostDraftResponses[keyof SavePostDraftResponses];
+
+export type ProfileUpdateData = {
+    body: ProfileUpdateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/user/me/profile';
+};
+
+export type ProfileUpdateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+};
+
+export type ProfileUpdateError = ProfileUpdateErrors[keyof ProfileUpdateErrors];
+
+export type ProfileUpdateResponses = {
+    /**
+     * Saved profile
+     */
+    200: MemberProfile;
+};
+
+export type ProfileUpdateResponse = ProfileUpdateResponses[keyof ProfileUpdateResponses];
+
+export type MyCommentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/user/me/comments';
+};
+
+export type MyCommentsErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+};
+
+export type MyCommentsError = MyCommentsErrors[keyof MyCommentsErrors];
+
+export type MyCommentsResponses = {
+    /**
+     * Comments ordered by creation time and id, newest first
+     */
+    200: MyCommentsPage;
+};
+
+export type MyCommentsResponse = MyCommentsResponses[keyof MyCommentsResponses];
+
+export type MyNotificationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/user/me/notifications';
+};
+
+export type MyNotificationsErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+};
+
+export type MyNotificationsError = MyNotificationsErrors[keyof MyNotificationsErrors];
+
+export type MyNotificationsResponses = {
+    /**
+     * Most recent notifications first
+     */
+    200: NotificationPage;
+};
+
+export type MyNotificationsResponse = MyNotificationsResponses[keyof MyNotificationsResponses];
+
+export type UnreadNotificationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/user/me/notifications/unread';
+};
+
+export type UnreadNotificationsErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+};
+
+export type UnreadNotificationsError = UnreadNotificationsErrors[keyof UnreadNotificationsErrors];
+
+export type UnreadNotificationsResponses = {
+    /**
+     * Number of unread notifications
+     */
+    200: UnreadCount;
+};
+
+export type UnreadNotificationsResponse = UnreadNotificationsResponses[keyof UnreadNotificationsResponses];
+
+export type ReadNotificationsData = {
+    body: ReadNotificationsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/user/me/notifications/read';
+};
+
+export type ReadNotificationsErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+};
+
+export type ReadNotificationsError = ReadNotificationsErrors[keyof ReadNotificationsErrors];
+
+export type ReadNotificationsResponses = {
+    /**
+     * Read state saved
+     */
+    204: void;
+};
+
+export type ReadNotificationsResponse = ReadNotificationsResponses[keyof ReadNotificationsResponses];
+
+export type MembersListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        /**
+         * Newest first by default, or contributions in the last 30 days
+         */
+        sortBy?: 'newest' | 'active';
+    };
+    url: '/api/members';
+};
+
+export type MembersListResponses = {
+    /**
+     * Public member profiles
+     */
+    200: MemberPage;
+};
+
+export type MembersListResponse = MembersListResponses[keyof MembersListResponses];
+
+export type MemberGetData = {
+    body?: never;
+    path: {
+        userId: number;
+    };
+    query?: never;
+    url: '/api/members/{userId}';
+};
+
+export type MemberGetErrors = {
+    /**
+     * Member not found
+     */
+    404: ErrorStringMessage;
+};
+
+export type MemberGetError = MemberGetErrors[keyof MemberGetErrors];
+
+export type MemberGetResponses = {
+    /**
+     * Public profile and forum activity
+     */
+    200: MemberProfile;
+};
+
+export type MemberGetResponse = MemberGetResponses[keyof MemberGetResponses];
+
 export type UserDeleteData = {
     body?: never;
     path: {
@@ -550,6 +966,19 @@ export type UserUpdateData = {
     url: '/api/user/{userId}';
 };
 
+export type UserUpdateErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Can only update your own account
+     */
+    403: ErrorStringMessage;
+};
+
+export type UserUpdateError = UserUpdateErrors[keyof UserUpdateErrors];
+
 export type UserUpdateResponses = {
     /**
      * OK
@@ -585,7 +1014,7 @@ export type AuthLoginError = AuthLoginErrors[keyof AuthLoginErrors];
 
 export type AuthLoginResponses = {
     /**
-     * JWT token for authentication
+     * Authenticated account and HTTP-only session cookie
      */
     200: UserCreateResponse;
 };
@@ -670,6 +1099,15 @@ export type TagsListData = {
          * Only my saved posts, newest save first. Requires a session and numbered pagination.
          */
         favorites?: boolean;
+        /**
+         * Only posts by this member
+         */
+        authorId?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        type?: 'Обсуждение' | 'Вопрос' | 'Гайд';
     };
     url: '/api/tags';
 };
@@ -704,6 +1142,14 @@ export type PostsListData = {
          * Only my saved posts, newest save first. Requires a session and numbered pagination.
          */
         favorites?: boolean;
+        /**
+         * Only posts by this member
+         */
+        authorId?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
         /**
          * Match all selected tags, ignoring case. Repeat the parameter for each tag.
          */
@@ -821,6 +1267,10 @@ export type PostGetErrors = {
      */
     400: string;
     /**
+     * Post does not exist
+     */
+    404: ErrorStringMessage;
+    /**
      * Error in request with string description (for log, not for user).
      */
     500: string;
@@ -873,12 +1323,71 @@ export type PostSetReactionResponses = {
 
 export type PostSetReactionResponse = PostSetReactionResponses[keyof PostSetReactionResponses];
 
+export type PostViewData = {
+    body?: never;
+    path: {
+        postId: number;
+    };
+    query?: never;
+    url: '/api/posts/{postId}/views';
+};
+
+export type PostViewErrors = {
+    /**
+     * Post does not exist
+     */
+    404: ErrorStringMessage;
+};
+
+export type PostViewError = PostViewErrors[keyof PostViewErrors];
+
+export type PostViewResponses = {
+    /**
+     * Updated view count
+     */
+    200: ViewCount;
+};
+
+export type PostViewResponse = PostViewResponses[keyof PostViewResponses];
+
+export type PostReportData = {
+    body: PostReportRequest;
+    path: {
+        postId: number;
+    };
+    query?: never;
+    url: '/api/posts/{postId}/report';
+};
+
+export type PostReportErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Post does not exist
+     */
+    404: ErrorStringMessage;
+};
+
+export type PostReportError = PostReportErrors[keyof PostReportErrors];
+
+export type PostReportResponses = {
+    /**
+     * Report saved
+     */
+    204: void;
+};
+
+export type PostReportResponse = PostReportResponses[keyof PostReportResponses];
+
 export type PostAddCommentData = {
     body: PostCreateCommentRequest;
     path: {
-        /**
-         * Post id
-         */
         postId: number;
     };
     query?: never;
@@ -890,6 +1399,10 @@ export type PostAddCommentErrors = {
      * Error in request with string description (for log, not for user).
      */
     400: string;
+    /**
+     * Post does not exist
+     */
+    404: ErrorStringMessage;
     /**
      * Error in request with string description (for log, not for user).
      */

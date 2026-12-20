@@ -43,6 +43,38 @@ type Comment struct {
 	UpdatedAt pgtype.Timestamptz
 }
 
+type ForumMember struct {
+	ID            int32
+	Name          string
+	DisplayName   string
+	AvatarUrl     pgtype.Text
+	Rank          int32
+	Role          string
+	Description   string
+	City          string
+	Country       string
+	Website       string
+	BannerUrl     string
+	CreatedAt     pgtype.Timestamptz
+	UpdatedAt     pgtype.Timestamptz
+	PostsCount    int64
+	CommentsCount int64
+	LikesReceived int64
+	Contributions int64
+	LastActivity  pgtype.Timestamptz
+}
+
+type ForumNotification struct {
+	ID          int32
+	RecipientID int32
+	ActorID     int32
+	PostID      int32
+	CommentID   pgtype.Int4
+	Kind        string
+	CreatedAt   pgtype.Timestamptz
+	ReadAt      pgtype.Timestamptz
+}
+
 type Post struct {
 	ID         int32
 	Uuid       pgtype.UUID
@@ -57,6 +89,13 @@ type Post struct {
 	UpdatedAt  pgtype.Timestamptz
 }
 
+type PostDraft struct {
+	UserID    int32
+	Revision  int32
+	Draft     []byte
+	UpdatedAt pgtype.Timestamptz
+}
+
 type PostFavorite struct {
 	PostID    int32
 	UserID    int32
@@ -66,6 +105,13 @@ type PostFavorite struct {
 type PostLike struct {
 	PostID int32
 	UserID int32
+}
+
+type PostReport struct {
+	PostID    int32
+	UserID    int32
+	Reason    string
+	CreatedAt pgtype.Timestamptz
 }
 
 type PostTag struct {
@@ -86,12 +132,20 @@ type Session struct {
 }
 
 type User struct {
-	ID          int32
-	Name        string
-	DisplayName string
-	Email       string
-	AvatarUrl   pgtype.Text
-	Rank        int32
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
+	ID               int32
+	Name             string
+	DisplayName      string
+	Email            string
+	AvatarUrl        pgtype.Text
+	Rank             int32
+	CreatedAt        pgtype.Timestamptz
+	UpdatedAt        pgtype.Timestamptz
+	Role             string
+	Description      string
+	City             string
+	Country          string
+	Website          string
+	BannerUrl        string
+	BirthDate        pgtype.Date
+	PolicyAcceptedAt pgtype.Timestamptz
 }

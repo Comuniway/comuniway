@@ -12,6 +12,7 @@ import {
 } from 'react-icons/lu';
 import Link from 'next/link';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { format } from 'date-fns';
 
 import {
   registrationFormSchema,
@@ -53,11 +54,17 @@ export function RegistrationForm() {
   const { mutate: registrationMutate, error, isPending } = useRegistration();
 
   const onSubmit: SubmitHandler<RegistrationFormTypes> = (data) => {
-    const { confirmPassword: _, ...payload } = data; // ConfirmPassword не будет отправляться на сервер в payload
-    void _; // Чтобы линтер не ругался на неиспользумую переменную.
-
+    const { name, email, password, birthDate, policy } = data;
     registrationMutate(
-      { body: payload },
+      {
+        body: {
+          name,
+          email,
+          password,
+          policy,
+          birthDate: birthDate || undefined,
+        },
+      },
       {
         onSuccess: () => {
           reset(defaultValues);
@@ -73,7 +80,7 @@ export function RegistrationForm() {
           id='user-name'
           label='Имя пользователя'
           placeholder='Введите имя пользователя'
-          helperText='От 3 до 40 символов. Только буквы, цифры и подчёркивания'
+          helperText='До 50 символов. Это имя используется для входа и отображается в профиле.'
           icon={<LuCircleUser />}
           {...register('name')}
           error={errors.name}
@@ -119,6 +126,7 @@ export function RegistrationForm() {
           label='Дата рождения (необязательно)'
           placeholder='ДД.ММ.ГГГГ'
           type='date'
+          max={format(new Date(), 'yyyy-MM-dd')}
           actionIcon={<LuCalendar />}
           actionIconLabel='Открыть календарь'
           ref={(event) => {
@@ -144,14 +152,14 @@ export function RegistrationForm() {
           />
           <p className='text-[12px] font-normal'>
             Я принимаю{' '}
-            <Link href={AppRouter.policy.privacy} className='text-purple-86'>
-              Пользовательское соглашение
-            </Link>
-            <br />и{' '}
             <Link
               href={AppRouter.policy.userAgreement}
               className='text-purple-86'
             >
+              Пользовательское соглашение
+            </Link>
+            <br />и{' '}
+            <Link href={AppRouter.policy.privacy} className='text-purple-86'>
               Политику конфиденциальности
             </Link>
           </p>

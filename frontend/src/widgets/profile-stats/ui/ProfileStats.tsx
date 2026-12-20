@@ -34,6 +34,7 @@ export function ProfileStats({ rank }: { rank: number }) {
       id: 'posts-quantity',
       quantity: count(data?.postsCount),
       label: 'Посты',
+      href: AppRouter.profile.posts,
     },
     {
       id: 'likes',
@@ -73,7 +74,7 @@ export function ProfileStats({ rank }: { rank: number }) {
               )}
             >
               <h2 className='text-2xl font-bold'>{quantity}</h2>
-              <p className='max-lg:text-gray-9e/60 text-sm whitespace-nowrap'>
+              <p className='text-gray-9e text-sm whitespace-nowrap'>
                 {href ? (
                   <Link className='text-pink-d5 hover:underline' href={href}>
                     {label}

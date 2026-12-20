@@ -1,14 +1,21 @@
-const BASE_API_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'https://comuniway.com/api';
+const BASE_API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://comuniway.com';
 
-// If you need to allow other URLs (e.g., from GitHub or LinkedIn), simply add them to this array.
-const VALID_URLS = [BASE_API_URL, '/'];
-
-export const isApiUrl = (url: unknown): url is string => {
-  if (typeof url !== 'string') return false;
-
-  return (
-    typeof url === 'string' &&
-    VALID_URLS.some((validUrl) => url.startsWith(validUrl))
-  );
+export const isApiUrl = (value: unknown): value is string => {
+  if (typeof value !== 'string' || !value || value.includes('\\')) return false;
+  if (value.startsWith('/')) return !value.startsWith('//');
+  try {
+    const url = new URL(value);
+    const origin =
+      BASE_API_URL === '/'
+        ? window.location.origin
+        : new URL(BASE_API_URL).origin;
+    return (
+      (url.protocol === 'https:' || url.protocol === 'http:') &&
+      url.origin === origin &&
+      !url.username &&
+      !url.password
+    );
+  } catch {
+    return false;
+  }
 };

@@ -72,7 +72,13 @@ const post = (id = 1): PostListItem => ({
   id,
   uuid: String(id),
   title: `Публикация ${id}`,
-  author: { id: 42, username: 'reader', displayName: 'Читатель', rank: 1 },
+  author: {
+    id: 42,
+    username: 'reader',
+    displayName: 'Читатель',
+    rank: 1,
+    role: 'member',
+  },
   category: 'default',
   tags: ['c++'],
   type: 'Обсуждение',
@@ -98,10 +104,14 @@ function renderSection({
   search = '',
   favorites = false,
   viewer = null,
+  authorId,
+  guides,
 }: {
   search?: string;
   favorites?: boolean;
   viewer?: string | null;
+  authorId?: number;
+  guides?: boolean;
 } = {}) {
   navigation.params = new URLSearchParams(search);
   navigation.pathname = favorites ? '/favorites' : '/posts';
@@ -111,7 +121,11 @@ function renderSection({
   return render(
     <QueryClientProvider client={queryClient}>
       <ViewerIdContext.Provider value={viewer}>
-        <PostsSection favorites={favorites} />
+        <PostsSection
+          favorites={favorites}
+          authorId={authorId}
+          guides={guides}
+        />
       </ViewerIdContext.Provider>
     </QueryClientProvider>,
   );
@@ -141,7 +155,7 @@ describe('Список постов', () => {
     const list = await screen.findByRole('list', { name: 'Список постов' });
     expect(
       within(list)
-        .getAllByRole('link')
+        .getAllByRole('link', { name: /^Публикация / })
         .map((link) => link.textContent),
     ).toEqual(['Публикация 3', 'Публикация 2', 'Публикация 1']);
     expect(screen.getByText('3 поста')).toBeVisible();
@@ -192,7 +206,10 @@ describe('Список постов', () => {
     );
     expect(first.getByRole('link')).toHaveAttribute('href', '/posts/1');
     expect(first.queryByRole('button')).toBeNull();
-    expect(screen.getByText('reader')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'reader' })).toHaveAttribute(
+      'href',
+      '/user?id=42',
+    );
   });
 
   it('показывает доступные заглушки до готовности страницы', () => {
@@ -238,6 +255,48 @@ describe('Список постов', () => {
 });
 
 describe('Пагинация и фильтры', () => {
+  it.each([
+    { authorId: 42, guides: false, expected: { authorId: '42', q: 'Go' } },
+    { authorId: undefined, guides: true, expected: { type: 'Гайд', q: 'Go' } },
+  ])(
+    'ограничивает посты и теги одним набором условий — $expected',
+    async ({ authorId, guides, expected }) => {
+      const params: Record<string, Record<string, string>> = {};
+      server.use(
+        ...['posts', 'tags'].map((path) =>
+          http.get(`${api}/${path}`, ({ request }) => {
+            params[path] = Object.fromEntries(
+              new URL(request.url).searchParams,
+            );
+            return HttpResponse.json(
+              path === 'posts'
+                ? { posts: [post()], totalCountEstimated: 1 }
+                : [],
+            );
+          }),
+        ),
+      );
+      renderSection({ search: 'q=Go', viewer: '42', authorId, guides });
+      await screen.findByRole('article');
+      await waitFor(() => expect(params.tags).toMatchObject(expected));
+      expect(params.posts).toMatchObject(expected);
+    },
+  );
+
+  it('при поиске сбрасывает номер страницы и сохраняет категорию и теги', async () => {
+    const user = userEvent.setup();
+    respondWith([post()], 42);
+    renderSection({ search: 'category=default&tags=go&page=2' });
+    await screen.findByRole('article');
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Поиск по постам' }),
+      '  Go и API  {Enter}',
+    );
+    expect(navigation.router.push).toHaveBeenCalledWith(
+      '/posts?category=default&tags=go&q=Go+%D0%B8+API',
+      { scroll: false },
+    );
+  });
   it('передаёт в API страницу, лимит, раздел, фильтры и все теги', async () => {
     let params = new URLSearchParams();
     server.use(

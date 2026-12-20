@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { PostComment } from '../model/post-comment.types';
 
@@ -8,7 +8,7 @@ import { CommentList } from './CommentList';
 
 import { AddCommentForm } from '@/features/add-comment';
 
-import { createCommentReference } from '@/entities/comment';
+import { createCommentReference, highlightComment } from '@/entities/comment';
 
 interface PostCommentsProps {
   postId: number;
@@ -23,6 +23,19 @@ export function PostComments({
 }: PostCommentsProps) {
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const showTarget = () => {
+      const id = /^#comment-([1-9]\d*)$/.exec(window.location.hash)?.[1];
+      if (id) highlightComment(id);
+    };
+    const frame = window.requestAnimationFrame(showTarget);
+    window.addEventListener('hashchange', showTarget);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange', showTarget);
+    };
+  }, [postId]);
 
   const handleReply = useCallback((comment: PostComment) => {
     const reference = createCommentReference(comment.id, comment.author.name);
@@ -57,7 +70,11 @@ export function PostComments({
         </h2>
 
         {comments.length > 0 ? (
-          <CommentList comments={comments} onReply={handleReply} />
+          <CommentList
+            postId={postId}
+            comments={comments}
+            onReply={handleReply}
+          />
         ) : (
           <p className='text-gray-9e'>Комментариев пока нет. Будьте первым!</p>
         )}

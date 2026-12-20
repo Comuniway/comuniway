@@ -8,6 +8,7 @@ import { useDrafts } from './useDrafts';
 
 import { useCategories } from '@/entities/category';
 import { selectStatus, useAuthStore } from '@/entities/session';
+import { invalidateMembers } from '@/entities/user';
 
 import type { PostCreateRequest } from '@/shared/api/generated';
 import {
@@ -26,30 +27,36 @@ const apiType: Record<PostTypeOption, PostCreateRequest['type']> = {
   guide: 'Гайд',
 };
 
-export function usePublishPost() {
+export function usePublishPost(defaults: CreatePostTypes) {
   const router = useRouter();
   const client = useQueryClient();
   const methods = useFormContext<CreatePostTypes>();
-  const { saveDraft, deleteDraft } = useDrafts(methods);
+  const draft = useDrafts(methods, defaults);
   const status = useAuthStore(selectStatus);
   const { data: categories, refetch: refreshCategories } = useCategories();
   const initialCategory = useSearchParams().get('category');
   const categoryApplied = useRef(false);
   const { getValues, setValue } = methods;
   useEffect(() => {
-    if (!initialCategory || !categories || categoryApplied.current) return;
+    if (
+      draft.status === 'loading' ||
+      !initialCategory ||
+      !categories ||
+      categoryApplied.current
+    )
+      return;
     categoryApplied.current = true;
     // A saved draft takes precedence over the section the author came from.
     if (getValues('category.name')) return;
     const category = categories.find(({ name }) => name === initialCategory);
     if (category)
       setValue('category', { id: String(category.id), name: category.name });
-  }, [categories, getValues, initialCategory, setValue]);
+  }, [categories, draft.status, getValues, initialCategory, setValue]);
   const mutation = useMutation(postCreateMutation());
   const submitting = useRef(false);
 
   const signIn = () => {
-    if (saveDraft()) {
+    if (draft.transfer()) {
       router.push(`${AppRouter.auth.login}&from=new-post`);
     } else {
       methods.setError('root.publish', {
@@ -60,7 +67,13 @@ export function usePublishPost() {
   };
 
   const publish = async (data: CreatePostTypes) => {
-    if (submitting.current || status === 'loading') return;
+    if (
+      submitting.current ||
+      status === 'loading' ||
+      draft.status === 'loading' ||
+      draft.status === 'conflict'
+    )
+      return;
     if (status !== 'authenticated') return signIn();
 
     // A draft may reference a section that no longer exists.
@@ -75,7 +88,7 @@ export function usePublishPost() {
     }
 
     submitting.current = true;
-    saveDraft();
+    void draft.flush();
     try {
       const post = await mutation.mutateAsync({
         body: {
@@ -96,7 +109,8 @@ export function usePublishPost() {
         });
         return;
       }
-      deleteDraft();
+      await draft.clear();
+      invalidateMembers(client);
       for (const queryKey of [
         postsListQueryKey(),
         tagsListQueryKey(),
@@ -133,7 +147,7 @@ export function usePublishPost() {
 
   return {
     publish,
-    deleteDraft,
+    draft,
     signIn,
     status,
     isPublishing: mutation.isPending || mutation.isSuccess,

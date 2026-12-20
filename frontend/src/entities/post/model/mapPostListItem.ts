@@ -8,6 +8,7 @@ export const mapPostListItem = (post: PostListItem): Post => ({
   stats: post.postStats,
   avatarUrl: post.author?.avatarUrl ?? '',
   title: post.title?.trim() || 'Пост без названия',
+  authorId: post.author?.id,
   authorName:
     post.author?.displayName?.trim() ||
     post.author?.username?.trim() ||

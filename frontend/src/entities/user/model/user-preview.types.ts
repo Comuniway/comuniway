@@ -1,4 +1,6 @@
-export type UserRole = 'superAdmin' | 'moderator' | 'member' | 'rude';
+import type { UserRole } from '@/shared/api/generated';
+
+export type { UserRole };
 
 // Короткие данные пользователя для карточек постов и комментариев
 export interface UserPreview {

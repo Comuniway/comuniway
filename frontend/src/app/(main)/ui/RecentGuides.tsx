@@ -26,7 +26,9 @@ export default function RecentGuides() {
   return (
     <section aria-labelledby='guides-heading' className='mt-16'>
       <h2 id='guides-heading' className='mb-8 text-xl font-bold lg:text-2xl'>
-        Гайды сообщества
+        <Link className='hover:text-purple-86' href={AppRouter.blog.root}>
+          Гайды сообщества
+        </Link>
       </h2>
       {!data ? (
         <LoadError message='Не удалось загрузить гайды.' retry={refetch} />

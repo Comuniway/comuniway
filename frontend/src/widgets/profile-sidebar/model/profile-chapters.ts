@@ -25,7 +25,7 @@ export const profileChapters = [
   {
     id: 'messages',
     icon: LuMessageSquare,
-    label: 'Мои сообщения',
+    label: 'Мои комментарии',
     href: AppRouter.profile.messages,
   },
   {
@@ -38,6 +38,6 @@ export const profileChapters = [
     id: 'notifications',
     icon: LuBell,
     label: 'Уведомления',
-    href: AppRouter.profile.notifications,
+    href: AppRouter.notification,
   },
 ] as const satisfies ListItemLinkWithIcon[];

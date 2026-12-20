@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { usePostsList } from '../model/usePostsList';
 
+import type { PostScope } from './PostsSection';
 import { PostsListSkeleton } from './PostsSkeleton';
 
 import { useTagFilter } from '@/features/filter-by-tag';
@@ -15,7 +16,7 @@ import { PostCard } from '@/entities/post';
 
 import { cn } from '@/shared/lib/classNames';
 import { formatCount } from '@/shared/lib/helpers/formatCount';
-import { Pagination } from '@/shared/ui';
+import { Pagination, searchTerm } from '@/shared/ui';
 
 const tableGridClassName = cn(
   'flex flex-col *:not-first:text-center',
@@ -31,7 +32,7 @@ function pageUrl(path: string, search: URLSearchParams, page: number) {
   return params.size ? `${path}?${params}` : path;
 }
 
-export function PostsList({ favorites = false }: { favorites?: boolean }) {
+export function PostsList({ favorites = false, authorId, guides }: PostScope) {
   const results = useRef<HTMLElement>(null);
   const router = useRouter();
   const pathname = usePathname();
@@ -42,13 +43,14 @@ export function PostsList({ favorites = false }: { favorites?: boolean }) {
     Number.isSafeInteger(requestedPage) && requestedPage > 0
       ? requestedPage
       : 1;
+  const q = searchTerm(searchParams);
   const category = searchParams.get('category') || undefined;
   const filters = favorites ? undefined : readPostFilters(searchParams);
   const { data, isPending, isError, refetch } = usePostsList(
     page,
     category,
     tags,
-    favorites,
+    { favorites, authorId, type: guides ? 'Гайд' : undefined, q },
     filters,
   );
 
@@ -88,7 +90,9 @@ export function PostsList({ favorites = false }: { favorites?: boolean }) {
     if (!data.posts.length) {
       return (
         <div role='status' className='text-gray-9e px-2.5 py-10 text-center'>
-          {tags.length ? (
+          {q ? (
+            <p>По запросу «{q}» ничего не найдено.</p>
+          ) : tags.length ? (
             <>
               <p>Постов со всеми выбранными тегами нет.</p>
               <button
@@ -115,7 +119,11 @@ export function PostsList({ favorites = false }: { favorites?: boolean }) {
             <p>
               {category
                 ? 'В этом разделе пока нет постов.'
-                : 'Постов пока нет.'}
+                : authorId
+                  ? 'Вы ещё не публиковали посты.'
+                  : guides
+                    ? 'Гайдов пока нет.'
+                    : 'Постов пока нет.'}
             </p>
           )}
         </div>

@@ -15,8 +15,11 @@ export const AppRouter = {
 
   posts: routeGroup('/posts', { new: '/new' }).withId(),
   tags: routeGroup('/tags').withId(),
-  user: routeGroup('/user').withId(),
-  achivements: routeGroup('/achivements').withId(),
+  // A single static page handles all public profiles, including direct links.
+  user: {
+    root: '/user',
+    getRoute: (id: string) => `/user?id=${encodeURIComponent(id)}`,
+  },
   blog: routeGroup('/blog'),
 
   profile: routeGroup('/profile', {

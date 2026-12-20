@@ -9,7 +9,9 @@ import {
   authLoginMutation,
   userMeOptions,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
+import { AppRouter } from '@/shared/config/app-router';
 import { authReturn } from '@/shared/lib/helpers/authReturn';
+import { completeGuestTransfer } from '@/shared/lib/helpers/guestDraft';
 
 export const useLogin = () => {
   const queryClient = useQueryClient();
@@ -21,11 +23,10 @@ export const useLogin = () => {
   const loginMutation = useMutation({
     ...authLoginMutation(),
 
-    onMutate: () => {
-      setStatus('loading');
-    },
-
-    onSuccess: async () => {
+    onSuccess: async (account) => {
+      await queryClient.cancelQueries({ queryKey: userMeOptions().queryKey });
+      completeGuestTransfer(route === AppRouter.posts.new ? account.id : null);
+      queryClient.setQueryData(userMeOptions().queryKey, account);
       setStatus('authenticated');
 
       await queryClient.invalidateQueries({

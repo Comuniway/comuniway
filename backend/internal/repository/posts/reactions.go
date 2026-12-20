@@ -4,6 +4,7 @@ package posts_repo
 
 import (
 	"context"
+	"strings"
 
 	"github.com/comuniway/comuniway/backend/internal/apperror"
 	"github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
@@ -46,9 +47,10 @@ func (r *PostsRepo) SetReaction(ctx context.Context, postID, userID int, reactio
 	return stats, err
 }
 
-func (r *PostsRepo) TagCounts(ctx context.Context, category string, viewerID int, favorites bool) ([]model.PostTagCount, error) {
+func (r *PostsRepo) TagCounts(ctx context.Context, params model.PostListParams) ([]model.PostTagCount, error) {
 	rows, err := r.queries.PostTagCounts(ctx, db.PostTagCountsParams{
-		Category: category, ViewerID: int32(viewerID), Favorites: favorites,
+		Category: params.Category, ViewerID: int32(params.ViewerID), Favorites: params.Favorites,
+		AuthorID: int32(params.AuthorID), Search: strings.TrimSpace(params.Search), PostType: params.Type,
 	})
 	if err != nil {
 		return nil, err
@@ -67,4 +69,20 @@ func (r *PostsRepo) MyPostStats(ctx context.Context, userID int) (model.MyPostSt
 	}
 	return model.MyPostStats{PostsCount: int(row.PostsCount), LikesGiven: int(row.LikesGiven),
 		LikesReceived: int(row.LikesReceived), FavoritesCount: int(row.FavoritesCount)}, nil
+}
+
+func (r *PostsRepo) View(ctx context.Context, postID int) (int, error) {
+	count, err := r.queries.ViewPost(ctx, int32(postID))
+	if err != nil {
+		return 0, apperror.AppErrorFromPgError(err)
+	}
+	return int(count), nil
+}
+
+func (r *PostsRepo) Report(ctx context.Context, postID, userID int, reason string) error {
+	_, err := r.queries.ReportPost(ctx, db.ReportPostParams{PostID: int32(postID), UserID: int32(userID), Reason: reason})
+	if err != nil {
+		return apperror.AppErrorFromPgError(err)
+	}
+	return nil
 }

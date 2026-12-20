@@ -20,6 +20,7 @@ export const PostCard = ({
   post: {
     avatarUrl,
     id,
+    authorId,
     authorName,
     commentsCount,
     category,
@@ -52,7 +53,16 @@ export const PostCard = ({
           <span className='truncate'>{category}</span>
         </Tag>
         <div className='text-gray-9e flex flex-wrap items-center gap-x-1.5'>
-          <p className='truncate'>{authorName}</p>
+          {authorId ? (
+            <Link
+              className='hover:text-purple-86 truncate'
+              href={AppRouter.user.getRoute(String(authorId))}
+            >
+              {authorName}
+            </Link>
+          ) : (
+            <p className='truncate'>{authorName}</p>
+          )}
           {createdAt && (
             <>
               <span className='bg-gray-9e size-0.75 rounded-full' />

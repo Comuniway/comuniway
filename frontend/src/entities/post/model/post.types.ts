@@ -6,6 +6,7 @@ export interface Post {
   stats?: PostStats;
   avatarUrl: string;
   title: string;
+  authorId?: number;
   authorName: string;
   category: string;
   commentsCount: number;

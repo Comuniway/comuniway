@@ -6,9 +6,11 @@ package comments
 import (
 	"context"
 
+	"github.com/comuniway/comuniway/backend/internal/apperror"
 	"github.com/comuniway/comuniway/backend/internal/repository"
 	commentsDb "github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
 	"github.com/comuniway/comuniway/backend/internal/service/model"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type CommentsRepo struct {
@@ -31,10 +33,12 @@ func (r *CommentsRepo) Create(ctx context.Context, comment model.CommentCreate) 
 		Content: comment.Content,
 	}
 	if comment.ParentCommentID != 0 {
-		parentId := int64(comment.ParentCommentID)
-		params.ParentID.Scan(parentId)
+		params.ParentID = pgtype.Int4{Int32: int32(comment.ParentCommentID), Valid: true}
 	}
 	row, err := r.queries.CommentCreate(ctx, params)
+	if err != nil {
+		return model.Comment{}, apperror.AppErrorFromPgError(err)
+	}
 	commentRes := model.Comment{
 		ID:        int(row.ID),
 		ParentID:  int(comment.ParentCommentID),
@@ -46,29 +50,22 @@ func (r *CommentsRepo) Create(ctx context.Context, comment model.CommentCreate) 
 	if row.UpdatedAt.Valid {
 		commentRes.UpdatedAt = row.UpdatedAt.Time
 	}
-	return commentRes, err
+	return commentRes, nil
 }
 
 // list comments by post id
-func (r *CommentsRepo) List(ctx context.Context, postId int) ([]model.Comment, error) {
+func (r *CommentsRepo) List(ctx context.Context, postId int) ([]model.CommentListItem, error) {
 	rows, err := r.queries.CommentListByPostId(ctx, int32(postId))
-
-	var comments []model.Comment
-	for _, row := range rows {
-		commentRepo := model.Comment{
-			ID:        int(row.ID),
-			PostID:    int(row.PostID),
-			UserID:    int(row.UserID),
-			Content:   row.Content,
-			CreatedAt: row.CreatedAt.Time,
-		}
-		if row.ParentID.Valid {
-			commentRepo.ParentID = int(row.ParentID.Int32)
-		}
-		if row.UpdatedAt.Valid {
-			commentRepo.UpdatedAt = row.UpdatedAt.Time
-		}
-		comments = append(comments, commentRepo)
+	if err != nil {
+		return nil, err
 	}
-	return comments, err
+	comments := make([]model.CommentListItem, len(rows))
+	for i, row := range rows {
+		comments[i] = model.CommentListItem{
+			ID: int(row.ID), ParentID: int(row.ParentID.Int32),
+			Author:  repository.Author(row.UserID, row.Username, row.DisplayName, row.AvatarUrl.String, row.Role, row.Rank),
+			Content: row.Content, CreatedAt: row.CreatedAt.Time, UpdatedAt: row.UpdatedAt.Time,
+		}
+	}
+	return comments, nil
 }

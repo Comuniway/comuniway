@@ -134,6 +134,7 @@ func (r *PostsRepo) List(ctx context.Context, params model.PostListParams) (mode
 	totals, err := r.queries.PostPageTotals(ctx, postdDb.PostPageTotalsParams{
 		PeriodDays: int32(params.PeriodDays), WithoutComments: params.WithoutComments,
 		Category: params.Category, PostType: params.Type, Tags: tags,
+		AuthorID: int32(params.AuthorID), Search: strings.TrimSpace(params.Search),
 		ViewerID: int32(params.ViewerID), Favorites: params.Favorites,
 	})
 	if err != nil {
@@ -154,6 +155,7 @@ func (r *PostsRepo) List(ctx context.Context, params model.PostListParams) (mode
 	rows, err := r.queries.PostPage(ctx, postdDb.PostPageParams{
 		PeriodDays: int32(params.PeriodDays), WithoutComments: params.WithoutComments, SortBy: params.SortBy,
 		Category: params.Category, PostType: params.Type, Tags: tags,
+		AuthorID: int32(params.AuthorID), Search: strings.TrimSpace(params.Search),
 		ViewerID: int32(params.ViewerID), Favorites: params.Favorites,
 		PageSize: int32(params.Limit), PageOffset: offset,
 		BeforeID: int32(params.Before), AfterID: int32(params.After),
@@ -170,18 +172,11 @@ func (r *PostsRepo) List(ctx context.Context, params model.PostListParams) (mode
 			Category: row.Category, Type: row.Type, Title: row.Title,
 			SeoMeta: extractSeoMeta(row.SeoMeta), Tags: row.Tags,
 			CreatedAt: row.CreatedAt.Time, UpdatedAt: row.UpdatedAt.Time,
-			Author: model.MessageAuthor{
-				ID: int(row.UserID), Username: row.Username, DisplayName: row.DisplayName, Rank: int(row.Rank),
-			},
+			Author: repository.Author(row.UserID, row.Username, row.DisplayName, row.AvatarUrl.String, row.Role, row.Rank),
 			PostStats: model.PostStats{
 				Liked: row.Liked, Favorited: row.Favorited,
 				CommentsCount: int(row.CommentsCount), LikesCount: int(row.LikesCount), ViewsCount: int(row.ViewsCount),
 			},
-		}
-		if row.AvatarUrl.Valid {
-			if avatar, err := url.Parse(row.AvatarUrl.String); err == nil {
-				post.Author.AvatarUrl = avatar
-			}
 		}
 		if files, err := jsonbToUrls(row.Files); err == nil && len(files) > 0 {
 			post.Files = mo.Some(files)

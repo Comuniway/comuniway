@@ -2,7 +2,7 @@
 
 import { type Client, formDataBodySerializer, type Options as Options2, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AnalyticsMetricsGetData, AnalyticsMetricsGetErrors, AnalyticsMetricsGetResponses, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitErrors, AnalyticsVisitBatchSubmitResponses, AuthLoginData, AuthLoginErrors, AuthLoginResponses, AuthLogoutData, AuthLogoutResponses, CategoriesListData, CategoriesListErrors, CategoriesListResponses, ForumOverviewData, ForumOverviewErrors, ForumOverviewResponses, MediaGetData, MediaGetErrors, MediaGetResponses, MediaUploadData, MediaUploadErrors, MediaUploadResponses, MyPostStatsData, MyPostStatsErrors, MyPostStatsResponses, PostAddCommentData, PostAddCommentErrors, PostAddCommentResponses, PostCreateData, PostCreateErrors, PostCreateResponses, PostGetData, PostGetErrors, PostGetResponses, PostSetReactionData, PostSetReactionErrors, PostSetReactionResponses, PostsListData, PostsListErrors, PostsListResponses, TagsListData, TagsListErrors, TagsListResponses, UserCreateData, UserCreateErrors, UserCreateResponses, UserDeleteData, UserDeleteResponses, UserGetData, UserGetErrors, UserGetResponses, UserMeData, UserMeErrors, UserMeResponses, UserUpdateData, UserUpdateResponses, VersionGetData, VersionGetErrors, VersionGetResponses } from './types.gen';
+import type { AnalyticsMetricsGetData, AnalyticsMetricsGetErrors, AnalyticsMetricsGetResponses, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitErrors, AnalyticsVisitBatchSubmitResponses, AuthLoginData, AuthLoginErrors, AuthLoginResponses, AuthLogoutData, AuthLogoutResponses, CategoriesListData, CategoriesListErrors, CategoriesListResponses, ForumOverviewData, ForumOverviewErrors, ForumOverviewResponses, MediaGetData, MediaGetErrors, MediaGetResponses, MediaUploadData, MediaUploadErrors, MediaUploadResponses, MemberGetData, MemberGetErrors, MemberGetResponses, MembersListData, MembersListResponses, MyCommentsData, MyCommentsErrors, MyCommentsResponses, MyNotificationsData, MyNotificationsErrors, MyNotificationsResponses, MyPostDraftData, MyPostDraftErrors, MyPostDraftResponses, MyPostStatsData, MyPostStatsErrors, MyPostStatsResponses, PostAddCommentData, PostAddCommentErrors, PostAddCommentResponses, PostCreateData, PostCreateErrors, PostCreateResponses, PostGetData, PostGetErrors, PostGetResponses, PostReportData, PostReportErrors, PostReportResponses, PostSetReactionData, PostSetReactionErrors, PostSetReactionResponses, PostsListData, PostsListErrors, PostsListResponses, PostViewData, PostViewErrors, PostViewResponses, ProfileUpdateData, ProfileUpdateErrors, ProfileUpdateResponses, ReadNotificationsData, ReadNotificationsErrors, ReadNotificationsResponses, SavePostDraftData, SavePostDraftErrors, SavePostDraftResponses, TagsListData, TagsListErrors, TagsListResponses, UnreadNotificationsData, UnreadNotificationsErrors, UnreadNotificationsResponses, UserCreateData, UserCreateErrors, UserCreateResponses, UserDeleteData, UserDeleteResponses, UserGetData, UserGetErrors, UserGetResponses, UserMeData, UserMeErrors, UserMeResponses, UserUpdateData, UserUpdateErrors, UserUpdateResponses, VersionGetData, VersionGetErrors, VersionGetResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -57,6 +57,119 @@ export const myPostStats = <ThrowOnError extends boolean = false>(options?: Opti
 });
 
 /**
+ * Read my private post draft and its current revision
+ */
+export const myPostDraft = <ThrowOnError extends boolean = false>(options?: Options<MyPostDraftData, ThrowOnError>) => (options?.client ?? client).get<MyPostDraftResponses, MyPostDraftErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/user/me/post-draft',
+    ...options
+});
+
+/**
+ * Save my incomplete draft or clear it by omitting draft. A stale revision cannot overwrite a newer draft.
+ */
+export const savePostDraft = <ThrowOnError extends boolean = false>(options: Options<SavePostDraftData, ThrowOnError>) => (options.client ?? client).put<SavePostDraftResponses, SavePostDraftErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/user/me/post-draft',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Save my public profile and optionally set or clear my private birth date
+ */
+export const profileUpdate = <ThrowOnError extends boolean = false>(options: Options<ProfileUpdateData, ThrowOnError>) => (options.client ?? client).put<ProfileUpdateResponses, ProfileUpdateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/user/me/profile',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * My latest comments with their parent posts
+ */
+export const myComments = <ThrowOnError extends boolean = false>(options?: Options<MyCommentsData, ThrowOnError>) => (options?.client ?? client).get<MyCommentsResponses, MyCommentsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/user/me/comments',
+    ...options
+});
+
+/**
+ * Likes and comments on my posts and direct replies to my comments
+ */
+export const myNotifications = <ThrowOnError extends boolean = false>(options?: Options<MyNotificationsData, ThrowOnError>) => (options?.client ?? client).get<MyNotificationsResponses, MyNotificationsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/user/me/notifications',
+    ...options
+});
+
+/**
+ * Count my unread notifications
+ */
+export const unreadNotifications = <ThrowOnError extends boolean = false>(options?: Options<UnreadNotificationsData, ThrowOnError>) => (options?.client ?? client).get<UnreadNotificationsResponses, UnreadNotificationsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/user/me/notifications/unread',
+    ...options
+});
+
+/**
+ * Mark a notification or all notifications through its id read
+ */
+export const readNotifications = <ThrowOnError extends boolean = false>(options: Options<ReadNotificationsData, ThrowOnError>) => (options.client ?? client).put<ReadNotificationsResponses, ReadNotificationsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/user/me/notifications/read',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Public member directory
+ */
+export const membersList = <ThrowOnError extends boolean = false>(options?: Options<MembersListData, ThrowOnError>) => (options?.client ?? client).get<MembersListResponses, unknown, ThrowOnError>({ url: '/api/members', ...options });
+
+/**
+ * Public profile without account or session information
+ */
+export const memberGet = <ThrowOnError extends boolean = false>(options: Options<MemberGetData, ThrowOnError>) => (options.client ?? client).get<MemberGetResponses, MemberGetErrors, ThrowOnError>({ url: '/api/members/{userId}', ...options });
+
+/**
  * Delete a user
  */
 export const userDelete = <ThrowOnError extends boolean = false>(options: Options<UserDeleteData, ThrowOnError>) => (options.client ?? client).delete<UserDeleteResponses, unknown, ThrowOnError>({
@@ -85,7 +198,7 @@ export const userGet = <ThrowOnError extends boolean = false>(options: Options<U
 /**
  * Update user information
  */
-export const userUpdate = <ThrowOnError extends boolean = false>(options: Options<UserUpdateData, ThrowOnError>) => (options.client ?? client).post<UserUpdateResponses, unknown, ThrowOnError>({
+export const userUpdate = <ThrowOnError extends boolean = false>(options: Options<UserUpdateData, ThrowOnError>) => (options.client ?? client).post<UserUpdateResponses, UserUpdateErrors, ThrowOnError>({
     security: [{
             in: 'cookie',
             name: 'sid',
@@ -203,6 +316,28 @@ export const postSetReaction = <ThrowOnError extends boolean = false>(options: O
             type: 'apiKey'
         }],
     url: '/api/posts/{postId}/reactions/{reaction}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Record one visible opening of a post
+ */
+export const postView = <ThrowOnError extends boolean = false>(options: Options<PostViewData, ThrowOnError>) => (options.client ?? client).post<PostViewResponses, PostViewErrors, ThrowOnError>({ url: '/api/posts/{postId}/views', ...options });
+
+/**
+ * Submit or update my report for a post
+ */
+export const postReport = <ThrowOnError extends boolean = false>(options: Options<PostReportData, ThrowOnError>) => (options.client ?? client).put<PostReportResponses, PostReportErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/posts/{postId}/report',
     ...options,
     headers: {
         'Content-Type': 'application/json',

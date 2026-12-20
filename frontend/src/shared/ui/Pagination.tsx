@@ -28,12 +28,14 @@ export const getPaginationRange = (currentPage: number, totalPages: number) => {
 };
 
 interface PaginationProps {
+  label?: string;
   totalPages: number;
   currentPage: number;
   onPageChange: (page: number) => void;
 }
 
 export function Pagination({
+  label = 'Страницы постов',
   totalPages,
   currentPage,
   onPageChange,
@@ -45,7 +47,7 @@ export function Pagination({
 
   return (
     <nav
-      aria-label='Страницы постов'
+      aria-label={label}
       className='flex flex-wrap items-center justify-center gap-1 py-6 select-none sm:gap-2'
     >
       <Button

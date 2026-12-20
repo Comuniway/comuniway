@@ -14,8 +14,9 @@ import {
   selectIsAuthenticated,
   type SessionSnapshot,
   useAuthStore,
+  useViewerId,
 } from '@/entities/session';
-import { useUser } from '@/entities/user';
+import { useUnreadCount, useUser } from '@/entities/user';
 
 import { AppRouter } from '@/shared/config/app-router';
 import { useMenuActions } from '@/shared/hooks/useMenu.selectors';
@@ -24,12 +25,12 @@ import { Button, ProfileAvatar } from '@/shared/ui';
 
 const navigations = [
   {
-    name: 'Notifications',
+    name: 'Уведомления',
     Icon: IoNotificationsSharp,
-    href: AppRouter.profile.notifications,
+    href: AppRouter.notification,
   },
   {
-    name: 'Messages',
+    name: 'Мои комментарии',
     Icon: IoChatboxSharp,
     href: AppRouter.profile.messages,
   },
@@ -40,7 +41,7 @@ const navigations = [
   },
 
   {
-    name: 'Settings',
+    name: 'Настройки',
     Icon: IoSettingsSharp,
     href: AppRouter.profile.settings,
   },
@@ -57,6 +58,20 @@ export function ProfileActions({ className, fallbackUser }: Props) {
   const isAuthenticated = useAuthStore(selectIsAuthenticated);
   const { user } = useUser({ enabled: isAuthenticated });
   const userData = user?.user ?? fallbackUser;
+  const unread = useUnreadCount(useViewerId()).data ?? 0;
+  const label = (name: string, href: string) =>
+    href === AppRouter.notification && unread
+      ? `${name}, непрочитанных — ${unread}`
+      : name;
+  const counter = (href: string) =>
+    href === AppRouter.notification && unread > 0 ? (
+      <span
+        aria-hidden
+        className='bg-purple-67 text-light absolute -top-1.5 -right-1.5 min-w-4 rounded-full px-1 text-center text-xs font-medium'
+      >
+        {unread > 99 ? '99+' : unread}
+      </span>
+    ) : null;
 
   return (
     <nav className={cn(className)}>
@@ -66,17 +81,17 @@ export function ProfileActions({ className, fallbackUser }: Props) {
             key={name.toLowerCase()}
             href={href}
             onClick={() => setIsOpen(false)}
-            aria-label={name}
-            title={name}
+            aria-label={label(name, href)}
+            title={label(name, href)}
             color='ghost'
-            className='border-gray-9e/10 flex aspect-square items-center justify-center rounded-[10px] border p-2.5'
+            className='border-gray-9e/10 relative flex aspect-square items-center justify-center rounded-[10px] border p-2.5'
           >
+            {counter(href)}
             <Icon
-              aria-label={name}
+              aria-hidden
               width={30}
               height={30}
-              title={name}
-              className='min-h-7.5 min-w-7.5'
+              className='size-7.5 shrink-0'
             />
           </Button>
         ))}
@@ -86,13 +101,15 @@ export function ProfileActions({ className, fallbackUser }: Props) {
           .filter(({ href }) => href !== AppRouter.profile.settings)
           .map(({ name, Icon, href }) => (
             <Link
+              className='relative'
               key={name.toLowerCase()}
               href={href}
-              aria-label={name}
-              title={name}
+              aria-label={label(name, href)}
+              title={label(name, href)}
             >
+              {counter(href)}
               <Icon
-                aria-label={name}
+                aria-hidden
                 width={30}
                 height={30}
                 title={name}
@@ -118,7 +135,7 @@ export function ProfileActions({ className, fallbackUser }: Props) {
             data-session-name=''
             suppressHydrationWarning
           >
-            {userData ? userData.name : 'Anonym'}
+            {userData?.name ?? 'Профиль'}
           </p>
         </Link>
       </div>

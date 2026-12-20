@@ -18,6 +18,7 @@ import { Button, Checkbox, ErrorMessage, FormField, Label } from '@/shared/ui';
 const defaultValues = {
   login: '',
   password: '',
+  rememberMe: false,
 };
 
 export function LoginForm() {
@@ -72,7 +73,7 @@ export function LoginForm() {
 
       <section className='flex justify-between gap-x-2'>
         <Label htmlFor='remember-login' className='flex items-center gap-x-2.5'>
-          <Checkbox id='remember-login' size={24} />
+          <Checkbox id='remember-login' size={24} {...register('rememberMe')} />
           <p className='text-sm font-normal'>Запомнить меня</p>
         </Label>
         <Link

@@ -5,6 +5,7 @@ package handler
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/comuniway/comuniway/backend/internal/apperror"
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
@@ -56,7 +57,10 @@ func (h *PostsHandler) TagsList(ctx context.Context, params api.TagsListParams) 
 	if err != nil {
 		return nil, err
 	}
-	counts, err := h.postsService.TagCounts(ctx, params.Category.Value, viewerID, params.Favorites.Value)
+	counts, err := h.postsService.TagCounts(ctx, model.PostListParams{
+		Category: params.Category.Value, ViewerID: viewerID, Favorites: params.Favorites.Value,
+		AuthorID: params.AuthorId.Value, Search: params.Q.Value, Type: string(params.Type.Value),
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -80,4 +84,34 @@ func (h *PostsHandler) MyPostStats(ctx context.Context) (api.MyPostStatsRes, err
 		PostsCount: stats.PostsCount, LikesGiven: stats.LikesGiven,
 		LikesReceived: stats.LikesReceived, FavoritesCount: stats.FavoritesCount,
 	}, nil
+}
+
+func (h *PostsHandler) PostView(ctx context.Context, params api.PostViewParams) (api.PostViewRes, error) {
+	count, err := h.postsService.View(ctx, params.PostId)
+	if errors.Is(err, apperror.NotFoundError) {
+		return apiError("Post not found"), nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &api.ViewCount{ViewsCount: count}, nil
+}
+
+func (h *PostsHandler) PostReport(ctx context.Context, req *api.PostReportRequest, params api.PostReportParams) (api.PostReportRes, error) {
+	userID, err := postViewer(ctx, true)
+	if err != nil {
+		return nil, err
+	}
+	reason := strings.TrimSpace(req.Reason)
+	if reason == "" || strings.ContainsRune(reason, 0) {
+		return (*api.PostReportBadRequest)(apiError("A reason is required")), nil
+	}
+	err = h.postsService.Report(ctx, params.PostId, userID, reason)
+	if errors.Is(err, apperror.NotFoundError) {
+		return (*api.PostReportNotFound)(apiError("Post not found")), nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &api.PostReportNoContent{}, nil
 }

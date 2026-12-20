@@ -10,6 +10,7 @@ export { useAuthStore } from './model/auth.store';
 // session snapshot
 export {
   saveSessionSnapshot,
+  SESSION_SNAPSHOT_KEY,
   sessionPrepaintScript,
 } from './model/session-snapshot';
 

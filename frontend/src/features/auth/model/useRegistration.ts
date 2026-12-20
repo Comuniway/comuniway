@@ -5,11 +5,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import {
   forumOverviewQueryKey,
+  membersListQueryKey,
   userCreateMutation,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
 import { AppRouter } from '@/shared/config/app-router';
 import { authReturn } from '@/shared/lib/helpers/authReturn';
-import { getErrorMessage } from '@/shared/lib/helpers/getErrorMessage';
 
 export const useRegistration = () => {
   const router = useRouter();
@@ -18,11 +18,11 @@ export const useRegistration = () => {
   const registrationMutate = useMutation({
     ...userCreateMutation(),
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: membersListQueryKey() });
       void queryClient.invalidateQueries({ queryKey: forumOverviewQueryKey() });
       // Creating a user does not issue a session cookie.
       router.replace(`${AppRouter.auth.login}&registered=1${suffix}`);
     },
-    onError: (error) => getErrorMessage(error),
   });
 
   return registrationMutate;

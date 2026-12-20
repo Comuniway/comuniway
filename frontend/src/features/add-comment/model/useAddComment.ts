@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { postDetailKey } from '@/entities/post';
 import { useViewerId } from '@/entities/session';
+import { invalidateMembers } from '@/entities/user';
 
 import type {
   MessageAuthor,
@@ -11,6 +12,7 @@ import type {
 } from '@/shared/api/generated';
 import {
   forumOverviewQueryKey,
+  myCommentsQueryKey,
   postAddCommentMutation,
   postsListQueryKey,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
@@ -59,6 +61,8 @@ export const useAddComment = (postId: number, author: MessageAuthor | null) => {
       }
     },
     onSuccess: () => {
+      invalidateMembers(queryClient);
+      void queryClient.invalidateQueries({ queryKey: myCommentsQueryKey() });
       void queryClient.invalidateQueries({ queryKey: postsListQueryKey() });
       void queryClient.invalidateQueries({ queryKey: forumOverviewQueryKey() });
     },

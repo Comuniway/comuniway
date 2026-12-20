@@ -1,5 +1,5 @@
 -- name: UserGet :one
-SELECT id, name, display_name, email, avatar_url, rank, created_at
+SELECT *
 FROM users
 WHERE id = $1;
 
@@ -8,21 +8,17 @@ SELECT name, email
 FROM users
 WHERE name = $1 OR email = $2;
 
--- name: UserGetNameById :one
-SELECT name
-FROM users
-WHERE id = $1;
-
 -- name: UserCreate :one
-INSERT INTO users (name, display_name, email)
-VALUES ($1, $1, $2)
-RETURNING id, name, display_name, email, avatar_url, rank, created_at;
+INSERT INTO users (name, display_name, email, birth_date, policy_accepted_at)
+VALUES (sqlc.arg(name), sqlc.arg(name), sqlc.arg(email), sqlc.narg(birth_date)::date,
+        CASE WHEN sqlc.arg(policy)::boolean THEN CURRENT_TIMESTAMP END)
+RETURNING *;
 
 -- name: UserUpdate :one
 UPDATE users
 SET name = $1, display_name = $1, email = $2
 WHERE id = $3
-RETURNING id, name, display_name, email, avatar_url, rank, created_at;
+RETURNING *;
 
 -- name: AuthCreate :exec
 INSERT INTO auth_passwords (user_id, login, password_hash) VALUES ($1, $2, $3);
@@ -31,7 +27,11 @@ UPDATE auth_passwords SET password_hash = $2 WHERE user_id = $1;
 -- name: AuthCreateSession :exec
 INSERT INTO sessions (session_id, user_id) VALUES ($1, $2);
 -- name: AuthGetUserAndPasswordHash :one
-SELECT user_id, password_hash FROM auth_passwords WHERE login = $1;
+SELECT a.user_id, a.password_hash FROM auth_passwords a JOIN users u ON u.id = a.user_id
+WHERE a.login = sqlc.arg(login)::text
+   OR (strpos(sqlc.arg(login), '@') = 0 AND u.name = sqlc.arg(login))
+ORDER BY (a.login = sqlc.arg(login)) DESC
+LIMIT 1;
 -- name: AuthDeleteSession :exec
 DELETE FROM sessions WHERE session_id = $1;
 -- name: AuthDeleteAllUserSessions :exec
@@ -40,11 +40,16 @@ DELETE FROM sessions WHERE user_id = $1;
 SELECT user_id FROM sessions WHERE session_id = $1;
 
 -- name: CommentCreate :one
-INSERT INTO comments (post_id, user_id, content, parent_id) VALUES ($1, $2, $3, $4)
+INSERT INTO comments (post_id, user_id, content, parent_id)
+SELECT p.id, sqlc.arg(user_id)::int, sqlc.arg(content)::text, sqlc.narg(parent_id)::int
+FROM posts p WHERE p.id = sqlc.arg(post_id)::int AND (sqlc.narg(parent_id)::int IS NULL
+    OR EXISTS (SELECT 1 FROM comments c WHERE c.id = sqlc.narg(parent_id) AND c.post_id = p.id))
 RETURNING id, parent_id, post_id, user_id, content, created_at, updated_at;
 -- name: CommentListByPostId :many
-SELECT id, parent_id, post_id, user_id, content, created_at, updated_at FROM comments
-WHERE post_id = $1 ORDER BY created_at DESC;
+SELECT c.id, c.parent_id, c.post_id, c.user_id, c.content, c.created_at, c.updated_at,
+       u.name AS username, u.display_name, u.avatar_url, u.rank, u.role
+FROM comments c JOIN users u ON u.id = c.user_id
+WHERE c.post_id = $1 ORDER BY c.created_at DESC, c.id DESC;
 
 -- name: PostCreate :one
 INSERT INTO posts (uuid, category_id, type, title, content, user_id, files)
@@ -61,7 +66,7 @@ LEFT JOIN categories c ON c.id = p.category_id
 WHERE p.id = $1;
 -- name: PostPage :many
 SELECT p.id, p.uuid, p.type, p.title, p.seo_meta, p.files, p.created_at, p.updated_at,
-       COALESCE(c.name, 'default')::text AS category, u.id AS user_id, u.name AS username, u.display_name, u.avatar_url, u.rank,
+       COALESCE(c.name, 'default')::text AS category, u.id AS user_id, u.name AS username, u.display_name, u.avatar_url, u.rank, u.role,
        COALESCE(e.comments_count, 0)::int AS comments_count,
        COALESCE(e.likes_count, 0)::int AS likes_count,
        COALESCE(e.views_count, 0)::int AS views_count,
@@ -76,6 +81,10 @@ LEFT JOIN post_likes l ON l.post_id = p.id AND l.user_id = sqlc.arg(viewer_id)::
 LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = sqlc.arg(viewer_id)::int
 WHERE (sqlc.arg(category)::text = '' OR COALESCE(c.name, 'default') = sqlc.arg(category))
   AND (NOT sqlc.arg(favorites)::boolean OR f.post_id IS NOT NULL)
+  AND (sqlc.arg(author_id)::int = 0 OR p.user_id = sqlc.arg(author_id))
+  AND (sqlc.arg(search)::text = '' OR strpos(lower(p.title), lower(sqlc.arg(search))) > 0
+       OR strpos(lower(p.content), lower(sqlc.arg(search))) > 0
+       OR EXISTS (SELECT 1 FROM post_tags st WHERE st.post_id = p.id AND strpos(lower(st.tag), lower(sqlc.arg(search))) > 0))
   AND (sqlc.arg(post_type)::text = '' OR p.type = sqlc.arg(post_type))
   AND (NOT sqlc.arg(without_comments)::boolean OR COALESCE(e.comments_count, 0) = 0)
   AND (sqlc.arg(period_days)::int = 0 OR p.created_at >= CURRENT_TIMESTAMP - sqlc.arg(period_days)::int * INTERVAL '1 day')
@@ -108,6 +117,10 @@ LEFT JOIN posts_extras e ON e.post_id = p.id
 LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = sqlc.arg(viewer_id)::int
 WHERE (sqlc.arg(category)::text = '' OR COALESCE(c.name, 'default') = sqlc.arg(category))
   AND (NOT sqlc.arg(favorites)::boolean OR f.post_id IS NOT NULL)
+  AND (sqlc.arg(author_id)::int = 0 OR p.user_id = sqlc.arg(author_id))
+  AND (sqlc.arg(search)::text = '' OR strpos(lower(p.title), lower(sqlc.arg(search))) > 0
+       OR strpos(lower(p.content), lower(sqlc.arg(search))) > 0
+       OR EXISTS (SELECT 1 FROM post_tags st WHERE st.post_id = p.id AND strpos(lower(st.tag), lower(sqlc.arg(search))) > 0))
   AND (sqlc.arg(post_type)::text = '' OR p.type = sqlc.arg(post_type))
   AND (NOT sqlc.arg(without_comments)::boolean OR COALESCE(e.comments_count, 0) = 0)
   AND (sqlc.arg(period_days)::int = 0 OR p.created_at >= CURRENT_TIMESTAMP - sqlc.arg(period_days)::int * INTERVAL '1 day')
@@ -189,6 +202,11 @@ LEFT JOIN categories c ON c.id = p.category_id
 LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = sqlc.arg(viewer_id)::int
 WHERE (sqlc.arg(category)::text = '' OR COALESCE(c.name, 'default') = sqlc.arg(category))
   AND (NOT sqlc.arg(favorites)::boolean OR f.post_id IS NOT NULL)
+  AND (sqlc.arg(author_id)::int = 0 OR p.user_id = sqlc.arg(author_id))
+  AND (sqlc.arg(search)::text = '' OR strpos(lower(p.title), lower(sqlc.arg(search))) > 0
+       OR strpos(lower(p.content), lower(sqlc.arg(search))) > 0
+       OR EXISTS (SELECT 1 FROM post_tags st WHERE st.post_id = p.id AND strpos(lower(st.tag), lower(sqlc.arg(search))) > 0))
+  AND (sqlc.arg(post_type)::text = '' OR p.type = sqlc.arg(post_type))
 GROUP BY t.tag
 ORDER BY post_count DESC, t.tag;
 
@@ -215,6 +233,94 @@ SELECT id, name FROM categories WHERE name = $1;
 
 -- name: PostTagInsert :exec
 INSERT INTO post_tags (post_id, tag) VALUES ($1, $2) ON CONFLICT DO NOTHING;
+
+-- name: MemberGet :one
+SELECT * FROM forum_members WHERE id = $1;
+
+-- name: MemberCount :one
+SELECT COUNT(*) FROM users u
+WHERE sqlc.arg(search)::text = '' OR strpos(lower(u.name), lower(sqlc.arg(search))) > 0
+    OR strpos(lower(u.display_name), lower(sqlc.arg(search))) > 0;
+
+-- name: MemberPage :many
+SELECT * FROM forum_members u
+WHERE sqlc.arg(search)::text = '' OR strpos(lower(u.name), lower(sqlc.arg(search))) > 0
+    OR strpos(lower(u.display_name), lower(sqlc.arg(search))) > 0
+ORDER BY CASE WHEN sqlc.arg(active)::boolean THEN contributions END DESC,
+         CASE WHEN sqlc.arg(active)::boolean THEN u.id END ASC, u.created_at DESC NULLS LAST, u.id DESC
+LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
+
+-- name: UpdateProfile :execrows
+UPDATE users SET display_name = sqlc.arg(display_name), description = sqlc.arg(description),
+    city = sqlc.arg(city), country = sqlc.arg(country), website = sqlc.arg(website),
+    avatar_url = NULLIF(sqlc.arg(avatar_url)::text, ''), banner_url = sqlc.arg(banner_url),
+    birth_date = CASE WHEN sqlc.arg(change_birth_date)::boolean THEN sqlc.narg(birth_date)::date ELSE birth_date END,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = sqlc.arg(user_id);
+
+-- name: GetPostDraft :one
+SELECT revision, draft FROM post_drafts WHERE user_id = $1;
+
+-- name: SavePostDraft :one
+INSERT INTO post_drafts (user_id, revision, draft)
+SELECT sqlc.arg(user_id)::int, 1, sqlc.narg(draft)::jsonb
+WHERE sqlc.arg(expected_revision)::int = 0 OR EXISTS (
+    SELECT 1 FROM post_drafts d WHERE d.user_id = sqlc.arg(user_id) AND d.revision = sqlc.arg(expected_revision)
+)
+ON CONFLICT (user_id) DO UPDATE SET revision = post_drafts.revision + 1,
+    draft = EXCLUDED.draft, updated_at = CURRENT_TIMESTAMP
+WHERE post_drafts.revision = sqlc.arg(expected_revision)
+RETURNING revision;
+
+-- name: MyCommentCount :one
+SELECT COUNT(*) FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.user_id = $1;
+
+-- name: MyCommentPage :many
+SELECT c.id, c.post_id, c.content, c.created_at, p.title,
+       COALESCE(cat.name, 'default')::text AS category,
+       COALESCE(e.views_count, 0)::int AS views_count,
+       COALESCE(e.comments_count, 0)::int AS comments_count
+FROM comments c JOIN posts p ON p.id = c.post_id
+LEFT JOIN categories cat ON cat.id = p.category_id
+LEFT JOIN posts_extras e ON e.post_id = p.id
+WHERE c.user_id = sqlc.arg(user_id)::int
+ORDER BY c.created_at DESC, c.id DESC
+LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
+
+-- name: NotificationTotals :one
+SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE read_at IS NULL) AS unread
+FROM forum_notifications WHERE recipient_id = $1;
+
+-- name: NotificationUnread :one
+SELECT COUNT(*) FROM forum_notifications WHERE recipient_id = $1 AND read_at IS NULL;
+
+-- name: NotificationPage :many
+SELECT n.id, n.kind, n.created_at, (n.read_at IS NOT NULL)::boolean AS is_read,
+       p.id AS post_id, p.title, n.comment_id, LEFT(COALESCE(c.content,''), 300)::text AS excerpt,
+       u.id AS actor_id, u.name AS username, u.display_name, u.avatar_url, u.rank, u.role
+FROM forum_notifications n
+JOIN users u ON u.id = n.actor_id JOIN posts p ON p.id = n.post_id
+LEFT JOIN comments c ON c.id = n.comment_id
+WHERE n.recipient_id = sqlc.arg(user_id)::int
+ORDER BY n.id DESC
+LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
+
+-- name: ReadNotifications :exec
+UPDATE forum_notifications SET read_at = CURRENT_TIMESTAMP
+WHERE recipient_id = sqlc.arg(user_id)::int AND read_at IS NULL
+  AND (id = sqlc.arg(notification_id)::int OR (sqlc.arg(through)::boolean AND id < sqlc.arg(notification_id)));
+
+-- name: ViewPost :one
+INSERT INTO posts_extras (post_id, views_count)
+SELECT id, 1 FROM posts WHERE id = $1
+ON CONFLICT (post_id) DO UPDATE SET views_count = posts_extras.views_count + 1
+RETURNING views_count;
+
+-- name: ReportPost :one
+INSERT INTO post_reports (post_id, user_id, reason)
+SELECT id, sqlc.arg(user_id)::int, sqlc.arg(reason)::text FROM posts WHERE id = sqlc.arg(post_id)::int
+ON CONFLICT (post_id, user_id) DO UPDATE SET reason = EXCLUDED.reason, created_at = CURRENT_TIMESTAMP
+RETURNING post_id;
 
 -- name: AnalyticsVisitBatchInsert :exec
 INSERT INTO analytics_visit_batches (

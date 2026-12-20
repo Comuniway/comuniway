@@ -19,6 +19,7 @@ const mockAuthor = (id: number, displayName: string): MessageAuthor => ({
   username: displayName.toLowerCase().replace(/\s+/g, '-'),
   displayName,
   rank: 1,
+  role: 'member',
 });
 
 const mockComments: PostCommentItem[] = [
@@ -168,6 +169,7 @@ export const postsHandlers = [
           displayName: user.name,
           avatarUrl: user.avatarUrl ?? undefined,
           rank: user.rank ?? 0,
+          role: 'member',
         },
         contentMd,
         createdAt: new Date().toISOString(),

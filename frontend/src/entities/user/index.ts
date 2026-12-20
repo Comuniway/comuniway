@@ -1,3 +1,10 @@
+export {
+  invalidateMembers,
+  useMemberProfile,
+  useMyComments,
+  useMyNotifications,
+  useUnreadCount,
+} from './model/activity';
 export type { ApiUser, ApiUserEnvelope } from './model/apiUser.types';
 export { mapApiUserToUser } from './model/mapApiUserToUser';
 export {
@@ -6,7 +13,7 @@ export {
   mapUserToPreview,
 } from './model/mapUserPreview';
 export { useAuthMeQuery } from './model/useAuthMeQuery';
-export type { User, UserAchievement, UserLocation } from './model/user.types';
+export type { User } from './model/user.types';
 export type { UserPreview, UserRole } from './model/user-preview.types';
 export { mapAuthMeToUser, useUser } from './model/useUser';
 export { ProfileAchivements } from './ui/ProfileAchivements';

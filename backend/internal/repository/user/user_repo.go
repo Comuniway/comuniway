@@ -7,7 +7,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/url"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/comuniway/comuniway/backend/internal/apperror"
 	"github.com/comuniway/comuniway/backend/internal/repository"
@@ -27,43 +29,31 @@ func NewUserRepo(dsn string) (*UserRepo, error) {
 	return &UserRepo{queries: userDb.New(pool)}, nil
 }
 
+func userFromRow(row userDb.User) model.UserRepo {
+	author := repository.Author(row.ID, row.Name, row.DisplayName, row.AvatarUrl.String, row.Role, row.Rank)
+	return model.UserRepo{
+		ID: author.ID, Name: author.Username, DisplayName: author.DisplayName, Email: row.Email,
+		AvatarURL: author.AvatarUrl, Rank: author.Rank, Role: author.Role, CreatedAt: row.CreatedAt.Time, BirthDate: row.BirthDate.Time,
+	}
+}
+
 func (r *UserRepo) Get(ctx context.Context, userId int) (model.UserRepo, error) {
 	row, err := r.queries.UserGet(ctx, int32(userId))
 	if err != nil {
-		err = apperror.PgErrorToAppError(err)
-		return model.UserRepo{}, fmt.Errorf("UserRepo error getting user by id %d: %w", userId, err)
+		return model.UserRepo{}, fmt.Errorf("get user %d: %w", userId, apperror.AppErrorFromPgError(err))
 	}
-	avatarUrl, err := url.Parse(row.AvatarUrl.String)
-	if err != nil {
-		return model.UserRepo{}, fmt.Errorf("UserRepo error parsing avatar URL for user %d: %w", userId, err)
-	}
-	return model.UserRepo{
-		ID:          int(row.ID),
-		Name:        row.Name,
-		DisplayName: row.DisplayName,
-		Email:       row.Email,
-		AvatarURL:   avatarUrl,
-		Rank:        int(row.Rank),
-		CreatedAt:   row.CreatedAt.Time,
-	}, err
+	return userFromRow(row), nil
 }
 
-func (r *UserRepo) Create(ctx context.Context, name, email string) (model.UserRepo, error) {
-	row, err := r.queries.UserCreate(ctx, userDb.UserCreateParams{Name: name, Email: email})
+func (r *UserRepo) Create(ctx context.Context, name, email string, birthDate time.Time, policy bool) (model.UserRepo, error) {
+	row, err := r.queries.UserCreate(ctx, userDb.UserCreateParams{Name: name, Email: email, Policy: policy, BirthDate: pgtype.Date{Time: birthDate, Valid: !birthDate.IsZero()}})
 	if err == nil {
-		return model.UserRepo{
-			ID:          int(row.ID),
-			Name:        row.Name,
-			DisplayName: row.DisplayName,
-			Email:       row.Email,
-			Rank:        int(row.Rank),
-			CreatedAt:   row.CreatedAt.Time,
-		}, err
+		return userFromRow(row), nil
 	}
 	// some db error, probubly unique constraint violation on name or email,
 	// will check what exactly not unique
 	userCreateError := apperror.PgErrorToAppError(err)
-	if errors.Is(err, apperror.NotUniqueError) {
+	if !errors.Is(userCreateError, apperror.NotUniqueError) {
 		return model.UserRepo{}, fmt.Errorf("UserRepo error creating user: %w", userCreateError)
 	}
 	// figure out what exactly not unique
@@ -106,17 +96,8 @@ func (r *UserRepo) Create(ctx context.Context, name, email string) (model.UserRe
 
 func (r *UserRepo) Update(ctx context.Context, userId int, name, email string) (model.UserRepo, error) {
 	row, err := r.queries.UserUpdate(ctx, userDb.UserUpdateParams{ID: int32(userId), Name: name, Email: email})
-	avatarUrl, err := url.Parse(row.AvatarUrl.String)
 	if err != nil {
-		return model.UserRepo{}, fmt.Errorf("UserRepo error parsing avatar URL for user %d: %w", userId, err)
+		return model.UserRepo{}, apperror.AppErrorFromPgError(err)
 	}
-	return model.UserRepo{
-		ID:          int(row.ID),
-		Name:        row.Name,
-		DisplayName: row.DisplayName,
-		Email:       row.Email,
-		AvatarURL:   avatarUrl,
-		Rank:        int(row.Rank),
-		CreatedAt:   row.CreatedAt.Time,
-	}, err
+	return userFromRow(row), nil
 }

@@ -15,6 +15,8 @@ import {
   CreatePostTypes,
 } from '@/features/create-post-panel';
 
+import { useViewerId } from '@/entities/session';
+
 import { cn } from '@/shared/lib/classNames';
 import { Container } from '@/shared/ui';
 
@@ -34,6 +36,17 @@ const defaultValues = {
 } satisfies CreatePostTypes;
 
 export default function NewPostPage() {
+  const viewer = useViewerId();
+  if (viewer === undefined)
+    return (
+      <p role='status' className='p-8'>
+        Загрузка редактора…
+      </p>
+    );
+  return <Editor key={viewer ?? 'guest'} />;
+}
+
+function Editor() {
   const methods = useForm<CreatePostTypes>({
     resolver: zodResolver(createPostSchema),
     defaultValues,
@@ -41,7 +54,7 @@ export default function NewPostPage() {
   });
   return (
     <FormProvider {...methods}>
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={<div role='status'>Загрузка редактора…</div>}>
         <Container>
           <section
             className={cn(

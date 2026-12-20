@@ -5,7 +5,7 @@ import { Tag } from '@/shared/ui';
 
 const roleConfig: Record<UserRole, { label: string; className: string }> = {
   superAdmin: {
-    label: 'Сверх Администратор',
+    label: 'Суперадмин',
     className: 'bg-red-ff/40 text-light',
   },
   moderator: {
@@ -28,7 +28,8 @@ interface RoleBadgeProps {
 }
 
 export function RoleBadge({ role, className }: RoleBadgeProps) {
-  const { label, className: roleClassName } = roleConfig[role];
+  const { label, className: roleClassName } =
+    roleConfig[role] ?? roleConfig.member;
 
   return (
     <Tag

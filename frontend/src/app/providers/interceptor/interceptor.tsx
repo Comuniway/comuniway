@@ -7,11 +7,13 @@ import useInterceptor from './useInterceptor';
 
 import {
   saveSessionSnapshot,
+  SESSION_SNAPSHOT_KEY,
   useAuthStore,
   ViewerIdContext,
 } from '@/entities/session';
 import { mapAuthMeToUser, useAuthMeQuery } from '@/entities/user';
 
+import { userMeQueryKey } from '@/shared/api/generated/@tanstack/react-query.gen';
 import { isApiUrl } from '@/shared/guards/isApiUrl.guard';
 
 const InterceptorProvider = ({ children }: { children: ReactNode }) => {
@@ -19,11 +21,11 @@ const InterceptorProvider = ({ children }: { children: ReactNode }) => {
 
   const status = useAuthStore((state) => state.status);
   const queryClient = useQueryClient();
-  const { logout } = useAuthStore.getState().actions;
+  const { setStatus } = useAuthStore.getState().actions;
 
   const isEnabled = status === 'loading' || status === 'authenticated';
 
-  const { data, error, isError } = useAuthMeQuery({
+  const { data, isError } = useAuthMeQuery({
     enabled: isEnabled,
   });
   // Только профиль, без объекта с accessToken: в снимок не должно попадать
@@ -32,6 +34,7 @@ const InterceptorProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (status === 'anonymous') {
+      queryClient.removeQueries({ queryKey: userMeQueryKey() });
       queryClient.removeQueries({
         predicate: (query) => !!query.meta?.viewerId,
       });
@@ -39,10 +42,35 @@ const InterceptorProvider = ({ children }: { children: ReactNode }) => {
   }, [status, queryClient]);
 
   useEffect(() => {
-    if (isError && error) {
-      logout();
+    if (status !== 'loading') return;
+    if (userData) setStatus('authenticated');
+    else if (isError) setStatus('anonymous');
+  }, [status, userData, isError, setStatus]);
+
+  useEffect(() => {
+    // Cookies are shared across tabs. Resolve the new viewer before rendering private pages.
+    function onSessionChange(event: StorageEvent) {
+      if (event.key !== SESSION_SNAPSHOT_KEY) return;
+      const queryKey = userMeQueryKey();
+      if (
+        event.newValue &&
+        event.oldValue &&
+        useAuthStore.getState().status === 'authenticated'
+      ) {
+        // Profile name or photo changed. Revalidate without dropping an open editor.
+        void queryClient.invalidateQueries({ queryKey });
+        return;
+      }
+      setStatus('loading');
+      queryClient.removeQueries({
+        predicate: (query) => !!query.meta?.viewerId,
+      });
+      void queryClient.resetQueries({ queryKey });
     }
-  }, [isError, error, logout]);
+
+    window.addEventListener('storage', onSessionChange);
+    return () => window.removeEventListener('storage', onSessionChange);
+  }, [queryClient, setStatus]);
 
   // Снимок для следующей полной перезагрузки: хедер покажет профиль сразу,
   // не дожидаясь /user/me. Аватарку берём ту же, что выберет ProfileAvatar.

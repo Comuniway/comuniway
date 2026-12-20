@@ -68,6 +68,7 @@ func NewOgenHandler(
 		categoriesHandler: categoriesHandler,
 		mediaHandler:      mediaHandler,
 		analyticsHandler:  analyticsHandler,
+		versionHandler:    versionHandler,
 	}
 }
 
@@ -118,10 +119,9 @@ func NewSecurityHandler(authRepo *authRepo.AuthRepo) *securityHandler {
 }
 
 func (h *securityHandler) HandleCookieAuth(
-	ctx context.Context, operationName api.OperationName, t api.CookieAuth) (context.Context, error) {
+	ctx context.Context, _ api.OperationName, t api.CookieAuth) (context.Context, error) {
 
 	op := "securityHandler.HandleCookieAuth"
-	fmt.Printf("Cookie Auth with operation name %s\n", operationName)
 	global := GlobalContextFromContext(ctx)
 	if global == nil {
 		return ctx, apperror.NewAuthenticationError(op, nil, "context not found")
@@ -140,13 +140,16 @@ func (h *securityHandler) HandleCookieAuth(
 		log.Printf("Failed to parse session id from cookie: %v\n", err)
 		return ctx, apperror.NewAuthenticationError(op, err, "invalid Cookie session id format")
 	}
-	fmt.Printf("op %s, Cookie auth valid\n", op)
-	global.SessionID = sessionUUID
+	// optionalCookieSession may already have verified this cookie for the current request.
+	if global.UserIDIsSet && global.SessionID == sessionUUID {
+		return ctx, nil
+	}
 	userID, err := h.authRepo.GetUserIDBySessionID(ctx, sessionUUID)
 	if err != nil {
 		log.Printf("Failed to get user ID by session ID: %v\n", err)
 		return ctx, apperror.NewAuthenticationError(op, err, "failed to get user ID")
 	}
+	global.SessionID = sessionUUID
 	global.UserID = userID
 	global.UserIDIsSet = true
 
@@ -233,8 +236,8 @@ func RegisterOgenRoutes(mux *http.ServeMux, cfg *config.AppConfig) {
 	postsSagaInstance := saga.NewPostsSaga(postsR)
 
 	authS := authService.NewAuthService(authR, userR)
-	userS := userService.NewUserService(userR, authR)
 	mediaS := mediaService.NewMediaService(cfg.Server.BaseURL, mediaR)
+	userS := userService.NewUserService(userR, authR, mediaS)
 
 	categoriesS := categoriesService.NewCategoriesService(categoryR)
 	postsS := postsService.NewPostsService(postsSagaInstance, postsR, commentR, userR)
@@ -259,7 +262,6 @@ func RegisterOgenRoutes(mux *http.ServeMux, cfg *config.AppConfig) {
 	}
 	apiHandler := WithGlobalContext(optionalCookieSession(authR, srv))
 
-	fmt.Printf("cors enabled for origins %s\n", cfg.Server.PermittedOrigin)
 	if len(cfg.Server.PermittedOrigin) > 0 {
 		fmt.Printf("cors enabled for origins %s\n", cfg.Server.PermittedOrigin)
 		corsHandler := cors.New(cors.Options{
@@ -316,6 +318,50 @@ func (h *OgenHandler) ForumOverview(ctx context.Context) (api.ForumOverviewRes, 
 	return h.postsHandler.ForumOverview(ctx)
 }
 
+func (h *OgenHandler) MemberGet(ctx context.Context, params api.MemberGetParams) (api.MemberGetRes, error) {
+	return h.userHandler.MemberGet(ctx, params)
+}
+
+func (h *OgenHandler) MembersList(ctx context.Context, params api.MembersListParams) (*api.MemberPage, error) {
+	return h.userHandler.MembersList(ctx, params)
+}
+
+func (h *OgenHandler) ProfileUpdate(ctx context.Context, req *api.ProfileUpdateRequest) (api.ProfileUpdateRes, error) {
+	return h.userHandler.ProfileUpdate(ctx, req)
+}
+
+func (h *OgenHandler) MyComments(ctx context.Context, params api.MyCommentsParams) (api.MyCommentsRes, error) {
+	return h.userHandler.MyComments(ctx, params)
+}
+
+func (h *OgenHandler) MyNotifications(ctx context.Context, params api.MyNotificationsParams) (api.MyNotificationsRes, error) {
+	return h.userHandler.MyNotifications(ctx, params)
+}
+
+func (h *OgenHandler) UnreadNotifications(ctx context.Context) (api.UnreadNotificationsRes, error) {
+	return h.userHandler.UnreadNotifications(ctx)
+}
+
+func (h *OgenHandler) ReadNotifications(ctx context.Context, req *api.ReadNotificationsRequest) (api.ReadNotificationsRes, error) {
+	return h.userHandler.ReadNotifications(ctx, req)
+}
+
+func (h *OgenHandler) PostView(ctx context.Context, params api.PostViewParams) (api.PostViewRes, error) {
+	return h.postsHandler.PostView(ctx, params)
+}
+
+func (h *OgenHandler) PostReport(ctx context.Context, req *api.PostReportRequest, params api.PostReportParams) (api.PostReportRes, error) {
+	return h.postsHandler.PostReport(ctx, req, params)
+}
+
+func (h *OgenHandler) MyPostDraft(ctx context.Context) (api.MyPostDraftRes, error) {
+	return h.userHandler.MyPostDraft(ctx)
+}
+
+func (h *OgenHandler) SavePostDraft(ctx context.Context, req *api.PostDraftState) (api.SavePostDraftRes, error) {
+	return h.userHandler.SavePostDraft(ctx, req)
+}
+
 // User handlers
 
 func (h *OgenHandler) UserGet(ctx context.Context, params api.UserGetParams) (api.UserGetRes, error) {
@@ -330,7 +376,7 @@ func (h *OgenHandler) UserCreate(ctx context.Context, req *api.UserCreateRequest
 	return h.userHandler.UserCreate(ctx, req)
 }
 
-func (h *OgenHandler) UserUpdate(ctx context.Context, req *api.UserUpdateRequest, params api.UserUpdateParams) (*api.UserCreateResponse, error) {
+func (h *OgenHandler) UserUpdate(ctx context.Context, req *api.UserUpdateRequest, params api.UserUpdateParams) (api.UserUpdateRes, error) {
 	return h.userHandler.UserUpdate(ctx, req, params)
 }
 

@@ -55,20 +55,26 @@ export function PostsSectionSkeleton() {
   );
 }
 
-export function PostsSection({ favorites = false }: { favorites?: boolean }) {
+export interface PostScope {
+  favorites?: boolean;
+  authorId?: number;
+  guides?: boolean;
+}
+export function PostsSection(scope: PostScope) {
+  const { favorites = false } = scope;
   return (
     <Suspense fallback={<PostsSectionSkeleton />}>
       <PostsLayout
-        header={<PostsHeader favorites={favorites} />}
+        header={<PostsHeader {...scope} />}
         sidebar={
           <>
             {!favorites && <PostsFiltration />}
-            <FilterByTag favorites={favorites} />
+            <FilterByTag {...scope} />
             {!favorites && <NotFoundResp className='hidden xl:flex' />}
           </>
         }
       >
-        <PostsList favorites={favorites} />
+        <PostsList {...scope} />
       </PostsLayout>
     </Suspense>
   );

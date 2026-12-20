@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 
 import { POST_ID_PLACEHOLDER, resolvePostId } from './model/post-route';
 import { isValidPostId, usePostDetails } from './model/usePostDetails';
+import useRecordView from './model/useRecordView';
 import useRelatedPosts from './model/useRelatedPosts';
 import PostActions from './ui/PostActions';
 import PostArticle from './ui/PostArticle';
@@ -13,6 +14,7 @@ import PostSidebar from './ui/PostSidebar';
 import { PostComments } from '@/widgets/post-comments';
 
 import { categoryLabel } from '@/entities/category';
+import { useViewerId } from '@/entities/session';
 
 import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
@@ -26,8 +28,10 @@ export default function PostPage({ params }: PostPageProps) {
   const { id: routeId } = use(params);
   const pathname = usePathname();
   const postId = resolvePostId(pathname, routeId);
+  const viewerId = useViewerId();
   const isPostIdValid = isValidPostId(postId);
   const { data: post, isPending, isError } = usePostDetails(postId);
+  useRecordView(post?.id);
   const { data: relatedPosts = [] } = useRelatedPosts(postId, post?.category);
 
   const isResolvingRoute = routeId === POST_ID_PLACEHOLDER && !isPostIdValid;
@@ -59,7 +63,10 @@ export default function PostPage({ params }: PostPageProps) {
         'xl:grid-cols-[1fr_25rem] xl:items-start xl:gap-x-5',
       )}
     >
-      <div className='flex min-w-0 flex-col gap-y-10'>
+      <div
+        key={`${post.id}:${viewerId ?? 'guest'}`}
+        className='flex min-w-0 flex-col gap-y-10'
+      >
         <PostArticle
           type={post.type}
           title={post.title}

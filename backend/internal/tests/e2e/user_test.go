@@ -170,7 +170,7 @@ func testUserUpdateOk(t *testing.T, baseURL string, cookie *http.Cookie, userID 
 			Expect().
 			Status(http.StatusOK).JSON().Object()
 
-		res.Keys().ContainsOnly("id", "name", "displayName", "email", "avatarUrl", "rank", "createdAt")
+		res.Keys().ContainsOnly("id", "name", "displayName", "email", "role", "rank", "createdAt")
 
 		user.ID = int(res.Value("id").Number().Raw())
 		user.Name = res.Value("name").String().Raw()
@@ -194,7 +194,7 @@ func testUserMeOk(t *testing.T, baseURL string, cookie *http.Cookie) ForumUser {
 			Expect().
 			Status(http.StatusOK).JSON().Object()
 
-		res.Keys().ContainsOnly("id", "name", "displayName", "email", "avatarUrl", "rank", "createdAt")
+		res.Keys().ContainsOnly("id", "name", "displayName", "email", "role", "rank", "createdAt")
 
 		user.ID = int(res.Value("id").Number().Raw())
 		user.Name = res.Value("name").String().Raw()
@@ -220,7 +220,7 @@ func testUserGetOk(t *testing.T, baseURL string, cookie *http.Cookie, userID int
 			Expect().
 			Status(http.StatusOK).JSON().Object()
 
-		res.Keys().ContainsOnly("id", "name", "displayName", "email", "avatarUrl", "rank", "createdAt")
+		res.Keys().ContainsOnly("id", "name", "displayName", "email", "role", "rank", "createdAt")
 
 		user.ID = int(res.Value("id").Number().Raw())
 		user.Name = res.Value("name").String().Raw()

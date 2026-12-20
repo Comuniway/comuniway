@@ -1,11 +1,10 @@
-import { User } from '@/entities/user';
+import { RoleBadge, type User } from '@/entities/user';
 
 import { cn } from '@/shared/lib/classNames';
 import {
   DATE_FALLBACK,
   safeFormatDate,
 } from '@/shared/lib/helpers/safeFormatDate';
-import { Tag } from '@/shared/ui';
 
 type ProfileHeaderProps = Pick<User, 'createdAt' | 'name' | 'role' | 'userTag'>;
 
@@ -23,7 +22,7 @@ export function ProfileHeroHeader(props: ProfileHeaderProps) {
       >
         <h1
           className={cn(
-            'text-2xl font-bold',
+            'text-2xl font-bold wrap-anywhere',
             'lg:text-4xl',
             'xl:text-5xl xl:leading-16',
             '2xl:text-[4rem] 2xl:leading-19.5',
@@ -31,7 +30,7 @@ export function ProfileHeroHeader(props: ProfileHeaderProps) {
         >
           {name}
         </h1>
-        {role && <Tag className='whitespace-nowrap'>{role}</Tag>}
+        {role && <RoleBadge role={role} />}
       </header>
 
       <div
@@ -42,7 +41,7 @@ export function ProfileHeroHeader(props: ProfileHeaderProps) {
           'lg:flex-row lg:gap-x-5 lg:pr-12.5',
         )}
       >
-        <span>{userTag}</span>
+        <span className='wrap-anywhere'>@{userTag}</span>
         <span>
           На форуме с{' '}
           {createdAt ? (

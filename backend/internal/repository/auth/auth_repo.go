@@ -5,7 +5,6 @@ package auth
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/comuniway/comuniway/backend/internal/apperror"
 	"github.com/comuniway/comuniway/backend/internal/repository"
@@ -31,7 +30,6 @@ func NewAuthRepo(dsn string) (*AuthRepo, error) {
 
 func (r *AuthRepo) AuthCreate(ctx context.Context, user_id int64, login, password string) error {
 	passwordHash := hashPassword(password)
-	fmt.Printf("password hash %s\n", passwordHash)
 
 	err := r.queries.AuthCreate(ctx, authDb.AuthCreateParams{
 		UserID:       int32(user_id),
@@ -45,7 +43,6 @@ func (r *AuthRepo) AuthCreate(ctx context.Context, user_id int64, login, passwor
 }
 func (r *AuthRepo) AuthUpdatePassword(ctx context.Context, user_id int64, password string) error {
 	passwordHash := hashPassword(password)
-	fmt.Printf("password hash \"%s\"\n", passwordHash)
 	// TODO: make upsert query
 
 	err := r.queries.AuthUpdatePassword(ctx, authDb.AuthUpdatePasswordParams{
@@ -60,7 +57,6 @@ func (r *AuthRepo) AuthUpdatePassword(ctx context.Context, user_id int64, passwo
 func (r *AuthRepo) Login(ctx context.Context, login, password string) (userID int, sessionID uuid.UUID, err error) {
 	userID, err = r.checkLoginPassword(ctx, login, password)
 	if err != nil {
-		err = apperror.PgErrorToAppError(err) // FIXME: move this deeper, here it is not db error
 		return 0, uuid.UUID{}, err
 	}
 
@@ -68,8 +64,6 @@ func (r *AuthRepo) Login(ctx context.Context, login, password string) (userID in
 	if err != nil {
 		return 0, uuid.UUID{}, err
 	}
-
-	fmt.Printf("session id: %s\n", sessionUUID.String())
 
 	err = r.queries.AuthCreateSession(ctx, authDb.AuthCreateSessionParams{
 		SessionID: pgtype.UUID{Bytes: sessionUUID, Valid: true},
