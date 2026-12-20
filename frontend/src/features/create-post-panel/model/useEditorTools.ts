@@ -4,7 +4,7 @@ import { IconType } from 'react-icons/lib';
 import {
   LuBold,
   LuCaseSensitive,
-  LuCode,
+  LuCodeXml,
   LuHeading,
   LuImage,
   LuItalic,
@@ -126,7 +126,7 @@ export const useEditorTools = (
       {
         name: 'codeBlock',
         label: 'Блок кода',
-        icon: LuCode,
+        icon: LuCodeXml,
         command: () => wrap('```\n', '```\n'),
       },
       {

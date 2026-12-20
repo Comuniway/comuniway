@@ -1,5 +1,5 @@
 import { BsGrid3X2GapFill } from 'react-icons/bs';
-import { LuCode, LuCpu, LuPalette, LuRocket } from 'react-icons/lu';
+import { LuCodeXml, LuCpu, LuPalette, LuRocket } from 'react-icons/lu';
 
 export const filterTags = [
   {
@@ -9,7 +9,7 @@ export const filterTags = [
   },
   {
     id: 'programming',
-    icon: LuCode,
+    icon: LuCodeXml,
     label: 'Программирование',
   },
   {
