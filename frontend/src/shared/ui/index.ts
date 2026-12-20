@@ -14,7 +14,7 @@ export { PreviewImageList } from './preview-image-list';
 export { ProfileAvatar } from './ProfileAvatar';
 export { ScrollX } from './ScrollX';
 export * from './select';
-export { Skeleton } from './Skeleton';
+export { Bone, Skeleton } from './Skeleton';
 export { Tag } from './Tag';
 export { Tile } from './Tile';
 export { ViewAllLink } from './ViewAllLink';

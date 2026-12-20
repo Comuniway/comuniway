@@ -1,19 +1,28 @@
+import { ReactNode, Suspense } from 'react';
+
 import { NotFoundResp } from './NotFoundRespl';
 import { PostsHeader } from './PostsHeader';
 import { PostsList } from './PostsList';
+import { PostsHeaderSkeleton, PostsListSkeleton } from './PostsSkeleton';
 
 import { FilterByTag } from '@/features/filter-by-tag';
 import { PostsFiltration } from '@/features/posts-filtration';
 
 import { cn } from '@/shared/lib/classNames';
-import { containerClassName } from '@/shared/ui';
+import { Bone, containerClassName } from '@/shared/ui';
 
-export function PostsSection({ favorites = false }: { favorites?: boolean }) {
+interface LayoutProps {
+  header: ReactNode;
+  sidebar: ReactNode;
+  children: ReactNode;
+}
+
+function PostsLayout({ header, sidebar, children }: LayoutProps) {
   return (
     <section
       className={`${containerClassName} grid grid-cols-1 gap-y-6 py-8 sm:gap-y-8 sm:py-12 xl:gap-y-12 xl:py-20`}
     >
-      <PostsHeader favorites={favorites} />
+      {header}
       <div
         className={cn(
           'flex min-w-0 flex-col-reverse gap-y-4',
@@ -27,12 +36,40 @@ export function PostsSection({ favorites = false }: { favorites?: boolean }) {
             'xl:order-2 xl:grid xl:grid-cols-1 xl:gap-y-5',
           )}
         >
-          {!favorites && <PostsFiltration />}
-          <FilterByTag favorites={favorites} />
-          {!favorites && <NotFoundResp className='hidden xl:flex' />}
+          {sidebar}
         </div>
-        <PostsList favorites={favorites} />
+        {children}
       </div>
     </section>
+  );
+}
+
+export function PostsSectionSkeleton() {
+  return (
+    <PostsLayout
+      header={<PostsHeaderSkeleton />}
+      sidebar={<Bone className='h-14 w-full rounded-[1.25rem] xl:h-80' />}
+    >
+      <PostsListSkeleton />
+    </PostsLayout>
+  );
+}
+
+export function PostsSection({ favorites = false }: { favorites?: boolean }) {
+  return (
+    <Suspense fallback={<PostsSectionSkeleton />}>
+      <PostsLayout
+        header={<PostsHeader favorites={favorites} />}
+        sidebar={
+          <>
+            {!favorites && <PostsFiltration />}
+            <FilterByTag favorites={favorites} />
+            {!favorites && <NotFoundResp className='hidden xl:flex' />}
+          </>
+        }
+      >
+        <PostsList favorites={favorites} />
+      </PostsLayout>
+    </Suspense>
   );
 }

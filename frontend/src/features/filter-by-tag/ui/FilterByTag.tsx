@@ -36,7 +36,11 @@ export function FilterByTag({ favorites = false }: { favorites?: boolean }) {
   });
 
   if (isPending)
-    return <p className='text-gray-9e py-4 text-sm'>Загружаем теги…</p>;
+    return (
+      <p role='status' className='text-gray-9e py-4 text-sm'>
+        Загружаем теги…
+      </p>
+    );
   if (isError)
     return (
       <button
@@ -125,7 +129,11 @@ export function FilterByTag({ favorites = false }: { favorites?: boolean }) {
           </li>
         ))}
       </ul>
-      {!visible.length && <p className='text-gray-9e text-sm'>Тег не найден</p>}
+      {!visible.length && (
+        <p role='status' className='text-gray-9e text-sm'>
+          Тег не найден
+        </p>
+      )}
     </section>
   );
 }

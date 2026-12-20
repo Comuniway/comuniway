@@ -1,18 +1,17 @@
 'use client';
 
-import { Suspense } from 'react';
 import { LuBookmark } from 'react-icons/lu';
 
-import { PostsSection } from '@/widgets/posts-section';
+import { PostsSection, PostsSectionSkeleton } from '@/widgets/posts-section';
 
 import { useViewerId } from '@/entities/session';
 
 import { AppRouter } from '@/shared/config/app-router';
-import { Button, Container, Loader } from '@/shared/ui';
+import { Button, Container } from '@/shared/ui';
 
 export default function FavoritesPage() {
   const viewerId = useViewerId();
-  if (viewerId === undefined) return <Loader fullScreen />;
+  if (viewerId === undefined) return <PostsSectionSkeleton />;
   if (!viewerId) {
     return (
       <Container className='flex flex-col items-center gap-5 py-24 text-center'>
@@ -31,9 +30,5 @@ export default function FavoritesPage() {
       </Container>
     );
   }
-  return (
-    <Suspense fallback={<Loader fullScreen />}>
-      <PostsSection favorites />
-    </Suspense>
-  );
+  return <PostsSection favorites />;
 }

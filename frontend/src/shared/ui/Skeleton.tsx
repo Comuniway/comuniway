@@ -14,10 +14,20 @@ export const Skeleton = ({ isLoading, children }: SkeletonProps) => {
     <div
       data-name='skeleton'
       className={cn(
-        '**:bg-gray-ea [&_*]:color-transparent [&_*]:box-shadow-none pointer-events-none animate-pulse select-none **:border-transparent [&_img]:opacity-0 [&_svg]:opacity-0',
+        '**:bg-gray-ea [&_*]:color-transparent [&_*]:box-shadow-none pointer-events-none select-none **:border-transparent motion-safe:animate-pulse [&_img]:opacity-0 [&_svg]:opacity-0',
       )}
     >
       {children}
     </div>
   );
 };
+
+export const Bone = ({ className }: { className?: string }) => (
+  <div
+    aria-hidden
+    className={cn(
+      'rounded-lg bg-white/10 motion-safe:animate-pulse',
+      className,
+    )}
+  />
+);

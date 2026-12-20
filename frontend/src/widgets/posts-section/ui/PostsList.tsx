@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { usePostsList } from '../model/usePostsList';
+
+import { PostsListSkeleton } from './PostsSkeleton';
 
 import { useTagFilter } from '@/features/filter-by-tag';
 import { PostReactions } from '@/features/post-reactions';
@@ -13,7 +15,7 @@ import { PostCard } from '@/entities/post';
 
 import { cn } from '@/shared/lib/classNames';
 import { formatCount } from '@/shared/lib/helpers/formatCount';
-import { Loader, Pagination } from '@/shared/ui';
+import { Pagination } from '@/shared/ui';
 
 const tableGridClassName = cn(
   'flex flex-col *:not-first:text-center',
@@ -22,7 +24,15 @@ const tableGridClassName = cn(
   '2xl:grid-cols-[52.5%_11.5rem_auto_auto]',
 );
 
+function pageUrl(path: string, search: URLSearchParams, page: number) {
+  const params = new URLSearchParams(search);
+  if (page === 1) params.delete('page');
+  else params.set('page', String(page));
+  return params.size ? `${path}?${params}` : path;
+}
+
 export function PostsList({ favorites = false }: { favorites?: boolean }) {
+  const results = useRef<HTMLElement>(null);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -45,24 +55,22 @@ export function PostsList({ favorites = false }: { favorites?: boolean }) {
   // Removing the final bookmark on a page can reduce the page count.
   useEffect(() => {
     if (!data || page <= data.totalPages) return;
-    const search = new URLSearchParams(searchParams);
-    if (data.totalPages === 1) search.delete('page');
-    else search.set('page', String(data.totalPages));
-    router.replace(search.size ? `${pathname}?${search}` : pathname, {
+    router.replace(pageUrl(pathname, searchParams, data.totalPages), {
       scroll: false,
     });
   }, [data, page, pathname, router, searchParams]);
 
-  const renderBody = () => {
-    if (isPending || (data && page > data.totalPages)) {
-      return (
-        <div className='flex justify-center py-10'>
-          <Loader size='sm' />
-        </div>
-      );
-    }
+  const loading = isPending || (!!data && page > data.totalPages);
 
-    if (isError) {
+  const handlePageChange = (nextPage: number) => {
+    // Keep focus on the results while the old pagination is unmounted.
+    results.current?.focus({ preventScroll: true });
+    results.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+    router.push(pageUrl(pathname, searchParams, nextPage), { scroll: false });
+  };
+
+  const renderBody = () => {
+    if (isError || !data) {
       return (
         <div role='alert' className='text-gray-9e px-2.5 py-10 text-center'>
           Не удалось загрузить посты.{' '}
@@ -79,7 +87,7 @@ export function PostsList({ favorites = false }: { favorites?: boolean }) {
 
     if (!data.posts.length) {
       return (
-        <div className='text-gray-9e px-2.5 py-10 text-center'>
+        <div role='status' className='text-gray-9e px-2.5 py-10 text-center'>
           {tags.length ? (
             <>
               <p>Постов со всеми выбранными тегами нет.</p>
@@ -115,19 +123,21 @@ export function PostsList({ favorites = false }: { favorites?: boolean }) {
     }
 
     return (
-      <ul>
+      <ul aria-label={favorites ? 'Сохранённые посты' : 'Список постов'}>
         {data.posts.map((post) => (
           <li
             key={post.id}
             className={cn(
               'group relative px-2.5 py-5 transition',
               'not-last:border-b-gray-9e/10 not-last:border-b',
-              'focus-within:ring focus-within:ring-white/40',
+              'focus-within:ring focus-within:ring-white/80 focus-within:ring-inset',
             )}
           >
             <PostCard className={tableGridClassName} post={post}>
               <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
-                <PostReactions postId={post.id} stats={post.stats} compact />
+                {post.stats && (
+                  <PostReactions postId={post.id} stats={post.stats} compact />
+                )}
                 {post.tags.map((tag) => (
                   <button
                     type='button'
@@ -148,26 +158,47 @@ export function PostsList({ favorites = false }: { favorites?: boolean }) {
   };
 
   return (
-    <div className='min-w-0'>
-      <div className='border-gray-9e/10 bg-dark-1b/50 h-fit rounded-[0.625rem] border py-1.25'>
-        <header
-          className={cn(
-            'text-gray-9e border-b-gray-9e/10 md:*:nth-child(2):inline border-b px-1.25 py-5 *:not-first:hidden md:*:nth-[n+2]:inline md:*:nth-[n+3]:hidden lg:*:nth-[n]:inline',
-            tableGridClassName,
-          )}
-        >
-          <span aria-live='polite'>
-            {data
-              ? formatCount(data.totalCount, 'пост', 'поста', 'постов')
-              : 'Посты'}
-          </span>
-          <span>Категория</span>
-          <span>Комментарии</span>
-          <span>Просмотры</span>
-        </header>
-        {renderBody()}
-      </div>
-      {data && <Pagination totalPages={data.totalPages} />}
-    </div>
+    <section
+      ref={results}
+      aria-label={favorites ? 'Избранное' : 'Посты форума'}
+      aria-busy={loading}
+      tabIndex={-1}
+      className='focus-visible:outline-purple-86 min-w-0 scroll-mt-24 rounded-[0.625rem] focus-visible:outline-2 focus-visible:outline-offset-2'
+    >
+      <span className='sr-only' role='status'>
+        {data && !loading && data.totalPages > 1
+          ? `Страница ${page} из ${data.totalPages}`
+          : ''}
+      </span>
+      {loading ? (
+        <PostsListSkeleton />
+      ) : (
+        <div className='border-gray-9e/10 bg-dark-1b/50 h-fit rounded-[0.625rem] border py-1.25'>
+          <header
+            className={cn(
+              'text-gray-9e border-b-gray-9e/10 md:*:nth-child(2):inline border-b px-1.25 py-5 *:not-first:hidden md:*:nth-[n+2]:inline md:*:nth-[n+3]:hidden lg:*:nth-[n]:inline',
+              tableGridClassName,
+            )}
+          >
+            <span aria-live='polite'>
+              {data
+                ? formatCount(data.totalCount, 'пост', 'поста', 'постов')
+                : 'Посты'}
+            </span>
+            <span>Категория</span>
+            <span>Комментарии</span>
+            <span>Просмотры</span>
+          </header>
+          {renderBody()}
+        </div>
+      )}
+      {!loading && data && (
+        <Pagination
+          currentPage={page}
+          totalPages={data.totalPages}
+          onPageChange={handlePageChange}
+        />
+      )}
+    </section>
   );
 }

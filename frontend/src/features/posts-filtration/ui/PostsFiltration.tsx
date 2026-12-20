@@ -104,6 +104,7 @@ export function PostsFiltration(props: FormHTMLAttributes<HTMLFormElement>) {
       </Button>
       <form
         id='posts-filtration'
+        aria-label='Фильтры постов'
         ref={modalRef}
         inert={isFormInert}
         className={cn(
@@ -123,7 +124,7 @@ export function PostsFiltration(props: FormHTMLAttributes<HTMLFormElement>) {
         <h2 className='hidden xl:col-auto xl:inline xl:text-lg xl:font-bold'>
           Фильтры
         </h2>
-        <Label title='Сортировка'>
+        <div className='flex flex-col gap-y-2 font-bold'>
           <span>Сортировка</span>
           <Controller
             name='sortBy'
@@ -134,7 +135,9 @@ export function PostsFiltration(props: FormHTMLAttributes<HTMLFormElement>) {
                 value={field.value}
                 onChange={field.onChange}
               >
-                <SelectTrigger>
+                <SelectTrigger
+                  aria-label={`Сортировка, ${sortLabels[field.value]}`}
+                >
                   <SelectValue placeholder='Выберите сортировку' />
                 </SelectTrigger>
 
@@ -148,8 +151,8 @@ export function PostsFiltration(props: FormHTMLAttributes<HTMLFormElement>) {
               </Select>
             )}
           />
-        </Label>
-        <Label title='Период'>
+        </div>
+        <div className='flex flex-col gap-y-2 font-bold'>
           <span>Период</span>
           <Controller
             name='period'
@@ -160,7 +163,9 @@ export function PostsFiltration(props: FormHTMLAttributes<HTMLFormElement>) {
                 value={field.value}
                 onChange={field.onChange}
               >
-                <SelectTrigger>
+                <SelectTrigger
+                  aria-label={`Период, ${sortPeriodLabels[field.value]}`}
+                >
                   <SelectValue placeholder='Выберите период' />
                 </SelectTrigger>
 
@@ -174,9 +179,9 @@ export function PostsFiltration(props: FormHTMLAttributes<HTMLFormElement>) {
               </Select>
             )}
           />
-        </Label>
+        </div>
         <Label
-          className='flex-row items-center gap-x-3 [&:has(input:focus-visible)]:rounded-sm [&:has(input:focus-visible)]:ring-1 [&:has(input:focus-visible)]:ring-white'
+          className='flex items-center gap-x-3 [&:has(input:focus-visible)]:rounded-sm [&:has(input:focus-visible)]:ring-1 [&:has(input:focus-visible)]:ring-white'
           htmlFor='sort-checkbox'
         >
           <Checkbox {...register('withoutComments')} id='sort-checkbox' />

@@ -4,6 +4,8 @@ import { BsGrid3X2GapFill } from 'react-icons/bs';
 import { LuMessageSquare } from 'react-icons/lu';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
+import { CategoriesSkeleton } from './PostsSkeleton';
+
 import { SelectedTags } from '@/features/filter-by-tag';
 
 import {
@@ -22,7 +24,12 @@ export function PostsHeader({ favorites = false }: { favorites?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const { data: categories = [], isError, refetch } = useCategories();
+  const {
+    data: categories = [],
+    isPending,
+    isError,
+    refetch,
+  } = useCategories();
   const currentCategory = searchParams.get(CATEGORY_QUERY_KEY) || '';
   const options = [
     { name: '', label: 'Все разделы', icon: BsGrid3X2GapFill },
@@ -66,33 +73,40 @@ export function PostsHeader({ favorites = false }: { favorites?: boolean }) {
           {favorites ? 'Ко всем постам' : 'Создать новый пост'}
         </Button>
       </div>
-      <ul className='flex flex-wrap gap-2 sm:gap-4'>
-        {options.map(({ icon: Icon, label, name }) => (
-          <li key={name} className='max-w-full min-w-0'>
-            <Button
-              size='min-sm'
-              className='flex max-w-full items-center gap-x-2.5'
-              color={currentCategory === name ? 'purple' : 'bordered'}
-              aria-pressed={currentCategory === name}
-              onClick={() => handleFilterChange(name)}
-            >
-              <Icon size={20} aria-hidden className='min-w-5' />
-              <span className='wrap-anywhere whitespace-normal'>{label}</span>
-            </Button>
-          </li>
-        ))}
-        {isError && (
-          <li>
-            <Button
-              size='min-sm'
-              color='bordered'
-              onClick={() => void refetch()}
-            >
-              Загрузить разделы повторно
-            </Button>
-          </li>
-        )}
-      </ul>
+      {isPending ? (
+        <CategoriesSkeleton />
+      ) : (
+        <ul
+          aria-label='Разделы форума'
+          className='flex flex-wrap gap-2 sm:gap-4'
+        >
+          {options.map(({ icon: Icon, label, name }) => (
+            <li key={name} className='max-w-full min-w-0'>
+              <Button
+                size='min-sm'
+                className='flex max-w-full items-center gap-x-2.5'
+                color={currentCategory === name ? 'purple' : 'bordered'}
+                aria-pressed={currentCategory === name}
+                onClick={() => handleFilterChange(name)}
+              >
+                <Icon size={20} aria-hidden className='min-w-5' />
+                <span className='wrap-anywhere whitespace-normal'>{label}</span>
+              </Button>
+            </li>
+          ))}
+          {isError && (
+            <li>
+              <Button
+                size='min-sm'
+                color='bordered'
+                onClick={() => void refetch()}
+              >
+                Загрузить разделы повторно
+              </Button>
+            </li>
+          )}
+        </ul>
+      )}
       <SelectedTags />
     </header>
   );

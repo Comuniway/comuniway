@@ -24,7 +24,7 @@ export function NotFoundResp(
     >
       <Image
         src={notfoundresp}
-        alt='decor'
+        alt=''
         className='pointer-events-none absolute right-0.5 bottom-0 -z-1 opacity-50'
       />
       <h2 className='text-lg font-bold'>Не нашли ответа?</h2>

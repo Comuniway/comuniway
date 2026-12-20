@@ -29,9 +29,10 @@ export const PostCard = ({
   },
   ...restAttrs
 }: PostCardProps) => (
-  <article className={cn(className)} {...restAttrs}>
+  <article className={cn(className)} aria-label={title} {...restAttrs}>
     <header className='flex min-w-0 gap-x-4 lg:items-center'>
       <ProfileAvatar
+        aria-hidden
         authorName={authorName}
         avatarUrl={avatarUrl}
         width={50}
@@ -42,7 +43,7 @@ export const PostCard = ({
         <h2 className='line-clamp-2 max-w-65 text-start text-lg leading-5.5 wrap-anywhere 2xl:max-w-80'>
           <Link
             href={AppRouter.posts.getRoute(String(id))}
-            className='focus:outline-none'
+            className='focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-2'
           >
             {title}
           </Link>
@@ -52,10 +53,14 @@ export const PostCard = ({
         </Tag>
         <div className='text-gray-9e flex flex-wrap items-center gap-x-1.5'>
           <p className='truncate'>{authorName}</p>
-          <span className='bg-gray-9e size-0.75 rounded-full' />
-          <time dateTime={createdAt} suppressHydrationWarning>
-            {formatTimeAgo(createdAt)}
-          </time>
+          {createdAt && (
+            <>
+              <span className='bg-gray-9e size-0.75 rounded-full' />
+              <time dateTime={createdAt} suppressHydrationWarning>
+                {formatTimeAgo(createdAt)}
+              </time>
+            </>
+          )}
         </div>
         <div className='text-gray-9e flex flex-wrap gap-x-5 gap-y-1 whitespace-nowrap lg:hidden'>
           <span>
@@ -79,8 +84,12 @@ export const PostCard = ({
     >
       <span className='truncate'>{category}</span>
     </Tag>
-    <span className='hidden text-lg lg:inline'>{commentsCount}</span>
+    <span className='hidden text-lg lg:inline'>
+      <span className='sr-only'>Комментариев </span>
+      {commentsCount}
+    </span>
     <span className='hidden whitespace-nowrap lg:inline'>
+      <span className='sr-only'>Просмотров </span>
       {formatInt(views)}
     </span>
   </article>

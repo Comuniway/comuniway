@@ -76,6 +76,11 @@ jobs:
         working-directory: ./frontend
         run: npm ci
 
+      - name: Test frontend
+        if: inputs.run_tests
+        working-directory: ./frontend
+        run: npm test
+
       - name: ESLint
         if: inputs.run_lint
         working-directory: ./frontend

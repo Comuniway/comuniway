@@ -3,12 +3,12 @@ import type { PostStats } from '@/shared/api/generated';
 export interface Post {
   id: number;
   tags: string[];
-  stats: PostStats;
+  stats?: PostStats;
   avatarUrl: string;
   title: string;
   authorName: string;
   category: string;
   commentsCount: number;
   views: number;
-  createdAt: string;
+  createdAt?: string;
 }
