@@ -1,7 +1,8 @@
 import { Controller, useFormContext } from 'react-hook-form';
 
 import { CreatePostTypes } from '../../model/create-post.schema';
-import { mockCategories } from '../../model/mock-categories';
+
+import { categoryLabel, useCategories } from '@/entities/category';
 
 import {
   ErrorMessage,
@@ -19,44 +20,53 @@ export function SelectCategory() {
     formState: { errors },
   } = useFormContext<CreatePostTypes>();
 
-  const normalizeCategories = mockCategories.map(({ label, id }) => ({
-    label,
-    value: id,
+  const {
+    data: categories = [],
+    isPending,
+    isError,
+    refetch,
+  } = useCategories();
+  const options = categories.map(({ name }) => ({
+    label: categoryLabel(name),
+    value: name,
   }));
 
   return (
-    <div className='grid gap-y-3.75'>
+    <div className='grid grid-cols-1 gap-y-3.75'>
       <h2 className='font-bold text-white'>1. Выберите категорию</h2>
-      <div className='grid gap-y-2.5'>
+      <div className='grid grid-cols-1 gap-y-2.5'>
         <Label>
           <Controller
             name='category'
             control={control}
             render={({ field }) => (
               <Select
-                options={normalizeCategories}
-                value={field.value.id}
-                onChange={(selectedId) => {
-                  const selectedCategory = mockCategories.find(
-                    (category) => category.id === selectedId,
+                options={options}
+                value={field.value.name}
+                onChange={(name) => {
+                  const category = categories.find(
+                    (item) => item.name === name,
                   );
-
-                  if (selectedCategory) {
-                    field.onChange({
-                      id: selectedCategory.id,
-                      name: selectedCategory.label,
-                    });
-                  }
+                  if (category)
+                    field.onChange({ id: String(category.id), name });
                 }}
               >
-                <SelectTrigger className='*:last:text-purple-86 text-white max-sm:text-sm'>
-                  <SelectValue />
+                <SelectTrigger
+                  aria-label='Категория'
+                  disabled={!options.length}
+                  className='*:last:text-purple-86 text-left wrap-anywhere text-white max-sm:text-sm'
+                >
+                  <SelectValue
+                    placeholder={
+                      isPending ? 'Загрузка категорий…' : 'Выберите категорию'
+                    }
+                  />
                 </SelectTrigger>
 
                 <SelectContent data-select-content>
-                  {normalizeCategories.map((opt) => (
+                  {options.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
+                      <span className='wrap-anywhere'>{opt.label}</span>
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -65,6 +75,20 @@ export function SelectCategory() {
           />
         </Label>
 
+        {!isPending && !categories.length && (
+          <div role='alert'>
+            {isError
+              ? 'Не удалось загрузить категории.'
+              : 'Нет доступных категорий.'}{' '}
+            <button
+              type='button'
+              className='text-purple-86 underline'
+              onClick={() => void refetch()}
+            >
+              Повторить
+            </button>
+          </div>
+        )}
         {errors.category?.id && (
           <ErrorMessage
             error={errors.category.id.message || 'Выберите категорию'}

@@ -59,6 +59,15 @@ func (UnimplementedHandler) CategoriesList(ctx context.Context) (r CategoriesLis
 	return r, ht.ErrNotImplemented
 }
 
+// ForumOverview implements forumOverview operation.
+//
+// Public forum totals, popular categories and members.
+//
+// GET /api/forum/overview
+func (UnimplementedHandler) ForumOverview(ctx context.Context) (r ForumOverviewRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // MediaGet implements mediaGet operation.
 //
 // Get media file by name.
@@ -74,6 +83,15 @@ func (UnimplementedHandler) MediaGet(ctx context.Context, params MediaGetParams)
 //
 // POST /api/media
 func (UnimplementedHandler) MediaUpload(ctx context.Context, req *MediaUploadRequestMultipart) (r MediaUploadRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MyPostStats implements myPostStats operation.
+//
+// Get the signed-in user's post, like and favorite counts.
+//
+// GET /api/user/me/post-stats
+func (UnimplementedHandler) MyPostStats(ctx context.Context) (r MyPostStatsRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -101,6 +119,15 @@ func (UnimplementedHandler) PostCreate(ctx context.Context, req *PostCreateReque
 //
 // GET /api/posts/{postId}
 func (UnimplementedHandler) PostGet(ctx context.Context, params PostGetParams) (r PostGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PostSetReaction implements postSetReaction operation.
+//
+// Set or clear my like or favorite on a post.
+//
+// PUT /api/posts/{postId}/reactions/{reaction}
+func (UnimplementedHandler) PostSetReaction(ctx context.Context, req *PostReactionRequest, params PostSetReactionParams) (r PostSetReactionRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -144,6 +171,15 @@ func (UnimplementedHandler) PostGet(ctx context.Context, params PostGetParams) (
 //
 // GET /api/posts
 func (UnimplementedHandler) PostsList(ctx context.Context, params PostsListParams) (r PostsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TagsList implements tagsList operation.
+//
+// List tags by post count, optionally within a category or my favorites.
+//
+// GET /api/tags
+func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams) (r TagsListRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

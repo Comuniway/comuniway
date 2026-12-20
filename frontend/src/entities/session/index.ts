@@ -1,6 +1,7 @@
 // hooks
 export { useLogoutMutation } from './model/useLogoutMutation';
 export { useSessionSnapshot } from './model/useSessionSnapshot';
+export { useViewerId, ViewerIdContext } from './model/useViewerId';
 
 // store
 export { selectIsAuthenticated, selectStatus } from './model/auth.selectors';

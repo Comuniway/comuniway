@@ -9,6 +9,7 @@ import (
 
 type MediaRepo interface {
 	MediaUpload(ctx context.Context, reader io.Reader) (string, error)
+	Open(name string) (io.ReadCloser, error)
 }
 
 type MediaService struct {
@@ -20,10 +21,14 @@ func NewMediaService(mediaBaseUrl string, mediaRepo MediaRepo) *MediaService {
 	return &MediaService{mediaRepo: mediaRepo, mediaBaseUrl: mediaBaseUrl}
 }
 
+func (r *MediaService) MediaGet(name string) (io.ReadCloser, error) {
+	return r.mediaRepo.Open(name)
+}
+
 func (r *MediaService) MediaUpload(ctx context.Context, reader io.Reader) (url.URL, error) {
 	fileHash, err := r.mediaRepo.MediaUpload(ctx, reader)
 	if err != nil {
-		return url.URL{}, fmt.Errorf("failed to upload media")
+		return url.URL{}, fmt.Errorf("failed to upload media: %w", err)
 	}
 	fileURLstring, err := url.JoinPath(r.mediaBaseUrl, "storage/media", fileHash)
 	if err != nil {

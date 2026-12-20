@@ -6,9 +6,9 @@ package posts_repo
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"uuid"
@@ -44,41 +44,44 @@ func optionUrlsToJsonbArray(optUrls mo.Option[[]url.URL]) ([]byte, error) {
 	if len(urls) == 0 {
 		return nil, nil
 	}
-	return json.Marshal(urls)
+	values := make([]string, len(urls))
+	for i := range urls {
+		values[i] = urls[i].String()
+	}
+	return json.Marshal(values)
 }
 
 // create post
 func (r *PostsRepo) Create(ctx context.Context, post model.PostCreateRepo) (model.PostRepoInfo, error) {
 	params := postdDb.PostCreateParams{
-		Uuid:       pgtype.UUID{Bytes: [16]byte(post.UUID), Valid: true},
-		CategoryID: int32(post.CategoryID),
-		Type:       post.Type,
-		Title:      post.Title,
-		Content:    post.Content,
-		UserID:     int32(post.UserID),
+		Uuid:     pgtype.UUID{Bytes: [16]byte(post.UUID), Valid: true},
+		Category: post.Category,
+		Type:     post.Type,
+		Title:    post.Title,
+		Content:  post.Content,
+		UserID:   int32(post.UserID),
 	}
 	jsonArray, err := optionUrlsToJsonbArray(post.Files)
-	if err == nil {
-		params.Files = jsonArray
+	if err != nil {
+		return model.PostRepoInfo{}, err
 	}
+	params.Files = jsonArray
 	row, err := r.queries.PostCreate(ctx, params)
 	if err != nil {
-		return model.PostRepoInfo{}, apperror.PgErrorToAppError(err)
+		return model.PostRepoInfo{}, apperror.AppErrorFromPgError(err)
 	}
 	postRepo := model.PostRepoInfo{
-		ID:         int(row.ID),
-		UUID:       uuid.UUID(row.Uuid.Bytes),
-		CategoryID: int(row.CategoryID),
-		Type:       row.Type,
-		UserID:     int(row.UserID),
-		Title:      row.Title,
-		Content:    row.Content,
-		SeoMeta:    extractSeoMeta(row.SeoMeta),
-		CreatedAt:  row.CreatedAt.Time,
+		ID:        int(row.ID),
+		UUID:      uuid.UUID(row.Uuid.Bytes),
+		Category:  post.Category,
+		Type:      row.Type,
+		UserID:    int(row.UserID),
+		Title:     row.Title,
+		Content:   row.Content,
+		SeoMeta:   extractSeoMeta(row.SeoMeta),
+		CreatedAt: row.CreatedAt.Time,
 	}
-	if jsonbToUrls, err := jsonbToUrls(row.Files); err == nil {
-		postRepo.Files = mo.Some(jsonbToUrls)
-	}
+	postRepo.Files = post.Files
 	if row.UpdatedAt.Valid {
 		postRepo.UpdatedAt = row.UpdatedAt.Time
 	}
@@ -93,210 +96,110 @@ func (r *PostsRepo) Delete(ctx context.Context, postId int) error {
 	return nil
 }
 
-func (r *PostsRepo) InsertPostTags(ctx context.Context, postID int, tags []string) error {
-	seen := make(map[string]struct{}, len(tags))
+func normalizeTags(tags []string) []string {
+	seen := make(map[string]bool, len(tags))
+	var result []string
 	for _, raw := range tags {
-		tag := strings.ToLower(strings.TrimSpace(raw))
-		if tag == "" {
-			continue
-		}
-		if _, ok := seen[tag]; ok {
-			continue
-		}
-		seen[tag] = struct{}{}
-		if err := r.queries.PostTagInsert(ctx, postdDb.PostTagInsertParams{
-			PostID: int32(postID),
-			Tag:    tag,
-		}); err != nil {
-			return err
+		for _, part := range strings.Split(raw, ",") {
+			tag := strings.ToLower(strings.TrimSpace(part))
+			if tag != "" && !seen[tag] {
+				seen[tag] = true
+				result = append(result, tag)
+			}
 		}
 	}
-	return nil
+	return result
 }
 
-// list posts page
-func (r *PostsRepo) PageByPageID(ctx context.Context, page, limit int) (model.PostListRepo, error) {
-	rows, err := r.queries.PostPageByPageID(ctx, postdDb.PostPageByPageIDParams{
-		Limit:  int32(limit),
-		Offset: int32((page - 1) * limit),
+func (r *PostsRepo) InsertPostTags(ctx context.Context, postID int, tags []string) ([]string, error) {
+	saved := normalizeTags(tags)
+	for _, tag := range saved {
+		if err := r.queries.PostTagInsert(ctx, postdDb.PostTagInsertParams{
+			PostID: int32(postID), Tag: tag,
+		}); err != nil {
+			return nil, err
+		}
+	}
+	return saved, nil
+}
+
+// Both the numbered feed and cursor requests apply filters before pagination.
+// Fetch authors, counters and tags with the page instead of querying per card.
+func (r *PostsRepo) List(ctx context.Context, params model.PostListParams) (model.PostListResponse, error) {
+	var result model.PostListResponse
+	if params.Page < 1 || params.Limit < 1 {
+		return result, apperror.IncorrectParametersError
+	}
+	tags := normalizeTags(params.Tags)
+	totals, err := r.queries.PostPageTotals(ctx, postdDb.PostPageTotalsParams{
+		PeriodDays: int32(params.PeriodDays), WithoutComments: params.WithoutComments,
+		Category: params.Category, PostType: params.Type, Tags: tags,
+		ViewerID: int32(params.ViewerID), Favorites: params.Favorites,
 	})
 	if err != nil {
-		return model.PostListRepo{}, err
+		return result, err
 	}
-
-	posts := make([]model.PostRepoInfo, 0, limit)
-	for _, postRow := range rows {
-		postRepo := model.PostRepoInfo{
-			ID:         int(postRow.ID),
-			UUID:       uuid.UUID(postRow.Uuid.Bytes),
-			CategoryID: int(postRow.CategoryID),
-			Type:       postRow.Type,
-			UserID:     int(postRow.UserID),
-			Title:      postRow.Title,
-			Content:    postRow.Content,
-			SeoMeta:    extractSeoMeta(postRow.SeoMeta),
-			CreatedAt:  postRow.CreatedAt.Time,
-		}
-		if jsonbToUrls, err := jsonbToUrls(postRow.Files); err == nil {
-			postRepo.Files = mo.Some(jsonbToUrls)
-		}
-		if postRow.UpdatedAt.Valid {
-			postRepo.UpdatedAt = postRow.UpdatedAt.Time
-		}
-		stats, err := r.stats(ctx, int(postRow.ID))
-		// if there is an error, we will return the post without stats,
-		// post stats for zero values will default to zero, so we can ignore the error here
-		if err == nil {
-			postRepo.PostStats = stats
-		}
-		tags, err := r.queries.PostTags(ctx, int32(postRow.ID))
-		if err == nil {
-			postRepo.Tags = tags
-		}
-		posts = append(posts, postRepo)
+	result.TotalCountEstimated = int(totals.Total)
+	if totals.Total == 0 {
+		return result, nil
 	}
-	if len(posts) == 0 {
-		return model.PostListRepo{
-			TotalCountEstimated: 0,
-			HaveNext:            false,
-			HavePrev:            false,
-		}, nil
+	var offset int32
+	if params.Before == 0 && params.After == 0 {
+		if params.Page-1 > (result.TotalCountEstimated-1)/params.Limit {
+			result.HavePrev = true
+			return result, nil
+		}
+		offset = int32((params.Page - 1) * params.Limit)
 	}
-	res, err := r.postListInfo(ctx, posts[len(posts)-1].ID, posts[0].ID)
+	rows, err := r.queries.PostPage(ctx, postdDb.PostPageParams{
+		PeriodDays: int32(params.PeriodDays), WithoutComments: params.WithoutComments, SortBy: params.SortBy,
+		Category: params.Category, PostType: params.Type, Tags: tags,
+		ViewerID: int32(params.ViewerID), Favorites: params.Favorites,
+		PageSize: int32(params.Limit), PageOffset: offset,
+		BeforeID: int32(params.Before), AfterID: int32(params.After),
+	})
 	if err != nil {
-		return model.PostListRepo{}, err
+		return result, err
 	}
-	res.Posts = posts
-
-	return res, nil
-}
-
-// list posts page by page id, with next and prev page info
-func (r *PostsRepo) PageByOffset(ctx context.Context, postId, limit int, before bool) (model.PostListRepo, error) {
-	posts := make([]model.PostRepoInfo, 0, limit)
-	if before {
-		rows, err := r.queries.PostPagesBeforePostID(ctx, postdDb.PostPagesBeforePostIDParams{
-			ID:    int32(postId),
-			Limit: int32(limit),
-		})
-		if err != nil {
-			return model.PostListRepo{}, err
+	if params.After > 0 {
+		slices.Reverse(rows)
+	}
+	for _, row := range rows {
+		post := model.PostInfoResponse{
+			ID: int(row.ID), UUID: uuid.UUID(row.Uuid.Bytes),
+			Category: row.Category, Type: row.Type, Title: row.Title,
+			SeoMeta: extractSeoMeta(row.SeoMeta), Tags: row.Tags,
+			CreatedAt: row.CreatedAt.Time, UpdatedAt: row.UpdatedAt.Time,
+			Author: model.MessageAuthor{
+				ID: int(row.UserID), Username: row.Username, DisplayName: row.DisplayName, Rank: int(row.Rank),
+			},
+			PostStats: model.PostStats{
+				Liked: row.Liked, Favorited: row.Favorited,
+				CommentsCount: int(row.CommentsCount), LikesCount: int(row.LikesCount), ViewsCount: int(row.ViewsCount),
+			},
 		}
-		for _, postRow := range rows {
-			postRepo := model.PostRepoInfo{
-				ID:        int(postRow.ID),
-				UUID:      uuid.UUID(postRow.Uuid.Bytes),
-				Type:      postRow.Type,
-				UserID:    int(postRow.UserID),
-				Title:     postRow.Title,
-				Content:   postRow.Content,
-				SeoMeta:   extractSeoMeta(postRow.SeoMeta),
-				CreatedAt: postRow.CreatedAt.Time,
+		if row.AvatarUrl.Valid {
+			if avatar, err := url.Parse(row.AvatarUrl.String); err == nil {
+				post.Author.AvatarUrl = avatar
 			}
-			if jsonbToUrls, err := jsonbToUrls(postRow.Files); err == nil {
-				postRepo.Files = mo.Some(jsonbToUrls)
-			}
-			if postRow.UpdatedAt.Valid {
-				postRepo.UpdatedAt = postRow.UpdatedAt.Time
-			}
-			stats, err := r.stats(ctx, int(postRow.ID))
-			// if there is an error, we will return the post without stats,
-			// post stats for zero values will default to zero, so we can ignore the error here
-			if err == nil {
-				postRepo.PostStats = stats
-			}
-			tags, err := r.queries.PostTags(ctx, int32(postRow.ID))
-			if err == nil {
-				postRepo.Tags = tags
-			}
-			posts = append(posts, postRepo)
 		}
+		if files, err := jsonbToUrls(row.Files); err == nil && len(files) > 0 {
+			post.Files = mo.Some(files)
+		}
+		result.Posts = append(result.Posts, post)
+	}
+	if params.Before == 0 && params.After == 0 {
+		// Numbered feeds may be ordered by a metric other than the post ID.
+		result.HavePrev = offset > 0
+		result.HaveNext = int(offset)+len(rows) < result.TotalCountEstimated
+	} else if len(rows) > 0 {
+		result.HaveNext = rows[len(rows)-1].ID > totals.Oldest
+		result.HavePrev = rows[0].ID < totals.Newest
 	} else {
-		rows, err := r.queries.PostPagesBeforePostID(ctx, postdDb.PostPagesBeforePostIDParams{
-			ID:    int32(postId),
-			Limit: int32(limit),
-		})
-		if err != nil {
-			return model.PostListRepo{}, err
-		}
-		for _, postRow := range rows {
-			postRepo := model.PostRepoInfo{
-				ID:        int(postRow.ID),
-				UUID:      uuid.UUID(postRow.Uuid.Bytes),
-				Type:      postRow.Type,
-				UserID:    int(postRow.UserID),
-				Title:     postRow.Title,
-				Content:   postRow.Content,
-				SeoMeta:   extractSeoMeta(postRow.SeoMeta),
-				CreatedAt: postRow.CreatedAt.Time,
-			}
-			if jsonbToUrls, err := jsonbToUrls(postRow.Files); err == nil {
-				postRepo.Files = mo.Some(jsonbToUrls)
-			}
-			if postRow.UpdatedAt.Valid {
-				postRepo.UpdatedAt = postRow.UpdatedAt.Time
-			}
-			stats, err := r.stats(ctx, int(postRow.ID))
-			// if there is an error, we will return the post without stats,
-			// post stats for zero values will default to zero, so we can ignore the error here
-			if err == nil {
-				postRepo.PostStats = stats
-			}
-			tags, err := r.queries.PostTags(ctx, int32(postRow.ID))
-			if err == nil {
-				postRepo.Tags = tags
-			}
-			posts = append(posts, postRepo)
-		}
+		result.HavePrev = params.Before > 0
+		result.HaveNext = params.After > 0
 	}
-
-	res, err := r.postListInfo(ctx, posts[len(posts)-1].ID, posts[0].ID)
-	if err != nil {
-		return model.PostListRepo{}, err
-	}
-	res.Posts = posts
-
-	return res, nil
-}
-
-func (r *PostsRepo) postListInfo(ctx context.Context, minId, maxId int) (model.PostListRepo, error) {
-	row := r.dbpool.QueryRow(ctx,
-		`SELECT COUNT(*) FROM posts`)
-
-	var count int
-	if err := row.Scan(&count); err != nil {
-		return model.PostListRepo{}, err
-	}
-	res := model.PostListRepo{
-		TotalCountEstimated: count,
-	}
-	row = r.dbpool.QueryRow(ctx,
-		`SELECT id FROM posts WHERE id < $1 LIMIT 1`, minId)
-	var prevId int
-	if err := row.Scan(&prevId); err != nil {
-		if err.Error() == "no rows in result set" { // FIXME: this is not a good way to check for no rows, but pgx does not export the error type
-			res.HaveNext = false
-		} else {
-			return model.PostListRepo{}, err
-		}
-	} else {
-		res.HaveNext = true
-	}
-
-	row = r.dbpool.QueryRow(ctx,
-		`SELECT id FROM posts WHERE id > $1 LIMIT 1`, maxId)
-	var nextId int
-	if err := row.Scan(&nextId); err != nil {
-		if err.Error() == "no rows in result set" { // FIXME: this is not a good way to check for no rows, but pgx does not export the error type
-			res.HavePrev = false
-		} else {
-			return model.PostListRepo{}, err
-		}
-	} else {
-		res.HavePrev = true
-	}
-
-	return res, nil
+	return result, nil
 }
 
 type SeoMeta struct {
@@ -305,7 +208,7 @@ type SeoMeta struct {
 	Keywords    []string `json:"keywords"`
 }
 
-func (r *PostsRepo) Get(ctx context.Context, postId int) (model.PostRepoInfo, error) {
+func (r *PostsRepo) Get(ctx context.Context, postId, viewerID int) (model.PostRepoInfo, error) {
 	op := "PostRepo.Get(), postId " + strconv.Itoa(postId)
 	postRow, err := r.queries.PostGetById(ctx, int32(postId))
 	if err != nil {
@@ -314,15 +217,15 @@ func (r *PostsRepo) Get(ctx context.Context, postId int) (model.PostRepoInfo, er
 	}
 
 	post := model.PostRepoInfo{
-		ID:         int(postRow.ID),
-		UUID:       uuid.UUID(postRow.Uuid.Bytes),
-		UserID:     int(postRow.UserID),
-		CategoryID: int(postRow.CategoryID),
-		Type:       postRow.Type,
-		Title:      postRow.Title,
-		Content:    postRow.Content,
-		SeoMeta:    extractSeoMeta(postRow.SeoMeta),
-		CreatedAt:  postRow.CreatedAt.Time,
+		ID:        int(postRow.ID),
+		UUID:      uuid.UUID(postRow.Uuid.Bytes),
+		UserID:    int(postRow.UserID),
+		Category:  postRow.Category,
+		Type:      postRow.Type,
+		Title:     postRow.Title,
+		Content:   postRow.Content,
+		SeoMeta:   extractSeoMeta(postRow.SeoMeta),
+		CreatedAt: postRow.CreatedAt.Time,
 	}
 	if filesUrls, err := jsonbToUrls(postRow.Files); err == nil {
 		post.Files = mo.Some(filesUrls)
@@ -330,17 +233,11 @@ func (r *PostsRepo) Get(ctx context.Context, postId int) (model.PostRepoInfo, er
 	if postRow.UpdatedAt.Valid {
 		post.UpdatedAt = postRow.UpdatedAt.Time
 	}
-	stats, err := r.stats(ctx, post.ID)
-	// if there is an error, we will return the post without stats,
-	// post stats for zero values will default to zero, so we can ignore the error here
-	if err == nil {
-		post.PostStats = stats
+	post.PostStats, err = readPostStats(ctx, r.queries, post.ID, viewerID)
+	if err != nil {
+		return model.PostRepoInfo{}, err
 	}
-	tags, err := r.queries.PostTags(ctx, int32(postRow.ID))
-	if err == nil {
-		post.Tags = tags
-	}
-
+	post.Tags, err = r.queries.PostTags(ctx, postRow.ID)
 	return post, err
 }
 
@@ -350,7 +247,12 @@ func jsonbToUrls(jsonb []byte) ([]url.URL, error) {
 	}
 	urlStrings := make([]string, 0)
 	if err := json.Unmarshal(jsonb, &urlStrings); err != nil {
-		return nil, err
+		// Older releases stored the fields of url.URL rather than URL strings.
+		var legacy []url.URL
+		if legacyErr := json.Unmarshal(jsonb, &legacy); legacyErr != nil {
+			return nil, err
+		}
+		return legacy, nil
 	}
 	urls := make([]url.URL, 0, len(urlStrings))
 	for _, s := range urlStrings {
@@ -381,22 +283,13 @@ func extractSeoMeta(seoJsonb []byte) model.SeoMeta {
 	return model.SeoMeta{}
 }
 
-func (r *PostsRepo) stats(ctx context.Context, postId int) (model.PostStats, error) {
-	op := "(*PostRepo).stats(), postId: " + strconv.Itoa(postId)
-	row, err := r.queries.PostStats(ctx, int32(postId))
-	if err == nil {
-		return model.PostStats{
-			CommentsCount: int(row.CommentsCount),
-			LikesCount:    int(row.LikesCount),
-			ViewsCount:    int(row.ViewsCount),
-		}, nil
+func readPostStats(ctx context.Context, q *postdDb.Queries, postID, viewerID int) (model.PostStats, error) {
+	row, err := q.PostStats(ctx, postdDb.PostStatsParams{PostID: int32(postID), ViewerID: int32(viewerID)})
+	if err != nil {
+		return model.PostStats{}, apperror.AppErrorFromPgError(err)
 	}
-
-	err = apperror.AppErrorFromPgError(err)
-	if errors.Is(err, apperror.NotFoundError) {
-		return model.PostStats{}, nil
-	}
-
-	return model.PostStats{},
-		fmt.Errorf("error in %s, query PostStats returned %w", op, err)
+	return model.PostStats{
+		CommentsCount: int(row.CommentsCount), LikesCount: int(row.LikesCount), ViewsCount: int(row.ViewsCount),
+		Liked: row.Liked, Favorited: row.Favorited,
+	}, nil
 }

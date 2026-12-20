@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
-import { SubmitHandler, useFormContext } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
 import { LuEye, LuPencil } from 'react-icons/lu';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { CreatePostTypes } from '../model/create-post.schema';
-import { useDrafts } from '../model/useDrafts';
+import { usePublishPost } from '../model/usePublishPost';
+import { useUploadMedia } from '../model/useUploadMedia';
 
 import { FileInput } from './file-input/FileInput';
 import { MarkdownArea } from './markdown-area/MarkdownArea';
@@ -16,11 +16,8 @@ import { SelectCategory } from './select-category/SelectCategory';
 import { TagsInput } from './tags-input/TagsInput';
 import { TitleInput } from './title-input/TitleInput';
 
-import { selectIsAuthenticated, useAuthStore } from '@/entities/session';
-
-import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
-import { Button, Tile } from '@/shared/ui';
+import { Button, ErrorMessage, Tile } from '@/shared/ui';
 
 interface CreatePostPanelProps {
   editorModeParam: string;
@@ -34,7 +31,9 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const methods = useFormContext<CreatePostTypes>();
-  const isAuth = useAuthStore(selectIsAuthenticated);
+  const { publish, signIn, status, isPublishing, hasCategories, deleteDraft } =
+    usePublishPost();
+  const upload = useUploadMedia();
 
   const editorMode = searchParams.get(editorModeParam);
   const isPreview = editorMode === previewMode;
@@ -45,29 +44,8 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
     formState: { errors },
   } = methods;
 
-  const { deleteDraft, loadDraft } = useDrafts(methods, !isPreview);
-
-  useEffect(() => {
-    loadDraft();
-  }, [loadDraft]);
-
-  const onSubmit: SubmitHandler<CreatePostTypes> = (data) => {
-    if (!isAuth) {
-      router.push(AppRouter.auth.registration);
-      return;
-    }
-    deleteDraft();
-    console.log(data);
-    router.push(AppRouter.posts.root);
-    methods.reset(formDefaultValues);
-  };
-
   const toggleMode = async () => {
-    const isValid = await trigger();
-    if (!isValid) {
-      console.log('Form is invalid, cannot toggle mode', errors);
-      return;
-    }
+    if (!isPreview && !(await trigger())) return;
     const params = new URLSearchParams(searchParams);
     if (isPreview) {
       params.delete(editorModeParam);
@@ -78,80 +56,129 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className='max-2xl:order-last'>
-      <Tile className='flex flex-col gap-y-13.5' size='xl' color='ghost'>
-        {isPreview ? (
-          <PostPreview />
-        ) : (
-          <>
-            <SelectCategory />
-            <PostType />
-            <TitleInput />
-            <MarkdownArea />
-            <TagsInput />
-            <FileInput />
-          </>
-        )}
-
-        {/* Buttons */}
-        <div
-          className={cn(
-            'border-t-gray-9e/10 grid gap-7.5 border-t p-5',
-            'md:grid-cols-[auto_1fr]',
-            'md:justify-items-end',
-            'lg:grid-cols-[1fr_auto_auto] lg:justify-items-start',
+    <form
+      onSubmit={handleSubmit(
+        (data) => {
+          if (!upload.isUploading && !upload.error) return publish(data);
+        },
+        () => {
+          if (isPreview) void toggleMode();
+        },
+      )}
+      className='min-w-0 max-2xl:order-last'
+    >
+      <fieldset
+        disabled={isPublishing}
+        aria-busy={isPublishing}
+        className='min-w-0'
+      >
+        <Tile className='flex flex-col gap-y-13.5' size='xl' color='ghost'>
+          {isPreview ? (
+            <PostPreview />
+          ) : (
+            <>
+              <SelectCategory />
+              <PostType />
+              <TitleInput />
+              <MarkdownArea />
+              <TagsInput />
+              {status === 'authenticated' ? (
+                <FileInput upload={upload} />
+              ) : (
+                <p className='text-gray-9e'>
+                  Для загрузки файлов и публикации войдите в аккаунт.
+                </p>
+              )}
+            </>
           )}
-        >
-          <Button
-            type='button'
-            color='purple'
-            hoverStyle='purple'
-            onClick={() => {
-              methods.reset(formDefaultValues);
-              deleteDraft();
 
-              if (isPreview) {
-                const params = new URLSearchParams(searchParams);
-                params.delete(editorModeParam);
-                router.push(`${pathname}?${params.toString()}`, {
-                  scroll: false,
-                });
-              }
-            }}
-            size='max-lg'
-            className='justify-self-start max-md:w-full'
-          >
-            Очистить
-          </Button>
-          <Button
-            type='button'
-            color='transparent'
-            className='flex gap-x-2.5 max-md:w-full'
-            onClick={toggleMode}
-          >
-            {isPreview ? (
-              <>
-                <LuPencil size={24} className='max-w-6' />
-                Редактировать
-              </>
-            ) : (
-              <>
-                <LuEye size={24} className='max-w-6' />
-                Предпросмотр
-              </>
+          {errors.root?.publish?.message && (
+            <ErrorMessage error={errors.root.publish.message} />
+          )}
+          <div
+            className={cn(
+              'border-t-gray-9e/10 grid gap-7.5 border-t p-5',
+              'md:grid-cols-[auto_1fr]',
+              'md:justify-items-end',
+              'lg:grid-cols-[1fr_auto_auto] lg:justify-items-start',
             )}
-          </Button>
-          <Button
-            type='submit'
-            color='purple'
-            hoverStyle='purple'
-            size='max-lg'
-            className='max-md:w-full'
           >
-            Опубликовать пост
-          </Button>
-        </div>
-      </Tile>
+            <Button
+              type='button'
+              color='purple'
+              hoverStyle='purple'
+              onClick={() => {
+                methods.reset(formDefaultValues);
+                deleteDraft();
+                upload.clearError();
+
+                if (isPreview) {
+                  const params = new URLSearchParams(searchParams);
+                  params.delete(editorModeParam);
+                  router.push(`${pathname}?${params.toString()}`, {
+                    scroll: false,
+                  });
+                }
+              }}
+              size='max-lg'
+              disabled={upload.isUploading}
+              className='justify-self-start max-md:w-full'
+            >
+              Очистить
+            </Button>
+            <Button
+              type='button'
+              color='transparent'
+              className='flex gap-x-2.5 max-md:w-full'
+              onClick={toggleMode}
+              disabled={upload.isUploading || Boolean(upload.error)}
+            >
+              {isPreview ? (
+                <>
+                  <LuPencil size={24} className='max-w-6' />
+                  Редактировать
+                </>
+              ) : (
+                <>
+                  <LuEye size={24} className='max-w-6' />
+                  Предпросмотр
+                </>
+              )}
+            </Button>
+            {status === 'anonymous' ? (
+              <Button
+                type='button'
+                size='max-lg'
+                className='max-md:w-full'
+                onClick={signIn}
+              >
+                Войти для публикации
+              </Button>
+            ) : (
+              <Button
+                type='submit'
+                color='purple'
+                hoverStyle='purple'
+                size='max-lg'
+                className='disabled:cursor-wait disabled:opacity-60 max-md:w-full'
+                disabled={
+                  status === 'loading' ||
+                  isPublishing ||
+                  upload.isUploading ||
+                  !!upload.error ||
+                  !hasCategories
+                }
+              >
+                {isPublishing
+                  ? 'Публикация…'
+                  : upload.isUploading
+                    ? 'Загрузка файлов…'
+                    : 'Опубликовать пост'}
+              </Button>
+            )}
+          </div>
+        </Tile>
+      </fieldset>
     </form>
   );
 }

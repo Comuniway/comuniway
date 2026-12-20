@@ -53,6 +53,12 @@ type Invoker interface {
 	//
 	// GET /api/categories
 	CategoriesList(ctx context.Context) (CategoriesListRes, error)
+	// ForumOverview invokes forumOverview operation.
+	//
+	// Public forum totals, popular categories and members.
+	//
+	// GET /api/forum/overview
+	ForumOverview(ctx context.Context) (ForumOverviewRes, error)
 	// MediaGet invokes mediaGet operation.
 	//
 	// Get media file by name.
@@ -65,6 +71,12 @@ type Invoker interface {
 	//
 	// POST /api/media
 	MediaUpload(ctx context.Context, request *MediaUploadRequestMultipart) (MediaUploadRes, error)
+	// MyPostStats invokes myPostStats operation.
+	//
+	// Get the signed-in user's post, like and favorite counts.
+	//
+	// GET /api/user/me/post-stats
+	MyPostStats(ctx context.Context) (MyPostStatsRes, error)
 	// PostAddComment invokes postAddComment operation.
 	//
 	// Add a new comment to post.
@@ -83,6 +95,12 @@ type Invoker interface {
 	//
 	// GET /api/posts/{postId}
 	PostGet(ctx context.Context, params PostGetParams) (PostGetRes, error)
+	// PostSetReaction invokes postSetReaction operation.
+	//
+	// Set or clear my like or favorite on a post.
+	//
+	// PUT /api/posts/{postId}/reactions/{reaction}
+	PostSetReaction(ctx context.Context, request *PostReactionRequest, params PostSetReactionParams) (PostSetReactionRes, error)
 	// PostsList invokes postsList operation.
 	//
 	// Получить список постов с пагинацией. Можно
@@ -123,6 +141,12 @@ type Invoker interface {
 	//
 	// GET /api/posts
 	PostsList(ctx context.Context, params PostsListParams) (PostsListRes, error)
+	// TagsList invokes tagsList operation.
+	//
+	// List tags by post count, optionally within a category or my favorites.
+	//
+	// GET /api/tags
+	TagsList(ctx context.Context, params TagsListParams) (TagsListRes, error)
 	// UserCreate invokes userCreate operation.
 	//
 	// Create a new user.
@@ -527,6 +551,49 @@ func (c *Client) sendCategoriesList(ctx context.Context) (res CategoriesListRes,
 	return result, nil
 }
 
+// ForumOverview invokes forumOverview operation.
+//
+// Public forum totals, popular categories and members.
+//
+// GET /api/forum/overview
+func (c *Client) ForumOverview(ctx context.Context) (ForumOverviewRes, error) {
+	res, err := c.sendForumOverview(ctx)
+	return res, err
+}
+
+func (c *Client) sendForumOverview(ctx context.Context) (res ForumOverviewRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/forum/overview"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeForumOverviewResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // MediaGet invokes mediaGet operation.
 //
 // Get media file by name.
@@ -660,6 +727,82 @@ func (c *Client) sendMediaUpload(ctx context.Context, request *MediaUploadReques
 	}()
 
 	result, err := decodeMediaUploadResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// MyPostStats invokes myPostStats operation.
+//
+// Get the signed-in user's post, like and favorite counts.
+//
+// GET /api/user/me/post-stats
+func (c *Client) MyPostStats(ctx context.Context) (MyPostStatsRes, error) {
+	res, err := c.sendMyPostStats(ctx)
+	return res, err
+}
+
+func (c *Client) sendMyPostStats(ctx context.Context) (res MyPostStatsRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/user/me/post-stats"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, MyPostStatsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeMyPostStatsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -905,6 +1048,122 @@ func (c *Client) sendPostGet(ctx context.Context, params PostGetParams) (res Pos
 	return result, nil
 }
 
+// PostSetReaction invokes postSetReaction operation.
+//
+// Set or clear my like or favorite on a post.
+//
+// PUT /api/posts/{postId}/reactions/{reaction}
+func (c *Client) PostSetReaction(ctx context.Context, request *PostReactionRequest, params PostSetReactionParams) (PostSetReactionRes, error) {
+	res, err := c.sendPostSetReaction(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendPostSetReaction(ctx context.Context, request *PostReactionRequest, params PostSetReactionParams) (res PostSetReactionRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/posts/"
+	{
+		// Encode "postId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "postId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.IntToString(params.PostId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/reactions/"
+	{
+		// Encode "reaction" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "reaction",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(string(params.Reaction)))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodePostSetReactionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, PostSetReactionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodePostSetReactionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // PostsList invokes postsList operation.
 //
 // Получить список постов с пагинацией. Можно
@@ -957,6 +1216,134 @@ func (c *Client) sendPostsList(ctx context.Context, params PostsListParams) (res
 	uri.AddPathParts(u, pathParts[:]...)
 
 	q := uri.NewQueryEncoder()
+	{
+		// Encode "category" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "category",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Category.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "favorites" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "favorites",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Favorites.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "tags" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "tags",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.Tags != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.Tags {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "type" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "type",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Type.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "sortBy" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "sortBy",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.SortBy.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "period" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "period",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Period.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "withoutComments" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "withoutComments",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.WithoutComments.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
 	{
 		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
@@ -1046,6 +1433,86 @@ func (c *Client) sendPostsList(ctx context.Context, params PostsListParams) (res
 	}()
 
 	result, err := decodePostsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// TagsList invokes tagsList operation.
+//
+// List tags by post count, optionally within a category or my favorites.
+//
+// GET /api/tags
+func (c *Client) TagsList(ctx context.Context, params TagsListParams) (TagsListRes, error) {
+	res, err := c.sendTagsList(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendTagsList(ctx context.Context, params TagsListParams) (res TagsListRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/tags"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "category" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "category",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Category.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "favorites" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "favorites",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Favorites.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeTagsListResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

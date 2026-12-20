@@ -39,6 +39,12 @@ type Handler interface {
 	//
 	// GET /api/categories
 	CategoriesList(ctx context.Context) (CategoriesListRes, error)
+	// ForumOverview implements forumOverview operation.
+	//
+	// Public forum totals, popular categories and members.
+	//
+	// GET /api/forum/overview
+	ForumOverview(ctx context.Context) (ForumOverviewRes, error)
 	// MediaGet implements mediaGet operation.
 	//
 	// Get media file by name.
@@ -51,6 +57,12 @@ type Handler interface {
 	//
 	// POST /api/media
 	MediaUpload(ctx context.Context, req *MediaUploadRequestMultipart) (MediaUploadRes, error)
+	// MyPostStats implements myPostStats operation.
+	//
+	// Get the signed-in user's post, like and favorite counts.
+	//
+	// GET /api/user/me/post-stats
+	MyPostStats(ctx context.Context) (MyPostStatsRes, error)
 	// PostAddComment implements postAddComment operation.
 	//
 	// Add a new comment to post.
@@ -69,6 +81,12 @@ type Handler interface {
 	//
 	// GET /api/posts/{postId}
 	PostGet(ctx context.Context, params PostGetParams) (PostGetRes, error)
+	// PostSetReaction implements postSetReaction operation.
+	//
+	// Set or clear my like or favorite on a post.
+	//
+	// PUT /api/posts/{postId}/reactions/{reaction}
+	PostSetReaction(ctx context.Context, req *PostReactionRequest, params PostSetReactionParams) (PostSetReactionRes, error)
 	// PostsList implements postsList operation.
 	//
 	// Получить список постов с пагинацией. Можно
@@ -109,6 +127,12 @@ type Handler interface {
 	//
 	// GET /api/posts
 	PostsList(ctx context.Context, params PostsListParams) (PostsListRes, error)
+	// TagsList implements tagsList operation.
+	//
+	// List tags by post count, optionally within a category or my favorites.
+	//
+	// GET /api/tags
+	TagsList(ctx context.Context, params TagsListParams) (TagsListRes, error)
 	// UserCreate implements userCreate operation.
 	//
 	// Create a new user.

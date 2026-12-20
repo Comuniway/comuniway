@@ -5,6 +5,7 @@ import { Post } from '../model/post.types';
 
 import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
+import { formatCount } from '@/shared/lib/helpers/formatCount';
 import { formatInt } from '@/shared/lib/helpers/formatInt';
 import { formatTimeAgo } from '@/shared/lib/helpers/formatTimeAgo';
 import { ProfileAvatar, Tag } from '@/shared/ui';
@@ -15,6 +16,7 @@ interface PostCardProps extends HTMLAttributes<HTMLElement> {
 
 export const PostCard = ({
   className,
+  children,
   post: {
     avatarUrl,
     id,
@@ -28,7 +30,7 @@ export const PostCard = ({
   ...restAttrs
 }: PostCardProps) => (
   <article className={cn(className)} {...restAttrs}>
-    <header className='flex gap-x-5 lg:items-center'>
+    <header className='flex min-w-0 gap-x-4 lg:items-center'>
       <ProfileAvatar
         authorName={authorName}
         avatarUrl={avatarUrl}
@@ -36,8 +38,8 @@ export const PostCard = ({
         height={50}
         className='mt-2 size-12.5 lg:mt-0'
       />
-      <div className='grid gap-y-2.25'>
-        <h2 className='line-clamp-2 max-w-65 text-start text-lg leading-5.5 2xl:max-w-80'>
+      <div className='grid min-w-0 grid-cols-1 gap-y-2.25'>
+        <h2 className='line-clamp-2 max-w-65 text-start text-lg leading-5.5 wrap-anywhere 2xl:max-w-80'>
           <Link
             href={AppRouter.posts.getRoute(String(id))}
             className='focus:outline-none'
@@ -45,27 +47,37 @@ export const PostCard = ({
             {title}
           </Link>
         </h2>
-        <Tag size='lg' className='md:hidden'>
-          {category}
+        <Tag size='lg' className='max-w-full md:hidden'>
+          <span className='truncate'>{category}</span>
         </Tag>
-        <div className='text-gray-9e flex items-center gap-x-1.5'>
-          <p>{authorName}</p>
+        <div className='text-gray-9e flex flex-wrap items-center gap-x-1.5'>
+          <p className='truncate'>{authorName}</p>
           <span className='bg-gray-9e size-0.75 rounded-full' />
           <time dateTime={createdAt} suppressHydrationWarning>
             {formatTimeAgo(createdAt)}
           </time>
         </div>
         <div className='text-gray-9e flex flex-wrap gap-x-5 gap-y-1 whitespace-nowrap lg:hidden'>
-          <span>{commentsCount} комментариев</span>
-          <span>{formatInt(views)} просмотров</span>
+          <span>
+            {formatCount(
+              commentsCount,
+              'комментарий',
+              'комментария',
+              'комментариев',
+            )}
+          </span>
+          <span>
+            {formatCount(views, 'просмотр', 'просмотра', 'просмотров')}
+          </span>
         </div>
+        {children}
       </div>
     </header>
     <Tag
       size='lg'
-      className='hidden md:inline-flex md:justify-self-center xl:px-2'
+      className='hidden max-w-full md:inline-flex md:justify-self-center xl:px-2'
     >
-      {category}
+      <span className='truncate'>{category}</span>
     </Tag>
     <span className='hidden text-lg lg:inline'>{commentsCount}</span>
     <span className='hidden whitespace-nowrap lg:inline'>

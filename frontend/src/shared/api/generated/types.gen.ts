@@ -72,7 +72,31 @@ export type SeoMeta = {
     keywords?: Array<string>;
 };
 
+export type PostReactionRequest = {
+    active: boolean;
+};
+
+export type PostTagCount = {
+    name: string;
+    postCount: number;
+};
+
+export type MyPostStatsResponse = {
+    postsCount: number;
+    likesGiven: number;
+    likesReceived: number;
+    favoritesCount: number;
+};
+
 export type PostStats = {
+    /**
+     * True if the current user liked this post
+     */
+    liked: boolean;
+    /**
+     * True if the current user saved this post
+     */
+    favorited: boolean;
     /**
      * Number of comments (rows in comments). The opening message lives in title/content only and is not counted.
      */
@@ -91,6 +115,45 @@ export type CategoriesListResponse = Array<{
     id: number;
     name: string;
 }>;
+
+export type ForumOverview = {
+    userCount: number;
+    postCount: number;
+    commentCount: number;
+    /**
+     * Posts created in the last seven days
+     */
+    postsLastWeek: number;
+    /**
+     * Up to four categories ordered by number of posts, then comments
+     */
+    categories: Array<ForumCategory>;
+    /**
+     * Five most recently registered users
+     */
+    newUsers: Array<ForumMember>;
+    /**
+     * Top four contributors by posts and comments in the last 30 days
+     */
+    activeUsers: Array<ForumMember>;
+};
+
+export type ForumCategory = {
+    id: number;
+    name: string;
+    postCount: number;
+    commentCount: number;
+};
+
+export type ForumMember = {
+    id: number;
+    name: string;
+    avatarUrl?: string;
+    /**
+     * Posts and comments in the last 30 days, for activeUsers only
+     */
+    contributions?: number;
+};
 
 export type PostListItem = {
     id: number;
@@ -163,7 +226,7 @@ export type PostCreateRequest = {
     type: 'Обсуждение' | 'Вопрос' | 'Гайд';
     contentMd: string;
     /**
-     * Optional tags for analytics (normalized to lowercase on server)
+     * Tags for filtering and analytics, normalized to lowercase on the server
      */
     tags?: Array<string>;
     /**
@@ -294,6 +357,13 @@ export type AnalyticsMetricsResponse = {
     postOnlyUsers: Array<AnalyticsUserCount>;
 };
 
+export type VersionResponse = {
+    /**
+     * Application commit hash
+     */
+    commit: string;
+};
+
 /**
  * Error with just string message, without code or other data. For simple errors,
  * when we don't need to send any additional data, just a message for log.
@@ -311,6 +381,16 @@ export type ErrorNotUnique = {
     code: 'ErrorNotUnique';
     data?: Array<string>;
 };
+
+/**
+ * Exact category name from /api/categories
+ */
+export type PostCategory = string;
+
+/**
+ * Only my saved posts, newest save first. Requires a session and numbered pagination.
+ */
+export type Favorites = boolean;
 
 export type UserCreateData = {
     body: UserCreateRequest;
@@ -369,6 +449,31 @@ export type UserMeResponses = {
 };
 
 export type UserMeResponse = UserMeResponses[keyof UserMeResponses];
+
+export type MyPostStatsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/user/me/post-stats';
+};
+
+export type MyPostStatsErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+};
+
+export type MyPostStatsError = MyPostStatsErrors[keyof MyPostStatsErrors];
+
+export type MyPostStatsResponses = {
+    /**
+     * Current user's totals
+     */
+    200: MyPostStatsResponse;
+};
+
+export type MyPostStatsResponse2 = MyPostStatsResponses[keyof MyPostStatsResponses];
 
 export type UserDeleteData = {
     body?: never;
@@ -528,10 +633,97 @@ export type CategoriesListResponses = {
 
 export type CategoriesListResponse2 = CategoriesListResponses[keyof CategoriesListResponses];
 
+export type ForumOverviewData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/forum/overview';
+};
+
+export type ForumOverviewErrors = {
+    /**
+     * Error in request with string description (for log, not for user).
+     */
+    500: string;
+};
+
+export type ForumOverviewError = ForumOverviewErrors[keyof ForumOverviewErrors];
+
+export type ForumOverviewResponses = {
+    /**
+     * Public information for the forum home page
+     */
+    200: ForumOverview;
+};
+
+export type ForumOverviewResponse = ForumOverviewResponses[keyof ForumOverviewResponses];
+
+export type TagsListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Exact category name from /api/categories
+         */
+        category?: string;
+        /**
+         * Only my saved posts, newest save first. Requires a session and numbered pagination.
+         */
+        favorites?: boolean;
+    };
+    url: '/api/tags';
+};
+
+export type TagsListErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+};
+
+export type TagsListError = TagsListErrors[keyof TagsListErrors];
+
+export type TagsListResponses = {
+    /**
+     * Most frequently used tags first
+     */
+    200: Array<PostTagCount>;
+};
+
+export type TagsListResponse = TagsListResponses[keyof TagsListResponses];
+
 export type PostsListData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * Exact category name from /api/categories
+         */
+        category?: string;
+        /**
+         * Only my saved posts, newest save first. Requires a session and numbered pagination.
+         */
+        favorites?: boolean;
+        /**
+         * Match all selected tags, ignoring case. Repeat the parameter for each tag.
+         */
+        tags?: Array<string>;
+        /**
+         * Filter by post type
+         */
+        type?: 'Обсуждение' | 'Вопрос' | 'Гайд';
+        /**
+         * Default is newest, or latest save for favorites. Popular ranks by likes plus comments. Custom ordering requires numbered pages.
+         */
+        sortBy?: 'newest' | 'oldest' | 'last_activity' | 'views' | 'likes' | 'popular';
+        /**
+         * Filter by publication date within the last 7, 30 or 365 days
+         */
+        period?: 'all' | 'week' | 'month' | 'year';
+        /**
+         * Only include posts with no comments
+         */
+        withoutComments?: boolean;
         /**
          * Number of posts to return
          */
@@ -554,7 +746,11 @@ export type PostsListData = {
 
 export type PostsListErrors = {
     /**
-     * client must be authenticated to get posts list
+     * Invalid filters or pagination parameters
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
      */
     401: ErrorStringMessage;
     /**
@@ -582,6 +778,10 @@ export type PostCreateData = {
 };
 
 export type PostCreateErrors = {
+    /**
+     * Invalid post or unknown category
+     */
+    400: ErrorStringMessage;
     /**
      * Error in request with string description (for log, not for user).
      */
@@ -636,6 +836,42 @@ export type PostGetResponses = {
 };
 
 export type PostGetResponse = PostGetResponses[keyof PostGetResponses];
+
+export type PostSetReactionData = {
+    body: PostReactionRequest;
+    path: {
+        postId: number;
+        reaction: 'like' | 'favorite';
+    };
+    query?: never;
+    url: '/api/posts/{postId}/reactions/{reaction}';
+};
+
+export type PostSetReactionErrors = {
+    /**
+     * Invalid post parameters or request body
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Post does not exist
+     */
+    404: ErrorStringMessage;
+};
+
+export type PostSetReactionError = PostSetReactionErrors[keyof PostSetReactionErrors];
+
+export type PostSetReactionResponses = {
+    /**
+     * Updated post counters and my reactions
+     */
+    200: PostStats;
+};
+
+export type PostSetReactionResponse = PostSetReactionResponses[keyof PostSetReactionResponses];
 
 export type PostAddCommentData = {
     body: PostCreateCommentRequest;
@@ -748,6 +984,10 @@ export type MediaUploadErrors = {
      */
     401: ErrorStringMessage;
     /**
+     * File exceeds 5 MiB
+     */
+    413: ErrorStringMessage;
+    /**
      * Internal Server Error
      */
     500: ErrorStringMessage;
@@ -805,3 +1045,28 @@ export type MediaGetResponses = {
 };
 
 export type MediaGetResponse = MediaGetResponses[keyof MediaGetResponses];
+
+export type VersionGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/version';
+};
+
+export type VersionGetErrors = {
+    /**
+     * Error in request with string description (for log, not for user).
+     */
+    500: string;
+};
+
+export type VersionGetError = VersionGetErrors[keyof VersionGetErrors];
+
+export type VersionGetResponses = {
+    /**
+     * OK
+     */
+    200: VersionResponse;
+};
+
+export type VersionGetResponse = VersionGetResponses[keyof VersionGetResponses];

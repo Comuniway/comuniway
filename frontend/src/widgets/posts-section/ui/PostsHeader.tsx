@@ -1,79 +1,99 @@
 'use client';
 
-import { LuChevronDown } from 'react-icons/lu';
+import { BsGrid3X2GapFill } from 'react-icons/bs';
+import { LuMessageSquare } from 'react-icons/lu';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
-import { filterTags } from '../model/tags-data';
+import { SelectedTags } from '@/features/filter-by-tag';
+
+import {
+  categoryLabel,
+  newPostRoute,
+  useCategories,
+} from '@/entities/category';
 
 import { AppRouter } from '@/shared/config/app-router';
 import { Button } from '@/shared/ui';
 
 const CATEGORY_QUERY_KEY = 'category';
 
-export function PostsHeader() {
+export function PostsHeader({ favorites = false }: { favorites?: boolean }) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
 
-  const currentCategory = searchParams.get(CATEGORY_QUERY_KEY) || 'all';
+  const { data: categories = [], isError, refetch } = useCategories();
+  const currentCategory = searchParams.get(CATEGORY_QUERY_KEY) || '';
+  const options = [
+    { name: '', label: 'Все разделы', icon: BsGrid3X2GapFill },
+    ...categories.map(({ name }) => ({
+      name,
+      label: categoryLabel(name),
+      icon: LuMessageSquare,
+    })),
+  ];
 
-  const handleFilterChange = (id: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    switch (id) {
-      case currentCategory:
-        return;
-      case 'all':
-        params.delete(CATEGORY_QUERY_KEY);
-        break;
-      default:
-        params.set(CATEGORY_QUERY_KEY, id);
-    }
-    router.replace(`${pathname}?${params.toString()}`);
+  const handleFilterChange = (name: string) => {
+    if (name === currentCategory) return;
+    const params = new URLSearchParams(searchParams);
+    if (name) params.set(CATEGORY_QUERY_KEY, name);
+    else params.delete(CATEGORY_QUERY_KEY);
+    params.delete('page');
+    router.replace(params.size ? `${pathname}?${params}` : pathname);
   };
+
   return (
     <header className='grid gap-y-5 md:gap-y-7.5'>
       <div className='flex flex-col justify-between gap-y-3 xl:flex-row xl:items-center xl:gap-y-0'>
         <div className='grid max-w-130.5 gap-y-2 md:gap-y-3.25'>
-          <h1 className='text-4xl md:text-5xl'>Все посты</h1>
+          <h1 className='text-4xl md:text-5xl'>
+            {favorites ? 'Избранное' : 'Все посты'}
+          </h1>
           <p className='text-gray-9e text-sm md:text-base'>
-            Читайте обсуждения, делитесь опытом и находите ответы на
-            интересующие вас вопросы.
+            {favorites
+              ? 'Сохранённые посты видны только вам. Сначала показаны недавно добавленные.'
+              : 'Читайте обсуждения, делитесь опытом и находите ответы на интересующие вас вопросы.'}
           </p>
         </div>
         <Button
           size='lg'
           color='purple'
-          href={AppRouter.posts.new}
+          href={
+            favorites ? AppRouter.posts.root : newPostRoute(currentCategory)
+          }
           className='w-full max-w-120 whitespace-nowrap xl:w-fit'
         >
-          Создать новый пост
+          {favorites ? 'Ко всем постам' : 'Создать новый пост'}
         </Button>
       </div>
-      <ul className='flex flex-wrap gap-4.25'>
-        {filterTags.map(({ icon, label, id }, index) => {
-          const Icon = icon;
-          const tagActive = currentCategory === id;
-          return (
-            <li key={label + index}>
-              <Button
-                size='min-sm'
-                className='flex items-center gap-x-2.5 whitespace-nowrap'
-                color={tagActive ? 'purple' : 'bordered'}
-                onClick={() => handleFilterChange(id)}
-              >
-                <Icon size={20} aria-hidden className='min-w-5' />
-                <span>{label}</span>
-              </Button>
-            </li>
-          );
-        })}
-        <li>
-          <Button size='min-sm' color='bordered' className='flex gap-x-1.25'>
-            <span>Ещё</span>
-            <LuChevronDown size={20} aria-hidden className='min-w-5' />
-          </Button>
-        </li>
+      <ul className='flex flex-wrap gap-2 sm:gap-4'>
+        {options.map(({ icon: Icon, label, name }) => (
+          <li key={name} className='max-w-full min-w-0'>
+            <Button
+              size='min-sm'
+              className='flex max-w-full items-center gap-x-2.5'
+              color={currentCategory === name ? 'purple' : 'bordered'}
+              aria-pressed={currentCategory === name}
+              onClick={() => handleFilterChange(name)}
+            >
+              <Icon size={20} aria-hidden className='min-w-5' />
+              <span className='wrap-anywhere whitespace-normal'>{label}</span>
+            </Button>
+          </li>
+        ))}
+        {isError && (
+          <li>
+            <Button
+              size='min-sm'
+              color='bordered'
+              onClick={() => void refetch()}
+            >
+              Загрузить разделы повторно
+            </Button>
+          </li>
+        )}
       </ul>
+      <SelectedTags />
     </header>
   );
 }

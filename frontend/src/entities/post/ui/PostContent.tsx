@@ -1,4 +1,5 @@
 import { cn } from '@/shared/lib/classNames';
+import { StyledPostHtml } from '@/shared/ui/StyledPostHtml';
 
 interface PostContentProps {
   content: string;
@@ -7,13 +8,12 @@ interface PostContentProps {
 
 export function PostContent({ content, className }: PostContentProps) {
   return (
-    <div
+    <StyledPostHtml
+      markdown={content}
       className={cn(
-        'font-(family-name:--font-inter) text-base leading-normal whitespace-pre-line sm:text-xl',
+        'font-(family-name:--font-inter) text-base leading-normal sm:text-xl',
         className,
       )}
-    >
-      {content}
-    </div>
+    />
   );
 }

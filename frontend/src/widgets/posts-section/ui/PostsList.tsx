@@ -1,12 +1,18 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import { useEffect } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { usePostsList } from '../model/usePostsList';
+
+import { useTagFilter } from '@/features/filter-by-tag';
+import { PostReactions } from '@/features/post-reactions';
+import { readPostFilters } from '@/features/posts-filtration';
 
 import { PostCard } from '@/entities/post';
 
 import { cn } from '@/shared/lib/classNames';
+import { formatCount } from '@/shared/lib/helpers/formatCount';
 import { Loader, Pagination } from '@/shared/ui';
 
 const tableGridClassName = cn(
@@ -16,13 +22,39 @@ const tableGridClassName = cn(
   '2xl:grid-cols-[52.5%_11.5rem_auto_auto]',
 );
 
-export function PostsList() {
+export function PostsList({ favorites = false }: { favorites?: boolean }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const page = Number(searchParams.get('page')) || 1;
-  const { data, isPending, isError } = usePostsList(page);
+  const { tags, toggle, clear } = useTagFilter();
+  const requestedPage = Number(searchParams.get('page'));
+  const page =
+    Number.isSafeInteger(requestedPage) && requestedPage > 0
+      ? requestedPage
+      : 1;
+  const category = searchParams.get('category') || undefined;
+  const filters = favorites ? undefined : readPostFilters(searchParams);
+  const { data, isPending, isError, refetch } = usePostsList(
+    page,
+    category,
+    tags,
+    favorites,
+    filters,
+  );
+
+  // Removing the final bookmark on a page can reduce the page count.
+  useEffect(() => {
+    if (!data || page <= data.totalPages) return;
+    const search = new URLSearchParams(searchParams);
+    if (data.totalPages === 1) search.delete('page');
+    else search.set('page', String(data.totalPages));
+    router.replace(search.size ? `${pathname}?${search}` : pathname, {
+      scroll: false,
+    });
+  }, [data, page, pathname, router, searchParams]);
 
   const renderBody = () => {
-    if (isPending) {
+    if (isPending || (data && page > data.totalPages)) {
       return (
         <div className='flex justify-center py-10'>
           <Loader size='sm' />
@@ -32,17 +64,53 @@ export function PostsList() {
 
     if (isError) {
       return (
-        <p className='text-gray-9e px-2.5 py-10 text-center'>
-          Не удалось загрузить посты. Попробуйте обновить страницу.
-        </p>
+        <div role='alert' className='text-gray-9e px-2.5 py-10 text-center'>
+          Не удалось загрузить посты.{' '}
+          <button
+            type='button'
+            className='text-pink-d5 hover:underline'
+            onClick={() => void refetch()}
+          >
+            Повторить
+          </button>
+        </div>
       );
     }
 
     if (!data.posts.length) {
       return (
-        <p className='text-gray-9e px-2.5 py-10 text-center'>
-          Постов пока нет.
-        </p>
+        <div className='text-gray-9e px-2.5 py-10 text-center'>
+          {tags.length ? (
+            <>
+              <p>Постов со всеми выбранными тегами нет.</p>
+              <button
+                type='button'
+                className='text-pink-d5 mt-3 hover:underline'
+                onClick={clear}
+              >
+                Показать без тегов
+              </button>
+            </>
+          ) : filters &&
+            (filters.withoutComments || filters.period !== 'all') ? (
+            <p>
+              По выбранным фильтрам постов нет. Попробуйте изменить период или
+              условия.
+            </p>
+          ) : favorites ? (
+            <p>
+              {category
+                ? 'В этом разделе нет сохранённых постов.'
+                : 'Нажмите на закладку у поста, чтобы добавить его в избранное.'}
+            </p>
+          ) : (
+            <p>
+              {category
+                ? 'В этом разделе пока нет постов.'
+                : 'Постов пока нет.'}
+            </p>
+          )}
+        </div>
       );
     }
 
@@ -54,10 +122,25 @@ export function PostsList() {
             className={cn(
               'group relative px-2.5 py-5 transition',
               'not-last:border-b-gray-9e/10 not-last:border-b',
-              'focus-within:ring-offset focus-within:ring focus-within:ring-white',
+              'focus-within:ring focus-within:ring-white/40',
             )}
           >
-            <PostCard className={tableGridClassName} post={post} />
+            <PostCard className={tableGridClassName} post={post}>
+              <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
+                <PostReactions postId={post.id} stats={post.stats} compact />
+                {post.tags.map((tag) => (
+                  <button
+                    type='button'
+                    key={tag}
+                    className='text-gray-9e hover:text-pink-d5 aria-pressed:text-pink-d5 max-w-full truncate py-1 text-sm hover:underline'
+                    aria-pressed={tags.includes(tag)}
+                    onClick={() => toggle(tag)}
+                  >
+                    #{tag}
+                  </button>
+                ))}
+              </div>
+            </PostCard>
           </li>
         ))}
       </ul>
@@ -65,7 +148,7 @@ export function PostsList() {
   };
 
   return (
-    <div>
+    <div className='min-w-0'>
       <div className='border-gray-9e/10 bg-dark-1b/50 h-fit rounded-[0.625rem] border py-1.25'>
         <header
           className={cn(
@@ -73,7 +156,11 @@ export function PostsList() {
             tableGridClassName,
           )}
         >
-          <span>Пост</span>
+          <span aria-live='polite'>
+            {data
+              ? formatCount(data.totalCount, 'пост', 'поста', 'постов')
+              : 'Посты'}
+          </span>
           <span>Категория</span>
           <span>Комментарии</span>
           <span>Просмотры</span>

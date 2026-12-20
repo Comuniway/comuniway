@@ -2,13 +2,18 @@ import { PostComment } from '@/widgets/post-comments';
 
 import { UserPreview } from '@/entities/user';
 
+import type { PostStats } from '@/shared/api/generated';
+
 export interface PostDetailsData {
   id: number;
+  type: string;
   title: string;
   content: string;
+  tags: string[];
+  files: string[];
   category: string;
   author: UserPreview;
-  likesCount: number;
+  stats: PostStats;
   commentsCount: number;
   viewsCount: number;
   createdAt: string;

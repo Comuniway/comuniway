@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { analyticsMetricsGet, analyticsVisitBatchSubmit, authLogin, authLogout, categoriesList, mediaGet, mediaUpload, type Options, postAddComment, postCreate, postGet, postsList, userCreate, userDelete, userGet, userMe, userUpdate } from '../sdk.gen';
-import type { AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutData, AuthLogoutResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, MediaGetData, MediaGetError, MediaGetResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostsListData, PostsListError, PostsListResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateResponse } from '../types.gen';
+import { analyticsMetricsGet, analyticsVisitBatchSubmit, authLogin, authLogout, categoriesList, forumOverview, mediaGet, mediaUpload, myPostStats, type Options, postAddComment, postCreate, postGet, postSetReaction, postsList, tagsList, userCreate, userDelete, userGet, userMe, userUpdate, versionGet } from '../sdk.gen';
+import type { AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutData, AuthLogoutResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, ForumOverviewData, ForumOverviewError, ForumOverviewResponse, MediaGetData, MediaGetError, MediaGetResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, MyPostStatsData, MyPostStatsError, MyPostStatsResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostSetReactionData, PostSetReactionError, PostSetReactionResponse, PostsListData, PostsListError, PostsListResponse, TagsListData, TagsListError, TagsListResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateResponse, VersionGetData, VersionGetError, VersionGetResponse } from '../types.gen';
 
 /**
  * Create a new user
@@ -72,6 +72,24 @@ export const userMeOptions = (options?: Options<UserMeData>) => queryOptions<Use
         return data;
     },
     queryKey: userMeQueryKey(options)
+});
+
+export const myPostStatsQueryKey = (options?: Options<MyPostStatsData>) => createQueryKey('myPostStats', options);
+
+/**
+ * Get the signed-in user's post, like and favorite counts
+ */
+export const myPostStatsOptions = (options?: Options<MyPostStatsData>) => queryOptions<MyPostStatsResponse2, MyPostStatsError, MyPostStatsResponse2, ReturnType<typeof myPostStatsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await myPostStats({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: myPostStatsQueryKey(options)
 });
 
 /**
@@ -183,6 +201,42 @@ export const categoriesListOptions = (options?: Options<CategoriesListData>) => 
     queryKey: categoriesListQueryKey(options)
 });
 
+export const forumOverviewQueryKey = (options?: Options<ForumOverviewData>) => createQueryKey('forumOverview', options);
+
+/**
+ * Public forum totals, popular categories and members
+ */
+export const forumOverviewOptions = (options?: Options<ForumOverviewData>) => queryOptions<ForumOverviewResponse, ForumOverviewError, ForumOverviewResponse, ReturnType<typeof forumOverviewQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await forumOverview({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: forumOverviewQueryKey(options)
+});
+
+export const tagsListQueryKey = (options?: Options<TagsListData>) => createQueryKey('tagsList', options);
+
+/**
+ * List tags by post count, optionally within a category or my favorites
+ */
+export const tagsListOptions = (options?: Options<TagsListData>) => queryOptions<TagsListResponse, TagsListError, TagsListResponse, ReturnType<typeof tagsListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await tagsList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: tagsListQueryKey(options)
+});
+
 export const postsListQueryKey = (options?: Options<PostsListData>) => createQueryKey('postsList', options);
 
 /**
@@ -279,30 +333,27 @@ export const postsListInfiniteQueryKey = (options?: Options<PostsListData>): Que
  * а более новым (after) - больший id. И при этом не важно, удалены эти сообщения или нет.
  *
  */
-export const postsListInfiniteOptions = (options?: Options<PostsListData>) => {
-    const opts = infiniteQueryOptions<PostsListResponse, PostsListError, InfiniteData<PostsListResponse>, QueryKey<Options<PostsListData>>, number | Pick<QueryKey<Options<PostsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
-    // @ts-ignore
-    {
-        queryFn: async ({ pageParam, queryKey, signal }) => {
-            // @ts-ignore
-            const page: Pick<QueryKey<Options<PostsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
-                query: {
-                    page: pageParam
-                }
-            };
-            const params = createInfiniteParams(queryKey, page);
-            const { data } = await postsList({
-                ...options,
-                ...params,
-                signal,
-                throwOnError: true
-            });
-            return data;
-        },
-        queryKey: postsListInfiniteQueryKey(options)
-    });
-    return opts as Omit<typeof opts, 'initialData'>;
-};
+export const postsListInfiniteOptions = (options?: Options<PostsListData>) => infiniteQueryOptions<PostsListResponse, PostsListError, InfiniteData<PostsListResponse>, QueryKey<Options<PostsListData>>, number | Pick<QueryKey<Options<PostsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<PostsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await postsList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: postsListInfiniteQueryKey(options)
+});
 
 /**
  * Create a new post
@@ -338,6 +389,23 @@ export const postGetOptions = (options: Options<PostGetData>) => queryOptions<Po
     },
     queryKey: postGetQueryKey(options)
 });
+
+/**
+ * Set or clear my like or favorite on a post
+ */
+export const postSetReactionMutation = (options?: Partial<Options<PostSetReactionData>>): UseMutationOptions<PostSetReactionResponse, PostSetReactionError, Options<PostSetReactionData>> => {
+    const mutationOptions: UseMutationOptions<PostSetReactionResponse, PostSetReactionError, Options<PostSetReactionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await postSetReaction({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 /**
  * Add a new comment to post
@@ -428,4 +496,22 @@ export const mediaGetOptions = (options: Options<MediaGetData>) => queryOptions<
         return data;
     },
     queryKey: mediaGetQueryKey(options)
+});
+
+export const versionGetQueryKey = (options?: Options<VersionGetData>) => createQueryKey('versionGet', options);
+
+/**
+ * Get application version information
+ */
+export const versionGetOptions = (options?: Options<VersionGetData>) => queryOptions<VersionGetResponse, VersionGetError, VersionGetResponse, ReturnType<typeof versionGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await versionGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: versionGetQueryKey(options)
 });

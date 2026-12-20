@@ -18,6 +18,7 @@ import {
 import { useUser } from '@/entities/user';
 
 import { AppRouter } from '@/shared/config/app-router';
+import { useMenuActions } from '@/shared/hooks/useMenu.selectors';
 import { cn } from '@/shared/lib/classNames';
 import { Button, ProfileAvatar } from '@/shared/ui';
 
@@ -33,9 +34,9 @@ const navigations = [
     href: AppRouter.profile.messages,
   },
   {
-    name: 'Favorites',
+    name: 'Избранное',
     Icon: IoBookmarkSharp,
-    href: AppRouter.profile.favorites,
+    href: AppRouter.favorites,
   },
 
   {
@@ -52,6 +53,7 @@ interface Props {
 }
 
 export function ProfileActions({ className, fallbackUser }: Props) {
+  const { setIsOpen } = useMenuActions();
   const isAuthenticated = useAuthStore(selectIsAuthenticated);
   const { user } = useUser({ enabled: isAuthenticated });
   const userData = user?.user ?? fallbackUser;
@@ -63,6 +65,7 @@ export function ProfileActions({ className, fallbackUser }: Props) {
           <Button
             key={name.toLowerCase()}
             href={href}
+            onClick={() => setIsOpen(false)}
             aria-label={name}
             title={name}
             color='ghost'
@@ -80,10 +83,7 @@ export function ProfileActions({ className, fallbackUser }: Props) {
       </div>
       <div className='hidden gap-x-6 xl:flex'>
         {navigations
-          // фильтр на десктопе убирает лишние кнопки
-          .filter(({ name }) =>
-            ['messages', 'notifications'].includes(name.toLowerCase()),
-          )
+          .filter(({ href }) => href !== AppRouter.profile.settings)
           .map(({ name, Icon, href }) => (
             <Link
               key={name.toLowerCase()}

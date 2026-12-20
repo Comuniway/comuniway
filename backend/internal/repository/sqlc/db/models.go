@@ -57,6 +57,17 @@ type Post struct {
 	UpdatedAt  pgtype.Timestamptz
 }
 
+type PostFavorite struct {
+	PostID    int32
+	UserID    int32
+	CreatedAt pgtype.Timestamptz
+}
+
+type PostLike struct {
+	PostID int32
+	UserID int32
+}
+
 type PostTag struct {
 	PostID int32
 	Tag    string

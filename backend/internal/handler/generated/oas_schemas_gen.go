@@ -70,6 +70,7 @@ func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) analyticsMetricsGe
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) analyticsVisitBatchSubmitRes() {}
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) authLoginRes()                 {}
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) categoriesListRes()            {}
+func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) forumOverviewRes()             {}
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) mediaGetRes()                  {}
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) postsListRes()                 {}
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) userCreateRes()                {}
@@ -720,7 +721,9 @@ func (s *ErrorStringMessage) SetMessage(val string) {
 
 func (*ErrorStringMessage) analyticsMetricsGetRes()       {}
 func (*ErrorStringMessage) analyticsVisitBatchSubmitRes() {}
-func (*ErrorStringMessage) postsListRes()                 {}
+func (*ErrorStringMessage) myPostStatsRes()               {}
+func (*ErrorStringMessage) postCreateRes()                {}
+func (*ErrorStringMessage) tagsListRes()                  {}
 func (*ErrorStringMessage) userMeRes()                    {}
 
 type ErrorStringMessageCode string
@@ -757,6 +760,190 @@ func (s *ErrorStringMessageCode) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/ForumCategory
+type ForumCategory struct {
+	ID           int    `json:"id"`
+	Name         string `json:"name"`
+	PostCount    int    `json:"postCount"`
+	CommentCount int    `json:"commentCount"`
+}
+
+// GetID returns the value of ID.
+func (s *ForumCategory) GetID() int {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ForumCategory) GetName() string {
+	return s.Name
+}
+
+// GetPostCount returns the value of PostCount.
+func (s *ForumCategory) GetPostCount() int {
+	return s.PostCount
+}
+
+// GetCommentCount returns the value of CommentCount.
+func (s *ForumCategory) GetCommentCount() int {
+	return s.CommentCount
+}
+
+// SetID sets the value of ID.
+func (s *ForumCategory) SetID(val int) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ForumCategory) SetName(val string) {
+	s.Name = val
+}
+
+// SetPostCount sets the value of PostCount.
+func (s *ForumCategory) SetPostCount(val int) {
+	s.PostCount = val
+}
+
+// SetCommentCount sets the value of CommentCount.
+func (s *ForumCategory) SetCommentCount(val int) {
+	s.CommentCount = val
+}
+
+// Ref: #/components/schemas/ForumMember
+type ForumMember struct {
+	ID        int       `json:"id"`
+	Name      string    `json:"name"`
+	AvatarUrl OptString `json:"avatarUrl"`
+	// Posts and comments in the last 30 days, for activeUsers only.
+	Contributions OptInt `json:"contributions"`
+}
+
+// GetID returns the value of ID.
+func (s *ForumMember) GetID() int {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ForumMember) GetName() string {
+	return s.Name
+}
+
+// GetAvatarUrl returns the value of AvatarUrl.
+func (s *ForumMember) GetAvatarUrl() OptString {
+	return s.AvatarUrl
+}
+
+// GetContributions returns the value of Contributions.
+func (s *ForumMember) GetContributions() OptInt {
+	return s.Contributions
+}
+
+// SetID sets the value of ID.
+func (s *ForumMember) SetID(val int) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ForumMember) SetName(val string) {
+	s.Name = val
+}
+
+// SetAvatarUrl sets the value of AvatarUrl.
+func (s *ForumMember) SetAvatarUrl(val OptString) {
+	s.AvatarUrl = val
+}
+
+// SetContributions sets the value of Contributions.
+func (s *ForumMember) SetContributions(val OptInt) {
+	s.Contributions = val
+}
+
+// Ref: #/components/schemas/ForumOverview
+type ForumOverview struct {
+	UserCount    int `json:"userCount"`
+	PostCount    int `json:"postCount"`
+	CommentCount int `json:"commentCount"`
+	// Posts created in the last seven days.
+	PostsLastWeek int `json:"postsLastWeek"`
+	// Up to four categories ordered by number of posts, then comments.
+	Categories []ForumCategory `json:"categories"`
+	// Five most recently registered users.
+	NewUsers []ForumMember `json:"newUsers"`
+	// Top four contributors by posts and comments in the last 30 days.
+	ActiveUsers []ForumMember `json:"activeUsers"`
+}
+
+// GetUserCount returns the value of UserCount.
+func (s *ForumOverview) GetUserCount() int {
+	return s.UserCount
+}
+
+// GetPostCount returns the value of PostCount.
+func (s *ForumOverview) GetPostCount() int {
+	return s.PostCount
+}
+
+// GetCommentCount returns the value of CommentCount.
+func (s *ForumOverview) GetCommentCount() int {
+	return s.CommentCount
+}
+
+// GetPostsLastWeek returns the value of PostsLastWeek.
+func (s *ForumOverview) GetPostsLastWeek() int {
+	return s.PostsLastWeek
+}
+
+// GetCategories returns the value of Categories.
+func (s *ForumOverview) GetCategories() []ForumCategory {
+	return s.Categories
+}
+
+// GetNewUsers returns the value of NewUsers.
+func (s *ForumOverview) GetNewUsers() []ForumMember {
+	return s.NewUsers
+}
+
+// GetActiveUsers returns the value of ActiveUsers.
+func (s *ForumOverview) GetActiveUsers() []ForumMember {
+	return s.ActiveUsers
+}
+
+// SetUserCount sets the value of UserCount.
+func (s *ForumOverview) SetUserCount(val int) {
+	s.UserCount = val
+}
+
+// SetPostCount sets the value of PostCount.
+func (s *ForumOverview) SetPostCount(val int) {
+	s.PostCount = val
+}
+
+// SetCommentCount sets the value of CommentCount.
+func (s *ForumOverview) SetCommentCount(val int) {
+	s.CommentCount = val
+}
+
+// SetPostsLastWeek sets the value of PostsLastWeek.
+func (s *ForumOverview) SetPostsLastWeek(val int) {
+	s.PostsLastWeek = val
+}
+
+// SetCategories sets the value of Categories.
+func (s *ForumOverview) SetCategories(val []ForumCategory) {
+	s.Categories = val
+}
+
+// SetNewUsers sets the value of NewUsers.
+func (s *ForumOverview) SetNewUsers(val []ForumMember) {
+	s.NewUsers = val
+}
+
+// SetActiveUsers sets the value of ActiveUsers.
+func (s *ForumOverview) SetActiveUsers(val []ForumMember) {
+	s.ActiveUsers = val
+}
+
+func (*ForumOverview) forumOverviewRes() {}
+
 type MediaGetBadRequest ErrorStringMessage
 
 func (*MediaGetBadRequest) mediaGetRes() {}
@@ -788,6 +975,10 @@ func (*MediaGetUnauthorized) mediaGetRes() {}
 type MediaUploadInternalServerError ErrorStringMessage
 
 func (*MediaUploadInternalServerError) mediaUploadRes() {}
+
+type MediaUploadRequestEntityTooLarge ErrorStringMessage
+
+func (*MediaUploadRequestEntityTooLarge) mediaUploadRes() {}
 
 // Ref: #/components/schemas/MediaUploadRequest
 type MediaUploadRequestMultipart struct {
@@ -894,6 +1085,56 @@ func (s *MessageAuthor) SetAvatarUrl(val OptURI) {
 func (s *MessageAuthor) SetRank(val float64) {
 	s.Rank = val
 }
+
+// Ref: #/components/schemas/MyPostStatsResponse
+type MyPostStatsResponse struct {
+	PostsCount     int `json:"postsCount"`
+	LikesGiven     int `json:"likesGiven"`
+	LikesReceived  int `json:"likesReceived"`
+	FavoritesCount int `json:"favoritesCount"`
+}
+
+// GetPostsCount returns the value of PostsCount.
+func (s *MyPostStatsResponse) GetPostsCount() int {
+	return s.PostsCount
+}
+
+// GetLikesGiven returns the value of LikesGiven.
+func (s *MyPostStatsResponse) GetLikesGiven() int {
+	return s.LikesGiven
+}
+
+// GetLikesReceived returns the value of LikesReceived.
+func (s *MyPostStatsResponse) GetLikesReceived() int {
+	return s.LikesReceived
+}
+
+// GetFavoritesCount returns the value of FavoritesCount.
+func (s *MyPostStatsResponse) GetFavoritesCount() int {
+	return s.FavoritesCount
+}
+
+// SetPostsCount sets the value of PostsCount.
+func (s *MyPostStatsResponse) SetPostsCount(val int) {
+	s.PostsCount = val
+}
+
+// SetLikesGiven sets the value of LikesGiven.
+func (s *MyPostStatsResponse) SetLikesGiven(val int) {
+	s.LikesGiven = val
+}
+
+// SetLikesReceived sets the value of LikesReceived.
+func (s *MyPostStatsResponse) SetLikesReceived(val int) {
+	s.LikesReceived = val
+}
+
+// SetFavoritesCount sets the value of FavoritesCount.
+func (s *MyPostStatsResponse) SetFavoritesCount(val int) {
+	s.FavoritesCount = val
+}
+
+func (*MyPostStatsResponse) myPostStatsRes() {}
 
 // NewOptAnalyticsTopPost returns new OptAnalyticsTopPost with value set to v.
 func NewOptAnalyticsTopPost(v AnalyticsTopPost) OptAnalyticsTopPost {
@@ -1119,6 +1360,144 @@ func (o OptInt) Get() (v int, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInt) Or(d int) int {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPostsListPeriod returns new OptPostsListPeriod with value set to v.
+func NewOptPostsListPeriod(v PostsListPeriod) OptPostsListPeriod {
+	return OptPostsListPeriod{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPostsListPeriod is optional PostsListPeriod.
+type OptPostsListPeriod struct {
+	Value PostsListPeriod
+	Set   bool
+}
+
+// IsSet returns true if OptPostsListPeriod was set.
+func (o OptPostsListPeriod) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPostsListPeriod) Reset() {
+	var v PostsListPeriod
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPostsListPeriod) SetTo(v PostsListPeriod) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPostsListPeriod) Get() (v PostsListPeriod, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPostsListPeriod) Or(d PostsListPeriod) PostsListPeriod {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPostsListSortBy returns new OptPostsListSortBy with value set to v.
+func NewOptPostsListSortBy(v PostsListSortBy) OptPostsListSortBy {
+	return OptPostsListSortBy{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPostsListSortBy is optional PostsListSortBy.
+type OptPostsListSortBy struct {
+	Value PostsListSortBy
+	Set   bool
+}
+
+// IsSet returns true if OptPostsListSortBy was set.
+func (o OptPostsListSortBy) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPostsListSortBy) Reset() {
+	var v PostsListSortBy
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPostsListSortBy) SetTo(v PostsListSortBy) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPostsListSortBy) Get() (v PostsListSortBy, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPostsListSortBy) Or(d PostsListSortBy) PostsListSortBy {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPostsListType returns new OptPostsListType with value set to v.
+func NewOptPostsListType(v PostsListType) OptPostsListType {
+	return OptPostsListType{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPostsListType is optional PostsListType.
+type OptPostsListType struct {
+	Value PostsListType
+	Set   bool
+}
+
+// IsSet returns true if OptPostsListType was set.
+func (o OptPostsListType) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPostsListType) Reset() {
+	var v PostsListType
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPostsListType) SetTo(v PostsListType) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPostsListType) Get() (v PostsListType, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPostsListType) Or(d PostsListType) PostsListType {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -1393,7 +1772,7 @@ type PostCreateRequest struct {
 	// Type of post ("Обсуждение", "Вопрос" или "Гайд").
 	Type      PostCreateRequestType `json:"type"`
 	ContentMd string                `json:"contentMd"`
-	// Optional tags for analytics (normalized to lowercase on server).
+	// Tags for filtering and analytics, normalized to lowercase on the server.
 	Tags []string `json:"tags"`
 	// Optional list of file URLs (uploaded via /api/media) to attach to the post.
 	Files []url.URL `json:"files"`
@@ -1858,8 +2237,80 @@ func (s *PostListResponse) SetHaveNext(val bool) {
 
 func (*PostListResponse) postsListRes() {}
 
+// Ref: #/components/schemas/PostReactionRequest
+type PostReactionRequest struct {
+	Active bool `json:"active"`
+}
+
+// GetActive returns the value of Active.
+func (s *PostReactionRequest) GetActive() bool {
+	return s.Active
+}
+
+// SetActive sets the value of Active.
+func (s *PostReactionRequest) SetActive(val bool) {
+	s.Active = val
+}
+
+type PostSetReactionBadRequest ErrorStringMessage
+
+func (*PostSetReactionBadRequest) postSetReactionRes() {}
+
+type PostSetReactionNotFound ErrorStringMessage
+
+func (*PostSetReactionNotFound) postSetReactionRes() {}
+
+type PostSetReactionReaction string
+
+const (
+	PostSetReactionReactionLike     PostSetReactionReaction = "like"
+	PostSetReactionReactionFavorite PostSetReactionReaction = "favorite"
+)
+
+// AllValues returns all PostSetReactionReaction values.
+func (PostSetReactionReaction) AllValues() []PostSetReactionReaction {
+	return []PostSetReactionReaction{
+		PostSetReactionReactionLike,
+		PostSetReactionReactionFavorite,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PostSetReactionReaction) MarshalText() ([]byte, error) {
+	switch s {
+	case PostSetReactionReactionLike:
+		return []byte(s), nil
+	case PostSetReactionReactionFavorite:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PostSetReactionReaction) UnmarshalText(data []byte) error {
+	switch PostSetReactionReaction(data) {
+	case PostSetReactionReactionLike:
+		*s = PostSetReactionReactionLike
+		return nil
+	case PostSetReactionReactionFavorite:
+		*s = PostSetReactionReactionFavorite
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type PostSetReactionUnauthorized ErrorStringMessage
+
+func (*PostSetReactionUnauthorized) postSetReactionRes() {}
+
 // Ref: #/components/schemas/PostStats
 type PostStats struct {
+	// True if the current user liked this post.
+	Liked bool `json:"liked"`
+	// True if the current user saved this post.
+	Favorited bool `json:"favorited"`
 	// Number of comments (rows in comments). The opening message lives in title/content only and is not
 	// counted.
 	CommentsCount int `json:"commentsCount"`
@@ -1867,6 +2318,16 @@ type PostStats struct {
 	LikesCount int `json:"likesCount"`
 	// Number of views for the post.
 	ViewsCount int `json:"viewsCount"`
+}
+
+// GetLiked returns the value of Liked.
+func (s *PostStats) GetLiked() bool {
+	return s.Liked
+}
+
+// GetFavorited returns the value of Favorited.
+func (s *PostStats) GetFavorited() bool {
+	return s.Favorited
 }
 
 // GetCommentsCount returns the value of CommentsCount.
@@ -1884,6 +2345,16 @@ func (s *PostStats) GetViewsCount() int {
 	return s.ViewsCount
 }
 
+// SetLiked sets the value of Liked.
+func (s *PostStats) SetLiked(val bool) {
+	s.Liked = val
+}
+
+// SetFavorited sets the value of Favorited.
+func (s *PostStats) SetFavorited(val bool) {
+	s.Favorited = val
+}
+
 // SetCommentsCount sets the value of CommentsCount.
 func (s *PostStats) SetCommentsCount(val int) {
 	s.CommentsCount = val
@@ -1897,6 +2368,34 @@ func (s *PostStats) SetLikesCount(val int) {
 // SetViewsCount sets the value of ViewsCount.
 func (s *PostStats) SetViewsCount(val int) {
 	s.ViewsCount = val
+}
+
+func (*PostStats) postSetReactionRes() {}
+
+// Ref: #/components/schemas/PostTagCount
+type PostTagCount struct {
+	Name      string `json:"name"`
+	PostCount int    `json:"postCount"`
+}
+
+// GetName returns the value of Name.
+func (s *PostTagCount) GetName() string {
+	return s.Name
+}
+
+// GetPostCount returns the value of PostCount.
+func (s *PostTagCount) GetPostCount() int {
+	return s.PostCount
+}
+
+// SetName sets the value of Name.
+func (s *PostTagCount) SetName(val string) {
+	s.Name = val
+}
+
+// SetPostCount sets the value of PostCount.
+func (s *PostTagCount) SetPostCount(val int) {
+	s.PostCount = val
 }
 
 // Ref: #/components/schemas/PostWithCommentsListResponse
@@ -2061,6 +2560,186 @@ func (s *PostWithCommentsListResponse) SetComments(val []PostCommentItem) {
 
 func (*PostWithCommentsListResponse) postGetRes() {}
 
+type PostsListBadRequest ErrorStringMessage
+
+func (*PostsListBadRequest) postsListRes() {}
+
+type PostsListPeriod string
+
+const (
+	PostsListPeriodAll   PostsListPeriod = "all"
+	PostsListPeriodWeek  PostsListPeriod = "week"
+	PostsListPeriodMonth PostsListPeriod = "month"
+	PostsListPeriodYear  PostsListPeriod = "year"
+)
+
+// AllValues returns all PostsListPeriod values.
+func (PostsListPeriod) AllValues() []PostsListPeriod {
+	return []PostsListPeriod{
+		PostsListPeriodAll,
+		PostsListPeriodWeek,
+		PostsListPeriodMonth,
+		PostsListPeriodYear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PostsListPeriod) MarshalText() ([]byte, error) {
+	switch s {
+	case PostsListPeriodAll:
+		return []byte(s), nil
+	case PostsListPeriodWeek:
+		return []byte(s), nil
+	case PostsListPeriodMonth:
+		return []byte(s), nil
+	case PostsListPeriodYear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PostsListPeriod) UnmarshalText(data []byte) error {
+	switch PostsListPeriod(data) {
+	case PostsListPeriodAll:
+		*s = PostsListPeriodAll
+		return nil
+	case PostsListPeriodWeek:
+		*s = PostsListPeriodWeek
+		return nil
+	case PostsListPeriodMonth:
+		*s = PostsListPeriodMonth
+		return nil
+	case PostsListPeriodYear:
+		*s = PostsListPeriodYear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type PostsListSortBy string
+
+const (
+	PostsListSortByNewest       PostsListSortBy = "newest"
+	PostsListSortByOldest       PostsListSortBy = "oldest"
+	PostsListSortByLastActivity PostsListSortBy = "last_activity"
+	PostsListSortByViews        PostsListSortBy = "views"
+	PostsListSortByLikes        PostsListSortBy = "likes"
+	PostsListSortByPopular      PostsListSortBy = "popular"
+)
+
+// AllValues returns all PostsListSortBy values.
+func (PostsListSortBy) AllValues() []PostsListSortBy {
+	return []PostsListSortBy{
+		PostsListSortByNewest,
+		PostsListSortByOldest,
+		PostsListSortByLastActivity,
+		PostsListSortByViews,
+		PostsListSortByLikes,
+		PostsListSortByPopular,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PostsListSortBy) MarshalText() ([]byte, error) {
+	switch s {
+	case PostsListSortByNewest:
+		return []byte(s), nil
+	case PostsListSortByOldest:
+		return []byte(s), nil
+	case PostsListSortByLastActivity:
+		return []byte(s), nil
+	case PostsListSortByViews:
+		return []byte(s), nil
+	case PostsListSortByLikes:
+		return []byte(s), nil
+	case PostsListSortByPopular:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PostsListSortBy) UnmarshalText(data []byte) error {
+	switch PostsListSortBy(data) {
+	case PostsListSortByNewest:
+		*s = PostsListSortByNewest
+		return nil
+	case PostsListSortByOldest:
+		*s = PostsListSortByOldest
+		return nil
+	case PostsListSortByLastActivity:
+		*s = PostsListSortByLastActivity
+		return nil
+	case PostsListSortByViews:
+		*s = PostsListSortByViews
+		return nil
+	case PostsListSortByLikes:
+		*s = PostsListSortByLikes
+		return nil
+	case PostsListSortByPopular:
+		*s = PostsListSortByPopular
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type PostsListType string
+
+const (
+	PostsListType_0 PostsListType = "Обсуждение"
+	PostsListType_1 PostsListType = "Вопрос"
+	PostsListType_2 PostsListType = "Гайд"
+)
+
+// AllValues returns all PostsListType values.
+func (PostsListType) AllValues() []PostsListType {
+	return []PostsListType{
+		PostsListType_0,
+		PostsListType_1,
+		PostsListType_2,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PostsListType) MarshalText() ([]byte, error) {
+	switch s {
+	case PostsListType_0:
+		return []byte(s), nil
+	case PostsListType_1:
+		return []byte(s), nil
+	case PostsListType_2:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PostsListType) UnmarshalText(data []byte) error {
+	switch PostsListType(data) {
+	case PostsListType_0:
+		*s = PostsListType_0
+		return nil
+	case PostsListType_1:
+		*s = PostsListType_1
+		return nil
+	case PostsListType_2:
+		*s = PostsListType_2
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type PostsListUnauthorized ErrorStringMessage
+
+func (*PostsListUnauthorized) postsListRes() {}
+
 // Ref: #/components/schemas/SeoMeta
 type SeoMeta struct {
 	Description OptString `json:"description"`
@@ -2097,6 +2776,10 @@ func (s *SeoMeta) SetOgImageUrl(val OptURI) {
 func (s *SeoMeta) SetKeywords(val []string) {
 	s.Keywords = val
 }
+
+type TagsListOKApplicationJSON []PostTagCount
+
+func (*TagsListOKApplicationJSON) tagsListRes() {}
 
 // UserCreateBadRequest represents sum type.
 type UserCreateBadRequest struct {

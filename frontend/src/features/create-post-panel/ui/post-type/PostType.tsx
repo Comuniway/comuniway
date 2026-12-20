@@ -1,4 +1,4 @@
-import { useFormContext, useWatch } from 'react-hook-form';
+import { useController, useFormContext } from 'react-hook-form';
 import { BsQuestionLg } from 'react-icons/bs';
 import { IconType } from 'react-icons/lib';
 import { LuFileText, LuMessageCircle } from 'react-icons/lu';
@@ -9,7 +9,7 @@ import {
 } from '../../model/create-post.schema';
 
 import { cn } from '@/shared/lib/classNames';
-import { Label } from '@/shared/ui';
+import { ErrorMessage, Label } from '@/shared/ui';
 
 interface PostTypeOptions {
   id: PostTypeOption;
@@ -40,9 +40,8 @@ const optionsType: PostTypeOptions[] = [
 ];
 
 export function PostType() {
-  const { register, control } = useFormContext<CreatePostTypes>();
-
-  const selectedType = useWatch({
+  const { control } = useFormContext<CreatePostTypes>();
+  const { field, fieldState } = useController({
     control,
     name: 'type',
   });
@@ -52,15 +51,18 @@ export function PostType() {
       <legend className='mb-3.75 font-bold text-white'>2. Тип поста</legend>
       <div className='flex flex-col gap-5 sm:flex-row'>
         {optionsType.map(({ icon: Icon, description, id, title }) => {
-          const isChecked = selectedType === id;
+          const isChecked = field.value === id;
 
           return (
             <Label key={id} className='max-md:w-full'>
               <input
                 type='radio'
                 className='peer sr-only'
+                name={field.name}
                 value={id}
-                {...register('type')}
+                ref={isChecked ? field.ref : undefined}
+                onChange={() => field.onChange(id)}
+                onBlur={field.onBlur}
                 checked={isChecked}
               />
               <div
@@ -101,6 +103,7 @@ export function PostType() {
           );
         })}
       </div>
+      {fieldState.error && <ErrorMessage error='Выберите тип поста' />}
     </fieldset>
   );
 }

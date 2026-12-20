@@ -5,11 +5,12 @@ import { md } from '../lib/markdown/parser';
 import { sanitize } from '../lib/markdown/sanitize';
 
 const defaultPreviewStyles = cn(
-  'max-w-none prose prose-invert break-words break-all',
+  'min-w-0 max-w-full prose prose-invert wrap-anywhere overflow-x-auto',
   // Headings
-  '**:[h1]:text-4xl mb-5',
-  '**:[h2]:text-3xl mb-4',
-  '**:[h3]:text-2xl mb-3',
+  '**:[h1]:text-4xl **:[h1]:mb-5',
+  '**:[h2]:text-3xl **:[h2]:mb-4',
+  '**:[h3]:text-2xl **:[h3]:mb-3',
+  '**:[p]:not-last:mb-4',
   // Elements
   '**:[hr]:my-3',
   '**:[ul]:list-disc **:[ul]:pl-8',
@@ -22,7 +23,7 @@ const defaultPreviewStyles = cn(
   '**:[tr]:not-last:border-b-3 **:[tr]:border-gray-9e',
   '**:[td]:not-last:border-r-3 **:[td]:border-gray-9e **:[td]:p-2',
   // Code block
-  '**:[pre]:rounded-lg **:[pre]:border-1 **:[pre]:border-transparent **:[pre]:overflow-hidden',
+  '**:[pre]:rounded-lg **:[pre]:border-1 **:[pre]:border-transparent **:[pre]:overflow-x-auto',
 );
 
 interface StyledPostHtmlProps {

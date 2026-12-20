@@ -1,5 +1,9 @@
+import type { PostStats } from '@/shared/api/generated';
+
 export interface Post {
-  id: string | number;
+  id: number;
+  tags: string[];
+  stats: PostStats;
   avatarUrl: string;
   title: string;
   authorName: string;

@@ -13,39 +13,30 @@ import (
 	"github.com/comuniway/comuniway/backend/internal/service/model"
 )
 
-type CategoryRepo interface {
-	GetCategoryByName(ctx context.Context, name string) (model.Category, error)
-}
-
 type PostsRepo interface {
 	Create(ctx context.Context, post model.PostCreateRepo) (model.PostRepoInfo, error)
 	Delete(ctx context.Context, postId int) error
-	InsertPostTags(ctx context.Context, postID int, tags []string) error
+	InsertPostTags(ctx context.Context, postID int, tags []string) ([]string, error)
 }
 
 type PostsSaga struct {
-	categoryRepo CategoryRepo
-	postsRepo    PostsRepo
+	postsRepo PostsRepo
 }
 
-func NewPostsSaga(categoryRepo CategoryRepo, postsRepo PostsRepo) *PostsSaga {
-	return &PostsSaga{
-		categoryRepo: categoryRepo,
-		postsRepo:    postsRepo,
-	}
+func NewPostsSaga(postsRepo PostsRepo) *PostsSaga {
+	return &PostsSaga{postsRepo: postsRepo}
 }
 
 type PostCreateState struct {
 	Saga
 	UUID         uuid.UUID
-	category     model.Category
 	postRepoInfo model.PostRepoInfo
 }
 
 func (s *PostsSaga) PostCreate(
 	ctx context.Context,
 	post model.PostCreateService,
-) (model.PostRepoInfo, model.Category, error) {
+) (model.PostRepoInfo, error) {
 	sagaState := &PostCreateState{State: 0}
 
 	return s.postCreate(ctx, sagaState, post)
@@ -62,47 +53,45 @@ func (s *PostsSaga) postCreate(
 	ctx context.Context,
 	sagaState *PostCreateState,
 	post model.PostCreateService,
-) (model.PostRepoInfo, model.Category, error) {
+) (model.PostRepoInfo, error) {
 	switch sagaState.State {
 	case SagaStateInitial:
 		var err error
-		sagaState.category, err = s.categoryRepo.GetCategoryByName(ctx, post.Category)
-		if err != nil {
-			return model.PostRepoInfo{}, model.Category{}, err
-		}
 		sagaState.UUID = uuid.NewV7()
 		sagaState.postRepoInfo, err = s.postsRepo.Create(ctx, model.PostCreateRepo{
-			UUID:       sagaState.UUID,
-			CategoryID: sagaState.category.ID,
-			Type:       post.Type,
-			Title:      post.Title,
-			Content:    post.Content,
-			Files:      post.Files,
-			UserID:     post.UserID,
-			Tags:       post.Tags,
+			UUID:     sagaState.UUID,
+			Category: post.Category,
+			Type:     post.Type,
+			Title:    post.Title,
+			Content:  post.Content,
+			Files:    post.Files,
+			UserID:   post.UserID,
+			Tags:     post.Tags,
 		})
 		if errors.Is(err, apperror.NotUniqueError) {
-			return model.PostRepoInfo{}, model.Category{},
+			return model.PostRepoInfo{},
 				fmt.Errorf("saga.postCreate(): error: %w, duplicate field in postsRepo.Create", err)
 		}
 		if err != nil {
-			return model.PostRepoInfo{}, model.Category{}, err
+			return model.PostRepoInfo{}, err
 		}
-		sagaState.State = 1
+		sagaState.State = PostCreateStatePostCreated
 		fallthrough
 	case PostCreateStatePostCreated:
 		if len(post.Tags) > 0 {
-			if err := s.postsRepo.InsertPostTags(ctx, sagaState.postRepoInfo.ID, post.Tags); err != nil {
+			tags, err := s.postsRepo.InsertPostTags(ctx, sagaState.postRepoInfo.ID, post.Tags)
+			if err != nil {
 				s.postCreateCancel(ctx, sagaState)
-				return model.PostRepoInfo{}, model.Category{}, err
+				return model.PostRepoInfo{}, err
 			}
+			sagaState.postRepoInfo.Tags = tags
 		}
-		sagaState.State = 2
+		sagaState.State = PostCreateStateTagsInserted
 		fallthrough
 	case PostCreateStateTagsInserted:
-		return sagaState.postRepoInfo, sagaState.category, nil
+		return sagaState.postRepoInfo, nil
 	default:
-		return model.PostRepoInfo{}, model.Category{},
+		return model.PostRepoInfo{},
 			fmt.Errorf("Saga.postCreate(): error: %w, invalid state value: %d",
 				apperror.IncorrectParametersError, sagaState.State)
 	}

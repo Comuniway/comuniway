@@ -9,7 +9,7 @@ import { useAddComment } from '../model/useAddComment';
 import { selectIsAuthenticated, useAuthStore } from '@/entities/session';
 import { mapUserToMessageAuthor, useUser } from '@/entities/user';
 
-import { AppRouter } from '@/shared/config/app-router';
+import { postLoginRoute } from '@/shared/lib/helpers/authReturn';
 import { Input } from '@/shared/ui';
 
 interface AddCommentFormProps {
@@ -37,7 +37,7 @@ export function AddCommentForm({
   if (!isAuthenticated) {
     return (
       <Link
-        href={AppRouter.auth.login}
+        href={postLoginRoute(postId)}
         className='text-gray-9e hover:text-purple-86'
       >
         Войдите, чтобы оставить комментарий

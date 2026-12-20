@@ -31,8 +31,8 @@ export const profileChapters = [
   {
     id: 'favorites',
     icon: LuBookmark,
-    label: 'Закладки',
-    href: AppRouter.profile.favorites,
+    label: 'Избранное',
+    href: AppRouter.favorites,
   },
   {
     id: 'notifications',

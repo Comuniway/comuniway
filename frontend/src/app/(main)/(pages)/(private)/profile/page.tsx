@@ -32,13 +32,7 @@ export default function Profile() {
   return (
     <Container className='flex flex-col gap-y-12.5 py-12.5'>
       <ProfileHero user={userData} />
-      <ProfileStats
-        bookMarks={userData.bookMarks}
-        likes={userData.likes}
-        rank={userData.rank}
-        postsQuantity={userData.postsQuantity}
-        recivedLikes={userData.recivedLikes}
-      />
+      <ProfileStats rank={userData.rank} />
       <section
         className={cn(
           'grid grid-cols-1 grid-rows-[auto_1fr_auto] gap-y-5',

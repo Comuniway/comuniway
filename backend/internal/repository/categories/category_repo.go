@@ -104,10 +104,12 @@ func (r *CategoryRepo) Reload(ctx context.Context) error {
 
 // get all categories (id, name)
 func (r *CategoryRepo) GetAllList(ctx context.Context) ([]model.Category, error) {
-	cache, err := r.ensureCache(ctx)
+	// The editor must offer the same categories as the live forum overview.
+	cache, err := r.loadCacheFromDB(ctx)
 	if err != nil {
 		return nil, err
 	}
+	r.atomicCache.Store(cache)
 
 	categories := make([]model.Category, 0, len(cache.idToName))
 	for id, name := range cache.idToName {

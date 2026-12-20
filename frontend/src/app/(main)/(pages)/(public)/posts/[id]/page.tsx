@@ -12,6 +12,8 @@ import PostSidebar from './ui/PostSidebar';
 
 import { PostComments } from '@/widgets/post-comments';
 
+import { categoryLabel } from '@/entities/category';
+
 import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
 import { Container, Loader, ViewAllLink } from '@/shared/ui';
@@ -59,11 +61,14 @@ export default function PostPage({ params }: PostPageProps) {
     >
       <div className='flex min-w-0 flex-col gap-y-10'>
         <PostArticle
+          type={post.type}
           title={post.title}
           content={post.content}
+          files={post.files}
+          tags={post.tags}
           category={post.category}
         />
-        <PostActions likesCount={post.likesCount} />
+        <PostActions postId={post.id} stats={post.stats} />
         <PostComments
           postId={post.id}
           comments={post.comments}
@@ -73,7 +78,7 @@ export default function PostPage({ params }: PostPageProps) {
 
       <PostSidebar
         author={post.author}
-        category={post.category}
+        category={categoryLabel(post.category)}
         commentsCount={post.commentsCount}
         viewsCount={post.viewsCount}
         createdAt={post.createdAt}

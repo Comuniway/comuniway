@@ -47,32 +47,159 @@ SELECT id, parent_id, post_id, user_id, content, created_at, updated_at FROM com
 WHERE post_id = $1 ORDER BY created_at DESC;
 
 -- name: PostCreate :one
-INSERT INTO posts (uuid, category_id, type, title, content, user_id, files) VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO posts (uuid, category_id, type, title, content, user_id, files)
+SELECT sqlc.arg(uuid)::uuid, c.id, sqlc.arg(type)::text, sqlc.arg(title)::text,
+       sqlc.arg(content)::text, sqlc.arg(user_id)::int, sqlc.arg(files)::jsonb
+FROM categories c
+WHERE c.name = sqlc.arg(category)
 RETURNING id, uuid, category_id, type, title, content, user_id, seo_meta, files, created_at, updated_at;
 -- name: PostGetById :one
-SELECT id, uuid, category_id, type, title, content, user_id, seo_meta, files, created_at, updated_at
-FROM posts
-WHERE id = $1;
--- name: PostPageByPageID :many
-SELECT id, uuid, category_id, type, title, content, user_id, seo_meta, files, created_at, updated_at
-FROM posts
-ORDER BY id DESC LIMIT $1 OFFSET $2;
--- name: PostPagesBeforePostID :many
-SELECT id, uuid, category_id, type, title, content, user_id, seo_meta, files, created_at, updated_at
-FROM posts
-WHERE id < $1
-ORDER BY id DESC LIMIT $2;
--- name: PostPagesAfterPostID :many
-SELECT id, uuid, category_id, type, title, content, user_id, seo_meta, files, created_at, updated_at
-FROM posts
-WHERE id > $1
-ORDER BY id DESC LIMIT $2;
+SELECT p.id, p.uuid, COALESCE(c.name, 'default')::text AS category, p.type, p.title,
+       p.content, p.user_id, p.seo_meta, p.files, p.created_at, p.updated_at
+FROM posts p
+LEFT JOIN categories c ON c.id = p.category_id
+WHERE p.id = $1;
+-- name: PostPage :many
+SELECT p.id, p.uuid, p.type, p.title, p.seo_meta, p.files, p.created_at, p.updated_at,
+       COALESCE(c.name, 'default')::text AS category, u.id AS user_id, u.name AS username, u.display_name, u.avatar_url, u.rank,
+       COALESCE(e.comments_count, 0)::int AS comments_count,
+       COALESCE(e.likes_count, 0)::int AS likes_count,
+       COALESCE(e.views_count, 0)::int AS views_count,
+       (l.post_id IS NOT NULL)::boolean AS liked,
+       (f.post_id IS NOT NULL)::boolean AS favorited,
+       ARRAY(SELECT t.tag FROM post_tags t WHERE t.post_id = p.id ORDER BY t.tag)::text[] AS tags
+FROM posts p
+LEFT JOIN categories c ON c.id = p.category_id
+JOIN users u ON u.id = p.user_id
+LEFT JOIN posts_extras e ON e.post_id = p.id
+LEFT JOIN post_likes l ON l.post_id = p.id AND l.user_id = sqlc.arg(viewer_id)::int
+LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = sqlc.arg(viewer_id)::int
+WHERE (sqlc.arg(category)::text = '' OR COALESCE(c.name, 'default') = sqlc.arg(category))
+  AND (NOT sqlc.arg(favorites)::boolean OR f.post_id IS NOT NULL)
+  AND (sqlc.arg(post_type)::text = '' OR p.type = sqlc.arg(post_type))
+  AND (NOT sqlc.arg(without_comments)::boolean OR COALESCE(e.comments_count, 0) = 0)
+  AND (sqlc.arg(period_days)::int = 0 OR p.created_at >= CURRENT_TIMESTAMP - sqlc.arg(period_days)::int * INTERVAL '1 day')
+  AND (COALESCE(cardinality(sqlc.arg(tags)::text[]), 0) = 0 OR p.id IN (
+      SELECT t.post_id FROM post_tags t
+      WHERE t.tag = ANY(sqlc.arg(tags)::text[])
+      GROUP BY t.post_id HAVING COUNT(*) = cardinality(sqlc.arg(tags)::text[])
+  ))
+  AND (sqlc.arg(before_id)::int = 0 OR p.id < sqlc.arg(before_id))
+  AND (sqlc.arg(after_id)::int = 0 OR p.id > sqlc.arg(after_id))
+-- For an after cursor, select the closest newer posts, not the newest overall.
+ORDER BY CASE WHEN sqlc.arg(favorites)::boolean AND sqlc.arg(sort_by)::text = '' THEN f.created_at END DESC,
+         CASE WHEN sqlc.arg(sort_by)::text = 'likes' THEN COALESCE(e.likes_count, 0) END DESC,
+         CASE WHEN sqlc.arg(sort_by)::text = 'views' THEN COALESCE(e.views_count, 0) END DESC,
+         CASE WHEN sqlc.arg(sort_by)::text = 'popular'
+              THEN COALESCE(e.likes_count, 0)::bigint + COALESCE(e.comments_count, 0) END DESC,
+         CASE WHEN sqlc.arg(sort_by)::text = 'last_activity'
+              THEN GREATEST(p.created_at, p.updated_at,
+                   (SELECT MAX(cm.created_at) FROM comments cm WHERE cm.post_id = p.id)) END DESC,
+         CASE WHEN sqlc.arg(sort_by)::text = 'oldest' THEN p.id END ASC,
+         CASE WHEN sqlc.arg(after_id)::int > 0 THEN p.id END ASC, p.id DESC
+LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
+
+-- name: PostPageTotals :one
+SELECT COUNT(*) AS total, COALESCE(MIN(p.id), 0)::int AS oldest, COALESCE(MAX(p.id), 0)::int AS newest
+FROM posts p
+LEFT JOIN categories c ON c.id = p.category_id
+JOIN users u ON u.id = p.user_id
+LEFT JOIN posts_extras e ON e.post_id = p.id
+LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = sqlc.arg(viewer_id)::int
+WHERE (sqlc.arg(category)::text = '' OR COALESCE(c.name, 'default') = sqlc.arg(category))
+  AND (NOT sqlc.arg(favorites)::boolean OR f.post_id IS NOT NULL)
+  AND (sqlc.arg(post_type)::text = '' OR p.type = sqlc.arg(post_type))
+  AND (NOT sqlc.arg(without_comments)::boolean OR COALESCE(e.comments_count, 0) = 0)
+  AND (sqlc.arg(period_days)::int = 0 OR p.created_at >= CURRENT_TIMESTAMP - sqlc.arg(period_days)::int * INTERVAL '1 day')
+  AND (COALESCE(cardinality(sqlc.arg(tags)::text[]), 0) = 0 OR p.id IN (
+      SELECT t.post_id FROM post_tags t
+      WHERE t.tag = ANY(sqlc.arg(tags)::text[])
+      GROUP BY t.post_id HAVING COUNT(*) = cardinality(sqlc.arg(tags)::text[])
+  ));
+
+-- name: ForumTotals :one
+SELECT (SELECT COUNT(*) FROM users) AS user_count,
+       (SELECT COUNT(*) FROM comments) AS comment_count,
+       COUNT(*) AS post_count,
+       COUNT(*) FILTER (WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '7 days') AS posts_last_week
+FROM posts;
+
+-- name: ForumCategories :many
+SELECT c.id, c.name, COUNT(p.id) AS post_count,
+       COALESCE(SUM(e.comments_count), 0)::bigint AS comment_count
+FROM categories c
+LEFT JOIN posts p ON p.category_id = c.id
+LEFT JOIN posts_extras e ON e.post_id = p.id
+GROUP BY c.id, c.name
+ORDER BY post_count DESC, comment_count DESC, c.id
+LIMIT 4;
+
+-- name: ForumNewUsers :many
+SELECT id, name, display_name, avatar_url FROM users
+ORDER BY created_at DESC NULLS LAST, id DESC LIMIT 5;
+
+-- name: ForumActiveUsers :many
+WITH contributions AS (
+    SELECT user_id FROM posts WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+    UNION ALL
+    SELECT user_id FROM comments WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+)
+SELECT u.id, u.name, u.display_name, u.avatar_url, COUNT(*) AS contribution_count
+FROM contributions a
+JOIN users u ON u.id = a.user_id
+GROUP BY u.id, u.name, u.display_name, u.avatar_url
+ORDER BY contribution_count DESC, u.id
+LIMIT 4;
 -- name: PostDeleteById :exec
 DELETE FROM posts WHERE id = $1;
--- TODO: delete post tags and comments when deleting a post
 
 -- name: PostStats :one
-SELECT comments_count, likes_count, views_count FROM posts_extras WHERE post_id = $1;
+SELECT COALESCE(e.comments_count, 0)::int AS comments_count,
+       COALESCE(e.likes_count, 0)::int AS likes_count,
+       COALESCE(e.views_count, 0)::int AS views_count,
+       (l.post_id IS NOT NULL)::boolean AS liked,
+       (f.post_id IS NOT NULL)::boolean AS favorited
+FROM posts p
+LEFT JOIN posts_extras e ON e.post_id = p.id
+LEFT JOIN post_likes l ON l.post_id = p.id AND l.user_id = sqlc.arg(viewer_id)::int
+LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = sqlc.arg(viewer_id)::int
+WHERE p.id = sqlc.arg(post_id)::int;
+
+-- name: PostLockForReaction :one
+SELECT id FROM posts WHERE id = $1 FOR KEY SHARE;
+
+-- name: PostLikeAdd :exec
+INSERT INTO post_likes (post_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING;
+
+-- name: PostLikeRemove :exec
+DELETE FROM post_likes WHERE post_id = $1 AND user_id = $2;
+
+-- name: PostFavoriteAdd :exec
+INSERT INTO post_favorites (post_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING;
+
+-- name: PostFavoriteRemove :exec
+DELETE FROM post_favorites WHERE post_id = $1 AND user_id = $2;
+
+-- name: PostTagCounts :many
+SELECT t.tag, COUNT(*) AS post_count
+FROM post_tags t
+JOIN posts p ON p.id = t.post_id
+JOIN users u ON u.id = p.user_id
+LEFT JOIN categories c ON c.id = p.category_id
+LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = sqlc.arg(viewer_id)::int
+WHERE (sqlc.arg(category)::text = '' OR COALESCE(c.name, 'default') = sqlc.arg(category))
+  AND (NOT sqlc.arg(favorites)::boolean OR f.post_id IS NOT NULL)
+GROUP BY t.tag
+ORDER BY post_count DESC, t.tag;
+
+-- name: MyPostStats :one
+SELECT COUNT(*) AS posts_count,
+       COALESCE(SUM(e.likes_count), 0)::bigint AS likes_received,
+       (SELECT COUNT(*) FROM post_likes WHERE user_id = sqlc.arg(user_id)::int) AS likes_given,
+       (SELECT COUNT(*) FROM post_favorites WHERE user_id = sqlc.arg(user_id)::int) AS favorites_count
+FROM posts p
+LEFT JOIN posts_extras e ON e.post_id = p.id
+WHERE p.user_id = sqlc.arg(user_id)::int;
 
 -- name: PostTags :many
 SELECT tag FROM post_tags WHERE post_id = $1;

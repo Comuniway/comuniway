@@ -8,6 +8,7 @@ import type {
   PostCommentItem,
   PostWithCommentsListResponse,
 } from '@/shared/api/generated';
+import { isMediaUrl } from '@/shared/guards/isMediaUrl';
 
 const byCreatedAt = (a: PostCommentItem, b: PostCommentItem) =>
   new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
@@ -27,11 +28,14 @@ const mapPostDetails = (
 
   return {
     id: post.id,
+    type: post.type,
     title: post.title,
     content: post.contentMd,
+    tags: post.tags ?? [],
+    files: (post.files ?? []).filter(isMediaUrl),
     category: post.category,
     author: mapMessageAuthorToPreview(post.author),
-    likesCount: post.postStats.likesCount,
+    stats: post.postStats,
     commentsCount: post.postStats.commentsCount,
     viewsCount: post.postStats.viewsCount,
     createdAt: post.createdAt,

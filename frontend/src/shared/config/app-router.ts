@@ -23,7 +23,6 @@ export const AppRouter = {
     notifications: '/notifications',
     messages: '/messages',
     settings: '/settings',
-    favorites: '/favorites',
     posts: '/posts',
   }),
 

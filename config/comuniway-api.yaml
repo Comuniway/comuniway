@@ -56,6 +56,19 @@ paths:
                 $ref: '#/components/schemas/ErrorStringMessage'
         "500":
           $ref: '#/components/responses/ErrorStringDescription'
+  /api/user/me/post-stats:
+    get:
+      operationId: myPostStats
+      summary: Get the signed-in user's post, like and favorite counts
+      responses:
+        '200':
+          description: Current user's totals
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyPostStatsResponse'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
   /api/user/{userId}:
     parameters:
       - name: userId
@@ -174,6 +187,39 @@ paths:
                 $ref: '#/components/schemas/CategoriesListResponse'
         "500":
           $ref: '#/components/responses/ErrorStringDescription'
+  /api/forum/overview:
+    get:
+      operationId: forumOverview
+      summary: Public forum totals, popular categories and members
+      security: []
+      responses:
+        '200':
+          description: Public information for the forum home page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForumOverview'
+        '500':
+          $ref: '#/components/responses/ErrorStringDescription'
+  /api/tags:
+    get:
+      operationId: tagsList
+      summary: List tags by post count, optionally within a category or my favorites
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/PostCategory'
+        - $ref: '#/components/parameters/Favorites'
+      responses:
+        '200':
+          description: Most frequently used tags first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostTagCount'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
   /api/posts:
     get:
       operationId: postsList
@@ -201,12 +247,49 @@ paths:
         а более новым (after) - больший id. И при этом не важно, удалены эти сообщения или нет.
       security: []
       parameters:
+        - $ref: '#/components/parameters/PostCategory'
+        - $ref: '#/components/parameters/Favorites'
+        - name: tags
+          in: query
+          description: Match all selected tags, ignoring case. Repeat the parameter for each tag.
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              minLength: 1
+        - name: type
+          in: query
+          description: Filter by post type
+          schema:
+            type: string
+            enum: ["Обсуждение", "Вопрос", "Гайд"]
+        - name: sortBy
+          in: query
+          description: Default is newest, or latest save for favorites. Popular ranks by likes plus comments. Custom ordering requires numbered pages.
+          schema:
+            type: string
+            enum: [newest, oldest, last_activity, views, likes, popular]
+        - name: period
+          in: query
+          description: Filter by publication date within the last 7, 30 or 365 days
+          schema:
+            type: string
+            enum: [all, week, month, year]
+        - name: withoutComments
+          in: query
+          description: Only include posts with no comments
+          schema:
+            type: boolean
         - name: limit
           in: query
           description: Number of posts to return
           required: false
           schema:
             type: integer
+            minimum: 1
+            maximum: 2147483647
             default: 20
         - name: page
           in: query
@@ -214,6 +297,7 @@ paths:
           required: false
           schema:
             type: integer
+            minimum: 1
             default: 1
         - name: after
           in: query
@@ -221,12 +305,16 @@ paths:
           required: false
           schema:
             type: integer
+            minimum: 1
+            maximum: 2147483647
         - name: before
           in: query
           description: Return posts created before this id (for cursor pagination)
           required: false
           schema:
             type: integer
+            minimum: 1
+            maximum: 2147483647
       responses:
         '200':
           description: OK
@@ -234,8 +322,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PostListResponse'
-        "401":
-          description: client must be authenticated to get posts list
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        "400":
+          description: Invalid filters or pagination parameters
           content:
             application/json:
               schema:
@@ -258,6 +348,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PostItem'
+        "400":
+          description: Invalid post or unknown category
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
         "401":
           $ref: '#/components/responses/ErrorStringDescription'
         "500":
@@ -274,6 +370,8 @@ paths:
           required: true
           schema:
             type: integer
+            minimum: 1
+            maximum: 2147483647
       responses:
         '200':
           description: OK
@@ -285,6 +383,43 @@ paths:
           $ref: '#/components/responses/ErrorStringDescription'
         "500":
           $ref: '#/components/responses/ErrorStringDescription'
+  /api/posts/{postId}/reactions/{reaction}:
+    put:
+      operationId: postSetReaction
+      summary: Set or clear my like or favorite on a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+        - name: reaction
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [like, favorite]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostReactionRequest'
+      responses:
+        '200':
+          description: Updated post counters and my reactions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostStats'
+        '400':
+          $ref: '#/components/responses/InvalidPostRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/PostNotFound'
   /api/posts/{postId}/comments:
     post:
       operationId: postAddComment
@@ -393,6 +528,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MediaUploadResponse'
+        "413":
+          description: File exceeds 5 MiB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
         "401":
           description: Client is not authenticated
           content:
@@ -460,12 +601,44 @@ paths:
         "500":
           $ref: '#/components/responses/ErrorStringDescription'
 components:
+  parameters:
+    PostCategory:
+      name: category
+      in: query
+      description: Exact category name from /api/categories
+      schema:
+        type: string
+        minLength: 1
+    Favorites:
+      name: favorites
+      in: query
+      description: Only my saved posts, newest save first. Requires a session and numbered pagination.
+      schema:
+        type: boolean
   securitySchemes:
     cookieAuth:
       type: apiKey
       in: cookie
       name: sid
   responses:
+    AuthenticationRequired:
+      description: A valid session is required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorStringMessage'
+    InvalidPostRequest:
+      description: Invalid post parameters or request body
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorStringMessage'
+    PostNotFound:
+      description: Post does not exist
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorStringMessage'
     ErrorStringDescription:
       description: Error in request with string description (for log, not for user).
       content:
@@ -680,6 +853,8 @@ components:
           rank: 5
         postsCount: 5
         postStats:
+          liked: false
+          favorited: false
           commentsCount: 5
           likesCount: 10
           viewsCount: 100
@@ -704,9 +879,41 @@ components:
         description: "This is the content of the first post."
         ogImageUrl: "https://comuniway.com/storage/media/og-image1.png"
         keywords: ["C++", "JavaScript", "современный Rust", "тормознутый Python"]
+    PostReactionRequest:
+      type: object
+      required: [active]
+      properties:
+        active:
+          type: boolean
+    PostTagCount:
+      type: object
+      required: [name, postCount]
+      properties:
+        name:
+          type: string
+        postCount:
+          type: integer
+    MyPostStatsResponse:
+      type: object
+      required: [postsCount, likesGiven, likesReceived, favoritesCount]
+      properties:
+        postsCount:
+          type: integer
+        likesGiven:
+          type: integer
+        likesReceived:
+          type: integer
+        favoritesCount:
+          type: integer
     PostStats:
       type: object
       properties:
+        liked:
+          type: boolean
+          description: True if the current user liked this post
+        favorited:
+          type: boolean
+          description: True if the current user saved this post
         commentsCount:
           type: integer
           description: Number of comments (rows in comments). The opening message lives in title/content only and is not counted.
@@ -717,10 +924,14 @@ components:
           type: integer
           description: Number of views for the post.
       required:
+        - liked
+        - favorited
         - commentsCount
         - likesCount
         - viewsCount
       example:
+        liked: false
+        favorited: false
         commentsCount: 5
         likesCount: 10
         viewsCount: 100
@@ -739,6 +950,59 @@ components:
         example:
           id: 1
           name: "Программирование"
+    ForumOverview:
+      type: object
+      required: [userCount, postCount, commentCount, postsLastWeek, categories, newUsers, activeUsers]
+      properties:
+        userCount:
+          type: integer
+        postCount:
+          type: integer
+        commentCount:
+          type: integer
+        postsLastWeek:
+          type: integer
+          description: Posts created in the last seven days
+        categories:
+          type: array
+          description: Up to four categories ordered by number of posts, then comments
+          items:
+            $ref: '#/components/schemas/ForumCategory'
+        newUsers:
+          type: array
+          description: Five most recently registered users
+          items:
+            $ref: '#/components/schemas/ForumMember'
+        activeUsers:
+          type: array
+          description: Top four contributors by posts and comments in the last 30 days
+          items:
+            $ref: '#/components/schemas/ForumMember'
+    ForumCategory:
+      type: object
+      required: [id, name, postCount, commentCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        postCount:
+          type: integer
+        commentCount:
+          type: integer
+    ForumMember:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        avatarUrl:
+          type: string
+        contributions:
+          type: integer
+          description: Posts and comments in the last 30 days, for activeUsers only
     PostListItem:
       type: object
       properties:
@@ -805,6 +1069,8 @@ components:
           - "https://comuniway.com/storage/media/file1.png"
           - "https://comuniway.com/storage/media/file2.png"
         postStats:
+          liked: false
+          favorited: false
           commentsCount: 5
           likesCount: 10
           viewsCount: 100
@@ -878,6 +1144,8 @@ components:
           rank: 5
         createdAt: "2024-01-01T12:00:00Z"
         postStats:
+          liked: false
+          favorited: false
           commentsCount: 5
           likesCount: 10
           viewsCount: 100
@@ -972,8 +1240,11 @@ components:
       properties:
         category:
           type: string
+          minLength: 1
         title:
           type: string
+          minLength: 5
+          maxLength: 100
         type:
           type: string
           enum:
@@ -983,11 +1254,13 @@ components:
           description: Type of post ("Обсуждение", "Вопрос" или "Гайд")
         contentMd:
           type: string
+          minLength: 5
+          maxLength: 5000
         tags:
           type: array
           items:
             type: string
-          description: Optional tags for analytics (normalized to lowercase on server)
+          description: Tags for filtering and analytics, normalized to lowercase on the server
         files:
           type: array
           items:

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useAuthStore } from '@/entities/session';
@@ -9,11 +9,12 @@ import {
   authLoginMutation,
   userMeOptions,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
-import { AppRouter } from '@/shared/config/app-router';
+import { authReturn } from '@/shared/lib/helpers/authReturn';
 
 export const useLogin = () => {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const { route } = authReturn(useSearchParams().get('from'));
 
   const setStatus = useAuthStore((state) => state.actions.setStatus);
 
@@ -31,7 +32,7 @@ export const useLogin = () => {
         queryKey: userMeOptions().queryKey,
       });
 
-      router.push(`${AppRouter.profile.root}`);
+      router.replace(route);
     },
 
     onError: () => {

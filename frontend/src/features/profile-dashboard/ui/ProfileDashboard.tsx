@@ -1,14 +1,22 @@
+import { useQuery } from '@tanstack/react-query';
+
 import { useDashboardItems } from '../model/useDashboardItems';
 
 import { DashboardCard } from './DashboardCard';
 import { DashboardSkeleton } from './DashboardSkeleton';
 
+import { categoryLabel } from '@/entities/category';
+import { postListOptions } from '@/entities/post';
+import { useViewerId } from '@/entities/session';
 import { User } from '@/entities/user';
 
 import { AppRouter } from '@/shared/config/app-router';
 
 export function ProfileDashboard(_: { userId: User['id'] }) {
   const { dashboardItems, isLoading, error, status } = useDashboardItems();
+  const saved = useQuery(
+    postListOptions(useViewerId(), { favorites: true, limit: 3 }),
+  );
 
   if (isLoading || !dashboardItems) {
     return <DashboardSkeleton />;
@@ -37,9 +45,26 @@ export function ProfileDashboard(_: { userId: User['id'] }) {
         items={dashboardItems.lastComments}
       />
       <DashboardCard
-        href={AppRouter.profile.favorites}
-        title='Закладки'
-        items={dashboardItems.bookmarks}
+        href={AppRouter.favorites}
+        getItemHref={AppRouter.posts.getRoute}
+        title='Избранное'
+        emptyText={
+          saved.isPending
+            ? 'Загрузка…'
+            : saved.isError
+              ? 'Не удалось загрузить избранное.'
+              : 'Здесь появятся сохранённые посты.'
+        }
+        items={
+          saved.data?.posts.map((post) => ({
+            id: String(post.id),
+            title: post.title,
+            category: categoryLabel(post.category),
+            updatedAt: post.updatedAt ?? post.createdAt,
+            views: post.postStats.viewsCount,
+            commentsCount: post.postStats.commentsCount,
+          })) ?? []
+        }
       />
     </div>
   );

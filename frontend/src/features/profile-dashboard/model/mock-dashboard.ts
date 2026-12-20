@@ -60,35 +60,8 @@ const mockLastComments: DashboardItemTypes[] = [
     updatedAt: '2026-06-10T08:45:00.000Z',
   },
 ];
-const mockBookmarks: DashboardItemTypes[] = [
-  {
-    id: 'dniv-cmdsk-vkdns',
-    title: 'Полный гайд по TypeScript для начинающих',
-    category: 'Программирование',
-    commentsCount: 19,
-    views: 877,
-    updatedAt: '2026-06-27T08:45:00.000Z',
-  },
-  {
-    id: 'dhiv-chdsk-vkdns',
-    title: 'Гайд по Tailwind',
-    category: 'Программирование',
-    commentsCount: 23,
-    views: 2100,
-    updatedAt: '2026-05-26T08:45:00.000Z',
-  },
-  {
-    id: 'dniv-cmxsk-vkdns',
-    title: 'Что нового в мире фрофнтенда: Июнь 2026',
-    category: 'Продуктивность',
-    commentsCount: 44,
-    views: 1000234,
-    updatedAt: '2026-04-15T08:45:00.000Z',
-  },
-];
 
 export const mockDashboard: MockDashboardTypes = {
   activePosts: mockActivePosts,
   lastComments: mockLastComments,
-  bookmarks: mockBookmarks,
 } as const;

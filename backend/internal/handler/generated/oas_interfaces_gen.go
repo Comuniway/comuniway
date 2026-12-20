@@ -17,12 +17,20 @@ type CategoriesListRes interface {
 	categoriesListRes()
 }
 
+type ForumOverviewRes interface {
+	forumOverviewRes()
+}
+
 type MediaGetRes interface {
 	mediaGetRes()
 }
 
 type MediaUploadRes interface {
 	mediaUploadRes()
+}
+
+type MyPostStatsRes interface {
+	myPostStatsRes()
 }
 
 type PostAddCommentRes interface {
@@ -37,8 +45,16 @@ type PostGetRes interface {
 	postGetRes()
 }
 
+type PostSetReactionRes interface {
+	postSetReactionRes()
+}
+
 type PostsListRes interface {
 	postsListRes()
+}
+
+type TagsListRes interface {
+	tagsListRes()
 }
 
 type UserCreateRes interface {

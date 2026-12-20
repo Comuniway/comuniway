@@ -5,8 +5,11 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"net/url"
 	"slices"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/comuniway/comuniway/backend/internal/apperror"
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
@@ -77,11 +80,17 @@ func (h *PostsHandler) PostCreate(
 		res := api.PostCreateInternalServerError("in handler.PostCreate() user ID is not set")
 		return &res, apperror.NewAuthenticationError("handler.PostCreate()", nil, "user ID is not set")
 	}
+	title, content := strings.TrimSpace(req.Title), strings.TrimSpace(req.ContentMd)
+	if utf8.RuneCountInString(title) < 5 || utf8.RuneCountInString(content) < 5 {
+		return &api.ErrorStringMessage{
+			Code: api.ErrorStringMessageCodeErrorStringMessage, Message: "Post title and text must contain at least 5 characters",
+		}, nil
+	}
 	modelPostCreate := model.PostCreateService{
 		Category: req.Category,
 		Type:     string(req.Type),
-		Title:    req.Title,
-		Content:  req.ContentMd,
+		Title:    title,
+		Content:  content,
 		Files:    mo.None[[]url.URL](),
 		UserID:   globalCtx.UserID,
 		Tags:     req.Tags,
@@ -91,6 +100,11 @@ func (h *PostsHandler) PostCreate(
 	}
 
 	post, err := h.postsService.Create(ctx, modelPostCreate)
+	if errors.Is(err, apperror.NotFoundError) {
+		return &api.ErrorStringMessage{
+			Code: api.ErrorStringMessageCodeErrorStringMessage, Message: "Unknown category",
+		}, nil
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -107,12 +121,8 @@ func (h *PostsHandler) PostCreate(
 			DisplayName: post.Author.DisplayName,
 			Rank:        float64(post.Author.Rank),
 		},
-		Tags: post.Tags,
-		PostStats: api.PostStats{
-			CommentsCount: post.PostStats.CommentsCount,
-			LikesCount:    post.PostStats.LikesCount,
-			ViewsCount:    post.PostStats.ViewsCount,
-		},
+		Tags:      post.Tags,
+		PostStats: apiPostStats(post.PostStats),
 		CreatedAt: post.CreatedAt,
 	}
 	if !post.UpdatedAt.IsZero() {
@@ -146,7 +156,11 @@ func apiSeoMetaFromModel(seo *model.SeoMeta) api.SeoMeta {
 
 // get post with all comments
 func (h *PostsHandler) PostGet(ctx context.Context, params api.PostGetParams) (api.PostGetRes, error) {
-	postWithComments, err := h.postsService.GetPostWithComments(ctx, params.PostId)
+	viewerID, err := postViewer(ctx, false)
+	if err != nil {
+		return nil, err
+	}
+	postWithComments, err := h.postsService.GetPostWithComments(ctx, params.PostId, viewerID)
 	if err != nil {
 		return nil, err
 	}
@@ -191,11 +205,7 @@ func (h *PostsHandler) PostGet(ctx context.Context, params api.PostGetParams) (a
 		Title:     postWithComments.Title,
 		ContentMd: postWithComments.Content,
 		Tags:      postWithComments.Tags,
-		PostStats: api.PostStats{
-			CommentsCount: postWithComments.PostStats.CommentsCount,
-			LikesCount:    postWithComments.PostStats.LikesCount,
-			ViewsCount:    postWithComments.PostStats.ViewsCount,
-		},
+		PostStats: apiPostStats(postWithComments.PostStats),
 		CreatedAt: postWithComments.CreatedAt,
 		Comments:  comments,
 	}
@@ -216,42 +226,43 @@ func (h *PostsHandler) PostGet(ctx context.Context, params api.PostGetParams) (a
 }
 
 func (h *PostsHandler) PostsList(ctx context.Context, params api.PostsListParams) (api.PostsListRes, error) {
-	var limit = 20
-	if params.Limit.IsSet() {
-		limit = params.Limit.Value
-	}
-	var err error
-	var postsList model.PostListResponse
-	var postId int
-	page, ok := params.Page.Get()
-	if ok {
-		postsList, err = h.postsService.GetPostListByPage(ctx, page, limit)
-		if err != nil {
-			return nil, err
-		}
-		goto GOT_POST_ID
-	}
-	postId, ok = params.Before.Get()
-	if ok {
-		postsList, err = h.postsService.GetPostListByOffset(ctx, postId, limit, true)
-		if err != nil {
-			return nil, err
-		}
-		goto GOT_POST_ID
-	}
-	postId, ok = params.After.Get()
-	if ok {
-		postsList, err = h.postsService.GetPostListByOffset(ctx, postId, limit, false)
-		if err != nil {
-			return nil, err
-		}
-		goto GOT_POST_ID
-	}
-	postsList, err = h.postsService.GetPostListByPage(ctx, 1, limit)
+	viewerID, err := postViewer(ctx, params.Favorites.Value)
 	if err != nil {
 		return nil, err
 	}
-GOT_POST_ID:
+	hasCursor := params.Before.Set || params.After.Set
+	customOrder := params.SortBy.Set && params.SortBy.Value != api.PostsListSortByNewest
+	if (params.Before.Set && params.After.Set) || (hasCursor && (params.Page.Value > 1 || params.Favorites.Value || customOrder)) {
+		return &api.PostsListBadRequest{
+			Code: api.ErrorStringMessageCodeErrorStringMessage, Message: "Use a single cursor on the newest feed, or numbered pages",
+		}, nil
+	}
+	var periodDays int
+	switch params.Period.Value {
+	case api.PostsListPeriodWeek:
+		periodDays = 7
+	case api.PostsListPeriodMonth:
+		periodDays = 30
+	case api.PostsListPeriodYear:
+		periodDays = 365
+	}
+	postsList, err := h.postsService.List(ctx, model.PostListParams{
+		SortBy:          string(params.SortBy.Value),
+		PeriodDays:      periodDays,
+		WithoutComments: params.WithoutComments.Value,
+		ViewerID:        viewerID,
+		Favorites:       params.Favorites.Value,
+		Tags:            params.Tags,
+		Category:        params.Category.Value,
+		Type:            string(params.Type.Value),
+		Page:            params.Page.Or(1),
+		Limit:           params.Limit.Or(20),
+		Before:          params.Before.Value,
+		After:           params.After.Value,
+	})
+	if err != nil {
+		return nil, err
+	}
 	resPosts := make([]api.PostListItem, len(postsList.Posts))
 	for i, post := range postsList.Posts {
 		resPosts[i] = api.PostListItem{
@@ -266,12 +277,8 @@ GOT_POST_ID:
 				DisplayName: post.Author.DisplayName,
 				Rank:        float64(post.Author.Rank),
 			},
-			Tags: post.Tags,
-			PostStats: api.PostStats{
-				CommentsCount: post.PostStats.CommentsCount,
-				LikesCount:    post.PostStats.LikesCount,
-				ViewsCount:    post.PostStats.ViewsCount,
-			},
+			Tags:      post.Tags,
+			PostStats: apiPostStats(post.PostStats),
 			CreatedAt: post.CreatedAt,
 		}
 		if !post.UpdatedAt.IsZero() {

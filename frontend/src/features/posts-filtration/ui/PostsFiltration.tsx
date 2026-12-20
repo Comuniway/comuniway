@@ -7,8 +7,10 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
+  defaultFilters,
   postsFiltrationSchema,
   PostsFiltrationTypes,
+  readPostFilters,
 } from '../model/filtration.schema';
 import {
   postsPeriodSortEnum,
@@ -48,24 +50,29 @@ export function PostsFiltration(props: FormHTMLAttributes<HTMLFormElement>) {
   const { responsiveIsOpen } = useWindowResize(modalOpen, 1280);
   const isFormInert = !responsiveIsOpen && !modalOpen ? true : undefined;
 
-  const { handleSubmit, register, control } = useForm<PostsFiltrationTypes>({
-    resolver: zodResolver(postsFiltrationSchema),
-    defaultValues: {
-      withoutComments: searchParams.get('withoutComments') === 'true' || false,
-      sortBy:
-        (searchParams.get('sortBy') as PostsFiltrationTypes['sortBy']) ||
-        'last_activity',
-      period:
-        (searchParams.get('period') as PostsFiltrationTypes['period']) || 'all',
-    },
-  });
+  const filters = readPostFilters(searchParams);
+  const hasFilters =
+    filters.sortBy !== defaultFilters.sortBy ||
+    filters.period !== defaultFilters.period ||
+    filters.withoutComments;
+  const { handleSubmit, register, control, reset } =
+    useForm<PostsFiltrationTypes>({
+      resolver: zodResolver(postsFiltrationSchema),
+      values: filters,
+    });
 
   const onSubmit: SubmitHandler<PostsFiltrationTypes> = (data) => {
-    const currentParams = new URLSearchParams(searchParams.toString());
-    Object.entries(data).forEach(([key, value]) => {
-      currentParams.set(key, String(value));
-    });
-    router.push(`${pathname}?${currentParams.toString()}`, { scroll: false });
+    const currentParams = new URLSearchParams(searchParams);
+    currentParams.delete('page');
+    for (const key of ['sortBy', 'period', 'withoutComments'] as const) {
+      if (data[key] === defaultFilters[key]) currentParams.delete(key);
+      else currentParams.set(key, String(data[key]));
+    }
+    setModalOpen(false);
+    router.push(
+      currentParams.size ? `${pathname}?${currentParams}` : pathname,
+      { scroll: false },
+    );
   };
 
   const sortOptions = postsSortEnum.options.map((value) => ({
@@ -90,7 +97,7 @@ export function PostsFiltration(props: FormHTMLAttributes<HTMLFormElement>) {
         aria-expanded={modalOpen}
         className='flex w-full justify-between gap-x-5 sm:w-fit xl:hidden'
       >
-        Фильтры
+        {hasFilters ? 'Фильтры применены' : 'Фильтры'}
         <span>
           <LuChevronDown size={20} aria-hidden className='min-w-5' />
         </span>
@@ -178,6 +185,18 @@ export function PostsFiltration(props: FormHTMLAttributes<HTMLFormElement>) {
         <Button color='transparent' type='submit' size='xl'>
           Применить
         </Button>
+        {hasFilters && (
+          <button
+            type='button'
+            className='text-pink-d5 py-1 text-sm hover:underline'
+            onClick={() => {
+              reset(defaultFilters);
+              void onSubmit(defaultFilters);
+            }}
+          >
+            Сбросить фильтры
+          </button>
+        )}
       </form>
     </div>
   );

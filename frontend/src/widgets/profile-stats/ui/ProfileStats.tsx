@@ -1,16 +1,29 @@
-import { User } from '@/entities/user';
+'use client';
 
+import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
+
+import { useViewerId } from '@/entities/session';
+
+import { myPostStats } from '@/shared/api/generated';
+import { myPostStatsQueryKey } from '@/shared/api/generated/@tanstack/react-query.gen';
+import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
 import { formatInt } from '@/shared/lib/helpers/formatInt';
 import { Tile } from '@/shared/ui';
 
-export function ProfileStats(
-  props: Pick<
-    User,
-    'rank' | 'postsQuantity' | 'likes' | 'bookMarks' | 'recivedLikes'
-  >,
-) {
-  const { bookMarks, likes, rank, postsQuantity, recivedLikes } = props;
+export function ProfileStats({ rank }: { rank: number }) {
+  const viewerId = useViewerId();
+  const { data, isError, refetch } = useQuery({
+    queryKey: [...myPostStatsQueryKey(), viewerId],
+    queryFn: async ({ signal }) =>
+      (await myPostStats({ signal, throwOnError: true })).data,
+    enabled: !!viewerId,
+    meta: { viewerId },
+    staleTime: 0,
+  });
+  const count = (value?: number) =>
+    value === undefined ? '—' : formatInt(value);
   const stats = [
     {
       id: 'rank',
@@ -19,23 +32,24 @@ export function ProfileStats(
     },
     {
       id: 'posts-quantity',
-      quantity: formatInt(postsQuantity),
+      quantity: count(data?.postsCount),
       label: 'Посты',
     },
     {
       id: 'likes',
-      quantity: formatInt(likes),
-      label: 'Лайков',
+      quantity: count(data?.likesGiven),
+      label: 'Поставлено лайков',
     },
     {
       id: 'recived-likes',
-      quantity: formatInt(recivedLikes),
+      quantity: count(data?.likesReceived),
       label: 'Получено лайков',
     },
     {
       id: 'bookmarks',
-      quantity: formatInt(bookMarks),
-      label: 'Закладок',
+      quantity: count(data?.favoritesCount),
+      label: 'Избранное',
+      href: AppRouter.favorites,
     },
   ];
   return (
@@ -48,7 +62,7 @@ export function ProfileStats(
             'lg:divide-gray-9e/10 lg:flex lg:divide-x',
           )}
         >
-          {stats.map(({ id, label, quantity }) => (
+          {stats.map(({ id, label, quantity, href }) => (
             <li
               key={id}
               className={cn(
@@ -59,12 +73,27 @@ export function ProfileStats(
               )}
             >
               <h2 className='text-2xl font-bold'>{quantity}</h2>
-              <p className='max-lg:text-gray-9e/60 text-sm whitespace-nowrap capitalize'>
-                {label}
+              <p className='max-lg:text-gray-9e/60 text-sm whitespace-nowrap'>
+                {href ? (
+                  <Link className='text-pink-d5 hover:underline' href={href}>
+                    {label}
+                  </Link>
+                ) : (
+                  label
+                )}
               </p>
             </li>
           ))}
         </ul>
+        {isError && (
+          <button
+            type='button'
+            className='text-pink-d5 mt-3'
+            onClick={() => void refetch()}
+          >
+            Загрузить статистику повторно
+          </button>
+        )}
       </Tile>
     </section>
   );

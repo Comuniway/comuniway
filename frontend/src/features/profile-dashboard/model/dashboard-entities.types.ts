@@ -1,4 +1,1 @@
-export type DashboardEntitiesTypes =
-  | 'activePosts'
-  | 'lastComments'
-  | 'bookmarks';
+export type DashboardEntitiesTypes = 'activePosts' | 'lastComments';
