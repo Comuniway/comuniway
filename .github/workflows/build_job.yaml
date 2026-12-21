@@ -43,6 +43,10 @@ on:
       upload_build_artifacts:
         type: boolean
         default: true
+      dev_archive:
+        description: Include the systemd units and verification scripts for the isolated dev instance
+        type: boolean
+        default: false
       run_tests:
         type: boolean
         default: false
@@ -158,15 +162,21 @@ jobs:
         run: |
           just test_e2e
 
+      - name: Test dev archive layout
+        if: github.event_name == 'pull_request' && inputs.run_build
+        run: bash config/dev/test_dev_archive.sh
+
       - name: archive backend build files
         if: inputs.run_build && inputs.upload_build_artifacts
+        env:
+          DEV_ARCHIVE: ${{ inputs.dev_archive }}
         run: |
           TMP_DIR="$(mktemp -d ./tmp.XXXXXXXX)"
           trap 'rm -rf -- "$TMP_DIR"' EXIT
 
           mkdir -p "$TMP_DIR"/comuniway
           . ./config/dev/dev_functions.sh
-          backend_copy_files "$TMP_DIR"/comuniway .
+          backend_copy_files "$TMP_DIR"/comuniway . "$DEV_ARCHIVE"
           tar cf ./comuniway_bin_backend.tar -C "$TMP_DIR" comuniway
 
       - name: Upload backend build artifacts

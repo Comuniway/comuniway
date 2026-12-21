@@ -13,6 +13,7 @@ jobs:
     uses: ./.github/workflows/build_job.yaml
     with:
       site_url: 'https://dev.comuniway.com'
+      dev_archive: true
       run_build: true
       run_tests: true
       run_lint:  true

@@ -1,0 +1,36 @@
+[Unit]
+Description=Comuniway Forum Dev Backend
+After=network.target
+
+Requires=comuniway_dev_image.service
+After=comuniway_dev_image.service
+
+[Service]
+User=comuniway
+Group=comuniway
+
+ProtectSystem=strict
+MemoryDenyWriteExecute=true
+NoNewPrivileges=true
+
+PrivateTmp=true
+PrivatePIDs=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=strict
+
+RootDirectory=/home/comuniway/app_dev/image
+BindPaths=/home/comuniway/upload_dev:/app/upload
+NoExecPaths=-+/app/upload -+/dev/shm -+/dev/hugepages -+/root -+/run -+/tmp -+/var/tmp
+
+WorkingDirectory=/app
+EnvironmentFile=/home/comuniway/.comuniway_dev.env
+ExecStartPre=/app/bin/migrate --config ./conf/server-config.toml
+ExecStart=/app/bin/comuniway_dev --config ./conf/server-config.toml
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

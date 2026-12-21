@@ -44,6 +44,7 @@ function frontend_copy_files() {
 # Parameters:
 #   $1: destination directory (can be relative path)
 #   $2: project root directory (can be relative path)
+#   $3: include the isolated dev service and script checks (default: false)
 # example: backend_copy_files "./deploy/comuniway" "./"
 function backend_copy_files() {
     local DST_DIR="$1" # can be relative path
@@ -74,7 +75,18 @@ function backend_copy_files() {
         ./backend/target/comuniway \
         ./backend/target/migrate "${DST_DIR}/backend/bin/"
     cp -a ./backend/config/server-config.toml "${DST_DIR}/backend/conf/"
-    cp ./backend/config/comuniway*.service "${DST_DIR}/"
+    if [[ "${3:-false}" == true ]]; then
+      # The dev host compares these files byte for byte before stopping the service.
+      local VPS_DIR=./config/deploy/vps
+      mkdir -p "${DST_DIR}/config" "${DST_DIR}/scripts"
+      cp "$VPS_DIR"/dev/config/comuniway_dev{,_image}.service "${DST_DIR}/config/"
+      cp "$VPS_DIR"/bin/{deploy,functions}.sh \
+         "$VPS_DIR"/dev/scripts/{deploy_dev,deploy_functions,image_create,image_copy_executable}.sh \
+         "${DST_DIR}/scripts/"
+      (cd "$DST_DIR" && sha256sum --check "$PROJECT_ROOT_DIR/$VPS_DIR/dev/SHA256SUMS")
+    else
+      cp ./backend/config/comuniway*.service "${DST_DIR}/"
+    fi
     popd > /dev/null
 }
 
