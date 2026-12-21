@@ -9,7 +9,9 @@ import { format } from 'date-fns';
 import { ProfileLoader } from '../../../MemberOverview';
 import AccountSection from '../../AccountSection';
 
-import { useLogoutMutation, useViewerId } from '@/entities/session';
+import AccountSecurity from './AccountSecurity';
+
+import { useViewerId } from '@/entities/session';
 import { invalidateMembers, useUser } from '@/entities/user';
 
 import type {
@@ -51,7 +53,6 @@ const photoFields = [
 function SettingsForm({ profile }: { profile: MemberProfile }) {
   const client = useQueryClient();
   const { user } = useUser();
-  const logout = useLogoutMutation();
   const [values, setValues] = useState<ProfileUpdateRequest>(() => ({
     ...fields(profile),
     birthDate: user?.user.birthDate ?? '',
@@ -134,7 +135,7 @@ function SettingsForm({ profile }: { profile: MemberProfile }) {
     setValidation('');
     save.mutate({ body: values });
   }
-  return (
+  const profileForm = (
     <form className='grid min-w-0 grid-cols-1 gap-5' onSubmit={submit}>
       <Tile size='xl'>
         <fieldset
@@ -312,30 +313,18 @@ function SettingsForm({ profile }: { profile: MemberProfile }) {
           К профилю
         </Button>
         {save.isSuccess && (
-          <p role='status' className='text-green-39'>
+          <p role='status' className='text-green-81'>
             Профиль сохранён
           </p>
         )}
       </div>
-      <div className='border-gray-9e/15 border-t pt-5'>
-        <Button
-          type='button'
-          color='red'
-          disabled={busy || logout.isPending}
-          onClick={() => {
-            if (window.confirm('Вы уверены, что хотите выйти?'))
-              logout.mutate({});
-          }}
-        >
-          Выйти из аккаунта
-        </Button>
-        {logout.isError && (
-          <p role='alert' className='text-red-ff mt-2'>
-            Не удалось выйти. Попробуйте ещё раз.
-          </p>
-        )}
-      </div>
     </form>
+  );
+  return (
+    <div className='grid min-w-0 grid-cols-1 gap-6'>
+      {profileForm}
+      <AccountSecurity disabled={busy} username={profile.author.username} />
+    </div>
   );
 }
 

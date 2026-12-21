@@ -1,6 +1,6 @@
 # Данные форума
 
-Формат запросов и ответов задаёт [OpenAPI](../config/comuniway-api.yaml). Для существующей базы с версией 16 применяйте миграции по порядку. Сначала `000017_post_reactions`, затем [000018_forum_activity](../backend/internal/repository/migrations/000018_forum_activity.up.sql) и [000019_account_draft](../backend/internal/repository/migrations/000019_account_draft.up.sql). Схема для sqlc и тестов находится в [01_schema.sql](../backend/internal/repository/sqlc/01_schema.sql).
+Формат запросов и ответов задаёт [OpenAPI](../config/comuniway-api.yaml). Для существующей базы с версией 16 применяйте миграции по порядку. Сначала `000017_post_reactions`, затем [000018_forum_activity](../backend/internal/repository/migrations/000018_forum_activity.up.sql) и [000019_account_draft](../backend/internal/repository/migrations/000019_account_draft.up.sql). Далее примените миграцию 20 с учётом [правил обновления сеансов](account-security.md). Схема для sqlc и тестов находится в [01_schema.sql](../backend/internal/repository/sqlc/01_schema.sql).
 
 ## Какие данные видны пользователям
 
