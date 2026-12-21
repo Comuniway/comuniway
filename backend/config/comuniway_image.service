@@ -1,0 +1,9 @@
+[Unit]
+Description=Comuniway Production Image Creator
+PartOf=comuniway.service
+Before=comuniway.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/comuniway/bin/image_create.sh production
+RemainAfterExit=yes

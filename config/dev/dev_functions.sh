@@ -64,18 +64,22 @@ function backend_copy_files() {
     pushd . > /dev/null
     cd "$PROJECT_ROOT_DIR"
     PROJECT_ROOT_DIR="$(pwd)"
-    popd > /dev/null
+    popd >& /dev/null
 
     pushd . > /dev/null
     cd "$PROJECT_ROOT_DIR"
-    # cp -a ./backend/target/comuniway "${DST_DIR}/backend/"
     mkdir -p "${DST_DIR}/backend/"{bin,conf}
     cp -a ./backend/internal/repository/migrations \
         ./backend/target/comuniway \
         ./backend/target/migrate "${DST_DIR}/backend/bin/"
     cp -a ./backend/config/server-config.toml "${DST_DIR}/backend/conf/"
-    cp ./backend/config/comuniway*.service "${DST_DIR}/"
-    popd > /dev/null
+    mkdir -p "${DST_DIR}/config"
+    cp ./backend/config/comuniway*.service "${DST_DIR}/config/"
+
+    mkdir -p "${DST_DIR}/scripts"
+    cp ./config/deploy/vps/bin/* "${DST_DIR}/scripts/"
+
+    popd >& /dev/null
 }
 
 # function deploy_copy_files() {

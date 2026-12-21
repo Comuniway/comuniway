@@ -2,7 +2,7 @@
 # vps deploy development script
 # script path: ~comuniway/bin/deploy_dev.sh
 
-set -euo pipefail
+set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 . "$SCRIPT_DIR/functions.sh"
@@ -22,14 +22,16 @@ trap cleanup EXIT
 
 archive_read "${TMP_DIR}"
 archive_extract "${TMP_DIR}"
+deploy_scripts_check "${TMP_DIR}"
 service_file_check "${TMP_DIR}" "comuniway_dev.service"
+service_file_check "${TMP_DIR}" "comuniway_dev_image.service"
 service_comuniway_development_stop
 app_dir_clear "${APP_DIR}"
 
-mv "${TMP_DIR}" "${APP_DIR}"
-chmod 755 "${APP_DIR}"
+# mkdir -p "${APP_DIR}"
+# chmod 755 "${APP_DIR}"
 cd "$APP_DIR"
-distributive_files_copy_to_dst_dir "${APP_DIR}"
+distributive_files_copy_to_dst_dir "${APP_DIR}" "${TMP_DIR}"
 upload_dir_symlink "${APP_DIR}/backend" "$HOME_DIR/upload_dev"
 service_comuniway_development_start
 

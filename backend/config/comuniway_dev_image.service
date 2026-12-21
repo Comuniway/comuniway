@@ -1,0 +1,9 @@
+[Unit]
+Description=Comuniway Dev Image Creator
+PartOf=comuniway_dev.service
+Before=comuniway_dev.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/comuniway/bin/image_create.sh dev
+RemainAfterExit=yes
