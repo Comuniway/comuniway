@@ -65,6 +65,10 @@ func testServerStart() *httptest.Server {
 	cmdConfig.DatabasePassword = &globalConfig.DbPassword
 	// HACK commandline config values will override config file values
 	appConfig := config.MustReadAppConfig(cmdConfig)
+	// All suites use one loopback address. Default per-IP limits are covered
+	// separately by the account middleware tests.
+	appConfig.Server.RegistrationsPerMinute = 500
+	appConfig.Server.LoginPerMinute = 500
 
 	mux := http.NewServeMux()
 	handler.RegisterOgenRoutes(mux, appConfig)
@@ -75,10 +79,6 @@ func expectCreate(t *testing.T, serverBaseUrl string) *httpexpect.Expect {
 	exp := httpexpect.WithConfig(httpexpect.Config{
 		BaseURL:  serverBaseUrl,
 		Reporter: httpexpect.NewAssertReporter(t),
-		Printers: []httpexpect.Printer{
-			httpexpect.NewCurlPrinter(t),
-			httpexpect.NewDebugPrinter(t, true),
-		},
 	})
 
 	return exp

@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { analyticsMetricsGet, analyticsVisitBatchSubmit, authLogin, authLogout, categoriesList, forumOverview, mediaGet, mediaUpload, memberGet, membersList, myComments, myNotifications, myPostDraft, myPostStats, type Options, postAddComment, postCreate, postGet, postReport, postSetReaction, postsList, postView, profileUpdate, readNotifications, savePostDraft, tagsList, unreadNotifications, userCreate, userDelete, userGet, userMe, userUpdate, versionGet } from '../sdk.gen';
-import type { AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutData, AuthLogoutResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, ForumOverviewData, ForumOverviewError, ForumOverviewResponse, MediaGetData, MediaGetError, MediaGetResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, MemberGetData, MemberGetError, MemberGetResponse, MembersListData, MembersListResponse, MyCommentsData, MyCommentsError, MyCommentsResponse, MyNotificationsData, MyNotificationsError, MyNotificationsResponse, MyPostDraftData, MyPostDraftError, MyPostDraftResponse, MyPostStatsData, MyPostStatsError, MyPostStatsResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostReportData, PostReportError, PostReportResponse, PostSetReactionData, PostSetReactionError, PostSetReactionResponse, PostsListData, PostsListError, PostsListResponse, PostViewData, PostViewError, PostViewResponse, ProfileUpdateData, ProfileUpdateError, ProfileUpdateResponse, ReadNotificationsData, ReadNotificationsError, ReadNotificationsResponse, SavePostDraftData, SavePostDraftError, SavePostDraftResponse, TagsListData, TagsListError, TagsListResponse, UnreadNotificationsData, UnreadNotificationsError, UnreadNotificationsResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateError, UserUpdateResponse, VersionGetData, VersionGetError, VersionGetResponse } from '../types.gen';
+import { analyticsMetricsGet, analyticsVisitBatchSubmit, authChangePassword, authLogin, authLogout, authLogoutAll, categoriesList, forumOverview, mediaGet, mediaUpload, memberGet, membersList, myComments, myNotifications, myPostDraft, myPostStats, type Options, postAddComment, postCreate, postGet, postReport, postSetReaction, postsList, postView, profileUpdate, readNotifications, savePostDraft, tagsList, unreadNotifications, userCreate, userDelete, userGet, userMe, userUpdate, versionGet } from '../sdk.gen';
+import type { AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthChangePasswordData, AuthChangePasswordError, AuthChangePasswordResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutAllData, AuthLogoutAllError, AuthLogoutAllResponse, AuthLogoutData, AuthLogoutResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, ForumOverviewData, ForumOverviewError, ForumOverviewResponse, MediaGetData, MediaGetError, MediaGetResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, MemberGetData, MemberGetError, MemberGetResponse, MembersListData, MembersListResponse, MyCommentsData, MyCommentsError, MyCommentsResponse, MyNotificationsData, MyNotificationsError, MyNotificationsResponse, MyPostDraftData, MyPostDraftError, MyPostDraftResponse, MyPostStatsData, MyPostStatsError, MyPostStatsResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostReportData, PostReportError, PostReportResponse, PostSetReactionData, PostSetReactionError, PostSetReactionResponse, PostsListData, PostsListError, PostsListResponse, PostViewData, PostViewError, PostViewResponse, ProfileUpdateData, ProfileUpdateError, ProfileUpdateResponse, ReadNotificationsData, ReadNotificationsError, ReadNotificationsResponse, SavePostDraftData, SavePostDraftError, SavePostDraftResponse, TagsListData, TagsListError, TagsListResponse, UnreadNotificationsData, UnreadNotificationsError, UnreadNotificationsResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateError, UserUpdateResponse, VersionGetData, VersionGetError, VersionGetResponse } from '../types.gen';
 
 /**
  * Create a new user
@@ -416,13 +416,46 @@ export const userUpdateMutation = (options?: Partial<Options<UserUpdateData>>): 
 /**
  * User login
  *
- * Create access and refresh JWT tokens, send to user. The refresh token also stored in a cookie.
- *
+ * Issue an HTTP-only sid cookie. The server enforces the absolute session lifetime.
  */
 export const authLoginMutation = (options?: Partial<Options<AuthLoginData>>): UseMutationOptions<AuthLoginResponse, AuthLoginError, Options<AuthLoginData>> => {
     const mutationOptions: UseMutationOptions<AuthLoginResponse, AuthLoginError, Options<AuthLoginData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await authLogin({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Revoke all sessions for the authenticated account, including this browser
+ */
+export const authLogoutAllMutation = (options?: Partial<Options<AuthLogoutAllData>>): UseMutationOptions<AuthLogoutAllResponse, AuthLogoutAllError, Options<AuthLogoutAllData>> => {
+    const mutationOptions: UseMutationOptions<AuthLogoutAllResponse, AuthLogoutAllError, Options<AuthLogoutAllData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authLogoutAll({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Verify the current password and change it
+ */
+export const authChangePasswordMutation = (options?: Partial<Options<AuthChangePasswordData>>): UseMutationOptions<AuthChangePasswordResponse, AuthChangePasswordError, Options<AuthChangePasswordData>> => {
+    const mutationOptions: UseMutationOptions<AuthChangePasswordResponse, AuthChangePasswordError, Options<AuthChangePasswordData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authChangePassword({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

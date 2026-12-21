@@ -35,6 +35,8 @@ paths:
                 oneOf:
                   - $ref: '#/components/schemas/ErrorNotUnique'
                   - $ref: '#/components/schemas/ErrorStringMessage'
+        "429":
+          $ref: '#/components/responses/RateLimited'
         "500":
           $ref: '#/components/responses/ErrorStringDescription'
   /api/user/me:
@@ -286,13 +288,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserCreateResponse'
         '403':
-          description: Can only update your own account
+          description: Account ownership and the current password are required
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorStringMessage'
         '401':
           $ref: '#/components/responses/AuthenticationRequired'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '429':
+          $ref: '#/components/responses/RateLimited'
     delete:
       operationId: userDelete
       summary: Delete a user
@@ -303,8 +309,7 @@ paths:
     post:
       operationId: authLogin
       summary: User login
-      description: |
-        Create access and refresh JWT tokens, send to user. The refresh token also stored in a cookie.
+      description: Issue an HTTP-only sid cookie. The server enforces the absolute session lifetime.
       security: []
       requestBody:
         required: true
@@ -333,8 +338,44 @@ paths:
               schema:
                 oneOf:
                   - $ref: '#/components/schemas/ErrorStringMessage'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '500':
           $ref: '#/components/responses/ErrorStringDescription'
+  /api/auth/logout-all:
+    post:
+      operationId: authLogoutAll
+      summary: Revoke all sessions for the authenticated account, including this browser
+      responses:
+        '204':
+          description: All sessions revoked and sid cookie cleared
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+  /api/auth/change-password:
+    post:
+      operationId: authChangePassword
+      summary: Verify the current password and change it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '204':
+          description: Replaced sid without extending its expiry and revoked all other sessions
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          description: Current password is incorrect
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/auth/logout:
     post:
       operationId: authLogout
@@ -857,6 +898,16 @@ components:
       in: cookie
       name: sid
   responses:
+    RateLimited:
+      description: Too many attempts. Retry after the indicated number of seconds.
+      headers:
+        Retry-After:
+          required: true
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RateLimitError'
     AuthenticationRequired:
       description: A valid session is required
       content:
@@ -1051,6 +1102,9 @@ components:
           type: string
           format: password
           minLength: 8
+          maxLength: 128
+          writeOnly: true
+          description: Must include a lowercase Latin letter and a digit
       required:
         - name
         - email
@@ -1125,6 +1179,9 @@ components:
         password:
           type: string
           format: password
+          description: Current password for reauthentication
+          writeOnly: true
+          minLength: 1
       required:
         - name
         - email
@@ -1133,6 +1190,24 @@ components:
         name: "john_doe"
         email: "john.doe@example.com"
         password: "securepassword123"
+    RateLimitError:
+      type: object
+      required: [code, retryAfter]
+      properties:
+        code: { type: string, enum: [RateLimited] }
+        retryAfter: { type: integer, minimum: 1 }
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string, format: password, minLength: 1, writeOnly: true }
+        newPassword:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 128
+          writeOnly: true
+          description: Must differ from the current password and include a lowercase Latin letter and a digit
     AuthLoginRequest:
       type: object
       properties:
@@ -1141,7 +1216,7 @@ components:
           description: Account email or username
         rememberMe:
           type: boolean
-          description: When false, issue a session cookie without a persistent expiry
+          description: When true, remember the session for 30 days. If false or omitted, use a browser-session cookie with a 24-hour server limit.
         password:
           type: string
           format: password

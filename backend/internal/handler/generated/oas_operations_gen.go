@@ -8,8 +8,10 @@ type OperationName = string
 const (
 	AnalyticsMetricsGetOperation       OperationName = "AnalyticsMetricsGet"
 	AnalyticsVisitBatchSubmitOperation OperationName = "AnalyticsVisitBatchSubmit"
+	AuthChangePasswordOperation        OperationName = "AuthChangePassword"
 	AuthLoginOperation                 OperationName = "AuthLogin"
 	AuthLogoutOperation                OperationName = "AuthLogout"
+	AuthLogoutAllOperation             OperationName = "AuthLogoutAll"
 	CategoriesListOperation            OperationName = "CategoriesList"
 	ForumOverviewOperation             OperationName = "ForumOverview"
 	MediaGetOperation                  OperationName = "MediaGet"

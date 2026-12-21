@@ -24,8 +24,36 @@ RETURNING *;
 INSERT INTO auth_passwords (user_id, login, password_hash) VALUES ($1, $2, $3);
 -- name: AuthUpdatePassword :exec
 UPDATE auth_passwords SET password_hash = $2 WHERE user_id = $1;
--- name: AuthCreateSession :exec
-INSERT INTO sessions (session_id, user_id) VALUES ($1, $2);
+-- name: AuthUpdateLogin :exec
+UPDATE auth_passwords SET login = $2 WHERE user_id = $1;
+
+-- name: AuthPassword :one
+SELECT password_hash FROM auth_passwords WHERE user_id = $1;
+
+-- name: AuthLockCredentials :one
+SELECT a.password_hash, a.login, u.name FROM auth_passwords a JOIN users u ON u.id = a.user_id
+WHERE a.user_id = $1 FOR UPDATE OF a;
+
+-- name: AuthCreateSession :one
+INSERT INTO sessions (session_id, user_id, remember_me, expires_at)
+VALUES (sqlc.arg(session_id), sqlc.arg(user_id), sqlc.arg(remember_me),
+        statement_timestamp() + sqlc.arg(ttl_seconds)::integer * interval '1 second')
+RETURNING *;
+
+-- name: AuthRotateSession :one
+UPDATE sessions SET session_id = sqlc.arg(new_id)
+WHERE session_id = sqlc.arg(old_id) AND user_id = sqlc.arg(user_id) AND expires_at > statement_timestamp()
+RETURNING *;
+
+-- name: AuthDeleteOtherSessions :exec
+DELETE FROM sessions WHERE user_id = $1 AND session_id <> $2;
+
+-- name: AuthCleanupExpired :execrows
+DELETE FROM sessions WHERE session_id IN (
+    SELECT session_id FROM sessions WHERE expires_at <= statement_timestamp()
+    ORDER BY expires_at LIMIT 100 FOR UPDATE SKIP LOCKED
+);
+
 -- name: AuthGetUserAndPasswordHash :one
 SELECT a.user_id, a.password_hash FROM auth_passwords a JOIN users u ON u.id = a.user_id
 WHERE a.login = sqlc.arg(login)::text
@@ -37,7 +65,7 @@ DELETE FROM sessions WHERE session_id = $1;
 -- name: AuthDeleteAllUserSessions :exec
 DELETE FROM sessions WHERE user_id = $1;
 -- name: AuthGetUserIDBySessionID :one
-SELECT user_id FROM sessions WHERE session_id = $1;
+SELECT user_id FROM sessions WHERE session_id = $1 AND expires_at > statement_timestamp();
 
 -- name: CommentCreate :one
 INSERT INTO comments (post_id, user_id, content, parent_id)

@@ -11,7 +11,9 @@ import (
 	"unicode"
 
 	"github.com/comuniway/comuniway/backend/internal/apperror"
+	"github.com/comuniway/comuniway/backend/internal/lib/password"
 	"github.com/comuniway/comuniway/backend/internal/service/model"
+	"github.com/google/uuid"
 )
 
 type UserRepo interface {
@@ -25,13 +27,8 @@ type UserRepo interface {
 	Unread(ctx context.Context, userID int) (int, error)
 	ReadNotifications(ctx context.Context, userID, id int, through bool) error
 	Get(ctx context.Context, userId int) (model.UserRepo, error)
-	Create(ctx context.Context, name, email string, birthDate time.Time, policy bool) (model.UserRepo, error)
-	Update(ctx context.Context, userId int, name, email string) (model.UserRepo, error)
-}
-
-type AuthRepo interface {
-	AuthCreate(ctx context.Context, user_id int64, login, password string) error
-	AuthUpdatePassword(ctx context.Context, user_id int64, password string) error
+	Create(ctx context.Context, name, email, passwordHash string, birthDate time.Time, policy bool) (model.UserRepo, error)
+	Update(ctx context.Context, userId int, sessionID uuid.UUID, name, email, current string) (model.UserRepo, error)
 }
 
 type ProfileMedia interface {
@@ -41,11 +38,10 @@ type ProfileMedia interface {
 type UserService struct {
 	media    ProfileMedia
 	userRepo UserRepo
-	authRepo AuthRepo
 }
 
-func NewUserService(userRepo UserRepo, authRepo AuthRepo, media ProfileMedia) *UserService {
-	return &UserService{userRepo: userRepo, authRepo: authRepo, media: media}
+func NewUserService(userRepo UserRepo, media ProfileMedia) *UserService {
+	return &UserService{userRepo: userRepo, media: media}
 }
 
 func (r *UserService) Get(ctx context.Context, userId int) (model.UserRepo, error) {
@@ -56,25 +52,19 @@ func (r *UserService) Get(ctx context.Context, userId int) (model.UserRepo, erro
 
 	return user, nil
 }
-func (r *UserService) Create(ctx context.Context, name, email, password string, birthDate time.Time, policy bool) (model.UserRepo, error) {
-	user, err := r.userRepo.Create(ctx, name, email, birthDate, policy)
+func (r *UserService) Create(ctx context.Context, name, email, secret string, birthDate time.Time, policy bool) (model.UserRepo, error) {
+	if !password.ValidNew(secret) {
+		return model.UserRepo{}, apperror.IncorrectParametersError
+	}
+	hash, err := password.Hash(ctx, secret)
 	if err != nil {
 		return model.UserRepo{}, err
 	}
-	err = r.authRepo.AuthCreate(ctx, int64(user.ID), email, password)
-	if err != nil {
-		return model.UserRepo{}, err
-	}
-
-	return user, nil
+	return r.userRepo.Create(ctx, name, email, hash, birthDate, policy)
 }
-func (r *UserService) Update(ctx context.Context, userId int, name, email string) (model.UserRepo, error) {
-	user, err := r.userRepo.Update(ctx, userId, name, email)
-	if err != nil {
-		return model.UserRepo{}, err
-	}
 
-	return user, nil
+func (r *UserService) Update(ctx context.Context, userID int, sessionID uuid.UUID, name, email, current string) (model.UserRepo, error) {
+	return r.userRepo.Update(ctx, userID, sessionID, name, email, current)
 }
 
 func (s *UserService) Member(ctx context.Context, userID int) (model.MemberProfile, error) {

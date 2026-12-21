@@ -11,14 +11,19 @@ CREATE TABLE IF NOT EXISTS users (
 );
 -- used for password authentication
 CREATE TABLE IF NOT EXISTS auth_passwords (
-    user_id INTEGER PRIMARY KEY,
+    user_id INTEGER PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
     login TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS sessions (
     session_id UUID PRIMARY KEY,
-    user_id INTEGER NOT NULL
+    user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT statement_timestamp(),
+    expires_at TIMESTAMPTZ NOT NULL,
+    remember_me BOOLEAN NOT NULL DEFAULT false
 );
+CREATE INDEX IF NOT EXISTS sessions_expires_at_idx ON sessions (expires_at);
+CREATE INDEX IF NOT EXISTS sessions_user_id_idx ON sessions (user_id);
 CREATE TABLE IF NOT EXISTS posts (
     id SERIAL PRIMARY KEY,
     uuid UUID UNIQUE NOT NULL DEFAULT uuidv7(),

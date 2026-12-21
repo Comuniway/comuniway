@@ -2,7 +2,7 @@
 
 import { type Client, formDataBodySerializer, type Options as Options2, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AnalyticsMetricsGetData, AnalyticsMetricsGetErrors, AnalyticsMetricsGetResponses, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitErrors, AnalyticsVisitBatchSubmitResponses, AuthLoginData, AuthLoginErrors, AuthLoginResponses, AuthLogoutData, AuthLogoutResponses, CategoriesListData, CategoriesListErrors, CategoriesListResponses, ForumOverviewData, ForumOverviewErrors, ForumOverviewResponses, MediaGetData, MediaGetErrors, MediaGetResponses, MediaUploadData, MediaUploadErrors, MediaUploadResponses, MemberGetData, MemberGetErrors, MemberGetResponses, MembersListData, MembersListResponses, MyCommentsData, MyCommentsErrors, MyCommentsResponses, MyNotificationsData, MyNotificationsErrors, MyNotificationsResponses, MyPostDraftData, MyPostDraftErrors, MyPostDraftResponses, MyPostStatsData, MyPostStatsErrors, MyPostStatsResponses, PostAddCommentData, PostAddCommentErrors, PostAddCommentResponses, PostCreateData, PostCreateErrors, PostCreateResponses, PostGetData, PostGetErrors, PostGetResponses, PostReportData, PostReportErrors, PostReportResponses, PostSetReactionData, PostSetReactionErrors, PostSetReactionResponses, PostsListData, PostsListErrors, PostsListResponses, PostViewData, PostViewErrors, PostViewResponses, ProfileUpdateData, ProfileUpdateErrors, ProfileUpdateResponses, ReadNotificationsData, ReadNotificationsErrors, ReadNotificationsResponses, SavePostDraftData, SavePostDraftErrors, SavePostDraftResponses, TagsListData, TagsListErrors, TagsListResponses, UnreadNotificationsData, UnreadNotificationsErrors, UnreadNotificationsResponses, UserCreateData, UserCreateErrors, UserCreateResponses, UserDeleteData, UserDeleteResponses, UserGetData, UserGetErrors, UserGetResponses, UserMeData, UserMeErrors, UserMeResponses, UserUpdateData, UserUpdateErrors, UserUpdateResponses, VersionGetData, VersionGetErrors, VersionGetResponses } from './types.gen';
+import type { AnalyticsMetricsGetData, AnalyticsMetricsGetErrors, AnalyticsMetricsGetResponses, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitErrors, AnalyticsVisitBatchSubmitResponses, AuthChangePasswordData, AuthChangePasswordErrors, AuthChangePasswordResponses, AuthLoginData, AuthLoginErrors, AuthLoginResponses, AuthLogoutAllData, AuthLogoutAllErrors, AuthLogoutAllResponses, AuthLogoutData, AuthLogoutResponses, CategoriesListData, CategoriesListErrors, CategoriesListResponses, ForumOverviewData, ForumOverviewErrors, ForumOverviewResponses, MediaGetData, MediaGetErrors, MediaGetResponses, MediaUploadData, MediaUploadErrors, MediaUploadResponses, MemberGetData, MemberGetErrors, MemberGetResponses, MembersListData, MembersListResponses, MyCommentsData, MyCommentsErrors, MyCommentsResponses, MyNotificationsData, MyNotificationsErrors, MyNotificationsResponses, MyPostDraftData, MyPostDraftErrors, MyPostDraftResponses, MyPostStatsData, MyPostStatsErrors, MyPostStatsResponses, PostAddCommentData, PostAddCommentErrors, PostAddCommentResponses, PostCreateData, PostCreateErrors, PostCreateResponses, PostGetData, PostGetErrors, PostGetResponses, PostReportData, PostReportErrors, PostReportResponses, PostSetReactionData, PostSetReactionErrors, PostSetReactionResponses, PostsListData, PostsListErrors, PostsListResponses, PostViewData, PostViewErrors, PostViewResponses, ProfileUpdateData, ProfileUpdateErrors, ProfileUpdateResponses, ReadNotificationsData, ReadNotificationsErrors, ReadNotificationsResponses, SavePostDraftData, SavePostDraftErrors, SavePostDraftResponses, TagsListData, TagsListErrors, TagsListResponses, UnreadNotificationsData, UnreadNotificationsErrors, UnreadNotificationsResponses, UserCreateData, UserCreateErrors, UserCreateResponses, UserDeleteData, UserDeleteResponses, UserGetData, UserGetErrors, UserGetResponses, UserMeData, UserMeErrors, UserMeResponses, UserUpdateData, UserUpdateErrors, UserUpdateResponses, VersionGetData, VersionGetErrors, VersionGetResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -215,11 +215,40 @@ export const userUpdate = <ThrowOnError extends boolean = false>(options: Option
 /**
  * User login
  *
- * Create access and refresh JWT tokens, send to user. The refresh token also stored in a cookie.
- *
+ * Issue an HTTP-only sid cookie. The server enforces the absolute session lifetime.
  */
 export const authLogin = <ThrowOnError extends boolean = false>(options: Options<AuthLoginData, ThrowOnError>) => (options.client ?? client).post<AuthLoginResponses, AuthLoginErrors, ThrowOnError>({
     url: '/api/auth/login',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Revoke all sessions for the authenticated account, including this browser
+ */
+export const authLogoutAll = <ThrowOnError extends boolean = false>(options?: Options<AuthLogoutAllData, ThrowOnError>) => (options?.client ?? client).post<AuthLogoutAllResponses, AuthLogoutAllErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/logout-all',
+    ...options
+});
+
+/**
+ * Verify the current password and change it
+ */
+export const authChangePassword = <ThrowOnError extends boolean = false>(options: Options<AuthChangePasswordData, ThrowOnError>) => (options.client ?? client).post<AuthChangePasswordResponses, AuthChangePasswordErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/change-password',
     ...options,
     headers: {
         'Content-Type': 'application/json',

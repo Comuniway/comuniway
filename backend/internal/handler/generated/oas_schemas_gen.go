@@ -587,6 +587,23 @@ type AnalyticsVisitBatchSubmitNoContent struct{}
 
 func (*AnalyticsVisitBatchSubmitNoContent) analyticsVisitBatchSubmitRes() {}
 
+type AuthChangePasswordBadRequest ErrorStringMessage
+
+func (*AuthChangePasswordBadRequest) authChangePasswordRes() {}
+
+type AuthChangePasswordForbidden ErrorStringMessage
+
+func (*AuthChangePasswordForbidden) authChangePasswordRes() {}
+
+// AuthChangePasswordNoContent is response for AuthChangePassword operation.
+type AuthChangePasswordNoContent struct{}
+
+func (*AuthChangePasswordNoContent) authChangePasswordRes() {}
+
+type AuthChangePasswordUnauthorized ErrorStringMessage
+
+func (*AuthChangePasswordUnauthorized) authChangePasswordRes() {}
+
 type AuthLoginBadRequest ErrorStringMessage
 
 func (*AuthLoginBadRequest) authLoginRes() {}
@@ -595,7 +612,8 @@ func (*AuthLoginBadRequest) authLoginRes() {}
 type AuthLoginRequest struct {
 	// Account email or username.
 	Login string `json:"login"`
-	// When false, issue a session cookie without a persistent expiry.
+	// When true, remember the session for 30 days. If false or omitted, use a browser-session cookie with
+	// a 24-hour server limit.
 	RememberMe OptBool `json:"rememberMe"`
 	Password   string  `json:"password"`
 }
@@ -634,6 +652,11 @@ type AuthLoginUnauthorized ErrorStringMessage
 
 func (*AuthLoginUnauthorized) authLoginRes() {}
 
+// AuthLogoutAllNoContent is response for AuthLogoutAll operation.
+type AuthLogoutAllNoContent struct{}
+
+func (*AuthLogoutAllNoContent) authLogoutAllRes() {}
+
 // AuthLogoutNoContent is response for AuthLogout operation.
 type AuthLogoutNoContent struct{}
 
@@ -664,6 +687,33 @@ func (s *CategoriesListResponseItem) SetID(val int) {
 // SetName sets the value of Name.
 func (s *CategoriesListResponseItem) SetName(val string) {
 	s.Name = val
+}
+
+// Ref: #/components/schemas/ChangePasswordRequest
+type ChangePasswordRequest struct {
+	CurrentPassword string `json:"currentPassword"`
+	// Must differ from the current password and include a lowercase Latin letter and a digit.
+	NewPassword string `json:"newPassword"`
+}
+
+// GetCurrentPassword returns the value of CurrentPassword.
+func (s *ChangePasswordRequest) GetCurrentPassword() string {
+	return s.CurrentPassword
+}
+
+// GetNewPassword returns the value of NewPassword.
+func (s *ChangePasswordRequest) GetNewPassword() string {
+	return s.NewPassword
+}
+
+// SetCurrentPassword sets the value of CurrentPassword.
+func (s *ChangePasswordRequest) SetCurrentPassword(val string) {
+	s.CurrentPassword = val
+}
+
+// SetNewPassword sets the value of NewPassword.
+func (s *ChangePasswordRequest) SetNewPassword(val string) {
+	s.NewPassword = val
 }
 
 type CookieAuth struct {
@@ -782,6 +832,7 @@ func (s *ErrorStringMessage) SetMessage(val string) {
 
 func (*ErrorStringMessage) analyticsMetricsGetRes()       {}
 func (*ErrorStringMessage) analyticsVisitBatchSubmitRes() {}
+func (*ErrorStringMessage) authLogoutAllRes()             {}
 func (*ErrorStringMessage) memberGetRes()                 {}
 func (*ErrorStringMessage) myCommentsRes()                {}
 func (*ErrorStringMessage) myNotificationsRes()           {}
@@ -3818,6 +3869,97 @@ type ProfileUpdateUnauthorized ErrorStringMessage
 
 func (*ProfileUpdateUnauthorized) profileUpdateRes() {}
 
+// Ref: #/components/schemas/RateLimitError
+type RateLimitError struct {
+	Code       RateLimitErrorCode `json:"code"`
+	RetryAfter int                `json:"retryAfter"`
+}
+
+// GetCode returns the value of Code.
+func (s *RateLimitError) GetCode() RateLimitErrorCode {
+	return s.Code
+}
+
+// GetRetryAfter returns the value of RetryAfter.
+func (s *RateLimitError) GetRetryAfter() int {
+	return s.RetryAfter
+}
+
+// SetCode sets the value of Code.
+func (s *RateLimitError) SetCode(val RateLimitErrorCode) {
+	s.Code = val
+}
+
+// SetRetryAfter sets the value of RetryAfter.
+func (s *RateLimitError) SetRetryAfter(val int) {
+	s.RetryAfter = val
+}
+
+type RateLimitErrorCode string
+
+const (
+	RateLimitErrorCodeRateLimited RateLimitErrorCode = "RateLimited"
+)
+
+// AllValues returns all RateLimitErrorCode values.
+func (RateLimitErrorCode) AllValues() []RateLimitErrorCode {
+	return []RateLimitErrorCode{
+		RateLimitErrorCodeRateLimited,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s RateLimitErrorCode) MarshalText() ([]byte, error) {
+	switch s {
+	case RateLimitErrorCodeRateLimited:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *RateLimitErrorCode) UnmarshalText(data []byte) error {
+	switch RateLimitErrorCode(data) {
+	case RateLimitErrorCodeRateLimited:
+		*s = RateLimitErrorCodeRateLimited
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// RateLimitedHeaders wraps RateLimitError with response headers.
+type RateLimitedHeaders struct {
+	RetryAfter int
+	Response   RateLimitError
+}
+
+// GetRetryAfter returns the value of RetryAfter.
+func (s *RateLimitedHeaders) GetRetryAfter() int {
+	return s.RetryAfter
+}
+
+// GetResponse returns the value of Response.
+func (s *RateLimitedHeaders) GetResponse() RateLimitError {
+	return s.Response
+}
+
+// SetRetryAfter sets the value of RetryAfter.
+func (s *RateLimitedHeaders) SetRetryAfter(val int) {
+	s.RetryAfter = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RateLimitedHeaders) SetResponse(val RateLimitError) {
+	s.Response = val
+}
+
+func (*RateLimitedHeaders) authChangePasswordRes() {}
+func (*RateLimitedHeaders) authLoginRes()          {}
+func (*RateLimitedHeaders) userCreateRes()         {}
+func (*RateLimitedHeaders) userUpdateRes()         {}
+
 // ReadNotificationsNoContent is response for ReadNotifications operation.
 type ReadNotificationsNoContent struct{}
 
@@ -4044,10 +4186,11 @@ type UserCreateRequest struct {
 	// Optional private birth date as YYYY-MM-DD.
 	BirthDate OptString `json:"birthDate"`
 	// Record acceptance when explicitly supplied by the registration form.
-	Policy   OptBool `json:"policy"`
-	Name     string  `json:"name"`
-	Email    string  `json:"email"`
-	Password string  `json:"password"`
+	Policy OptBool `json:"policy"`
+	Name   string  `json:"name"`
+	Email  string  `json:"email"`
+	// Must include a lowercase Latin letter and a digit.
+	Password string `json:"password"`
 }
 
 // GetBirthDate returns the value of BirthDate.
@@ -4286,14 +4429,19 @@ func (s *UserRole) UnmarshalText(data []byte) error {
 	}
 }
 
+type UserUpdateBadRequest ErrorStringMessage
+
+func (*UserUpdateBadRequest) userUpdateRes() {}
+
 type UserUpdateForbidden ErrorStringMessage
 
 func (*UserUpdateForbidden) userUpdateRes() {}
 
 // Ref: #/components/schemas/UserUpdateRequest
 type UserUpdateRequest struct {
-	Name     string `json:"name"`
-	Email    string `json:"email"`
+	Name  string `json:"name"`
+	Email string `json:"email"`
+	// Current password for reauthentication.
 	Password string `json:"password"`
 }
 

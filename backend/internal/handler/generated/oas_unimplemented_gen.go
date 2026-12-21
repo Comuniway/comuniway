@@ -32,9 +32,18 @@ func (UnimplementedHandler) AnalyticsVisitBatchSubmit(ctx context.Context, req *
 	return r, ht.ErrNotImplemented
 }
 
+// AuthChangePassword implements authChangePassword operation.
+//
+// Verify the current password and change it.
+//
+// POST /api/auth/change-password
+func (UnimplementedHandler) AuthChangePassword(ctx context.Context, req *ChangePasswordRequest) (r AuthChangePasswordRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AuthLogin implements authLogin operation.
 //
-// Create access and refresh JWT tokens, send to user. The refresh token also stored in a cookie.
+// Issue an HTTP-only sid cookie. The server enforces the absolute session lifetime.
 //
 // POST /api/auth/login
 func (UnimplementedHandler) AuthLogin(ctx context.Context, req *AuthLoginRequest) (r AuthLoginRes, _ error) {
@@ -48,6 +57,15 @@ func (UnimplementedHandler) AuthLogin(ctx context.Context, req *AuthLoginRequest
 // POST /api/auth/logout
 func (UnimplementedHandler) AuthLogout(ctx context.Context) error {
 	return ht.ErrNotImplemented
+}
+
+// AuthLogoutAll implements authLogoutAll operation.
+//
+// Revoke all sessions for the authenticated account, including this browser.
+//
+// POST /api/auth/logout-all
+func (UnimplementedHandler) AuthLogoutAll(ctx context.Context) (r AuthLogoutAllRes, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // CategoriesList implements categoriesList operation.

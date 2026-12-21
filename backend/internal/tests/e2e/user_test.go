@@ -26,7 +26,7 @@ func testUserCreateOk(t *testing.T, baseURL string) ForumUser {
 	user := ForumUser{
 		Name:     "test" + tests.RandomString(8),
 		Email:    tests.RandomString(10) + "@example.com",
-		Password: tests.RandomString(12),
+		Password: "p1" + tests.RandomString(12),
 	}
 	t.Run("Test UserCreate OK", func(t *testing.T) {
 		exp := expectCreate(t, baseURL)
@@ -104,10 +104,8 @@ func testUserCreateAgainFailure(t *testing.T, baseURL string, user ForumUser) {
 
 func TestUserCreateBad(t *testing.T) {
 	tests := []struct {
-		name           string
-		payload        map[string]any
-		expectedStatus int
-		expectedError  string
+		name    string
+		payload map[string]any
 	}{
 		{
 			name: "no name",
@@ -115,7 +113,6 @@ func TestUserCreateBad(t *testing.T) {
 				"email":    "test@example.com",
 				"password": "testpassword",
 			},
-			expectedError: "name (field required)",
 		},
 		{
 			name: "no email",
@@ -123,7 +120,6 @@ func TestUserCreateBad(t *testing.T) {
 				"name":     "testUser",
 				"password": "testpassword",
 			},
-			expectedError: "email (field required)",
 		},
 		{
 			name: "empty password",
@@ -132,7 +128,6 @@ func TestUserCreateBad(t *testing.T) {
 				"email":    "test@example.com",
 				"password": "",
 			},
-			expectedError: "password (string: len 0 less than minimum",
 		},
 	}
 
@@ -147,12 +142,12 @@ func TestUserCreateBad(t *testing.T) {
 				Expect().
 				Status(http.StatusBadRequest).JSON().Object()
 			obj.Keys().ContainsOnly("code", "message")
-			obj.Value("message").String().Contains(tt.expectedError)
+			obj.Value("message").IsEqual("Invalid account request")
 		})
 	}
 }
 
-func testUserUpdateOk(t *testing.T, baseURL string, cookie *http.Cookie, userID int) ForumUser {
+func testUserUpdateOk(t *testing.T, baseURL string, cookie *http.Cookie, userID int, currentPassword string) ForumUser {
 	user := ForumUser{}
 	t.Run("Test UserUpdate OK", func(t *testing.T) {
 		userIdStr := fmt.Sprintf("%d", userID)
@@ -165,7 +160,7 @@ func testUserUpdateOk(t *testing.T, baseURL string, cookie *http.Cookie, userID 
 			WithJSON(map[string]any{
 				"name":     "tester",
 				"email":    "new@mail.ru",
-				"password": "super_password_forever",
+				"password": currentPassword,
 			}).
 			Expect().
 			Status(http.StatusOK).JSON().Object()

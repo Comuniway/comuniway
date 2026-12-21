@@ -18,6 +18,7 @@ var NotFoundError = errors.New("NotFoundError")
 var NotUniqueError = errors.New("NotUniqueError")
 var DraftConflictError = errors.New("post draft revision is no longer current")
 
+var IncorrectPasswordError = errors.New("incorrect current password")
 var IncorrectParametersError = errors.New("IncorrectParametersError")
 
 // deprecated error, user fmt.Errorf with %w and New...Error() instead

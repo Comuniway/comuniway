@@ -35,9 +35,15 @@ type Invoker interface {
 	//
 	// POST /api/analytics/visit-batch
 	AnalyticsVisitBatchSubmit(ctx context.Context, request *AnalyticsVisitBatchRequest) (AnalyticsVisitBatchSubmitRes, error)
+	// AuthChangePassword invokes authChangePassword operation.
+	//
+	// Verify the current password and change it.
+	//
+	// POST /api/auth/change-password
+	AuthChangePassword(ctx context.Context, request *ChangePasswordRequest) (AuthChangePasswordRes, error)
 	// AuthLogin invokes authLogin operation.
 	//
-	// Create access and refresh JWT tokens, send to user. The refresh token also stored in a cookie.
+	// Issue an HTTP-only sid cookie. The server enforces the absolute session lifetime.
 	//
 	// POST /api/auth/login
 	AuthLogin(ctx context.Context, request *AuthLoginRequest) (AuthLoginRes, error)
@@ -47,6 +53,12 @@ type Invoker interface {
 	//
 	// POST /api/auth/logout
 	AuthLogout(ctx context.Context) error
+	// AuthLogoutAll invokes authLogoutAll operation.
+	//
+	// Revoke all sessions for the authenticated account, including this browser.
+	//
+	// POST /api/auth/logout-all
+	AuthLogoutAll(ctx context.Context) (AuthLogoutAllRes, error)
 	// CategoriesList invokes categoriesList operation.
 	//
 	// Get list of all categories.
@@ -453,9 +465,88 @@ func (c *Client) sendAnalyticsVisitBatchSubmit(ctx context.Context, request *Ana
 	return result, nil
 }
 
+// AuthChangePassword invokes authChangePassword operation.
+//
+// Verify the current password and change it.
+//
+// POST /api/auth/change-password
+func (c *Client) AuthChangePassword(ctx context.Context, request *ChangePasswordRequest) (AuthChangePasswordRes, error) {
+	res, err := c.sendAuthChangePassword(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAuthChangePassword(ctx context.Context, request *ChangePasswordRequest) (res AuthChangePasswordRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/change-password"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAuthChangePasswordRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AuthChangePasswordOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthChangePasswordResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // AuthLogin invokes authLogin operation.
 //
-// Create access and refresh JWT tokens, send to user. The refresh token also stored in a cookie.
+// Issue an HTTP-only sid cookie. The server enforces the absolute session lifetime.
 //
 // POST /api/auth/login
 func (c *Client) AuthLogin(ctx context.Context, request *AuthLoginRequest) (AuthLoginRes, error) {
@@ -568,6 +659,82 @@ func (c *Client) sendAuthLogout(ctx context.Context) (res *AuthLogoutNoContent, 
 	}()
 
 	result, err := decodeAuthLogoutResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AuthLogoutAll invokes authLogoutAll operation.
+//
+// Revoke all sessions for the authenticated account, including this browser.
+//
+// POST /api/auth/logout-all
+func (c *Client) AuthLogoutAll(ctx context.Context) (AuthLogoutAllRes, error) {
+	res, err := c.sendAuthLogoutAll(ctx)
+	return res, err
+}
+
+func (c *Client) sendAuthLogoutAll(ctx context.Context) (res AuthLogoutAllRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/logout-all"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AuthLogoutAllOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthLogoutAllResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
