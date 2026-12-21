@@ -159,7 +159,7 @@ jobs:
           just test_e2e
 
       - name: archive backend build files
-        if: inputs.run_build && inputs.upload_build_artifacts
+        if: inputs.run_build && (inputs.upload_build_artifacts || inputs.run_tests)
         run: |
           TMP_DIR="$(mktemp -d ./tmp.XXXXXXXX)"
           trap 'rm -rf -- "$TMP_DIR"' EXIT
@@ -168,6 +168,10 @@ jobs:
           . ./config/dev/dev_functions.sh
           backend_copy_files "$TMP_DIR"/comuniway .
           tar cf ./comuniway_bin_backend.tar -C "$TMP_DIR" comuniway
+
+      - name: Verify backend deployment archive
+        if: inputs.run_build && inputs.run_tests && !inputs.upload_build_artifacts
+        run: bash config/dev/test_deploy_archive.sh ./comuniway_bin_backend.tar
 
       - name: Upload backend build artifacts
         id: upload_backend
