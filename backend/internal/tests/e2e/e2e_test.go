@@ -5,6 +5,7 @@ package e2e
 
 import (
 	"context"
+	"net/http"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -61,15 +62,10 @@ func TestMain(m *testing.M) { // for global setup and teardown
 }
 
 func TestUserAndAuth(t *testing.T) {
-	// TODO: test negative cases
-	// userCreate
-	// testUserCreateBad(t, globalConfig.URL)
 	user := testUserCreateOk(t, globalConfig.URL)
-	t.Logf("Created user: %+v", user)
 	testUserCreateAgainFailure(t, globalConfig.URL, user)
 	// userLogin
 	sessionCookie1 := testAuthLoginOk(t, globalConfig.URL, user)
-	// testAuthLoginFailure(t, globalConfig.URL, user)
 	// userMe
 	userMe := testUserMeOk(t, globalConfig.URL, sessionCookie1)
 	require.Equal(t, user.ID, userMe.ID)
@@ -81,11 +77,16 @@ func TestUserAndAuth(t *testing.T) {
 	require.Equal(t, user.Name, getByIdUser.Name)
 	require.Equal(t, user.Email, getByIdUser.Email)
 	// userUpdate
-	updayedUser := testUserUpdateOk(t, globalConfig.URL, sessionCookie1, user.ID)
-	require.Equal(t, user.ID, updayedUser.ID)
-	require.NotEqual(t, user.Name, updayedUser.Name)
-	require.NotEqual(t, user.Email, updayedUser.Email)
+	updatedUser := testUserUpdateOk(t, globalConfig.URL, sessionCookie1, user.ID, user.Password)
+	require.Equal(t, user.ID, updatedUser.ID)
+	require.NotEqual(t, user.Name, updatedUser.Name)
+	require.NotEqual(t, user.Email, updatedUser.Email)
 	// userLogout
 	testAuthLogoutOk(t, globalConfig.URL, sessionCookie1)
-	// TODO: check user logged out
+	forumSession(t, sessionCookie1).GET(userMePath).Expect().Status(http.StatusUnauthorized)
+	updatedUser.Password = user.Password
+	testAuthLoginOk(t, globalConfig.URL, updatedUser)
+	expectCreate(t, globalConfig.URL).POST(authLoginPath).WithJSON(map[string]string{
+		"login": user.Email, "password": user.Password,
+	}).Expect().Status(http.StatusUnauthorized)
 }

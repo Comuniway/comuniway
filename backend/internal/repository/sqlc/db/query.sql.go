@@ -427,6 +427,21 @@ func (q *Queries) AnalyticsVisitBatchInsert(ctx context.Context, arg AnalyticsVi
 	return err
 }
 
+const authCleanupExpired = `-- name: AuthCleanupExpired :execrows
+DELETE FROM sessions WHERE session_id IN (
+    SELECT session_id FROM sessions WHERE expires_at <= statement_timestamp()
+    ORDER BY expires_at LIMIT 100 FOR UPDATE SKIP LOCKED
+)
+`
+
+func (q *Queries) AuthCleanupExpired(ctx context.Context) (int64, error) {
+	result, err := q.db.Exec(ctx, authCleanupExpired)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const authCreate = `-- name: AuthCreate :exec
 INSERT INTO auth_passwords (user_id, login, password_hash) VALUES ($1, $2, $3)
 `
@@ -442,18 +457,36 @@ func (q *Queries) AuthCreate(ctx context.Context, arg AuthCreateParams) error {
 	return err
 }
 
-const authCreateSession = `-- name: AuthCreateSession :exec
-INSERT INTO sessions (session_id, user_id) VALUES ($1, $2)
+const authCreateSession = `-- name: AuthCreateSession :one
+INSERT INTO sessions (session_id, user_id, remember_me, expires_at)
+VALUES ($1, $2, $3,
+        statement_timestamp() + $4::integer * interval '1 second')
+RETURNING session_id, user_id, created_at, expires_at, remember_me
 `
 
 type AuthCreateSessionParams struct {
-	SessionID pgtype.UUID
-	UserID    int32
+	SessionID  pgtype.UUID
+	UserID     int32
+	RememberMe bool
+	TtlSeconds int32
 }
 
-func (q *Queries) AuthCreateSession(ctx context.Context, arg AuthCreateSessionParams) error {
-	_, err := q.db.Exec(ctx, authCreateSession, arg.SessionID, arg.UserID)
-	return err
+func (q *Queries) AuthCreateSession(ctx context.Context, arg AuthCreateSessionParams) (Session, error) {
+	row := q.db.QueryRow(ctx, authCreateSession,
+		arg.SessionID,
+		arg.UserID,
+		arg.RememberMe,
+		arg.TtlSeconds,
+	)
+	var i Session
+	err := row.Scan(
+		&i.SessionID,
+		&i.UserID,
+		&i.CreatedAt,
+		&i.ExpiresAt,
+		&i.RememberMe,
+	)
+	return i, err
 }
 
 const authDeleteAllUserSessions = `-- name: AuthDeleteAllUserSessions :exec
@@ -462,6 +495,20 @@ DELETE FROM sessions WHERE user_id = $1
 
 func (q *Queries) AuthDeleteAllUserSessions(ctx context.Context, userID int32) error {
 	_, err := q.db.Exec(ctx, authDeleteAllUserSessions, userID)
+	return err
+}
+
+const authDeleteOtherSessions = `-- name: AuthDeleteOtherSessions :exec
+DELETE FROM sessions WHERE user_id = $1 AND session_id <> $2
+`
+
+type AuthDeleteOtherSessionsParams struct {
+	UserID    int32
+	SessionID pgtype.UUID
+}
+
+func (q *Queries) AuthDeleteOtherSessions(ctx context.Context, arg AuthDeleteOtherSessionsParams) error {
+	_, err := q.db.Exec(ctx, authDeleteOtherSessions, arg.UserID, arg.SessionID)
 	return err
 }
 
@@ -495,7 +542,7 @@ func (q *Queries) AuthGetUserAndPasswordHash(ctx context.Context, login string) 
 }
 
 const authGetUserIDBySessionID = `-- name: AuthGetUserIDBySessionID :one
-SELECT user_id FROM sessions WHERE session_id = $1
+SELECT user_id FROM sessions WHERE session_id = $1 AND expires_at > statement_timestamp()
 `
 
 func (q *Queries) AuthGetUserIDBySessionID(ctx context.Context, sessionID pgtype.UUID) (int32, error) {
@@ -503,6 +550,74 @@ func (q *Queries) AuthGetUserIDBySessionID(ctx context.Context, sessionID pgtype
 	var user_id int32
 	err := row.Scan(&user_id)
 	return user_id, err
+}
+
+const authLockCredentials = `-- name: AuthLockCredentials :one
+SELECT a.password_hash, a.login, u.name FROM auth_passwords a JOIN users u ON u.id = a.user_id
+WHERE a.user_id = $1 FOR UPDATE OF a
+`
+
+type AuthLockCredentialsRow struct {
+	PasswordHash string
+	Login        string
+	Name         string
+}
+
+func (q *Queries) AuthLockCredentials(ctx context.Context, userID int32) (AuthLockCredentialsRow, error) {
+	row := q.db.QueryRow(ctx, authLockCredentials, userID)
+	var i AuthLockCredentialsRow
+	err := row.Scan(&i.PasswordHash, &i.Login, &i.Name)
+	return i, err
+}
+
+const authPassword = `-- name: AuthPassword :one
+SELECT password_hash FROM auth_passwords WHERE user_id = $1
+`
+
+func (q *Queries) AuthPassword(ctx context.Context, userID int32) (string, error) {
+	row := q.db.QueryRow(ctx, authPassword, userID)
+	var password_hash string
+	err := row.Scan(&password_hash)
+	return password_hash, err
+}
+
+const authRotateSession = `-- name: AuthRotateSession :one
+UPDATE sessions SET session_id = $1
+WHERE session_id = $2 AND user_id = $3 AND expires_at > statement_timestamp()
+RETURNING session_id, user_id, created_at, expires_at, remember_me
+`
+
+type AuthRotateSessionParams struct {
+	NewID  pgtype.UUID
+	OldID  pgtype.UUID
+	UserID int32
+}
+
+func (q *Queries) AuthRotateSession(ctx context.Context, arg AuthRotateSessionParams) (Session, error) {
+	row := q.db.QueryRow(ctx, authRotateSession, arg.NewID, arg.OldID, arg.UserID)
+	var i Session
+	err := row.Scan(
+		&i.SessionID,
+		&i.UserID,
+		&i.CreatedAt,
+		&i.ExpiresAt,
+		&i.RememberMe,
+	)
+	return i, err
+}
+
+const authUpdateLogin = `-- name: AuthUpdateLogin :exec
+UPDATE auth_passwords SET login = $2 WHERE user_id = $1
+`
+
+type AuthUpdateLoginParams struct {
+	UserID int32
+	Login  string
+}
+
+func (q *Queries) AuthUpdateLogin(ctx context.Context, arg AuthUpdateLoginParams) error {
+	_, err := q.db.Exec(ctx, authUpdateLogin, arg.UserID, arg.Login)
+	return err
 }
 
 const authUpdatePassword = `-- name: AuthUpdatePassword :exec

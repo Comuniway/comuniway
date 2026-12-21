@@ -127,8 +127,11 @@ type PostsExtra struct {
 }
 
 type Session struct {
-	SessionID pgtype.UUID
-	UserID    int32
+	SessionID  pgtype.UUID
+	UserID     int32
+	CreatedAt  pgtype.Timestamptz
+	ExpiresAt  pgtype.Timestamptz
+	RememberMe bool
 }
 
 type User struct {

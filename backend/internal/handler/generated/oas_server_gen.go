@@ -21,9 +21,15 @@ type Handler interface {
 	//
 	// POST /api/analytics/visit-batch
 	AnalyticsVisitBatchSubmit(ctx context.Context, req *AnalyticsVisitBatchRequest) (AnalyticsVisitBatchSubmitRes, error)
+	// AuthChangePassword implements authChangePassword operation.
+	//
+	// Verify the current password and change it.
+	//
+	// POST /api/auth/change-password
+	AuthChangePassword(ctx context.Context, req *ChangePasswordRequest) (AuthChangePasswordRes, error)
 	// AuthLogin implements authLogin operation.
 	//
-	// Create access and refresh JWT tokens, send to user. The refresh token also stored in a cookie.
+	// Issue an HTTP-only sid cookie. The server enforces the absolute session lifetime.
 	//
 	// POST /api/auth/login
 	AuthLogin(ctx context.Context, req *AuthLoginRequest) (AuthLoginRes, error)
@@ -33,6 +39,12 @@ type Handler interface {
 	//
 	// POST /api/auth/logout
 	AuthLogout(ctx context.Context) error
+	// AuthLogoutAll implements authLogoutAll operation.
+	//
+	// Revoke all sessions for the authenticated account, including this browser.
+	//
+	// POST /api/auth/logout-all
+	AuthLogoutAll(ctx context.Context) (AuthLogoutAllRes, error)
 	// CategoriesList implements categoriesList operation.
 	//
 	// Get list of all categories.

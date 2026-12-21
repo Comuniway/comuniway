@@ -48,10 +48,15 @@ export function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-y-7'>
+    <form
+      method='post'
+      onSubmit={handleSubmit(onSubmit)}
+      className='flex flex-col gap-y-7'
+    >
       <section className='flex flex-col gap-y-5'>
         <FormField
           id='user-login-email'
+          autoComplete='username'
           label='Имя пользователя или почта'
           placeholder='Введите имя/email'
           icon={<LuAtSign size={20} />}
@@ -61,6 +66,7 @@ export function LoginForm() {
         />
         <FormField
           id='user-login-password'
+          autoComplete='current-password'
           label='Пароль'
           type='password'
           placeholder='Введите ваш пароль'
@@ -73,7 +79,12 @@ export function LoginForm() {
 
       <section className='flex justify-between gap-x-2'>
         <Label htmlFor='remember-login' className='flex items-center gap-x-2.5'>
-          <Checkbox id='remember-login' size={24} {...register('rememberMe')} />
+          <Checkbox
+            id='remember-login'
+            aria-describedby='remember-login-hint'
+            size={24}
+            {...register('rememberMe')}
+          />
           <p className='text-sm font-normal'>Запомнить меня</p>
         </Label>
         <Link
@@ -84,6 +95,10 @@ export function LoginForm() {
         </Link>
       </section>
 
+      <p className='text-gray-9e -mt-4 text-sm' id='remember-login-hint'>
+        Выберите «Запомнить меня», чтобы остаться в аккаунте на 30 дней. Обычный
+        сеанс действует до закрытия браузера, максимум 24 часа.
+      </p>
       {serverError && (
         <ErrorMessage
           className='text-center'

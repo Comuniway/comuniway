@@ -17,6 +17,9 @@ export const useRegistration = () => {
   const { suffix } = authReturn(useSearchParams().get('from'));
   const registrationMutate = useMutation({
     ...userCreateMutation(),
+    gcTime: 0,
+    retry: false,
+    networkMode: 'always',
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: membersListQueryKey() });
       void queryClient.invalidateQueries({ queryKey: forumOverviewQueryKey() });

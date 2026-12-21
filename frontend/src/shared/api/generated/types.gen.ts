@@ -147,7 +147,6 @@ export type UserCreateRequest = {
     policy?: boolean;
     name: string;
     email: string;
-    password: string;
 };
 
 export type UserGetResponse = {
@@ -174,7 +173,19 @@ export type UserCreateResponse = {
 export type UserUpdateRequest = {
     name: string;
     email: string;
-    password: string;
+};
+
+export type RateLimitError = {
+    code: 'RateLimited';
+    retryAfter: number;
+};
+
+export type ChangePasswordRequest = {
+    currentPassword: string;
+    /**
+     * Must differ from the current password and include a lowercase Latin letter and a digit
+     */
+    newPassword: string;
 };
 
 export type AuthLoginRequest = {
@@ -183,7 +194,7 @@ export type AuthLoginRequest = {
      */
     login: string;
     /**
-     * When false, issue a session cookie without a persistent expiry
+     * When true, remember the session for 30 days. If false or omitted, use a browser-session cookie with a 24-hour server limit.
      */
     rememberMe?: boolean;
     password: string;
@@ -535,6 +546,32 @@ export type ErrorNotUnique = {
     data?: Array<string>;
 };
 
+export type UserCreateRequestWritable = {
+    /**
+     * Optional private birth date as YYYY-MM-DD
+     */
+    birthDate?: string;
+    /**
+     * Record acceptance when explicitly supplied by the registration form
+     */
+    policy?: boolean;
+    name: string;
+    email: string;
+    /**
+     * Must include a lowercase Latin letter and a digit
+     */
+    password: string;
+};
+
+export type UserUpdateRequestWritable = {
+    name: string;
+    email: string;
+    /**
+     * Current password for reauthentication
+     */
+    password: string;
+};
+
 export type PostId = number;
 
 export type PageNumber = number;
@@ -562,7 +599,7 @@ export type PostCategory = string;
 export type Favorites = boolean;
 
 export type UserCreateData = {
-    body: UserCreateRequest;
+    body: UserCreateRequestWritable;
     path?: never;
     query?: never;
     url: '/api/user';
@@ -573,6 +610,10 @@ export type UserCreateErrors = {
      * Bad request error
      */
     400: ErrorNotUnique | ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
     /**
      * Error in request with string description (for log, not for user).
      */
@@ -955,7 +996,7 @@ export type UserGetResponses = {
 export type UserGetResponse2 = UserGetResponses[keyof UserGetResponses];
 
 export type UserUpdateData = {
-    body: UserUpdateRequest;
+    body: UserUpdateRequestWritable;
     path: {
         /**
          * User id
@@ -968,13 +1009,21 @@ export type UserUpdateData = {
 
 export type UserUpdateErrors = {
     /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
      * A valid session is required
      */
     401: ErrorStringMessage;
     /**
-     * Can only update your own account
+     * Account ownership and the current password are required
      */
     403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
 };
 
 export type UserUpdateError = UserUpdateErrors[keyof UserUpdateErrors];
@@ -1005,6 +1054,10 @@ export type AuthLoginErrors = {
      */
     401: ErrorStringMessage;
     /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+    /**
      * Error in request with string description (for log, not for user).
      */
     500: string;
@@ -1020,6 +1073,68 @@ export type AuthLoginResponses = {
 };
 
 export type AuthLoginResponse = AuthLoginResponses[keyof AuthLoginResponses];
+
+export type AuthLogoutAllData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/logout-all';
+};
+
+export type AuthLogoutAllErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+};
+
+export type AuthLogoutAllError = AuthLogoutAllErrors[keyof AuthLogoutAllErrors];
+
+export type AuthLogoutAllResponses = {
+    /**
+     * All sessions revoked and sid cookie cleared
+     */
+    204: void;
+};
+
+export type AuthLogoutAllResponse = AuthLogoutAllResponses[keyof AuthLogoutAllResponses];
+
+export type AuthChangePasswordData = {
+    body: ChangePasswordRequest;
+    path?: never;
+    query?: never;
+    url: '/api/auth/change-password';
+};
+
+export type AuthChangePasswordErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Current password is incorrect
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthChangePasswordError = AuthChangePasswordErrors[keyof AuthChangePasswordErrors];
+
+export type AuthChangePasswordResponses = {
+    /**
+     * Replaced sid without extending its expiry and revoked all other sessions
+     */
+    204: void;
+};
+
+export type AuthChangePasswordResponse = AuthChangePasswordResponses[keyof AuthChangePasswordResponses];
 
 export type AuthLogoutData = {
     body?: never;

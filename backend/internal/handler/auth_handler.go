@@ -5,13 +5,15 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"time"
 
+	"github.com/comuniway/comuniway/backend/internal/apperror"
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
 	urlencode "github.com/comuniway/comuniway/backend/internal/lib/urlEncode"
 	authService "github.com/comuniway/comuniway/backend/internal/service/auth"
-	"github.com/google/uuid"
+	"github.com/comuniway/comuniway/backend/internal/service/model"
 )
 
 type AuthHandler struct {
@@ -33,42 +35,55 @@ func NewAuthHandler(
 }
 
 func (u *AuthHandler) AuthLogin(ctx context.Context, req *api.AuthLoginRequest) (api.AuthLoginRes, error) {
-	user, sessionUUID, err := u.authService.Login(ctx, req.Login, req.Password)
+	user, session, err := u.authService.Login(ctx, req.Login, req.Password, req.RememberMe.Or(false))
 	if err != nil {
 		return nil, err
 	}
-
-	globalCtx := GlobalContextFromContext(ctx)
-	sessionID := urlencode.Encode(sessionUUID[:])
-	var expires time.Time
-	if req.RememberMe.Or(true) {
-		expires = time.Now().Add(65*24*time.Hour - time.Minute)
-	}
-	u.setSessionCookie(globalCtx.ResponseWriter, sessionID, expires)
-
-	globalCtx.ResponseWriter.Header().Set("Cache-Control", "private, no-store")
+	u.setSessionCookie(GlobalContextFromContext(ctx).ResponseWriter, session)
 	return account(user), nil
 }
-func (u *AuthHandler) AuthLogout(ctx context.Context) error {
-	globalCtx := GlobalContextFromContext(ctx)
-	sessionUUID := globalCtx.SessionID
-	if sessionUUID == uuid.Nil {
-		return nil
-	}
 
-	if err := u.authService.Logout(ctx, sessionUUID); err != nil {
+func (u *AuthHandler) AuthLogout(ctx context.Context) error {
+	gc := GlobalContextFromContext(ctx)
+	if err := u.authService.Logout(ctx, gc.SessionID); err != nil {
 		return err
 	}
-
-	u.clearSessionCookie(globalCtx.ResponseWriter)
-	globalCtx.ResponseWriter.Header().Set("Clear-Site-Data", "cookies")
-
+	u.clearSessionCookie(gc.ResponseWriter)
 	return nil
 }
-func (u *AuthHandler) setSessionCookie(w http.ResponseWriter, sessionID string, expires time.Time) {
+
+func (u *AuthHandler) AuthLogoutAll(ctx context.Context) (api.AuthLogoutAllRes, error) {
+	gc := GlobalContextFromContext(ctx)
+	if err := u.authService.LogoutAll(ctx, gc.UserID, gc.SessionID); err != nil {
+		return nil, err
+	}
+	u.clearSessionCookie(gc.ResponseWriter)
+	return &api.AuthLogoutAllNoContent{}, nil
+}
+
+func (u *AuthHandler) AuthChangePassword(ctx context.Context, req *api.ChangePasswordRequest) (api.AuthChangePasswordRes, error) {
+	gc := GlobalContextFromContext(ctx)
+	session, err := u.authService.ChangePassword(ctx, gc.UserID, gc.SessionID, req.CurrentPassword, req.NewPassword)
+	switch {
+	case errors.Is(err, apperror.IncorrectPasswordError):
+		return (*api.AuthChangePasswordForbidden)(apiError("Incorrect current password")), nil
+	case errors.Is(err, apperror.IncorrectParametersError):
+		return (*api.AuthChangePasswordBadRequest)(apiError("Invalid new password")), nil
+	case err != nil:
+		return nil, err
+	}
+	u.setSessionCookie(gc.ResponseWriter, session)
+	return &api.AuthChangePasswordNoContent{}, nil
+}
+
+func (u *AuthHandler) setSessionCookie(w http.ResponseWriter, session model.Session) {
+	var expires time.Time
+	if session.RememberMe {
+		expires = session.ExpiresAt
+	}
 	cookie := &http.Cookie{
 		Name:     "sid",
-		Value:    sessionID,
+		Value:    urlencode.Encode(session.ID[:]),
 		Path:     "/",
 		Expires:  expires,
 		HttpOnly: true,
@@ -82,6 +97,8 @@ func (u *AuthHandler) clearSessionCookie(w http.ResponseWriter) {
 	cookie := &http.Cookie{
 		Name:     "sid",
 		Value:    "",
+		Path:     "/",
+		Expires:  time.Unix(1, 0),
 		MaxAge:   -1,
 		HttpOnly: true,
 		Secure:   u.cookieSecure,

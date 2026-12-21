@@ -35,7 +35,9 @@ func findAuthorization(h http.Header, prefix string) (string, bool) {
 // operationRolesCookieAuth is a private map storing roles per operation.
 var operationRolesCookieAuth = map[string][]string{
 	AnalyticsMetricsGetOperation: []string{},
+	AuthChangePasswordOperation:  []string{},
 	AuthLogoutOperation:          []string{},
+	AuthLogoutAllOperation:       []string{},
 	MediaUploadOperation:         []string{},
 	MyCommentsOperation:          []string{},
 	MyNotificationsOperation:     []string{},

@@ -9,15 +9,21 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/comuniway/comuniway/backend/internal/apperror"
 	"github.com/comuniway/comuniway/backend/internal/repository"
+	"github.com/comuniway/comuniway/backend/internal/repository/auth"
 	userDb "github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
 	"github.com/comuniway/comuniway/backend/internal/service/model"
 )
 
 type UserRepo struct {
+	pool    *pgxpool.Pool
 	queries *userDb.Queries
 }
 
@@ -26,7 +32,7 @@ func NewUserRepo(dsn string) (*UserRepo, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &UserRepo{queries: userDb.New(pool)}, nil
+	return &UserRepo{pool: pool, queries: userDb.New(pool)}, nil
 }
 
 func userFromRow(row userDb.User) model.UserRepo {
@@ -45,59 +51,72 @@ func (r *UserRepo) Get(ctx context.Context, userId int) (model.UserRepo, error) 
 	return userFromRow(row), nil
 }
 
-func (r *UserRepo) Create(ctx context.Context, name, email string, birthDate time.Time, policy bool) (model.UserRepo, error) {
-	row, err := r.queries.UserCreate(ctx, userDb.UserCreateParams{Name: name, Email: email, Policy: policy, BirthDate: pgtype.Date{Time: birthDate, Valid: !birthDate.IsZero()}})
+func (r *UserRepo) Create(ctx context.Context, name, email, passwordHash string, birthDate time.Time, policy bool) (model.UserRepo, error) {
+	var row userDb.User
+	err := pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		q := r.queries.WithTx(tx)
+		var err error
+		row, err = q.UserCreate(ctx, userDb.UserCreateParams{
+			Name: name, Email: email, Policy: policy,
+			BirthDate: pgtype.Date{Time: birthDate, Valid: !birthDate.IsZero()},
+		})
+		if err != nil {
+			return err
+		}
+		return q.AuthCreate(ctx, userDb.AuthCreateParams{UserID: row.ID, Login: email, PasswordHash: passwordHash})
+	})
 	if err == nil {
 		return userFromRow(row), nil
 	}
-	// some db error, probubly unique constraint violation on name or email,
-	// will check what exactly not unique
-	userCreateError := apperror.PgErrorToAppError(err)
-	if !errors.Is(userCreateError, apperror.NotUniqueError) {
-		return model.UserRepo{}, fmt.Errorf("UserRepo error creating user: %w", userCreateError)
-	}
-	// figure out what exactly not unique
-	var nameNotUniqueError error
-	var emailNotUniqueError error
 
+	// Only check conflicts after rollback. The failed transaction is unusable.
+	pgErr, ok := errors.AsType[*pgconn.PgError](err)
+	if !ok || pgErr.Code != "23505" {
+		return model.UserRepo{}, fmt.Errorf("create account: %w", err)
+	}
+	if pgErr.ConstraintName == "auth_passwords_login_key" {
+		return model.UserRepo{}, apperror.NewEmailNotUniqueError(email)
+	}
 	rows, err := r.queries.UserGetByNameOrEmail(ctx, userDb.UserGetByNameOrEmailParams{Name: name, Email: email})
-	if err == nil {
-		if len(rows) == 0 {
-			// this should not happen, because we got unique constraint violation, but just in case
-			return model.UserRepo{},
-				fmt.Errorf("UserRepo error: unique constraint violation but no user found with given name %s or email %s",
-					name, email)
-		}
-		for _, row := range rows {
-			if row.Name == name {
-				nameNotUniqueError = apperror.NewLoginNotUniqueError(name)
-			}
-			if row.Email == email {
-				emailNotUniqueError = apperror.NewEmailNotUniqueError(email)
-			}
-		}
-		if nameNotUniqueError != nil && emailNotUniqueError != nil {
-			return model.UserRepo{}, fmt.Errorf("UserRepo error: %w %w %w",
-				nameNotUniqueError, emailNotUniqueError, userCreateError)
-		} else if nameNotUniqueError != nil {
-			return model.UserRepo{}, fmt.Errorf("UserRepo error: %w %w", nameNotUniqueError, userCreateError)
-		} else if emailNotUniqueError != nil {
-			return model.UserRepo{}, fmt.Errorf("UserRepo error: %w %w", emailNotUniqueError, userCreateError)
-		}
-	} else {
-		return model.UserRepo{},
-			fmt.Errorf("UserRepo error: error checking unique constraints: %w %w", err, userCreateError)
+	if err != nil {
+		return model.UserRepo{}, err
 	}
-
-	return model.UserRepo{},
-		fmt.Errorf("UserRepo error: unique constraint violation but failed to check what exactly not unique: %w",
-			userCreateError)
+	conflicts := []error{apperror.NotUniqueError}
+	for _, existing := range rows {
+		if existing.Name == name {
+			conflicts = append(conflicts, apperror.NewLoginNotUniqueError(name))
+		}
+		if existing.Email == email {
+			conflicts = append(conflicts, apperror.NewEmailNotUniqueError(email))
+		}
+	}
+	return model.UserRepo{}, errors.Join(conflicts...)
 }
 
-func (r *UserRepo) Update(ctx context.Context, userId int, name, email string) (model.UserRepo, error) {
-	row, err := r.queries.UserUpdate(ctx, userDb.UserUpdateParams{ID: int32(userId), Name: name, Email: email})
+func (r *UserRepo) Update(ctx context.Context, userID int, sessionID uuid.UUID, name, email, current string) (model.UserRepo, error) {
+	verified, err := auth.VerifyCurrent(ctx, r.queries, userID, current)
 	if err != nil {
-		return model.UserRepo{}, apperror.AppErrorFromPgError(err)
+		return model.UserRepo{}, err
+	}
+
+	var row userDb.User
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		q := r.queries.WithTx(tx)
+		if err := auth.LockVerifiedSession(ctx, q, userID, sessionID, verified); err != nil {
+			return err
+		}
+		var err error
+		row, err = q.UserUpdate(ctx, userDb.UserUpdateParams{ID: int32(userID), Name: name, Email: email})
+		if err != nil {
+			return err
+		}
+		return q.AuthUpdateLogin(ctx, userDb.AuthUpdateLoginParams{UserID: int32(userID), Login: email})
+	})
+	if err != nil {
+		if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok && pgErr.Code == "23505" {
+			return model.UserRepo{}, apperror.NotUniqueError
+		}
+		return model.UserRepo{}, err
 	}
 	return userFromRow(row), nil
 }

@@ -5,16 +5,28 @@ package auth
 
 import (
 	"context"
+	"crypto/sha256"
+	"errors"
+	"strconv"
+	"strings"
+	"time"
 
 	"github.com/comuniway/comuniway/backend/internal/apperror"
+	"github.com/comuniway/comuniway/backend/internal/lib/password"
+	"github.com/comuniway/comuniway/backend/internal/lib/ratelimit"
 	"github.com/comuniway/comuniway/backend/internal/repository"
-	authDb "github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
+	"github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
+	"github.com/comuniway/comuniway/backend/internal/service/model"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type AuthRepo struct {
-	queries *authDb.Queries
+	pool     *pgxpool.Pool
+	queries  *db.Queries
+	attempts *ratelimit.Limiter
 }
 
 func NewAuthRepo(dsn string) (*AuthRepo, error) {
@@ -22,86 +34,183 @@ func NewAuthRepo(dsn string) (*AuthRepo, error) {
 	if err != nil {
 		return nil, err
 	}
-
-	return &AuthRepo{
-		queries: authDb.New(pool),
-	}, nil
+	return &AuthRepo{pool: pool, queries: db.New(pool), attempts: ratelimit.New(5, time.Minute)}, nil
 }
 
-func (r *AuthRepo) AuthCreate(ctx context.Context, user_id int64, login, password string) error {
-	passwordHash := hashPassword(password)
-
-	err := r.queries.AuthCreate(ctx, authDb.AuthCreateParams{
-		UserID:       int32(user_id),
-		Login:        login,
-		PasswordHash: passwordHash,
-	})
-	if err != nil {
-		err = apperror.PgErrorToAppError(err)
-	}
-	return err
-}
-func (r *AuthRepo) AuthUpdatePassword(ctx context.Context, user_id int64, password string) error {
-	passwordHash := hashPassword(password)
-	// TODO: make upsert query
-
-	err := r.queries.AuthUpdatePassword(ctx, authDb.AuthUpdatePasswordParams{
-		UserID:       int32(user_id),
-		PasswordHash: passwordHash,
-	})
-	if err != nil {
-		err = apperror.PgErrorToAppError(err)
-	}
-	return err
-}
-func (r *AuthRepo) Login(ctx context.Context, login, password string) (userID int, sessionID uuid.UUID, err error) {
-	userID, err = r.checkLoginPassword(ctx, login, password)
-	if err != nil {
-		return 0, uuid.UUID{}, err
-	}
-
-	sessionUUID, err := r.createSession()
-	if err != nil {
-		return 0, uuid.UUID{}, err
-	}
-
-	err = r.queries.AuthCreateSession(ctx, authDb.AuthCreateSessionParams{
-		SessionID: pgtype.UUID{Bytes: sessionUUID, Valid: true},
-		UserID:    int32(userID),
-	})
-	if err != nil {
-		err = apperror.PgErrorToAppError(err)
-	}
-
-	return userID, sessionUUID, err
+func sessionID(id uuid.UUID) pgtype.UUID {
+	return pgtype.UUID{Bytes: id, Valid: true}
 }
 
-func (r *AuthRepo) GetUserIDBySessionID(ctx context.Context, sessionUUID uuid.UUID) (int, error) {
-	userID, err := r.queries.AuthGetUserIDBySessionID(ctx, pgtype.UUID{Bytes: sessionUUID, Valid: true})
-	if err != nil {
-		err = apperror.PgErrorToAppError(err)
-		return 0, err
-	}
-	return int(userID), nil
-}
-func (r *AuthRepo) createSession() (sessionUUID uuid.UUID, err error) {
-	uuidValue, err := uuid.NewV7()
-	return uuidValue, nil
-}
-func (r *AuthRepo) Logout(ctx context.Context, sessionUUID uuid.UUID) error {
-	return r.queries.AuthDeleteSession(ctx, pgtype.UUID{Bytes: sessionUUID, Valid: true})
+func session(row db.Session) model.Session {
+	return model.Session{ID: row.SessionID.Bytes, UserID: int(row.UserID), ExpiresAt: row.ExpiresAt.Time, RememberMe: row.RememberMe}
 }
 
-func (r *AuthRepo) checkLoginPassword(ctx context.Context, login, password string) (int, error) {
+func unauthorized() error {
+	return apperror.NewAuthenticationError("auth", nil, "invalid credentials or session")
+}
+
+func (r *AuthRepo) Login(ctx context.Context, login, secret string, remember bool) (model.Session, error) {
 	row, err := r.queries.AuthGetUserAndPasswordHash(ctx, login)
+	if errors.Is(err, pgx.ErrNoRows) {
+		// Keep unknown logins bounded and perform the same expensive work.
+		digest := sha256.Sum256([]byte(strings.ToLower(strings.TrimSpace(login))))
+		if err := r.attempts.Take("unknown:" + string(digest[:])); err != nil {
+			return model.Session{}, err
+		}
+		if _, err := password.Hash(ctx, secret); err != nil {
+			return model.Session{}, err
+		}
+		return model.Session{}, unauthorized()
+	}
 	if err != nil {
-		err = apperror.NewAuthenticationError("checkLoginPassword", err, "invalid login or password or login not found")
-		return 0, err
+		return model.Session{}, err
 	}
 
-	err = authenticateUser(row.PasswordHash, password)
-	if err != nil {
-		return 0, apperror.NewAuthenticationError("checkLoginPassword", err, "invalid login or password")
+	// Username and email share a single attempt budget across client IPs.
+	key := strconv.Itoa(int(row.UserID))
+	if err := r.attempts.Take(key); err != nil {
+		return model.Session{}, err
 	}
-	return int(row.UserID), nil
+	ok, err := password.Verify(ctx, row.PasswordHash, secret)
+	if err != nil {
+		return model.Session{}, err
+	}
+	if !ok {
+		return model.Session{}, unauthorized()
+	}
+
+	id, err := uuid.NewRandom()
+	if err != nil {
+		return model.Session{}, err
+	}
+	var created db.Session
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		q := r.queries.WithTx(tx)
+		// Serialize issuance with credential updates and logout-all. Never
+		// issue a session based on a password that changed during Argon2.
+		current, err := q.AuthLockCredentials(ctx, row.UserID)
+		if err != nil {
+			return err
+		}
+		if current.PasswordHash != row.PasswordHash ||
+			(current.Login != login && (strings.Contains(login, "@") || current.Name != login)) {
+			return unauthorized()
+		}
+		created, err = q.AuthCreateSession(ctx, db.AuthCreateSessionParams{
+			UserID: row.UserID, SessionID: sessionID(id), RememberMe: remember,
+			TtlSeconds: int32(model.SessionTTL(remember) / time.Second),
+		})
+		if err != nil {
+			return err
+		}
+		_, err = q.AuthCleanupExpired(ctx)
+		return err
+	})
+	if err != nil {
+		return model.Session{}, err
+	}
+	r.attempts.Reset(key)
+	return session(created), nil
+}
+
+func (r *AuthRepo) GetUserIDBySessionID(ctx context.Context, id uuid.UUID) (int, error) {
+	userID, err := r.queries.AuthGetUserIDBySessionID(ctx, sessionID(id))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, unauthorized()
+	}
+	return int(userID), err
+}
+
+func (r *AuthRepo) Logout(ctx context.Context, id uuid.UUID) error {
+	return r.queries.AuthDeleteSession(ctx, sessionID(id))
+}
+
+func (r *AuthRepo) LogoutAll(ctx context.Context, userID int, id uuid.UUID) error {
+	return pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		q := r.queries.WithTx(tx)
+		if _, err := q.AuthLockCredentials(ctx, int32(userID)); err != nil {
+			return err
+		}
+		if err := requireSession(ctx, q, userID, id); err != nil {
+			return err
+		}
+		return q.AuthDeleteAllUserSessions(ctx, int32(userID))
+	})
+}
+
+func requireSession(ctx context.Context, q *db.Queries, userID int, id uuid.UUID) error {
+	owner, err := q.AuthGetUserIDBySessionID(ctx, sessionID(id))
+	if errors.Is(err, pgx.ErrNoRows) || (err == nil && int(owner) != userID) {
+		return unauthorized()
+	}
+	return err
+}
+
+// VerifyCurrent returns a snapshot for LockVerifiedSession. Password work
+// happens before opening a transaction or acquiring a database row lock.
+func VerifyCurrent(ctx context.Context, q *db.Queries, userID int, current string) (string, error) {
+	hash, err := q.AuthPassword(ctx, int32(userID))
+	if err != nil {
+		return "", err
+	}
+	ok, err := password.Verify(ctx, hash, current)
+	if err != nil {
+		return "", err
+	}
+	if !ok {
+		return "", apperror.IncorrectPasswordError
+	}
+	return hash, nil
+}
+
+func LockVerifiedSession(ctx context.Context, q *db.Queries, userID int, id uuid.UUID, verifiedHash string) error {
+	current, err := q.AuthLockCredentials(ctx, int32(userID))
+	if err != nil {
+		return err
+	}
+	if current.PasswordHash != verifiedHash {
+		return unauthorized()
+	}
+	return requireSession(ctx, q, userID, id)
+}
+
+func (r *AuthRepo) ChangePassword(ctx context.Context, userID int, id uuid.UUID, current, next string) (model.Session, error) {
+	verified, err := VerifyCurrent(ctx, r.queries, userID, current)
+	if err != nil {
+		return model.Session{}, err
+	}
+	hash, err := password.Hash(ctx, next)
+	if err != nil {
+		return model.Session{}, err
+	}
+	newID, err := uuid.NewRandom()
+	if err != nil {
+		return model.Session{}, err
+	}
+
+	var rotated db.Session
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		q := r.queries.WithTx(tx)
+		if err := LockVerifiedSession(ctx, q, userID, id, verified); err != nil {
+			return err
+		}
+		rotated, err = q.AuthRotateSession(ctx, db.AuthRotateSessionParams{
+			OldID: sessionID(id), NewID: sessionID(newID), UserID: int32(userID),
+		})
+		if errors.Is(err, pgx.ErrNoRows) {
+			return unauthorized()
+		}
+		if err != nil {
+			return err
+		}
+		if err := q.AuthUpdatePassword(ctx, db.AuthUpdatePasswordParams{UserID: int32(userID), PasswordHash: hash}); err != nil {
+			return err
+		}
+		return q.AuthDeleteOtherSessions(ctx, db.AuthDeleteOtherSessionsParams{UserID: int32(userID), SessionID: rotated.SessionID})
+	})
+	if err != nil {
+		return model.Session{}, err
+	}
+	r.attempts.Reset(strconv.Itoa(userID))
+	return session(rotated), nil
 }
