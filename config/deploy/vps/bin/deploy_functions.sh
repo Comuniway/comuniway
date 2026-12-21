@@ -112,7 +112,7 @@ function app_dir_clear() {
   fi
   echo "=== clearing work dir ${APP_DIR} ==="
   rm -rf "${APP_DIR}"/{backend,frontend,upload}
-  ls -la "${APP_DIR}"
+  ls -la "${APP_DIR}" || echo "No APP_DIR $APP_DIR"
   mkdir -p "${APP_DIR}"
   chmod 755 "${APP_DIR}"
   echo "=== Work dir ${APP_DIR} cleared ==="
