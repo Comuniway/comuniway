@@ -110,12 +110,14 @@ func (db *DatabaseConfig) DSN() string {
 }
 
 type ServerConfig struct {
-	Host            string
-	Port            int
-	BaseURL         string
-	PermittedOrigin string `toml:"permitted_origin"`
-	WorkDir         string `toml:"work_dir"`
-	UploadDir       string `toml:"upload_dir"`
+	Host                   string
+	Port                   int
+	BaseURL                string
+	PermittedOrigin        string `toml:"permitted_origin"`
+	LoginPerMinute         int    `toml:"login_per_minute"`
+	RegistrationsPerMinute int    `toml:"registrations_per_minute"`
+	WorkDir                string `toml:"work_dir"`
+	UploadDir              string `toml:"upload_dir"`
 }
 
 func (srv *ServerConfig) check(cmd *CmdConfig) error {

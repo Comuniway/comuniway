@@ -22,6 +22,9 @@ export const useLogin = () => {
 
   const loginMutation = useMutation({
     ...authLoginMutation(),
+    gcTime: 0,
+    retry: false,
+    networkMode: 'always',
 
     onSuccess: async (account) => {
       await queryClient.cancelQueries({ queryKey: userMeOptions().queryKey });

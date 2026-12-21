@@ -9,8 +9,16 @@ type AnalyticsVisitBatchSubmitRes interface {
 	analyticsVisitBatchSubmitRes()
 }
 
+type AuthChangePasswordRes interface {
+	authChangePasswordRes()
+}
+
 type AuthLoginRes interface {
 	authLoginRes()
+}
+
+type AuthLogoutAllRes interface {
+	authLogoutAllRes()
 }
 
 type CategoriesListRes interface {

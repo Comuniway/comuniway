@@ -69,8 +69,9 @@ func testAuthLoginOk(t *testing.T, baseURL string, user ForumUser) *http.Cookie 
 
 		res := exp.POST(authLoginPath).
 			WithJSON(map[string]any{
-				"login":    user.Email,
-				"password": user.Password,
+				"login":      user.Email,
+				"password":   user.Password,
+				"rememberMe": true,
 			}).
 			Expect().
 			Status(http.StatusOK)

@@ -22,6 +22,7 @@ import { useRegistration } from '../model/useRegistration';
 
 import { AppRouter } from '@/shared/config/app-router';
 import { getErrorMessage } from '@/shared/lib/helpers/getErrorMessage';
+import { passwordHint } from '@/shared/lib/schemas/password.schema';
 import { Button, Checkbox, ErrorMessage, FormField, Label } from '@/shared/ui';
 
 const defaultValues = {
@@ -74,10 +75,15 @@ export function RegistrationForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-y-7'>
+    <form
+      method='post'
+      onSubmit={handleSubmit(onSubmit)}
+      className='flex flex-col gap-y-7'
+    >
       <section className='flex flex-col gap-y-5'>
         <FormField
           id='user-name'
+          autoComplete='username'
           label='Имя пользователя'
           placeholder='Введите имя пользователя'
           helperText='До 50 символов. Это имя используется для входа и отображается в профиле.'
@@ -87,6 +93,7 @@ export function RegistrationForm() {
         />
         <FormField
           id='user-email'
+          autoComplete='email'
           label='Email'
           type='email'
           placeholder='Введите ваш email'
@@ -96,10 +103,11 @@ export function RegistrationForm() {
         />
         <FormField
           id='user-password'
+          autoComplete='new-password'
           label='Пароль'
           type={showPassword ? 'text' : 'password'}
           placeholder='Введите ваш пароль'
-          helperText='Минимум 8 символов, большие буквы и цифры'
+          helperText={passwordHint}
           icon={<LuLockKeyhole />}
           actionIcon={showPassword ? <LuEyeOff /> : <LuEye />}
           actionIconLabel={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
@@ -109,6 +117,7 @@ export function RegistrationForm() {
         />
         <FormField
           id='user-password-again'
+          autoComplete='new-password'
           label='Повторите пароль'
           type={showConfirmPassword ? 'text' : 'password'}
           placeholder='Повторите ваш пароль'

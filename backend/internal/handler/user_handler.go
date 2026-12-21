@@ -105,14 +105,12 @@ func (u *UserHandler) UserCreate(ctx context.Context, req *api.UserCreateRequest
 				Data: nonUniqueFields,
 			})
 		return &res, nil
-	} else {
-		res := api.NewErrorStringMessageUserCreateBadRequest(
-			api.ErrorStringMessage{
-				Code:    api.ErrorStringMessageCodeErrorStringMessage,
-				Message: "Unknown UserCreate error",
-			})
+	}
+	if errors.Is(err, apperror.IncorrectParametersError) {
+		res := api.NewErrorStringMessageUserCreateBadRequest(*apiError("Invalid new password"))
 		return &res, nil
 	}
+	return nil, err
 }
 
 func (u *UserHandler) UserUpdate(ctx context.Context, req *api.UserUpdateRequest, params api.UserUpdateParams) (api.UserUpdateRes, error) {
@@ -123,7 +121,13 @@ func (u *UserHandler) UserUpdate(ctx context.Context, req *api.UserUpdateRequest
 	if userID != params.UserId {
 		return (*api.UserUpdateForbidden)(apiError("Can only update your own account")), nil
 	}
-	user, err := u.userService.Update(ctx, userID, req.Name, req.Email)
+	user, err := u.userService.Update(ctx, userID, GlobalContextFromContext(ctx).SessionID, req.Name, req.Email, req.Password)
+	if errors.Is(err, apperror.IncorrectPasswordError) {
+		return (*api.UserUpdateForbidden)(apiError("Incorrect current password")), nil
+	}
+	if errors.Is(err, apperror.NotUniqueError) {
+		return (*api.UserUpdateBadRequest)(apiError("Name or email unavailable")), nil
+	}
 	if err != nil {
 		return nil, err
 	}

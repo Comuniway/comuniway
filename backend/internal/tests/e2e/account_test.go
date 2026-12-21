@@ -16,7 +16,7 @@ func TestAccountDetails(t *testing.T) {
 	guest := expectCreate(t, globalConfig.URL)
 	const date = "2000-02-29"
 	name := "case" + tests.RandomString(8)
-	password := tests.RandomString(16)
+	password := "p1" + tests.RandomString(16)
 	registration := map[string]any{
 		"name": name, "email": tests.RandomString(10) + "@example.com", "password": password, "policy": true,
 	}

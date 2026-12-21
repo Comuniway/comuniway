@@ -5,10 +5,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useAuthStore } from './auth.store';
 
-import {
-  authLogoutMutation,
-  userMeOptions,
-} from '@/shared/api/generated/@tanstack/react-query.gen';
+import { authLogout, authLogoutAll } from '@/shared/api/generated';
+import { userMeQueryKey } from '@/shared/api/generated/@tanstack/react-query.gen';
 import { AppRouter } from '@/shared/config/app-router';
 
 export const useLogoutMutation = () => {
@@ -18,13 +16,21 @@ export const useLogoutMutation = () => {
   const router = useRouter();
 
   return useMutation({
-    ...authLogoutMutation(),
+    retry: false,
+    networkMode: 'always',
+    mutationFn: async ({ all = false }: { all?: boolean }) => {
+      if (all) await authLogoutAll({ throwOnError: true });
+      else await authLogout({ throwOnError: true });
+    },
     onSuccess: () => {
       authActions.logout();
 
-      queryClient.removeQueries({ queryKey: userMeOptions().queryKey });
+      queryClient.removeQueries({ queryKey: userMeQueryKey() });
+      queryClient.removeQueries({
+        predicate: (query) => !!query.meta?.viewerId,
+      });
 
-      router.push(AppRouter.main);
+      router.replace(AppRouter.main);
     },
   });
 };
