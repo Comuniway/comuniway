@@ -3,12 +3,16 @@ import { useFormContext } from 'react-hook-form';
 import { LuUpload } from 'react-icons/lu';
 
 import { CreatePostTypes } from '../../model/create-post.schema';
-import { useUploadMedia } from '../../model/useUploadMedia';
+import type { useUploadMedia } from '../../model/useUploadMedia';
 
 import { cn } from '@/shared/lib/classNames';
 import { ErrorMessage, PreviewImageList } from '@/shared/ui';
 
-export function FileInput() {
+export function FileInput({
+  upload,
+}: {
+  upload: ReturnType<typeof useUploadMedia>;
+}) {
   const {
     watch,
     formState: { errors },
@@ -23,8 +27,7 @@ export function FileInput() {
     setValue('fileUrl', updatedFileUrls);
   };
 
-  const { handleFileChange, isUploading, handleDragOver, handleDrop } =
-    useUploadMedia<CreatePostTypes>({ fieldName: 'fileUrl' });
+  const { handleFileChange, isUploading, handleDragOver, handleDrop } = upload;
 
   return (
     <div className='grid gap-y-3.75'>
@@ -77,11 +80,27 @@ export function FileInput() {
         {errors.fileUrl?.message && (
           <ErrorMessage error={errors.fileUrl.message} />
         )}
+        {upload.error && (
+          <div>
+            <ErrorMessage error={upload.error} />{' '}
+            <button
+              type='button'
+              className='underline'
+              onClick={upload.clearError}
+            >
+              Продолжить без этих файлов
+            </button>
+          </div>
+        )}
 
         <p className='text-gray-9e max-sm:text-sm'>
-          Поддерживаемые изображения, код, документы (до 5 мб)
+          Изображения и документы до 5 МБ каждый
         </p>
-        <PreviewImageList urls={fileUrls} onRemove={removeImage} />
+        <PreviewImageList
+          className='flex-wrap gap-y-5'
+          urls={fileUrls}
+          onRemove={removeImage}
+        />
       </div>
     </div>
   );

@@ -1,8 +1,12 @@
+'use client';
+
 import { HTMLAttributes } from 'react';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
+
+import { newPostRoute } from '@/entities/category';
 
 import notfoundresp from '@/shared/assets/images/not-found-resp.png';
-import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
 import { Button, Tile } from '@/shared/ui';
 
@@ -10,6 +14,7 @@ export function NotFoundResp(
   props: Omit<HTMLAttributes<HTMLDivElement>, 'color'>,
 ) {
   const { className, ...restAttrs } = props;
+  const category = useSearchParams().get('category');
   return (
     <Tile
       color='bordered'
@@ -19,16 +24,16 @@ export function NotFoundResp(
     >
       <Image
         src={notfoundresp}
-        alt='decor'
+        alt=''
         className='pointer-events-none absolute right-0.5 bottom-0 -z-1 opacity-50'
       />
       <h2 className='text-lg font-bold'>Не нашли ответа?</h2>
       <p className='text-gray-9e'>
-        Задайте свой пвопрос сообществу прямо сейчас
+        Задайте свой вопрос сообществу прямо сейчас
       </p>
       <Button
         size='lg'
-        href={AppRouter.posts.new}
+        href={newPostRoute(category)}
         className='w-full 2xl:ml-auto 2xl:w-fit'
       >
         Создать новый пост

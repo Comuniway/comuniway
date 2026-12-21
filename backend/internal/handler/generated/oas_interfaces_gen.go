@@ -17,12 +17,36 @@ type CategoriesListRes interface {
 	categoriesListRes()
 }
 
+type ForumOverviewRes interface {
+	forumOverviewRes()
+}
+
 type MediaGetRes interface {
 	mediaGetRes()
 }
 
 type MediaUploadRes interface {
 	mediaUploadRes()
+}
+
+type MemberGetRes interface {
+	memberGetRes()
+}
+
+type MyCommentsRes interface {
+	myCommentsRes()
+}
+
+type MyNotificationsRes interface {
+	myNotificationsRes()
+}
+
+type MyPostDraftRes interface {
+	myPostDraftRes()
+}
+
+type MyPostStatsRes interface {
+	myPostStatsRes()
 }
 
 type PostAddCommentRes interface {
@@ -37,8 +61,40 @@ type PostGetRes interface {
 	postGetRes()
 }
 
+type PostReportRes interface {
+	postReportRes()
+}
+
+type PostSetReactionRes interface {
+	postSetReactionRes()
+}
+
+type PostViewRes interface {
+	postViewRes()
+}
+
 type PostsListRes interface {
 	postsListRes()
+}
+
+type ProfileUpdateRes interface {
+	profileUpdateRes()
+}
+
+type ReadNotificationsRes interface {
+	readNotificationsRes()
+}
+
+type SavePostDraftRes interface {
+	savePostDraftRes()
+}
+
+type TagsListRes interface {
+	tagsListRes()
+}
+
+type UnreadNotificationsRes interface {
+	unreadNotificationsRes()
 }
 
 type UserCreateRes interface {
@@ -51,6 +107,10 @@ type UserGetRes interface {
 
 type UserMeRes interface {
 	userMeRes()
+}
+
+type UserUpdateRes interface {
+	userUpdateRes()
 }
 
 type VersionGetRes interface {

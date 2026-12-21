@@ -9,12 +9,14 @@ import (
 )
 
 type UserRepo struct {
+	BirthDate   time.Time
 	ID          int
 	Name        string
 	DisplayName string
 	Email       string
 	AvatarURL   *url.URL
 	Rank        int
+	Role        string
 	CreatedAt   time.Time
 }
 
@@ -24,4 +26,9 @@ type MessageAuthor struct {
 	DisplayName string
 	AvatarUrl   *url.URL
 	Rank        int
+	Role        string
+}
+
+func (u UserRepo) Author() MessageAuthor {
+	return MessageAuthor{ID: u.ID, Username: u.Name, DisplayName: u.DisplayName, AvatarUrl: u.AvatarURL, Rank: u.Rank, Role: u.Role}
 }

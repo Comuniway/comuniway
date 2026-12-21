@@ -1,7 +1,7 @@
 'use client';
 
 import { RefObject, useEffect } from 'react';
-import { FaRegHeart, FaRegMessage, FaTrophy } from 'react-icons/fa6';
+import { LuPencilLine } from 'react-icons/lu';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -28,24 +28,6 @@ import { Button, ProfileAvatar } from '@/shared/ui';
 interface BurgerMenuProps {
   menuRef: RefObject<HTMLElement | null>;
 }
-
-const userStats = [
-  {
-    label: 'Репутация',
-    value: '1.2к',
-    Icon: FaTrophy,
-  },
-  {
-    label: 'Сообщений',
-    value: '11к',
-    Icon: FaRegMessage,
-  },
-  {
-    label: 'Лайки',
-    value: '42',
-    Icon: FaRegHeart,
-  },
-];
 
 export function BurgerMenu({ menuRef }: BurgerMenuProps) {
   const isOpen = useMenuIsOpen();
@@ -86,47 +68,34 @@ export function BurgerMenu({ menuRef }: BurgerMenuProps) {
           <Link
             className='border-gray-9e/10 flex w-full items-center justify-center gap-x-2.5 border-b p-2.5'
             href={AppRouter.profile.root}
-            title={userData ? userData.name : 'user'}
+            title={userData?.name ?? 'Профиль'}
             onClick={() => setIsOpen(false)}
           >
             <ProfileAvatar
               width={60}
               height={60}
-              authorName={userData ? userData.name : 'user'}
+              className='size-15 shrink-0'
+              authorName={userData?.name ?? 'Профиль'}
               avatarUrl={userData?.avatarUrl}
             />
-            <div className='p-2.5'>
-              <h2 className='text-[18px]'>
-                {userData ? userData.name : 'Anonym'}
-              </h2>
+            <div className='min-w-0 p-2.5 wrap-anywhere'>
+              <h2 className='text-[18px]'>{userData?.name ?? 'Профиль'}</h2>
               <p className='text-gray-9e text-sm'>
-                {userData ? userData.id : 'Anonym'}
+                {userData?.userTag ? `@${userData.userTag}` : ''}
               </p>
             </div>
           </Link>
-          <ul className='flex justify-between gap-x-2.5 px-2.5 py-5'>
-            {userStats.map(({ label, value, Icon }) => (
-              <li key={label} className='flex min-w-0 items-center gap-x-1.5'>
-                <span
-                  className={cn(
-                    'text-purple-86 flex size-8 shrink-0 items-center justify-center rounded-md',
-                    'bg-purple-67/45 p-1.5',
-                  )}
-                  aria-hidden='true'
-                >
-                  <Icon className='size-full' />
-                </span>
-                <span className='flex min-w-0 flex-col leading-none'>
-                  <span className='text-gray-9e truncate text-[13px]'>
-                    {label}
-                  </span>
-                  <span className='mt-1 text-center text-xs text-white'>
-                    {value}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className='p-2.5'>
+            <Button
+              href={AppRouter.posts.new}
+              onClick={() => setIsOpen(false)}
+              className='w-full gap-2'
+              size='sm'
+            >
+              <LuPencilLine size={18} aria-hidden />
+              Создать пост
+            </Button>
+          </div>
         </div>
       )}
 
@@ -170,6 +139,7 @@ export function BurgerMenu({ menuRef }: BurgerMenuProps) {
           className='w-full'
           onClick={() => {
             if (window.confirm('Вы уверены, что хотите выйти?')) {
+              setIsOpen(false);
               logout({});
             }
           }}

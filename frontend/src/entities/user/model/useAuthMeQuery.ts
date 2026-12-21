@@ -8,6 +8,7 @@ export const useAuthMeQuery = (options?: { enabled?: boolean }) => {
   const queries = useQuery({
     ...userMeOptions(),
     retry: false,
+    refetchOnWindowFocus: 'always',
     ...options,
   });
 

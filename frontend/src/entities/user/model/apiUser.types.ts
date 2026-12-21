@@ -1,28 +1,7 @@
-import { UserAchievement, UserLocation } from './user.types';
+import type { UserCreateResponse } from '@/shared/api/generated';
 
-export interface ApiUser {
-  id?: number | string;
-  name?: string;
-  email?: string;
-  avatarUrl?: string | null;
-  createdAt?: string | null;
-  profileBanerUrl?: string | null;
-  userTag?: string;
-  role?: string;
-  verify?: boolean;
-  description?: string;
-  rank?: number;
-  postsQuantity?: number;
-  likes?: number;
-  recivedLikes?: number;
-  bookMarks?: number;
-  achievements?: UserAchievement[];
-  lastActivity?: string | null;
-  updatedAt?: string | null;
-  birthday?: string;
-  webSite?: string;
-  location?: UserLocation;
-}
+export type ApiUser = UserCreateResponse;
+
 export interface ApiUserEnvelope {
   accessToken?: string;
   user: ApiUser;

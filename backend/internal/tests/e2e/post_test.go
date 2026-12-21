@@ -88,7 +88,9 @@ func testPostCreateOk(t *testing.T, baseURL string, cookie *http.Cookie) PostIte
 		author.Value("rank").Number().Ge(0)
 
 		postStats := res.Value("postStats").Object()
-		postStats.Keys().ContainsOnly("commentsCount", "likesCount", "viewsCount")
+		postStats.Keys().ContainsOnly("commentsCount", "likesCount", "viewsCount", "liked", "favorited")
+		postStats.Value("liked").Boolean().IsFalse()
+		postStats.Value("favorited").Boolean().IsFalse()
 		postStats.Value("commentsCount").Number().IsEqual(0)
 		postStats.Value("likesCount").Number().Ge(0)
 		postStats.Value("viewsCount").Number().Ge(0)
@@ -171,7 +173,9 @@ func testPostGet(t *testing.T, baseURL string,
 		author.Value("rank").Number().Ge(0)
 
 		postStats := res.Value("postStats").Object()
-		postStats.Keys().ContainsOnly("commentsCount", "likesCount", "viewsCount")
+		postStats.Keys().ContainsOnly("commentsCount", "likesCount", "viewsCount", "liked", "favorited")
+		postStats.Value("liked").Boolean().IsFalse()
+		postStats.Value("favorited").Boolean().IsFalse()
 		postStats.Value("commentsCount").Number().IsEqual(commentsCount)
 		postStats.Value("likesCount").Number().Ge(0)
 		postStats.Value("viewsCount").Number().Ge(0)

@@ -72,14 +72,14 @@ export function MarkdownArea() {
   }, [divideTools]);
 
   return (
-    <div className='grid gap-y-3.75'>
+    <div className='grid min-w-0 grid-cols-1 gap-y-3.75'>
       <h2 className='font-bold text-white'>4. Текст поста</h2>
       <div
         ref={toolbarRef}
         className='border-gray-9e/10 flex flex-col rounded-[0.625rem] border'
       >
         <div className='border-b-gray-9e/10 flex items-center border-b'>
-          <ul className='border-r-gray-9e/10 flex items-center gap-x-4 border-r px-2.5 py-2.5'>
+          <ul className='border-r-gray-9e/10 flex min-w-0 flex-wrap items-center gap-4 border-r px-2.5 py-2.5'>
             {visibleTools.map(({ command, icon: Icon, label, name }) => (
               <li key={name} title={label}>
                 <button
@@ -116,6 +116,7 @@ export function MarkdownArea() {
                   }}
                 >
                   <SelectTrigger
+                    aria-label='Другие инструменты форматирования'
                     chevronOff={true}
                     className='flex items-center border-0 p-0'
                   >
@@ -142,7 +143,7 @@ export function MarkdownArea() {
               </li>
             )}
           </ul>
-          <div className='flex gap-x-1 px-2.5' ref={staticActionsRef}>
+          <div className='flex shrink-0 gap-x-1 px-2.5' ref={staticActionsRef}>
             <button
               type='button'
               className='flex items-center'

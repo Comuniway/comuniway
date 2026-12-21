@@ -4,16 +4,21 @@ import { useQuery } from '@tanstack/react-query';
 
 import { RelatedPost } from './post-details.types';
 
-import { postsListOptions } from '@/shared/api/generated/@tanstack/react-query.gen';
+import { postListOptions } from '@/entities/post';
+import { useViewerId } from '@/entities/session';
+
 import { formatInt } from '@/shared/lib/helpers/formatInt';
 
 const RELATED_POSTS_COUNT = 3;
-const SOURCE_POSTS_LIMIT = 50;
 
-const useRelatedPosts = (postId: number, category?: string) =>
-  useQuery({
-    ...postsListOptions({ query: { limit: SOURCE_POSTS_LIMIT } }),
-    enabled: Boolean(category),
+const useRelatedPosts = (postId: number, category?: string) => {
+  const options = postListOptions(useViewerId(), {
+    limit: RELATED_POSTS_COUNT + 1,
+    category,
+  });
+  return useQuery({
+    ...options,
+    enabled: Boolean(category) && options.enabled,
     select: (data): RelatedPost[] =>
       data.posts
         .filter((post) => post.id !== postId && post.category === category)
@@ -26,5 +31,6 @@ const useRelatedPosts = (postId: number, category?: string) =>
           views: formatInt(post.postStats.viewsCount),
         })),
   });
+};
 
 export default useRelatedPosts;

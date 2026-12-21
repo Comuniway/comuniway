@@ -9,14 +9,14 @@ export const mapMessageAuthorToPreview = (
   id: String(author.id),
   name: author.displayName || author.username,
   avatarUrl: author.avatarUrl ?? null,
-  role: 'member',
+  role: author.role,
 });
 
 export const mapUserToPreview = (user: User): UserPreview => ({
   id: user.id,
   name: user.name,
   avatarUrl: user.avatarUrl ?? null,
-  role: 'member',
+  role: user.role,
 });
 
 export const mapUserToMessageAuthor = (user: User): MessageAuthor => ({
@@ -25,4 +25,5 @@ export const mapUserToMessageAuthor = (user: User): MessageAuthor => ({
   displayName: user.name,
   avatarUrl: user.avatarUrl ?? undefined,
   rank: user.rank,
+  role: user.role,
 });

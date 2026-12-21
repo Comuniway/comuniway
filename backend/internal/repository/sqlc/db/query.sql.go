@@ -475,7 +475,11 @@ func (q *Queries) AuthDeleteSession(ctx context.Context, sessionID pgtype.UUID) 
 }
 
 const authGetUserAndPasswordHash = `-- name: AuthGetUserAndPasswordHash :one
-SELECT user_id, password_hash FROM auth_passwords WHERE login = $1
+SELECT a.user_id, a.password_hash FROM auth_passwords a JOIN users u ON u.id = a.user_id
+WHERE a.login = $1::text
+   OR (strpos($1, '@') = 0 AND u.name = $1)
+ORDER BY (a.login = $1) DESC
+LIMIT 1
 `
 
 type AuthGetUserAndPasswordHashRow struct {
@@ -516,23 +520,26 @@ func (q *Queries) AuthUpdatePassword(ctx context.Context, arg AuthUpdatePassword
 }
 
 const commentCreate = `-- name: CommentCreate :one
-INSERT INTO comments (post_id, user_id, content, parent_id) VALUES ($1, $2, $3, $4)
+INSERT INTO comments (post_id, user_id, content, parent_id)
+SELECT p.id, $1::int, $2::text, $3::int
+FROM posts p WHERE p.id = $4::int AND ($3::int IS NULL
+    OR EXISTS (SELECT 1 FROM comments c WHERE c.id = $3 AND c.post_id = p.id))
 RETURNING id, parent_id, post_id, user_id, content, created_at, updated_at
 `
 
 type CommentCreateParams struct {
-	PostID   int32
 	UserID   int32
 	Content  string
 	ParentID pgtype.Int4
+	PostID   int32
 }
 
 func (q *Queries) CommentCreate(ctx context.Context, arg CommentCreateParams) (Comment, error) {
 	row := q.db.QueryRow(ctx, commentCreate,
-		arg.PostID,
 		arg.UserID,
 		arg.Content,
 		arg.ParentID,
+		arg.PostID,
 	)
 	var i Comment
 	err := row.Scan(
@@ -548,19 +555,36 @@ func (q *Queries) CommentCreate(ctx context.Context, arg CommentCreateParams) (C
 }
 
 const commentListByPostId = `-- name: CommentListByPostId :many
-SELECT id, parent_id, post_id, user_id, content, created_at, updated_at FROM comments
-WHERE post_id = $1 ORDER BY created_at DESC
+SELECT c.id, c.parent_id, c.post_id, c.user_id, c.content, c.created_at, c.updated_at,
+       u.name AS username, u.display_name, u.avatar_url, u.rank, u.role
+FROM comments c JOIN users u ON u.id = c.user_id
+WHERE c.post_id = $1 ORDER BY c.created_at DESC, c.id DESC
 `
 
-func (q *Queries) CommentListByPostId(ctx context.Context, postID int32) ([]Comment, error) {
+type CommentListByPostIdRow struct {
+	ID          int32
+	ParentID    pgtype.Int4
+	PostID      int32
+	UserID      int32
+	Content     string
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
+	Username    string
+	DisplayName string
+	AvatarUrl   pgtype.Text
+	Rank        int32
+	Role        string
+}
+
+func (q *Queries) CommentListByPostId(ctx context.Context, postID int32) ([]CommentListByPostIdRow, error) {
 	rows, err := q.db.Query(ctx, commentListByPostId, postID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []Comment
+	var items []CommentListByPostIdRow
 	for rows.Next() {
-		var i Comment
+		var i CommentListByPostIdRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.ParentID,
@@ -569,6 +593,11 @@ func (q *Queries) CommentListByPostId(ctx context.Context, postID int32) ([]Comm
 			&i.Content,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Username,
+			&i.DisplayName,
+			&i.AvatarUrl,
+			&i.Rank,
+			&i.Role,
 		); err != nil {
 			return nil, err
 		}
@@ -578,6 +607,161 @@ func (q *Queries) CommentListByPostId(ctx context.Context, postID int32) ([]Comm
 		return nil, err
 	}
 	return items, nil
+}
+
+const forumActiveUsers = `-- name: ForumActiveUsers :many
+WITH contributions AS (
+    SELECT user_id FROM posts WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+    UNION ALL
+    SELECT user_id FROM comments WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+)
+SELECT u.id, u.name, u.display_name, u.avatar_url, COUNT(*) AS contribution_count
+FROM contributions a
+JOIN users u ON u.id = a.user_id
+GROUP BY u.id, u.name, u.display_name, u.avatar_url
+ORDER BY contribution_count DESC, u.id
+LIMIT 4
+`
+
+type ForumActiveUsersRow struct {
+	ID                int32
+	Name              string
+	DisplayName       string
+	AvatarUrl         pgtype.Text
+	ContributionCount int64
+}
+
+func (q *Queries) ForumActiveUsers(ctx context.Context) ([]ForumActiveUsersRow, error) {
+	rows, err := q.db.Query(ctx, forumActiveUsers)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ForumActiveUsersRow
+	for rows.Next() {
+		var i ForumActiveUsersRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.DisplayName,
+			&i.AvatarUrl,
+			&i.ContributionCount,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const forumCategories = `-- name: ForumCategories :many
+SELECT c.id, c.name, COUNT(p.id) AS post_count,
+       COALESCE(SUM(e.comments_count), 0)::bigint AS comment_count
+FROM categories c
+LEFT JOIN posts p ON p.category_id = c.id
+LEFT JOIN posts_extras e ON e.post_id = p.id
+GROUP BY c.id, c.name
+ORDER BY post_count DESC, comment_count DESC, c.id
+LIMIT 4
+`
+
+type ForumCategoriesRow struct {
+	ID           int32
+	Name         string
+	PostCount    int64
+	CommentCount int64
+}
+
+func (q *Queries) ForumCategories(ctx context.Context) ([]ForumCategoriesRow, error) {
+	rows, err := q.db.Query(ctx, forumCategories)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ForumCategoriesRow
+	for rows.Next() {
+		var i ForumCategoriesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.PostCount,
+			&i.CommentCount,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const forumNewUsers = `-- name: ForumNewUsers :many
+SELECT id, name, display_name, avatar_url FROM users
+ORDER BY created_at DESC NULLS LAST, id DESC LIMIT 5
+`
+
+type ForumNewUsersRow struct {
+	ID          int32
+	Name        string
+	DisplayName string
+	AvatarUrl   pgtype.Text
+}
+
+func (q *Queries) ForumNewUsers(ctx context.Context) ([]ForumNewUsersRow, error) {
+	rows, err := q.db.Query(ctx, forumNewUsers)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ForumNewUsersRow
+	for rows.Next() {
+		var i ForumNewUsersRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.DisplayName,
+			&i.AvatarUrl,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const forumTotals = `-- name: ForumTotals :one
+SELECT (SELECT COUNT(*) FROM users) AS user_count,
+       (SELECT COUNT(*) FROM comments) AS comment_count,
+       COUNT(*) AS post_count,
+       COUNT(*) FILTER (WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '7 days') AS posts_last_week
+FROM posts
+`
+
+type ForumTotalsRow struct {
+	UserCount     int64
+	CommentCount  int64
+	PostCount     int64
+	PostsLastWeek int64
+}
+
+func (q *Queries) ForumTotals(ctx context.Context) (ForumTotalsRow, error) {
+	row := q.db.QueryRow(ctx, forumTotals)
+	var i ForumTotalsRow
+	err := row.Scan(
+		&i.UserCount,
+		&i.CommentCount,
+		&i.PostCount,
+		&i.PostsLastWeek,
+	)
+	return i, err
 }
 
 const getAllCategories = `-- name: GetAllCategories :many
@@ -650,30 +834,350 @@ func (q *Queries) GetCategoryByName(ctx context.Context, name string) (Category,
 	return i, err
 }
 
+const getPostDraft = `-- name: GetPostDraft :one
+SELECT revision, draft FROM post_drafts WHERE user_id = $1
+`
+
+type GetPostDraftRow struct {
+	Revision int32
+	Draft    []byte
+}
+
+func (q *Queries) GetPostDraft(ctx context.Context, userID int32) (GetPostDraftRow, error) {
+	row := q.db.QueryRow(ctx, getPostDraft, userID)
+	var i GetPostDraftRow
+	err := row.Scan(&i.Revision, &i.Draft)
+	return i, err
+}
+
+const memberCount = `-- name: MemberCount :one
+SELECT COUNT(*) FROM users u
+WHERE $1::text = '' OR strpos(lower(u.name), lower($1)) > 0
+    OR strpos(lower(u.display_name), lower($1)) > 0
+`
+
+func (q *Queries) MemberCount(ctx context.Context, search string) (int64, error) {
+	row := q.db.QueryRow(ctx, memberCount, search)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const memberGet = `-- name: MemberGet :one
+SELECT id, name, display_name, avatar_url, rank, role, description, city, country, website, banner_url, created_at, updated_at, posts_count, comments_count, likes_received, contributions, last_activity FROM forum_members WHERE id = $1
+`
+
+func (q *Queries) MemberGet(ctx context.Context, id int32) (ForumMember, error) {
+	row := q.db.QueryRow(ctx, memberGet, id)
+	var i ForumMember
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.DisplayName,
+		&i.AvatarUrl,
+		&i.Rank,
+		&i.Role,
+		&i.Description,
+		&i.City,
+		&i.Country,
+		&i.Website,
+		&i.BannerUrl,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.PostsCount,
+		&i.CommentsCount,
+		&i.LikesReceived,
+		&i.Contributions,
+		&i.LastActivity,
+	)
+	return i, err
+}
+
+const memberPage = `-- name: MemberPage :many
+SELECT id, name, display_name, avatar_url, rank, role, description, city, country, website, banner_url, created_at, updated_at, posts_count, comments_count, likes_received, contributions, last_activity FROM forum_members u
+WHERE $1::text = '' OR strpos(lower(u.name), lower($1)) > 0
+    OR strpos(lower(u.display_name), lower($1)) > 0
+ORDER BY CASE WHEN $2::boolean THEN contributions END DESC,
+         CASE WHEN $2::boolean THEN u.id END ASC, u.created_at DESC NULLS LAST, u.id DESC
+LIMIT $4 OFFSET $3
+`
+
+type MemberPageParams struct {
+	Search     string
+	Active     bool
+	PageOffset int32
+	PageSize   int32
+}
+
+func (q *Queries) MemberPage(ctx context.Context, arg MemberPageParams) ([]ForumMember, error) {
+	rows, err := q.db.Query(ctx, memberPage,
+		arg.Search,
+		arg.Active,
+		arg.PageOffset,
+		arg.PageSize,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ForumMember
+	for rows.Next() {
+		var i ForumMember
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.DisplayName,
+			&i.AvatarUrl,
+			&i.Rank,
+			&i.Role,
+			&i.Description,
+			&i.City,
+			&i.Country,
+			&i.Website,
+			&i.BannerUrl,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.PostsCount,
+			&i.CommentsCount,
+			&i.LikesReceived,
+			&i.Contributions,
+			&i.LastActivity,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const myCommentCount = `-- name: MyCommentCount :one
+SELECT COUNT(*) FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.user_id = $1
+`
+
+func (q *Queries) MyCommentCount(ctx context.Context, userID int32) (int64, error) {
+	row := q.db.QueryRow(ctx, myCommentCount, userID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const myCommentPage = `-- name: MyCommentPage :many
+SELECT c.id, c.post_id, c.content, c.created_at, p.title,
+       COALESCE(cat.name, 'default')::text AS category,
+       COALESCE(e.views_count, 0)::int AS views_count,
+       COALESCE(e.comments_count, 0)::int AS comments_count
+FROM comments c JOIN posts p ON p.id = c.post_id
+LEFT JOIN categories cat ON cat.id = p.category_id
+LEFT JOIN posts_extras e ON e.post_id = p.id
+WHERE c.user_id = $1::int
+ORDER BY c.created_at DESC, c.id DESC
+LIMIT $3 OFFSET $2
+`
+
+type MyCommentPageParams struct {
+	UserID     int32
+	PageOffset int32
+	PageSize   int32
+}
+
+type MyCommentPageRow struct {
+	ID            int32
+	PostID        int32
+	Content       string
+	CreatedAt     pgtype.Timestamptz
+	Title         string
+	Category      string
+	ViewsCount    int32
+	CommentsCount int32
+}
+
+func (q *Queries) MyCommentPage(ctx context.Context, arg MyCommentPageParams) ([]MyCommentPageRow, error) {
+	rows, err := q.db.Query(ctx, myCommentPage, arg.UserID, arg.PageOffset, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []MyCommentPageRow
+	for rows.Next() {
+		var i MyCommentPageRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.PostID,
+			&i.Content,
+			&i.CreatedAt,
+			&i.Title,
+			&i.Category,
+			&i.ViewsCount,
+			&i.CommentsCount,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const myPostStats = `-- name: MyPostStats :one
+SELECT COUNT(*) AS posts_count,
+       COALESCE(SUM(e.likes_count), 0)::bigint AS likes_received,
+       (SELECT COUNT(*) FROM post_likes WHERE user_id = $1::int) AS likes_given,
+       (SELECT COUNT(*) FROM post_favorites WHERE user_id = $1::int) AS favorites_count
+FROM posts p
+LEFT JOIN posts_extras e ON e.post_id = p.id
+WHERE p.user_id = $1::int
+`
+
+type MyPostStatsRow struct {
+	PostsCount     int64
+	LikesReceived  int64
+	LikesGiven     int64
+	FavoritesCount int64
+}
+
+func (q *Queries) MyPostStats(ctx context.Context, userID int32) (MyPostStatsRow, error) {
+	row := q.db.QueryRow(ctx, myPostStats, userID)
+	var i MyPostStatsRow
+	err := row.Scan(
+		&i.PostsCount,
+		&i.LikesReceived,
+		&i.LikesGiven,
+		&i.FavoritesCount,
+	)
+	return i, err
+}
+
+const notificationPage = `-- name: NotificationPage :many
+SELECT n.id, n.kind, n.created_at, (n.read_at IS NOT NULL)::boolean AS is_read,
+       p.id AS post_id, p.title, n.comment_id, LEFT(COALESCE(c.content,''), 300)::text AS excerpt,
+       u.id AS actor_id, u.name AS username, u.display_name, u.avatar_url, u.rank, u.role
+FROM forum_notifications n
+JOIN users u ON u.id = n.actor_id JOIN posts p ON p.id = n.post_id
+LEFT JOIN comments c ON c.id = n.comment_id
+WHERE n.recipient_id = $1::int
+ORDER BY n.id DESC
+LIMIT $3 OFFSET $2
+`
+
+type NotificationPageParams struct {
+	UserID     int32
+	PageOffset int32
+	PageSize   int32
+}
+
+type NotificationPageRow struct {
+	ID          int32
+	Kind        string
+	CreatedAt   pgtype.Timestamptz
+	IsRead      bool
+	PostID      int32
+	Title       string
+	CommentID   pgtype.Int4
+	Excerpt     string
+	ActorID     int32
+	Username    string
+	DisplayName string
+	AvatarUrl   pgtype.Text
+	Rank        int32
+	Role        string
+}
+
+func (q *Queries) NotificationPage(ctx context.Context, arg NotificationPageParams) ([]NotificationPageRow, error) {
+	rows, err := q.db.Query(ctx, notificationPage, arg.UserID, arg.PageOffset, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []NotificationPageRow
+	for rows.Next() {
+		var i NotificationPageRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Kind,
+			&i.CreatedAt,
+			&i.IsRead,
+			&i.PostID,
+			&i.Title,
+			&i.CommentID,
+			&i.Excerpt,
+			&i.ActorID,
+			&i.Username,
+			&i.DisplayName,
+			&i.AvatarUrl,
+			&i.Rank,
+			&i.Role,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const notificationTotals = `-- name: NotificationTotals :one
+SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE read_at IS NULL) AS unread
+FROM forum_notifications WHERE recipient_id = $1
+`
+
+type NotificationTotalsRow struct {
+	Total  int64
+	Unread int64
+}
+
+func (q *Queries) NotificationTotals(ctx context.Context, recipientID int32) (NotificationTotalsRow, error) {
+	row := q.db.QueryRow(ctx, notificationTotals, recipientID)
+	var i NotificationTotalsRow
+	err := row.Scan(&i.Total, &i.Unread)
+	return i, err
+}
+
+const notificationUnread = `-- name: NotificationUnread :one
+SELECT COUNT(*) FROM forum_notifications WHERE recipient_id = $1 AND read_at IS NULL
+`
+
+func (q *Queries) NotificationUnread(ctx context.Context, recipientID int32) (int64, error) {
+	row := q.db.QueryRow(ctx, notificationUnread, recipientID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const postCreate = `-- name: PostCreate :one
-INSERT INTO posts (uuid, category_id, type, title, content, user_id, files) VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO posts (uuid, category_id, type, title, content, user_id, files)
+SELECT $1::uuid, c.id, $2::text, $3::text,
+       $4::text, $5::int, $6::jsonb
+FROM categories c
+WHERE c.name = $7
 RETURNING id, uuid, category_id, type, title, content, user_id, seo_meta, files, created_at, updated_at
 `
 
 type PostCreateParams struct {
-	Uuid       pgtype.UUID
-	CategoryID int32
-	Type       string
-	Title      string
-	Content    string
-	UserID     int32
-	Files      []byte
+	Uuid     pgtype.UUID
+	Type     string
+	Title    string
+	Content  string
+	UserID   int32
+	Files    []byte
+	Category string
 }
 
 func (q *Queries) PostCreate(ctx context.Context, arg PostCreateParams) (Post, error) {
 	row := q.db.QueryRow(ctx, postCreate,
 		arg.Uuid,
-		arg.CategoryID,
 		arg.Type,
 		arg.Title,
 		arg.Content,
 		arg.UserID,
 		arg.Files,
+		arg.Category,
 	)
 	var i Post
 	err := row.Scan(
@@ -701,19 +1205,63 @@ func (q *Queries) PostDeleteById(ctx context.Context, id int32) error {
 	return err
 }
 
-const postGetById = `-- name: PostGetById :one
-SELECT id, uuid, category_id, type, title, content, user_id, seo_meta, files, created_at, updated_at
-FROM posts
-WHERE id = $1
+const postFavoriteAdd = `-- name: PostFavoriteAdd :exec
+INSERT INTO post_favorites (post_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING
 `
 
-func (q *Queries) PostGetById(ctx context.Context, id int32) (Post, error) {
+type PostFavoriteAddParams struct {
+	PostID int32
+	UserID int32
+}
+
+func (q *Queries) PostFavoriteAdd(ctx context.Context, arg PostFavoriteAddParams) error {
+	_, err := q.db.Exec(ctx, postFavoriteAdd, arg.PostID, arg.UserID)
+	return err
+}
+
+const postFavoriteRemove = `-- name: PostFavoriteRemove :exec
+DELETE FROM post_favorites WHERE post_id = $1 AND user_id = $2
+`
+
+type PostFavoriteRemoveParams struct {
+	PostID int32
+	UserID int32
+}
+
+func (q *Queries) PostFavoriteRemove(ctx context.Context, arg PostFavoriteRemoveParams) error {
+	_, err := q.db.Exec(ctx, postFavoriteRemove, arg.PostID, arg.UserID)
+	return err
+}
+
+const postGetById = `-- name: PostGetById :one
+SELECT p.id, p.uuid, COALESCE(c.name, 'default')::text AS category, p.type, p.title,
+       p.content, p.user_id, p.seo_meta, p.files, p.created_at, p.updated_at
+FROM posts p
+LEFT JOIN categories c ON c.id = p.category_id
+WHERE p.id = $1
+`
+
+type PostGetByIdRow struct {
+	ID        int32
+	Uuid      pgtype.UUID
+	Category  string
+	Type      string
+	Title     string
+	Content   string
+	UserID    int32
+	SeoMeta   []byte
+	Files     []byte
+	CreatedAt pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
+}
+
+func (q *Queries) PostGetById(ctx context.Context, id int32) (PostGetByIdRow, error) {
 	row := q.db.QueryRow(ctx, postGetById, id)
-	var i Post
+	var i PostGetByIdRow
 	err := row.Scan(
 		&i.ID,
 		&i.Uuid,
-		&i.CategoryID,
+		&i.Category,
 		&i.Type,
 		&i.Title,
 		&i.Content,
@@ -726,38 +1274,177 @@ func (q *Queries) PostGetById(ctx context.Context, id int32) (Post, error) {
 	return i, err
 }
 
-const postPageByPageID = `-- name: PostPageByPageID :many
-SELECT id, uuid, category_id, type, title, content, user_id, seo_meta, files, created_at, updated_at
-FROM posts
-ORDER BY id DESC LIMIT $1 OFFSET $2
+const postLikeAdd = `-- name: PostLikeAdd :exec
+INSERT INTO post_likes (post_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING
 `
 
-type PostPageByPageIDParams struct {
-	Limit  int32
-	Offset int32
+type PostLikeAddParams struct {
+	PostID int32
+	UserID int32
 }
 
-func (q *Queries) PostPageByPageID(ctx context.Context, arg PostPageByPageIDParams) ([]Post, error) {
-	rows, err := q.db.Query(ctx, postPageByPageID, arg.Limit, arg.Offset)
+func (q *Queries) PostLikeAdd(ctx context.Context, arg PostLikeAddParams) error {
+	_, err := q.db.Exec(ctx, postLikeAdd, arg.PostID, arg.UserID)
+	return err
+}
+
+const postLikeRemove = `-- name: PostLikeRemove :exec
+DELETE FROM post_likes WHERE post_id = $1 AND user_id = $2
+`
+
+type PostLikeRemoveParams struct {
+	PostID int32
+	UserID int32
+}
+
+func (q *Queries) PostLikeRemove(ctx context.Context, arg PostLikeRemoveParams) error {
+	_, err := q.db.Exec(ctx, postLikeRemove, arg.PostID, arg.UserID)
+	return err
+}
+
+const postLockForReaction = `-- name: PostLockForReaction :one
+SELECT id FROM posts WHERE id = $1 FOR KEY SHARE
+`
+
+func (q *Queries) PostLockForReaction(ctx context.Context, id int32) (int32, error) {
+	row := q.db.QueryRow(ctx, postLockForReaction, id)
+	var id_2 int32
+	err := row.Scan(&id_2)
+	return id_2, err
+}
+
+const postPage = `-- name: PostPage :many
+SELECT p.id, p.uuid, p.type, p.title, p.seo_meta, p.files, p.created_at, p.updated_at,
+       COALESCE(c.name, 'default')::text AS category, u.id AS user_id, u.name AS username, u.display_name, u.avatar_url, u.rank, u.role,
+       COALESCE(e.comments_count, 0)::int AS comments_count,
+       COALESCE(e.likes_count, 0)::int AS likes_count,
+       COALESCE(e.views_count, 0)::int AS views_count,
+       (l.post_id IS NOT NULL)::boolean AS liked,
+       (f.post_id IS NOT NULL)::boolean AS favorited,
+       ARRAY(SELECT t.tag FROM post_tags t WHERE t.post_id = p.id ORDER BY t.tag)::text[] AS tags
+FROM posts p
+LEFT JOIN categories c ON c.id = p.category_id
+JOIN users u ON u.id = p.user_id
+LEFT JOIN posts_extras e ON e.post_id = p.id
+LEFT JOIN post_likes l ON l.post_id = p.id AND l.user_id = $1::int
+LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = $1::int
+WHERE ($2::text = '' OR COALESCE(c.name, 'default') = $2)
+  AND (NOT $3::boolean OR f.post_id IS NOT NULL)
+  AND ($4::int = 0 OR p.user_id = $4)
+  AND ($5::text = '' OR strpos(lower(p.title), lower($5)) > 0
+       OR strpos(lower(p.content), lower($5)) > 0
+       OR EXISTS (SELECT 1 FROM post_tags st WHERE st.post_id = p.id AND strpos(lower(st.tag), lower($5)) > 0))
+  AND ($6::text = '' OR p.type = $6)
+  AND (NOT $7::boolean OR COALESCE(e.comments_count, 0) = 0)
+  AND ($8::int = 0 OR p.created_at >= CURRENT_TIMESTAMP - $8::int * INTERVAL '1 day')
+  AND (COALESCE(cardinality($9::text[]), 0) = 0 OR p.id IN (
+      SELECT t.post_id FROM post_tags t
+      WHERE t.tag = ANY($9::text[])
+      GROUP BY t.post_id HAVING COUNT(*) = cardinality($9::text[])
+  ))
+  AND ($10::int = 0 OR p.id < $10)
+  AND ($11::int = 0 OR p.id > $11)
+ORDER BY CASE WHEN $3::boolean AND $12::text = '' THEN f.created_at END DESC,
+         CASE WHEN $12::text = 'likes' THEN COALESCE(e.likes_count, 0) END DESC,
+         CASE WHEN $12::text = 'views' THEN COALESCE(e.views_count, 0) END DESC,
+         CASE WHEN $12::text = 'popular'
+              THEN COALESCE(e.likes_count, 0)::bigint + COALESCE(e.comments_count, 0) END DESC,
+         CASE WHEN $12::text = 'last_activity'
+              THEN GREATEST(p.created_at, p.updated_at,
+                   (SELECT MAX(cm.created_at) FROM comments cm WHERE cm.post_id = p.id)) END DESC,
+         CASE WHEN $12::text = 'oldest' THEN p.id END ASC,
+         CASE WHEN $11::int > 0 THEN p.id END ASC, p.id DESC
+LIMIT $14 OFFSET $13
+`
+
+type PostPageParams struct {
+	ViewerID        int32
+	Category        string
+	Favorites       bool
+	AuthorID        int32
+	Search          string
+	PostType        string
+	WithoutComments bool
+	PeriodDays      int32
+	Tags            []string
+	BeforeID        int32
+	AfterID         int32
+	SortBy          string
+	PageOffset      int32
+	PageSize        int32
+}
+
+type PostPageRow struct {
+	ID            int32
+	Uuid          pgtype.UUID
+	Type          string
+	Title         string
+	SeoMeta       []byte
+	Files         []byte
+	CreatedAt     pgtype.Timestamptz
+	UpdatedAt     pgtype.Timestamptz
+	Category      string
+	UserID        int32
+	Username      string
+	DisplayName   string
+	AvatarUrl     pgtype.Text
+	Rank          int32
+	Role          string
+	CommentsCount int32
+	LikesCount    int32
+	ViewsCount    int32
+	Liked         bool
+	Favorited     bool
+	Tags          []string
+}
+
+// For an after cursor, select the closest newer posts, not the newest overall.
+func (q *Queries) PostPage(ctx context.Context, arg PostPageParams) ([]PostPageRow, error) {
+	rows, err := q.db.Query(ctx, postPage,
+		arg.ViewerID,
+		arg.Category,
+		arg.Favorites,
+		arg.AuthorID,
+		arg.Search,
+		arg.PostType,
+		arg.WithoutComments,
+		arg.PeriodDays,
+		arg.Tags,
+		arg.BeforeID,
+		arg.AfterID,
+		arg.SortBy,
+		arg.PageOffset,
+		arg.PageSize,
+	)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []Post
+	var items []PostPageRow
 	for rows.Next() {
-		var i Post
+		var i PostPageRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.Uuid,
-			&i.CategoryID,
 			&i.Type,
 			&i.Title,
-			&i.Content,
-			&i.UserID,
 			&i.SeoMeta,
 			&i.Files,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Category,
+			&i.UserID,
+			&i.Username,
+			&i.DisplayName,
+			&i.AvatarUrl,
+			&i.Rank,
+			&i.Role,
+			&i.CommentsCount,
+			&i.LikesCount,
+			&i.ViewsCount,
+			&i.Liked,
+			&i.Favorited,
+			&i.Tags,
 		); err != nil {
 			return nil, err
 		}
@@ -769,111 +1456,160 @@ func (q *Queries) PostPageByPageID(ctx context.Context, arg PostPageByPageIDPara
 	return items, nil
 }
 
-const postPagesAfterPostID = `-- name: PostPagesAfterPostID :many
-SELECT id, uuid, category_id, type, title, content, user_id, seo_meta, files, created_at, updated_at
-FROM posts
-WHERE id > $1
-ORDER BY id DESC LIMIT $2
+const postPageTotals = `-- name: PostPageTotals :one
+SELECT COUNT(*) AS total, COALESCE(MIN(p.id), 0)::int AS oldest, COALESCE(MAX(p.id), 0)::int AS newest
+FROM posts p
+LEFT JOIN categories c ON c.id = p.category_id
+JOIN users u ON u.id = p.user_id
+LEFT JOIN posts_extras e ON e.post_id = p.id
+LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = $1::int
+WHERE ($2::text = '' OR COALESCE(c.name, 'default') = $2)
+  AND (NOT $3::boolean OR f.post_id IS NOT NULL)
+  AND ($4::int = 0 OR p.user_id = $4)
+  AND ($5::text = '' OR strpos(lower(p.title), lower($5)) > 0
+       OR strpos(lower(p.content), lower($5)) > 0
+       OR EXISTS (SELECT 1 FROM post_tags st WHERE st.post_id = p.id AND strpos(lower(st.tag), lower($5)) > 0))
+  AND ($6::text = '' OR p.type = $6)
+  AND (NOT $7::boolean OR COALESCE(e.comments_count, 0) = 0)
+  AND ($8::int = 0 OR p.created_at >= CURRENT_TIMESTAMP - $8::int * INTERVAL '1 day')
+  AND (COALESCE(cardinality($9::text[]), 0) = 0 OR p.id IN (
+      SELECT t.post_id FROM post_tags t
+      WHERE t.tag = ANY($9::text[])
+      GROUP BY t.post_id HAVING COUNT(*) = cardinality($9::text[])
+  ))
 `
 
-type PostPagesAfterPostIDParams struct {
-	ID    int32
-	Limit int32
+type PostPageTotalsParams struct {
+	ViewerID        int32
+	Category        string
+	Favorites       bool
+	AuthorID        int32
+	Search          string
+	PostType        string
+	WithoutComments bool
+	PeriodDays      int32
+	Tags            []string
 }
 
-func (q *Queries) PostPagesAfterPostID(ctx context.Context, arg PostPagesAfterPostIDParams) ([]Post, error) {
-	rows, err := q.db.Query(ctx, postPagesAfterPostID, arg.ID, arg.Limit)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Post
-	for rows.Next() {
-		var i Post
-		if err := rows.Scan(
-			&i.ID,
-			&i.Uuid,
-			&i.CategoryID,
-			&i.Type,
-			&i.Title,
-			&i.Content,
-			&i.UserID,
-			&i.SeoMeta,
-			&i.Files,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+type PostPageTotalsRow struct {
+	Total  int64
+	Oldest int32
+	Newest int32
 }
 
-const postPagesBeforePostID = `-- name: PostPagesBeforePostID :many
-SELECT id, uuid, category_id, type, title, content, user_id, seo_meta, files, created_at, updated_at
-FROM posts
-WHERE id < $1
-ORDER BY id DESC LIMIT $2
-`
-
-type PostPagesBeforePostIDParams struct {
-	ID    int32
-	Limit int32
-}
-
-func (q *Queries) PostPagesBeforePostID(ctx context.Context, arg PostPagesBeforePostIDParams) ([]Post, error) {
-	rows, err := q.db.Query(ctx, postPagesBeforePostID, arg.ID, arg.Limit)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Post
-	for rows.Next() {
-		var i Post
-		if err := rows.Scan(
-			&i.ID,
-			&i.Uuid,
-			&i.CategoryID,
-			&i.Type,
-			&i.Title,
-			&i.Content,
-			&i.UserID,
-			&i.SeoMeta,
-			&i.Files,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+func (q *Queries) PostPageTotals(ctx context.Context, arg PostPageTotalsParams) (PostPageTotalsRow, error) {
+	row := q.db.QueryRow(ctx, postPageTotals,
+		arg.ViewerID,
+		arg.Category,
+		arg.Favorites,
+		arg.AuthorID,
+		arg.Search,
+		arg.PostType,
+		arg.WithoutComments,
+		arg.PeriodDays,
+		arg.Tags,
+	)
+	var i PostPageTotalsRow
+	err := row.Scan(&i.Total, &i.Oldest, &i.Newest)
+	return i, err
 }
 
 const postStats = `-- name: PostStats :one
-
-SELECT comments_count, likes_count, views_count FROM posts_extras WHERE post_id = $1
+SELECT COALESCE(e.comments_count, 0)::int AS comments_count,
+       COALESCE(e.likes_count, 0)::int AS likes_count,
+       COALESCE(e.views_count, 0)::int AS views_count,
+       (l.post_id IS NOT NULL)::boolean AS liked,
+       (f.post_id IS NOT NULL)::boolean AS favorited
+FROM posts p
+LEFT JOIN posts_extras e ON e.post_id = p.id
+LEFT JOIN post_likes l ON l.post_id = p.id AND l.user_id = $1::int
+LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = $1::int
+WHERE p.id = $2::int
 `
+
+type PostStatsParams struct {
+	ViewerID int32
+	PostID   int32
+}
 
 type PostStatsRow struct {
 	CommentsCount int32
 	LikesCount    int32
 	ViewsCount    int32
+	Liked         bool
+	Favorited     bool
 }
 
-// TODO: delete post tags and comments when deleting a post
-func (q *Queries) PostStats(ctx context.Context, postID int32) (PostStatsRow, error) {
-	row := q.db.QueryRow(ctx, postStats, postID)
+func (q *Queries) PostStats(ctx context.Context, arg PostStatsParams) (PostStatsRow, error) {
+	row := q.db.QueryRow(ctx, postStats, arg.ViewerID, arg.PostID)
 	var i PostStatsRow
-	err := row.Scan(&i.CommentsCount, &i.LikesCount, &i.ViewsCount)
+	err := row.Scan(
+		&i.CommentsCount,
+		&i.LikesCount,
+		&i.ViewsCount,
+		&i.Liked,
+		&i.Favorited,
+	)
 	return i, err
+}
+
+const postTagCounts = `-- name: PostTagCounts :many
+SELECT t.tag, COUNT(*) AS post_count
+FROM post_tags t
+JOIN posts p ON p.id = t.post_id
+JOIN users u ON u.id = p.user_id
+LEFT JOIN categories c ON c.id = p.category_id
+LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = $1::int
+WHERE ($2::text = '' OR COALESCE(c.name, 'default') = $2)
+  AND (NOT $3::boolean OR f.post_id IS NOT NULL)
+  AND ($4::int = 0 OR p.user_id = $4)
+  AND ($5::text = '' OR strpos(lower(p.title), lower($5)) > 0
+       OR strpos(lower(p.content), lower($5)) > 0
+       OR EXISTS (SELECT 1 FROM post_tags st WHERE st.post_id = p.id AND strpos(lower(st.tag), lower($5)) > 0))
+  AND ($6::text = '' OR p.type = $6)
+GROUP BY t.tag
+ORDER BY post_count DESC, t.tag
+`
+
+type PostTagCountsParams struct {
+	ViewerID  int32
+	Category  string
+	Favorites bool
+	AuthorID  int32
+	Search    string
+	PostType  string
+}
+
+type PostTagCountsRow struct {
+	Tag       string
+	PostCount int64
+}
+
+func (q *Queries) PostTagCounts(ctx context.Context, arg PostTagCountsParams) ([]PostTagCountsRow, error) {
+	rows, err := q.db.Query(ctx, postTagCounts,
+		arg.ViewerID,
+		arg.Category,
+		arg.Favorites,
+		arg.AuthorID,
+		arg.Search,
+		arg.PostType,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []PostTagCountsRow
+	for rows.Next() {
+		var i PostTagCountsRow
+		if err := rows.Scan(&i.Tag, &i.PostCount); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const postTagInsert = `-- name: PostTagInsert :exec
@@ -914,30 +1650,131 @@ func (q *Queries) PostTags(ctx context.Context, postID int32) ([]string, error) 
 	return items, nil
 }
 
+const readNotifications = `-- name: ReadNotifications :exec
+UPDATE forum_notifications SET read_at = CURRENT_TIMESTAMP
+WHERE recipient_id = $1::int AND read_at IS NULL
+  AND (id = $2::int OR ($3::boolean AND id < $2))
+`
+
+type ReadNotificationsParams struct {
+	UserID         int32
+	NotificationID int32
+	Through        bool
+}
+
+func (q *Queries) ReadNotifications(ctx context.Context, arg ReadNotificationsParams) error {
+	_, err := q.db.Exec(ctx, readNotifications, arg.UserID, arg.NotificationID, arg.Through)
+	return err
+}
+
+const reportPost = `-- name: ReportPost :one
+INSERT INTO post_reports (post_id, user_id, reason)
+SELECT id, $1::int, $2::text FROM posts WHERE id = $3::int
+ON CONFLICT (post_id, user_id) DO UPDATE SET reason = EXCLUDED.reason, created_at = CURRENT_TIMESTAMP
+RETURNING post_id
+`
+
+type ReportPostParams struct {
+	UserID int32
+	Reason string
+	PostID int32
+}
+
+func (q *Queries) ReportPost(ctx context.Context, arg ReportPostParams) (int32, error) {
+	row := q.db.QueryRow(ctx, reportPost, arg.UserID, arg.Reason, arg.PostID)
+	var post_id int32
+	err := row.Scan(&post_id)
+	return post_id, err
+}
+
+const savePostDraft = `-- name: SavePostDraft :one
+INSERT INTO post_drafts (user_id, revision, draft)
+SELECT $1::int, 1, $2::jsonb
+WHERE $3::int = 0 OR EXISTS (
+    SELECT 1 FROM post_drafts d WHERE d.user_id = $1 AND d.revision = $3
+)
+ON CONFLICT (user_id) DO UPDATE SET revision = post_drafts.revision + 1,
+    draft = EXCLUDED.draft, updated_at = CURRENT_TIMESTAMP
+WHERE post_drafts.revision = $3
+RETURNING revision
+`
+
+type SavePostDraftParams struct {
+	UserID           int32
+	Draft            []byte
+	ExpectedRevision int32
+}
+
+func (q *Queries) SavePostDraft(ctx context.Context, arg SavePostDraftParams) (int32, error) {
+	row := q.db.QueryRow(ctx, savePostDraft, arg.UserID, arg.Draft, arg.ExpectedRevision)
+	var revision int32
+	err := row.Scan(&revision)
+	return revision, err
+}
+
+const updateProfile = `-- name: UpdateProfile :execrows
+UPDATE users SET display_name = $1, description = $2,
+    city = $3, country = $4, website = $5,
+    avatar_url = NULLIF($6::text, ''), banner_url = $7,
+    birth_date = CASE WHEN $8::boolean THEN $9::date ELSE birth_date END,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = $10
+`
+
+type UpdateProfileParams struct {
+	DisplayName     string
+	Description     string
+	City            string
+	Country         string
+	Website         string
+	AvatarUrl       string
+	BannerUrl       string
+	ChangeBirthDate bool
+	BirthDate       pgtype.Date
+	UserID          int32
+}
+
+func (q *Queries) UpdateProfile(ctx context.Context, arg UpdateProfileParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateProfile,
+		arg.DisplayName,
+		arg.Description,
+		arg.City,
+		arg.Country,
+		arg.Website,
+		arg.AvatarUrl,
+		arg.BannerUrl,
+		arg.ChangeBirthDate,
+		arg.BirthDate,
+		arg.UserID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const userCreate = `-- name: UserCreate :one
-INSERT INTO users (name, display_name, email)
-VALUES ($1, $1, $2)
-RETURNING id, name, display_name, email, avatar_url, rank, created_at
+INSERT INTO users (name, display_name, email, birth_date, policy_accepted_at)
+VALUES ($1, $1, $2, $3::date,
+        CASE WHEN $4::boolean THEN CURRENT_TIMESTAMP END)
+RETURNING id, name, display_name, email, avatar_url, rank, created_at, updated_at, role, description, city, country, website, banner_url, birth_date, policy_accepted_at
 `
 
 type UserCreateParams struct {
-	Name  string
-	Email string
+	Name      string
+	Email     string
+	BirthDate pgtype.Date
+	Policy    bool
 }
 
-type UserCreateRow struct {
-	ID          int32
-	Name        string
-	DisplayName string
-	Email       string
-	AvatarUrl   pgtype.Text
-	Rank        int32
-	CreatedAt   pgtype.Timestamptz
-}
-
-func (q *Queries) UserCreate(ctx context.Context, arg UserCreateParams) (UserCreateRow, error) {
-	row := q.db.QueryRow(ctx, userCreate, arg.Name, arg.Email)
-	var i UserCreateRow
+func (q *Queries) UserCreate(ctx context.Context, arg UserCreateParams) (User, error) {
+	row := q.db.QueryRow(ctx, userCreate,
+		arg.Name,
+		arg.Email,
+		arg.BirthDate,
+		arg.Policy,
+	)
+	var i User
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
@@ -946,29 +1783,28 @@ func (q *Queries) UserCreate(ctx context.Context, arg UserCreateParams) (UserCre
 		&i.AvatarUrl,
 		&i.Rank,
 		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Role,
+		&i.Description,
+		&i.City,
+		&i.Country,
+		&i.Website,
+		&i.BannerUrl,
+		&i.BirthDate,
+		&i.PolicyAcceptedAt,
 	)
 	return i, err
 }
 
 const userGet = `-- name: UserGet :one
-SELECT id, name, display_name, email, avatar_url, rank, created_at
+SELECT id, name, display_name, email, avatar_url, rank, created_at, updated_at, role, description, city, country, website, banner_url, birth_date, policy_accepted_at
 FROM users
 WHERE id = $1
 `
 
-type UserGetRow struct {
-	ID          int32
-	Name        string
-	DisplayName string
-	Email       string
-	AvatarUrl   pgtype.Text
-	Rank        int32
-	CreatedAt   pgtype.Timestamptz
-}
-
-func (q *Queries) UserGet(ctx context.Context, id int32) (UserGetRow, error) {
+func (q *Queries) UserGet(ctx context.Context, id int32) (User, error) {
 	row := q.db.QueryRow(ctx, userGet, id)
-	var i UserGetRow
+	var i User
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
@@ -977,6 +1813,15 @@ func (q *Queries) UserGet(ctx context.Context, id int32) (UserGetRow, error) {
 		&i.AvatarUrl,
 		&i.Rank,
 		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Role,
+		&i.Description,
+		&i.City,
+		&i.Country,
+		&i.Website,
+		&i.BannerUrl,
+		&i.BirthDate,
+		&i.PolicyAcceptedAt,
 	)
 	return i, err
 }
@@ -1017,24 +1862,11 @@ func (q *Queries) UserGetByNameOrEmail(ctx context.Context, arg UserGetByNameOrE
 	return items, nil
 }
 
-const userGetNameById = `-- name: UserGetNameById :one
-SELECT name
-FROM users
-WHERE id = $1
-`
-
-func (q *Queries) UserGetNameById(ctx context.Context, id int32) (string, error) {
-	row := q.db.QueryRow(ctx, userGetNameById, id)
-	var name string
-	err := row.Scan(&name)
-	return name, err
-}
-
 const userUpdate = `-- name: UserUpdate :one
 UPDATE users
 SET name = $1, display_name = $1, email = $2
 WHERE id = $3
-RETURNING id, name, display_name, email, avatar_url, rank, created_at
+RETURNING id, name, display_name, email, avatar_url, rank, created_at, updated_at, role, description, city, country, website, banner_url, birth_date, policy_accepted_at
 `
 
 type UserUpdateParams struct {
@@ -1043,19 +1875,9 @@ type UserUpdateParams struct {
 	ID    int32
 }
 
-type UserUpdateRow struct {
-	ID          int32
-	Name        string
-	DisplayName string
-	Email       string
-	AvatarUrl   pgtype.Text
-	Rank        int32
-	CreatedAt   pgtype.Timestamptz
-}
-
-func (q *Queries) UserUpdate(ctx context.Context, arg UserUpdateParams) (UserUpdateRow, error) {
+func (q *Queries) UserUpdate(ctx context.Context, arg UserUpdateParams) (User, error) {
 	row := q.db.QueryRow(ctx, userUpdate, arg.Name, arg.Email, arg.ID)
-	var i UserUpdateRow
+	var i User
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
@@ -1064,6 +1886,29 @@ func (q *Queries) UserUpdate(ctx context.Context, arg UserUpdateParams) (UserUpd
 		&i.AvatarUrl,
 		&i.Rank,
 		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Role,
+		&i.Description,
+		&i.City,
+		&i.Country,
+		&i.Website,
+		&i.BannerUrl,
+		&i.BirthDate,
+		&i.PolicyAcceptedAt,
 	)
 	return i, err
+}
+
+const viewPost = `-- name: ViewPost :one
+INSERT INTO posts_extras (post_id, views_count)
+SELECT id, 1 FROM posts WHERE id = $1
+ON CONFLICT (post_id) DO UPDATE SET views_count = posts_extras.views_count + 1
+RETURNING views_count
+`
+
+func (q *Queries) ViewPost(ctx context.Context, id int32) (int32, error) {
+	row := q.db.QueryRow(ctx, viewPost, id)
+	var views_count int32
+	err := row.Scan(&views_count)
+	return views_count, err
 }

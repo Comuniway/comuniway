@@ -19,7 +19,7 @@ export const ProfileChapterItem = memo(
     hasNotifications = false,
   }: ProfileChapterItemProps) => {
     const pathname = usePathname();
-    const isActive = pathname === href;
+    const isActive = pathname.replace(/\/$/, '') === href;
     return (
       <li className='w-full max-sm:last:col-span-2'>
         <Button

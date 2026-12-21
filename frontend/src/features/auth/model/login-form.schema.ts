@@ -10,14 +10,15 @@ export const loginFormSchema = z.object({
       (value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        return emailRegex.test(value) || value.length >= 3;
+        return !value.includes('@') || emailRegex.test(value);
       },
       {
         message: 'Введите имя пользователя или корректный email',
       },
     )
-    .transform((value) => value.toLowerCase()),
-  password: z.string().trim().min(1, 'Введите пароль'),
+    .transform((value) => (value.includes('@') ? value.toLowerCase() : value)),
+  password: z.string().min(1, 'Введите пароль'),
+  rememberMe: z.boolean(),
 });
 
 export type LoginFormTypes = z.infer<typeof loginFormSchema>;

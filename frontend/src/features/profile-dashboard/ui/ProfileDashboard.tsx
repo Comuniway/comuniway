@@ -1,45 +1,39 @@
-import { useDashboardItems } from '../model/useDashboardItems';
+'use client';
+
+import {
+  dashboardComment,
+  dashboardPost,
+  useDashboardItems,
+} from '../model/useDashboardItems';
 
 import { DashboardCard } from './DashboardCard';
-import { DashboardSkeleton } from './DashboardSkeleton';
-
-import { User } from '@/entities/user';
 
 import { AppRouter } from '@/shared/config/app-router';
 
-export function ProfileDashboard(_: { userId: User['id'] }) {
-  const { dashboardItems, isLoading, error, status } = useDashboardItems();
-
-  if (isLoading || !dashboardItems) {
-    return <DashboardSkeleton />;
-  }
-
-  if (error) {
-    return (
-      <div className='flex items-center justify-center'>
-        <p>
-          <span className='text-2xl font-bold'>{status}:</span>
-          {error.message}
-        </p>
-      </div>
-    );
-  }
+export function ProfileDashboard({ userId }: { userId: string }) {
+  const { posts, comments, saved } = useDashboardItems(userId);
   return (
-    <div className='flex flex-col gap-y-5'>
+    <div className='grid min-w-0 grid-cols-1 content-start gap-y-5'>
       <DashboardCard
         href={AppRouter.profile.posts}
         title='Активные посты'
-        items={dashboardItems.activePosts}
+        query={posts}
+        items={posts.data?.posts.map(dashboardPost) ?? []}
+        emptyText='Вы ещё не публиковали посты.'
       />
       <DashboardCard
         href={AppRouter.profile.messages}
-        title='Последние сообщения'
-        items={dashboardItems.lastComments}
+        title='Последние комментарии'
+        query={comments}
+        items={comments.data?.comments.map(dashboardComment) ?? []}
+        emptyText='Вы ещё не оставляли комментарии.'
       />
       <DashboardCard
-        href={AppRouter.profile.favorites}
-        title='Закладки'
-        items={dashboardItems.bookmarks}
+        href={AppRouter.favorites}
+        title='Избранное'
+        query={saved}
+        items={saved.data?.posts.map(dashboardPost) ?? []}
+        emptyText='Здесь появятся сохранённые посты.'
       />
     </div>
   );

@@ -1,82 +1,64 @@
-import { User } from '../model/user.types';
+import { RoleBadge } from './RoleBadge';
 
-import { cn } from '@/shared/lib/classNames';
-import {
-  DATE_FALLBACK,
-  safeFormatDate,
-} from '@/shared/lib/helpers/safeFormatDate';
+import type { MemberProfile } from '@/shared/api/generated';
+import { safeFormatDate } from '@/shared/lib/helpers/safeFormatDate';
 import { Tile } from '@/shared/ui';
 
-type ProfileUserInfoProps = Pick<
-  User,
-  'role' | 'createdAt' | 'lastActivity' | 'webSite' | 'location'
->;
-
-export function ProfileUserInfo({
-  createdAt,
-  lastActivity,
-  role,
-  location,
-  webSite,
-}: ProfileUserInfoProps) {
-  const locationExist = !!(location?.city && location.country);
+export function ProfileUserInfo({ profile }: { profile: MemberProfile }) {
+  const { author, city, country, website, createdAt, lastActivity } = profile;
+  const location = [city, country].filter(Boolean).join(', ');
   return (
-    <Tile
-      className={cn(
-        'flex flex-col gap-y-7.5',
-        // children styles
-        '**:[h4]:text-gray-9e',
-        '**:[p,a,time]:font-bold',
-        '*:[div]:flex *:[div]:flex-col *:[div]:gap-y-2.5',
-      )}
-    >
-      <h3 className='text-lg font-bold'>Инфо</h3>
-
-      {role && (
+    <Tile className='grid min-w-0 content-start gap-5 wrap-anywhere'>
+      <h3 className='text-lg font-bold'>Информация</h3>
+      <dl className='[&_dt]:text-gray-9e grid gap-y-4 [&_dd]:mt-1.5 [&_dd]:font-medium'>
         <div>
-          <h4>Роль</h4>
-          <p>{role}</p>
+          <dt>Роль</dt>
+          <dd>
+            <RoleBadge role={author.role} />
+          </dd>
         </div>
-      )}
-
-      <div>
-        <h4>На форуме с </h4>
-        {createdAt ? (
-          <time dateTime={createdAt}>{safeFormatDate(createdAt)}</time>
-        ) : (
-          <p>{DATE_FALLBACK}</p>
+        {createdAt && (
+          <div>
+            <dt>На форуме с</dt>
+            <dd>
+              <time dateTime={createdAt}>{safeFormatDate(createdAt)}</time>
+            </dd>
+          </div>
         )}
-      </div>
-
-      <div>
-        <h4>Последняя активность</h4>
-        {lastActivity ? (
-          <time dateTime={lastActivity}>{safeFormatDate(lastActivity)}</time>
-        ) : (
-          <p>{DATE_FALLBACK}</p>
+        <div>
+          <dt>Последняя активность</dt>
+          <dd>
+            {lastActivity ? (
+              <time dateTime={lastActivity}>
+                {safeFormatDate(lastActivity)}
+              </time>
+            ) : (
+              'Пока нет публикаций и комментариев'
+            )}
+          </dd>
+        </div>
+        {website && /^https?:\/\//i.test(website) && (
+          <div>
+            <dt>Веб-сайт</dt>
+            <dd>
+              <a
+                href={website}
+                target='_blank'
+                rel='noreferrer noopener nofollow'
+                className='text-purple-86 hover:underline'
+              >
+                {website}
+              </a>
+            </dd>
+          </div>
         )}
-      </div>
-
-      {webSite && (
-        <div>
-          <h4>Веб сайт</h4>
-          <a
-            href={webSite}
-            target='_blank'
-            rel='noreferrer noopener'
-            className='hover:underline'
-          >
-            {webSite}
-          </a>
-        </div>
-      )}
-
-      {locationExist && (
-        <div>
-          <h4>Локация</h4>
-          <p className='capitalize'>{`${location.city}, ${location.country}`}</p>
-        </div>
-      )}
+        {location && (
+          <div>
+            <dt>Местоположение</dt>
+            <dd>{location}</dd>
+          </div>
+        )}
+      </dl>
     </Tile>
   );
 }

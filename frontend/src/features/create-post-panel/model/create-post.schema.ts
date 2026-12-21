@@ -1,5 +1,7 @@
 import z from 'zod';
 
+import { isMediaUrl } from '@/shared/guards/isMediaUrl';
+
 export const postType = z.enum(['discussion', 'question', 'guide']);
 
 export const createPostSchema = z.object({
@@ -23,22 +25,15 @@ export const createPostSchema = z.object({
     .string()
     .trim()
     .min(5, { message: 'Описание должно содержать минимум 5 символов' })
-    .max(5000, { message: 'Описание не должно превышать 5000 символов' })
-    .optional(),
+    .max(5000, { message: 'Описание не должно превышать 5000 символов' }),
 
   tags: z.array(z.string().trim()).optional(),
 
   fileUrl: z
-    .array(
-      z.string().superRefine((url) => {
-        if (!url) return;
-        try {
-          new URL(url);
-        } catch {
-          throw new Error('Некорректный URL файла');
-        }
-      }),
-    )
+    .array(z.string())
+    .refine((urls) => urls.every(isMediaUrl), {
+      message: 'Прикрепите файл повторно. Адрес вложения недействителен.',
+    })
     .optional(),
 });
 

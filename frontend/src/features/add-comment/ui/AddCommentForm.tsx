@@ -6,10 +6,11 @@ import Link from 'next/link';
 
 import { useAddComment } from '../model/useAddComment';
 
+import { parseCommentText } from '@/entities/comment';
 import { selectIsAuthenticated, useAuthStore } from '@/entities/session';
 import { mapUserToMessageAuthor, useUser } from '@/entities/user';
 
-import { AppRouter } from '@/shared/config/app-router';
+import { postLoginRoute } from '@/shared/lib/helpers/authReturn';
 import { Input } from '@/shared/ui';
 
 interface AddCommentFormProps {
@@ -30,14 +31,14 @@ export function AddCommentForm({
   const currentUser = user?.user ?? null;
   const author = currentUser ? mapUserToMessageAuthor(currentUser) : null;
 
-  const { mutate } = useAddComment(postId, author);
+  const { mutate, isPending } = useAddComment(postId, author);
   const [hasError, setHasError] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   if (!isAuthenticated) {
     return (
       <Link
-        href={AppRouter.auth.login}
+        href={postLoginRoute(postId)}
         className='text-gray-9e hover:text-purple-86'
       >
         Войдите, чтобы оставить комментарий
@@ -49,13 +50,17 @@ export function AddCommentForm({
     event.preventDefault();
 
     const contentMd = text.trim();
-    if (!contentMd) return;
+    if (!contentMd || isPending) return;
+    const reference = parseCommentText(contentMd).find(
+      (part) => part.type === 'reference',
+    );
+    const parentCommentId = reference ? Number(reference.commentId) : undefined;
 
     onTextChange('');
     setHasError(false);
 
     mutate(
-      { path: { postId }, body: { contentMd } },
+      { path: { postId }, body: { contentMd, parentCommentId } },
       {
         onError: () => {
           onTextChange(contentMd);
@@ -77,6 +82,8 @@ export function AddCommentForm({
       </label>
       <Input
         isTextarea
+        disabled={isPending}
+        maxLength={10000}
         ref={inputRef}
         id='post-comment'
         name='comment'

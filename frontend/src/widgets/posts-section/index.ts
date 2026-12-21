@@ -1,1 +1,1 @@
-export { PostsSection } from './ui/PostsSection';
+export { PostsSection, PostsSectionSkeleton } from './ui/PostsSection';

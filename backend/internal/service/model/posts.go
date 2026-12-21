@@ -37,36 +37,45 @@ type PostCreateService struct {
 	Tags     []string
 }
 type PostCreateRepo struct {
-	UUID       uuid.UUID
-	CategoryID int
-	Type       string
-	Title      string
-	Content    string
-	Files      mo.Option[[]url.URL]
-	UserID     int
-	Tags       []string
+	UUID     uuid.UUID
+	Category string
+	Type     string
+	Title    string
+	Content  string
+	Files    mo.Option[[]url.URL]
+	UserID   int
+	Tags     []string
 }
 type PostRepoInfo struct {
-	ID         int
-	UUID       uuid.UUID
-	CategoryID int
-	Type       string
-	Title      string
-	Content    string
-	Files      mo.Option[[]url.URL]
-	UserID     int
-	Tags       []string
-	PostStats  PostStats
-	SeoMeta    SeoMeta
-	CreatedAt  time.Time
-	UpdatedAt  time.Time
+	ID        int
+	UUID      uuid.UUID
+	Category  string
+	Type      string
+	Title     string
+	Content   string
+	Files     mo.Option[[]url.URL]
+	UserID    int
+	Tags      []string
+	PostStats PostStats
+	SeoMeta   SeoMeta
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
-type PostListRepo struct {
-	Posts []PostRepoInfo
-
-	TotalCountEstimated int
-	HavePrev            bool
-	HaveNext            bool
+type PostListParams struct {
+	AuthorID        int
+	Search          string
+	SortBy          string
+	PeriodDays      int
+	WithoutComments bool
+	ViewerID        int
+	Favorites       bool
+	Tags            []string
+	Category        string
+	Type            string
+	Page            int
+	Limit           int
+	Before          int
+	After           int
 }
 type PostInfoResponse struct {
 	ID        int
@@ -74,7 +83,6 @@ type PostInfoResponse struct {
 	Category  string
 	Type      string
 	Title     string
-	Content   string
 	Files     mo.Option[[]url.URL]
 	Author    MessageAuthor
 	Tags      []string
@@ -109,13 +117,34 @@ type PostInfo struct {
 }
 
 type PostStats struct {
+	Liked         bool
+	Favorited     bool
 	CommentsCount int
 	LikesCount    int
 	ViewsCount    int
 }
 
 func (stats *PostStats) IsEmpty() bool {
-	return stats.CommentsCount == 0 && stats.LikesCount == 0 && stats.ViewsCount == 0
+	return !stats.Liked && !stats.Favorited && stats.CommentsCount == 0 && stats.LikesCount == 0 && stats.ViewsCount == 0
+}
+
+type PostReaction string
+
+const (
+	PostLike     PostReaction = "like"
+	PostFavorite PostReaction = "favorite"
+)
+
+type PostTagCount struct {
+	Name      string
+	PostCount int
+}
+
+type MyPostStats struct {
+	PostsCount     int
+	LikesGiven     int
+	LikesReceived  int
+	FavoritesCount int
 }
 
 type SeoMeta struct {

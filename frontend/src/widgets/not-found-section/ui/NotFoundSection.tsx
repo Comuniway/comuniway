@@ -50,7 +50,12 @@ export function NotFoundSection() {
             </Button>
           </div>
 
-          <form className='order-4 mt-6 w-full lg:max-w-100'>
+          <form
+            role='search'
+            action={AppRouter.posts.root}
+            method='get'
+            className='order-4 mt-6 w-full lg:max-w-100'
+          >
             <label
               htmlFor='not-found-search'
               className='text-gray-9e block text-left text-sm leading-5 sm:text-base'
@@ -60,7 +65,8 @@ export function NotFoundSection() {
             <div className='bg-dark-1b mt-3 flex min-h-10 items-center gap-2 rounded-lg border border-white/5 px-4'>
               <input
                 id='not-found-search'
-                name='search'
+                name='q'
+                maxLength={100}
                 type='search'
                 placeholder='Поиск по форуму...'
                 className='placeholder:text-gray-9e text-gray-9e min-w-0 flex-1 bg-transparent text-sm outline-none'

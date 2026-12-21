@@ -39,6 +39,12 @@ type Handler interface {
 	//
 	// GET /api/categories
 	CategoriesList(ctx context.Context) (CategoriesListRes, error)
+	// ForumOverview implements forumOverview operation.
+	//
+	// Public forum totals, popular categories and members.
+	//
+	// GET /api/forum/overview
+	ForumOverview(ctx context.Context) (ForumOverviewRes, error)
 	// MediaGet implements mediaGet operation.
 	//
 	// Get media file by name.
@@ -51,6 +57,42 @@ type Handler interface {
 	//
 	// POST /api/media
 	MediaUpload(ctx context.Context, req *MediaUploadRequestMultipart) (MediaUploadRes, error)
+	// MemberGet implements memberGet operation.
+	//
+	// Public profile without account or session information.
+	//
+	// GET /api/members/{userId}
+	MemberGet(ctx context.Context, params MemberGetParams) (MemberGetRes, error)
+	// MembersList implements membersList operation.
+	//
+	// Public member directory.
+	//
+	// GET /api/members
+	MembersList(ctx context.Context, params MembersListParams) (*MemberPage, error)
+	// MyComments implements myComments operation.
+	//
+	// My latest comments with their parent posts.
+	//
+	// GET /api/user/me/comments
+	MyComments(ctx context.Context, params MyCommentsParams) (MyCommentsRes, error)
+	// MyNotifications implements myNotifications operation.
+	//
+	// Likes and comments on my posts and direct replies to my comments.
+	//
+	// GET /api/user/me/notifications
+	MyNotifications(ctx context.Context, params MyNotificationsParams) (MyNotificationsRes, error)
+	// MyPostDraft implements myPostDraft operation.
+	//
+	// Read my private post draft and its current revision.
+	//
+	// GET /api/user/me/post-draft
+	MyPostDraft(ctx context.Context) (MyPostDraftRes, error)
+	// MyPostStats implements myPostStats operation.
+	//
+	// Get the signed-in user's post, like and favorite counts.
+	//
+	// GET /api/user/me/post-stats
+	MyPostStats(ctx context.Context) (MyPostStatsRes, error)
 	// PostAddComment implements postAddComment operation.
 	//
 	// Add a new comment to post.
@@ -69,6 +111,24 @@ type Handler interface {
 	//
 	// GET /api/posts/{postId}
 	PostGet(ctx context.Context, params PostGetParams) (PostGetRes, error)
+	// PostReport implements postReport operation.
+	//
+	// Submit or update my report for a post.
+	//
+	// PUT /api/posts/{postId}/report
+	PostReport(ctx context.Context, req *PostReportRequest, params PostReportParams) (PostReportRes, error)
+	// PostSetReaction implements postSetReaction operation.
+	//
+	// Set or clear my like or favorite on a post.
+	//
+	// PUT /api/posts/{postId}/reactions/{reaction}
+	PostSetReaction(ctx context.Context, req *PostReactionRequest, params PostSetReactionParams) (PostSetReactionRes, error)
+	// PostView implements postView operation.
+	//
+	// Record one visible opening of a post.
+	//
+	// POST /api/posts/{postId}/views
+	PostView(ctx context.Context, params PostViewParams) (PostViewRes, error)
 	// PostsList implements postsList operation.
 	//
 	// Получить список постов с пагинацией. Можно
@@ -109,6 +169,37 @@ type Handler interface {
 	//
 	// GET /api/posts
 	PostsList(ctx context.Context, params PostsListParams) (PostsListRes, error)
+	// ProfileUpdate implements profileUpdate operation.
+	//
+	// Save my public profile and optionally set or clear my private birth date.
+	//
+	// PUT /api/user/me/profile
+	ProfileUpdate(ctx context.Context, req *ProfileUpdateRequest) (ProfileUpdateRes, error)
+	// ReadNotifications implements readNotifications operation.
+	//
+	// Mark a notification or all notifications through its id read.
+	//
+	// PUT /api/user/me/notifications/read
+	ReadNotifications(ctx context.Context, req *ReadNotificationsRequest) (ReadNotificationsRes, error)
+	// SavePostDraft implements savePostDraft operation.
+	//
+	// Save my incomplete draft or clear it by omitting draft. A stale revision cannot overwrite a newer
+	// draft.
+	//
+	// PUT /api/user/me/post-draft
+	SavePostDraft(ctx context.Context, req *PostDraftState) (SavePostDraftRes, error)
+	// TagsList implements tagsList operation.
+	//
+	// List tags by post count, optionally within a category or my favorites.
+	//
+	// GET /api/tags
+	TagsList(ctx context.Context, params TagsListParams) (TagsListRes, error)
+	// UnreadNotifications implements unreadNotifications operation.
+	//
+	// Count my unread notifications.
+	//
+	// GET /api/user/me/notifications/unread
+	UnreadNotifications(ctx context.Context) (UnreadNotificationsRes, error)
 	// UserCreate implements userCreate operation.
 	//
 	// Create a new user.
@@ -138,7 +229,7 @@ type Handler interface {
 	// Update user information.
 	//
 	// POST /api/user/{userId}
-	UserUpdate(ctx context.Context, req *UserUpdateRequest, params UserUpdateParams) (*UserCreateResponse, error)
+	UserUpdate(ctx context.Context, req *UserUpdateRequest, params UserUpdateParams) (UserUpdateRes, error)
 	// VersionGet implements versionGet operation.
 	//
 	// Get application version information.

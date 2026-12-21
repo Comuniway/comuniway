@@ -40,13 +40,14 @@ func (u *AuthHandler) AuthLogin(ctx context.Context, req *api.AuthLoginRequest) 
 
 	globalCtx := GlobalContextFromContext(ctx)
 	sessionID := urlencode.Encode(sessionUUID[:])
-	u.setSessionCookie(globalCtx.ResponseWriter, sessionID, time.Now().Add(65*24*time.Hour-time.Minute))
+	var expires time.Time
+	if req.RememberMe.Or(true) {
+		expires = time.Now().Add(65*24*time.Hour - time.Minute)
+	}
+	u.setSessionCookie(globalCtx.ResponseWriter, sessionID, expires)
 
-	return &api.UserCreateResponse{
-		ID:    user.ID,
-		Name:  user.Name,
-		Email: user.Email,
-	}, nil
+	globalCtx.ResponseWriter.Header().Set("Cache-Control", "private, no-store")
+	return account(user), nil
 }
 func (u *AuthHandler) AuthLogout(ctx context.Context) error {
 	globalCtx := GlobalContextFromContext(ctx)

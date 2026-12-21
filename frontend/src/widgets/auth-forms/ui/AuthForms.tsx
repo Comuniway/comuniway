@@ -9,12 +9,14 @@ import { altAuthButtons } from '../model/altAuthButtons';
 import { LoginForm, RegistrationForm } from '@/features/auth';
 
 import { AppRouter } from '@/shared/config/app-router';
+import { authReturn } from '@/shared/lib/helpers/authReturn';
 import { Button } from '@/shared/ui';
 
 export function AuthForms() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const mode = searchParams.get('mode');
+  const { suffix, route } = authReturn(searchParams.get('from'));
   const isLogin = mode === 'login' || pathname === AppRouter.auth.login;
 
   return (
@@ -30,6 +32,19 @@ export function AuthForms() {
         </p>
       </header>
 
+      {isLogin && searchParams.get('registered') === '1' && (
+        <p role='status'>
+          Аккаунт создан. Войдите с указанными при регистрации данными.
+        </p>
+      )}
+      {route === AppRouter.posts.new && (
+        <p>После входа вы вернётесь к своему черновику.</p>
+      )}
+      {route === AppRouter.favorites && <p>После входа откроется избранное.</p>}
+      {route.startsWith(AppRouter.posts.root + '/') &&
+        route !== AppRouter.posts.new && (
+          <p>После входа вы вернётесь к посту.</p>
+        )}
       {isLogin ? <LoginForm /> : <RegistrationForm />}
 
       <div className='flex items-center gap-3'>
@@ -55,14 +70,20 @@ export function AuthForms() {
         {isLogin ? (
           <>
             Нет аккаунта?{' '}
-            <Link href={AppRouter.auth.registration} className='text-purple-86'>
+            <Link
+              href={AppRouter.auth.registration + suffix}
+              className='text-purple-86'
+            >
               Создать аккаунт
             </Link>
           </>
         ) : (
           <>
             Уже есть аккаунт?{' '}
-            <Link href={AppRouter.auth.login} className='text-purple-86'>
+            <Link
+              href={AppRouter.auth.login + suffix}
+              className='text-purple-86'
+            >
               Войти
             </Link>
           </>

@@ -1,117 +1,105 @@
 'use client';
 
-import { useMemo } from 'react';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { Button } from './Button';
 
+const GAP = '…';
+
 export const getPaginationRange = (currentPage: number, totalPages: number) => {
-  if (totalPages <= 5) {
+  if (totalPages <= 7) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
 
-  const range: (number | string)[] = [];
-
-  if (currentPage < 3) {
-    range.push(1, 2, 3, '...', totalPages);
-  } else if (currentPage >= totalPages - 2) {
-    range.push(1, '...', totalPages - 2, totalPages - 1, totalPages);
-  } else {
-    range.push(
-      currentPage - 1,
-      currentPage,
-      currentPage + 1,
-      '...',
-      totalPages,
-    );
+  if (currentPage <= 3) return [1, 2, 3, 4, GAP, totalPages];
+  if (currentPage >= totalPages - 2) {
+    return [1, GAP, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
   }
 
-  return range;
+  return [
+    1,
+    GAP,
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+    GAP,
+    totalPages,
+  ];
 };
 
 interface PaginationProps {
+  label?: string;
   totalPages: number;
+  currentPage: number;
+  onPageChange: (page: number) => void;
 }
 
-const PAGE_QUERY_KEY = 'page';
-
-export function Pagination({ totalPages }: PaginationProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  const currentPage = Number(searchParams.get(PAGE_QUERY_KEY)) || 1;
-
-  const handlePageChange = (page: number) => {
-    if (page < 1 || page > totalPages) return;
-
-    const currentParams = new URLSearchParams(searchParams.toString());
-    currentParams.set(PAGE_QUERY_KEY, String(page));
-
-    router.push(`${pathname}?${currentParams.toString()}`, { scroll: false });
-  };
-
-  const paginationRange = useMemo(
-    () => getPaginationRange(currentPage, totalPages),
-    [currentPage, totalPages],
-  );
-
+export function Pagination({
+  label = 'Страницы постов',
+  totalPages,
+  currentPage,
+  onPageChange,
+}: PaginationProps) {
   if (totalPages <= 1) return null;
 
+  const buttonClass =
+    'min-w-9 w-auto px-1.5 text-base sm:min-w-10 sm:text-xl focus-visible:outline-2 focus-visible:outline-offset-2';
+
   return (
-    <div className='flex items-center justify-center gap-x-2 py-6 select-none'>
+    <nav
+      aria-label={label}
+      className='flex flex-wrap items-center justify-center gap-1 py-6 select-none sm:gap-2'
+    >
       <Button
         type='button'
-        onClick={() => handlePageChange(currentPage - 1)}
-        aria-label='Prev page'
+        onClick={() => onPageChange(currentPage - 1)}
+        aria-label='Предыдущая страница'
+        title='Предыдущая страница'
         size='square'
+        className={buttonClass}
         color='bordered'
-        title='Previos page'
-        disabled={currentPage <= 1}
+        disabled={currentPage === 1}
       >
-        <LuChevronLeft size={20} className='min-w-5' role='img' aria-hidden />
+        <LuChevronLeft size={20} aria-hidden />
       </Button>
-      {paginationRange.map((page, index) => {
-        if (page === '...') {
+      {getPaginationRange(currentPage, totalPages).map((page, index) => {
+        if (typeof page === 'string') {
           return (
-            <Button
-              key={`dots-${index}`}
-              type='button'
-              color='bordered'
-              size='square'
-            >
-              ...
-            </Button>
+            <span key={`gap-${index}`} aria-hidden className='px-0.5 sm:px-2'>
+              {page}
+            </span>
           );
         }
-
-        const isCurrent = Number(page) === currentPage;
-
+        const isCurrent = page === currentPage;
         return (
           <Button
-            key={`page-${page}`}
+            key={page}
             type='button'
-            onClick={() => handlePageChange(Number(page))}
+            aria-label={`Страница ${page}`}
+            aria-current={isCurrent ? 'page' : undefined}
+            onClick={() => {
+              if (!isCurrent) onPageChange(page);
+            }}
             size='square'
             color={isCurrent ? 'purple' : 'bordered'}
+            className={buttonClass}
           >
             {page}
           </Button>
         );
       })}
-
       <Button
         type='button'
-        onClick={() => handlePageChange(currentPage + 1)}
-        aria-label='Next page'
+        onClick={() => onPageChange(currentPage + 1)}
+        aria-label='Следующая страница'
+        title='Следующая страница'
         size='square'
+        className={buttonClass}
         color='bordered'
-        title='Next page'
-        disabled={currentPage >= totalPages}
+        disabled={currentPage === totalPages}
       >
-        <LuChevronRight size={20} className='min-w-5' role='img' aria-hidden />
+        <LuChevronRight size={20} aria-hidden />
       </Button>
-    </div>
+    </nav>
   );
 }

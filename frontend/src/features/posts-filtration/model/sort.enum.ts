@@ -1,6 +1,8 @@
 import z from 'zod';
 
 export const postsSortEnum = z.enum([
+  'newest',
+  'oldest',
   'last_activity',
   'views',
   'likes',
@@ -10,8 +12,10 @@ export const postsSortEnum = z.enum([
 export type PostsSortTypes = z.infer<typeof postsSortEnum>;
 
 export const sortLabels: Record<PostsSortTypes, string> = {
+  newest: 'Сначала новые',
+  oldest: 'Сначала старые',
   last_activity: 'Последняя активность',
   likes: 'По лайкам',
-  views: 'По прoсмотрам',
+  views: 'По просмотрам',
   popular: 'Популярные',
 } as const;

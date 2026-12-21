@@ -14,8 +14,8 @@ import { Button, Container, Input, Label } from '@/shared/ui';
 
 const navigationLinks = [
   { label: 'Форум', href: AppRouter.posts.root },
-  { label: 'Участники', href: AppRouter.main },
-  { label: 'Блог', href: AppRouter.main },
+  { label: 'Участники', href: AppRouter.participants },
+  { label: 'Блог', href: AppRouter.blog.root },
   { label: 'Правила', href: AppRouter.rules.root },
 ];
 

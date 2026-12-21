@@ -6,12 +6,15 @@ import { profileChapters } from '../model/profile-chapters';
 
 import { ProfileChapterItem } from './ProfileChapterItem';
 
+import { useViewerId } from '@/entities/session';
+import { useUnreadCount } from '@/entities/user';
+
 import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
 import { Tile } from '@/shared/ui';
 
 export function ProfileChapterList(props: HTMLAttributes<HTMLDivElement>) {
-  const hasUnreadNotifications = true;
+  const hasUnreadNotifications = (useUnreadCount(useViewerId()).data ?? 0) > 0;
   return (
     <Tile
       radius='md'
@@ -23,8 +26,7 @@ export function ProfileChapterList(props: HTMLAttributes<HTMLDivElement>) {
     >
       <ul className='max-sm:grid max-sm:grid-cols-2 max-sm:grid-rows-2 sm:flex xl:flex-col xl:gap-y-2.5'>
         {profileChapters.map((item) => {
-          const isNotificationTab =
-            item.href === AppRouter.profile.notifications;
+          const isNotificationTab = item.href === AppRouter.notification;
 
           return (
             <ProfileChapterItem

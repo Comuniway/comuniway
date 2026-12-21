@@ -5,28 +5,26 @@ package posts
 
 import (
 	"context"
+	"errors"
 
-	"github.com/comuniway/comuniway/backend/internal/lib/utils"
+	"github.com/comuniway/comuniway/backend/internal/apperror"
 	"github.com/comuniway/comuniway/backend/internal/saga"
 	"github.com/comuniway/comuniway/backend/internal/service/model"
 )
 
-type CategoryRepo interface {
-	GetCategoryByID(ctx context.Context, id int64) (model.Category, error)
-	GetCategoryByName(ctx context.Context, name string) (model.Category, error)
-	GetDictByIDList(ctx context.Context, idList []int64) (map[int]model.Category, error)
-	DefaultCategory() model.Category
-}
 type PostsRepo interface {
-	Create(ctx context.Context, post model.PostCreateRepo) (model.PostRepoInfo, error)
-	Get(ctx context.Context, postId int) (model.PostRepoInfo, error)
-	PageByPageID(ctx context.Context, page, limit int) (model.PostListRepo, error)
-	PageByOffset(ctx context.Context, postId, limit int, before bool) (model.PostListRepo, error)
-	InsertPostTags(ctx context.Context, postId int, tags []string) error
+	Get(ctx context.Context, postId, viewerID int) (model.PostRepoInfo, error)
+	SetReaction(ctx context.Context, postID, userID int, reaction model.PostReaction, active bool) (model.PostStats, error)
+	TagCounts(ctx context.Context, params model.PostListParams) ([]model.PostTagCount, error)
+	View(ctx context.Context, postID int) (int, error)
+	Report(ctx context.Context, postID, userID int, reason string) error
+	MyPostStats(ctx context.Context, userID int) (model.MyPostStats, error)
+	List(ctx context.Context, params model.PostListParams) (model.PostListResponse, error)
+	Overview(ctx context.Context) (model.ForumOverview, error)
 }
 type CommentsRepo interface {
 	Create(ctx context.Context, comment model.CommentCreate) (model.Comment, error)
-	List(ctx context.Context, postId int) ([]model.Comment, error)
+	List(ctx context.Context, postId int) ([]model.CommentListItem, error)
 }
 type UserRepo interface {
 	Get(ctx context.Context, userId int) (model.UserRepo, error)
@@ -34,7 +32,6 @@ type UserRepo interface {
 
 type PostsService struct {
 	saga         *saga.PostsSaga
-	categoryRepo CategoryRepo
 	postsRepo    PostsRepo
 	commentsRepo CommentsRepo
 	userRepo     UserRepo
@@ -42,14 +39,12 @@ type PostsService struct {
 
 func NewPostsService(
 	saga *saga.PostsSaga,
-	categoryRepo CategoryRepo,
 	postsRepo PostsRepo,
 	commentsRepo CommentsRepo,
 	userRepo UserRepo,
 ) *PostsService {
 	return &PostsService{
 		saga:         saga,
-		categoryRepo: categoryRepo,
 		postsRepo:    postsRepo,
 		commentsRepo: commentsRepo,
 		userRepo:     userRepo,
@@ -66,16 +61,10 @@ func (s *PostsService) AddComment(ctx context.Context, comment model.CommentCrea
 		return model.CommentInfo{}, err
 	}
 	commentInfo := model.CommentInfo{
-		ID:       createdComment.ID,
-		ParentID: createdComment.ParentID,
-		PostID:   createdComment.PostID,
-		Author: model.MessageAuthor{
-			ID:          createdComment.UserID,
-			Username:    userInfo.Name,
-			DisplayName: userInfo.DisplayName,
-			AvatarUrl:   userInfo.AvatarURL,
-			Rank:        userInfo.Rank,
-		},
+		ID:        createdComment.ID,
+		ParentID:  createdComment.ParentID,
+		PostID:    createdComment.PostID,
+		Author:    userInfo.Author(),
 		Content:   createdComment.Content,
 		CreatedAt: createdComment.CreatedAt,
 		UpdatedAt: createdComment.UpdatedAt,
@@ -83,30 +72,29 @@ func (s *PostsService) AddComment(ctx context.Context, comment model.CommentCrea
 	return commentInfo, nil
 }
 func (s *PostsService) Create(ctx context.Context, post model.PostCreateService) (model.PostInfo, error) {
-	createdPost, category, err := s.saga.PostCreate(ctx, post)
+	// Fetch the author before inserting, so a failed read cannot leave a
+	// published post behind while the editor offers to retry.
+	userInfo, err := s.userRepo.Get(ctx, post.UserID)
+	if errors.Is(err, apperror.NotFoundError) {
+		return model.PostInfo{}, apperror.NewAuthenticationError("posts.Create", err, "unknown author")
+	}
 	if err != nil {
 		return model.PostInfo{}, err
 	}
 
-	userInfo, err := s.userRepo.Get(ctx, createdPost.UserID)
+	createdPost, err := s.saga.PostCreate(ctx, post)
 	if err != nil {
 		return model.PostInfo{}, err
 	}
 	postInfo := model.PostInfo{
-		ID:       createdPost.ID,
-		UUID:     createdPost.UUID,
-		Category: category.Name,
-		Type:     createdPost.Type,
-		Title:    createdPost.Title,
-		Content:  createdPost.Content,
-		Files:    createdPost.Files,
-		Author: model.MessageAuthor{
-			ID:          userInfo.ID,
-			Username:    userInfo.Name,
-			DisplayName: userInfo.DisplayName,
-			AvatarUrl:   userInfo.AvatarURL,
-			Rank:        userInfo.Rank,
-		},
+		ID:        createdPost.ID,
+		UUID:      createdPost.UUID,
+		Category:  createdPost.Category,
+		Type:      createdPost.Type,
+		Title:     createdPost.Title,
+		Content:   createdPost.Content,
+		Files:     createdPost.Files,
+		Author:    userInfo.Author(),
 		Tags:      createdPost.Tags,
 		PostStats: createdPost.PostStats,
 		SeoMeta:   createdPost.SeoMeta,
@@ -116,8 +104,8 @@ func (s *PostsService) Create(ctx context.Context, post model.PostCreateService)
 	return postInfo, nil
 }
 
-func (s *PostsService) GetPostWithComments(ctx context.Context, postId int) (model.PostWithComments, error) {
-	postInfo, err := s.postsRepo.Get(ctx, postId)
+func (s *PostsService) GetPostWithComments(ctx context.Context, postId, viewerID int) (model.PostWithComments, error) {
+	postInfo, err := s.postsRepo.Get(ctx, postId, viewerID)
 	if err != nil {
 		return model.PostWithComments{}, err
 	}
@@ -125,47 +113,16 @@ func (s *PostsService) GetPostWithComments(ctx context.Context, postId int) (mod
 	if err != nil {
 		return model.PostWithComments{}, err
 	}
-	var commentListItems []model.CommentListItem
-	for _, comment := range comments {
-		userInfo, err := s.userRepo.Get(ctx, comment.UserID)
-		if err != nil {
-			return model.PostWithComments{}, err
-		}
-		commentListItems = append(commentListItems, model.CommentListItem{
-			ID:       comment.ID,
-			ParentID: comment.ParentID,
-			Author: model.MessageAuthor{
-				ID:          userInfo.ID,
-				Username:    userInfo.Name,
-				DisplayName: userInfo.DisplayName,
-				AvatarUrl:   userInfo.AvatarURL,
-				Rank:        userInfo.Rank,
-			},
-			Content:   comment.Content,
-			CreatedAt: comment.CreatedAt,
-			UpdatedAt: comment.UpdatedAt,
-		})
-	}
 	userInfo, err := s.userRepo.Get(ctx, postInfo.UserID)
 	if err != nil {
 		return model.PostWithComments{}, err
 	}
-	category, err := s.categoryRepo.GetCategoryByID(ctx, int64(postInfo.CategoryID))
-	if err != nil {
-		// TODO: log error
-	}
 	postWithComments := model.PostWithComments{
-		ID:       postInfo.ID,
-		UUID:     postInfo.UUID,
-		Category: category.Name,
-		Type:     postInfo.Type,
-		Author: model.MessageAuthor{
-			ID:          userInfo.ID,
-			Username:    userInfo.Name,
-			DisplayName: userInfo.DisplayName,
-			AvatarUrl:   userInfo.AvatarURL,
-			Rank:        userInfo.Rank,
-		},
+		ID:        postInfo.ID,
+		UUID:      postInfo.UUID,
+		Category:  postInfo.Category,
+		Type:      postInfo.Type,
+		Author:    userInfo.Author(),
 		Title:     postInfo.Title,
 		Content:   postInfo.Content,
 		Files:     postInfo.Files,
@@ -174,77 +131,34 @@ func (s *PostsService) GetPostWithComments(ctx context.Context, postId int) (mod
 		SeoMeta:   postInfo.SeoMeta,
 		CreatedAt: postInfo.CreatedAt,
 		UpdatedAt: postInfo.UpdatedAt,
-		Comments:  commentListItems,
-	}
-	if category.ID == 0 {
-		postWithComments.Category = s.categoryRepo.DefaultCategory().Name
+		Comments:  comments,
 	}
 	return postWithComments, nil
 }
-func (s *PostsService) GetPostListByPage(ctx context.Context, page, limit int) (model.PostListResponse, error) {
-	postListRepo, err := s.postsRepo.PageByPageID(ctx, page, limit)
-	if err != nil {
-		return model.PostListResponse{}, err
-	}
-	return s.convertPostListRepoToResponse(ctx, postListRepo)
+func (s *PostsService) List(ctx context.Context, params model.PostListParams) (model.PostListResponse, error) {
+	return s.postsRepo.List(ctx, params)
 }
-func (s *PostsService) GetPostListByOffset(ctx context.Context, postId, limit int, before bool) (model.PostListResponse, error) {
-	postListRepo, err := s.postsRepo.PageByOffset(ctx, postId, limit, before)
-	if err != nil {
-		return model.PostListResponse{}, err
-	}
-	return s.convertPostListRepoToResponse(ctx, postListRepo)
-}
-func (s *PostsService) convertPostListRepoToResponse(
-	ctx context.Context, postListRepo model.PostListRepo,
-) (model.PostListResponse, error,
-) {
-	postIdList := utils.ExtractFieldUnique(
-		postListRepo.Posts,
-		func(post *model.PostRepoInfo) int { return post.CategoryID },
-	)
-	categories, err := s.categoryRepo.GetDictByIDList(ctx, postIdList)
-	if err != nil {
-		// TODO: log error
-	}
 
-	var postList []model.PostInfoResponse
-	for _, post := range postListRepo.Posts {
-		userInfo, err := s.userRepo.Get(ctx, post.UserID)
-		if err != nil {
-			return model.PostListResponse{}, err
-		}
-		postInfoResponse := model.PostInfoResponse{
-			ID:       post.ID,
-			UUID:     post.UUID,
-			Category: categories[post.CategoryID].Name,
-			Type:     post.Type,
-			Title:    post.Title,
-			Content:  post.Content,
-			Files:    post.Files,
-			Author: model.MessageAuthor{
-				ID:          userInfo.ID,
-				Username:    userInfo.Name,
-				DisplayName: userInfo.DisplayName,
-				AvatarUrl:   userInfo.AvatarURL,
-				Rank:        userInfo.Rank,
-			},
-			Tags:      post.Tags,
-			PostStats: post.PostStats,
-			SeoMeta:   post.SeoMeta,
-			CreatedAt: post.CreatedAt,
-			UpdatedAt: post.UpdatedAt,
-		}
-		_, exists := categories[post.CategoryID]
-		if !exists {
-			postInfoResponse.Category = s.categoryRepo.DefaultCategory().Name
-		}
-		postList = append(postList, postInfoResponse)
-	}
-	return model.PostListResponse{
-		Posts:               postList,
-		TotalCountEstimated: postListRepo.TotalCountEstimated,
-		HavePrev:            postListRepo.HavePrev,
-		HaveNext:            postListRepo.HaveNext,
-	}, nil
+func (s *PostsService) Overview(ctx context.Context) (model.ForumOverview, error) {
+	return s.postsRepo.Overview(ctx)
+}
+
+func (s *PostsService) SetReaction(ctx context.Context, postID, userID int, reaction model.PostReaction, active bool) (model.PostStats, error) {
+	return s.postsRepo.SetReaction(ctx, postID, userID, reaction, active)
+}
+
+func (s *PostsService) TagCounts(ctx context.Context, params model.PostListParams) ([]model.PostTagCount, error) {
+	return s.postsRepo.TagCounts(ctx, params)
+}
+
+func (s *PostsService) MyPostStats(ctx context.Context, userID int) (model.MyPostStats, error) {
+	return s.postsRepo.MyPostStats(ctx, userID)
+}
+
+func (s *PostsService) View(ctx context.Context, postID int) (int, error) {
+	return s.postsRepo.View(ctx, postID)
+}
+
+func (s *PostsService) Report(ctx context.Context, postID, userID int, reason string) error {
+	return s.postsRepo.Report(ctx, postID, userID, reason)
 }

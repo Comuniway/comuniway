@@ -6,11 +6,11 @@ package handler
 import (
 	"context"
 	"errors"
-	"fmt"
-	"log"
+	"time"
 
 	"github.com/comuniway/comuniway/backend/internal/apperror"
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
+	"github.com/comuniway/comuniway/backend/internal/service/model"
 	userService "github.com/comuniway/comuniway/backend/internal/service/user"
 )
 
@@ -22,67 +22,81 @@ func NewUserHandler(userService *userService.UserService) *UserHandler {
 	return &UserHandler{userService: userService}
 }
 
-func (u *UserHandler) UserGet(ctx context.Context, params api.UserGetParams) (api.UserGetRes, error) {
-	res, err := u.userGetById(ctx, params.UserId)
-	if err != nil {
-		return &api.UserGetInternalServerError{}, err
-	}
-	return res, err
+func apiError(message string) *api.ErrorStringMessage {
+	return &api.ErrorStringMessage{Code: api.ErrorStringMessageCodeErrorStringMessage, Message: message}
 }
-func (u *UserHandler) userGetById(ctx context.Context, userId int) (*api.UserCreateResponse, error) {
-	user, err := u.userService.Get(ctx, userId)
+
+func account(user model.UserRepo) *api.UserCreateResponse {
+	res := &api.UserCreateResponse{
+		ID: user.ID, Name: user.Name, DisplayName: user.DisplayName, Email: user.Email,
+		Rank: float64(user.Rank), Role: api.UserRole(user.Role),
+	}
+	if !user.BirthDate.IsZero() {
+		res.BirthDate.SetTo(user.BirthDate.Format(time.DateOnly))
+	}
+	if !user.CreatedAt.IsZero() {
+		res.CreatedAt.SetTo(user.CreatedAt)
+	}
+	if user.AvatarURL != nil {
+		res.AvatarUrl.SetTo(*user.AvatarURL)
+	}
+	return res
+}
+
+func (u *UserHandler) UserGet(ctx context.Context, params api.UserGetParams) (api.UserGetRes, error) {
+	userID, err := postViewer(ctx, true)
 	if err != nil {
 		return nil, err
 	}
-	userRes := &api.UserCreateResponse{
-		ID:          user.ID,
-		Name:        user.Name,
-		DisplayName: user.DisplayName,
-		Email:       user.Email,
-		Rank:        float64(user.Rank),
-		CreatedAt:   api.NewOptDateTime(user.CreatedAt),
+	if userID != params.UserId {
+		return (*api.UserGetForbidden)(apiError("This account is private")), nil
 	}
-	if user.AvatarURL != nil {
-		userRes.AvatarUrl.SetTo(*user.AvatarURL)
-	}
-
-	return userRes, nil
+	return u.userGetById(ctx, userID)
 }
+
+func (u *UserHandler) userGetById(ctx context.Context, userID int) (*api.UserCreateResponse, error) {
+	user, err := u.userService.Get(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	return account(user), nil
+}
+
 func (u *UserHandler) UserMe(ctx context.Context) (api.UserMeRes, error) {
-	globalCtx := GlobalContextFromContext(ctx)
-	if globalCtx == nil || globalCtx.UserIDIsSet == false || globalCtx.UserID <= 0 {
-		log.Printf("global context %p, %+v\n", globalCtx, globalCtx)
-		return nil, fmt.Errorf("handler UserMe invalid UserID")
+	userID, err := postViewer(ctx, true)
+	if err != nil {
+		return nil, err
 	}
-	return u.userGetById(ctx, globalCtx.UserID)
+	return u.userGetById(ctx, userID)
 }
-func (u *UserHandler) UserCreate(ctx context.Context, req *api.UserCreateRequest) (api.UserCreateRes, error) {
-	user, err := u.userService.Create(ctx, req.Name, req.Email, req.Password)
-	if err == nil {
-		userRes := &api.UserCreateResponse{
-			ID:          user.ID,
-			Name:        user.Name,
-			DisplayName: user.DisplayName,
-			Email:       user.Email,
-			Rank:        float64(user.Rank),
-			CreatedAt:   api.NewOptDateTime(user.CreatedAt),
-		}
-		if user.AvatarURL != nil {
-			userRes.AvatarUrl.SetTo(*user.AvatarURL)
-		}
 
-		return userRes, nil
+func privateBirthDate(raw string) (time.Time, error) {
+	if raw == "" {
+		return time.Time{}, nil
+	}
+	date, err := time.Parse(time.DateOnly, raw)
+	if err != nil || date.Year() < 1 || date.IsZero() || date.After(time.Now()) {
+		return time.Time{}, apperror.IncorrectParametersError
+	}
+	return date, nil
+}
+
+func (u *UserHandler) UserCreate(ctx context.Context, req *api.UserCreateRequest) (api.UserCreateRes, error) {
+	birthDate, err := privateBirthDate(req.BirthDate.Value)
+	if err != nil {
+		res := api.NewErrorStringMessageUserCreateBadRequest(*apiError("Invalid birth date"))
+		return &res, nil
+	}
+	user, err := u.userService.Create(ctx, req.Name, req.Email, req.Password, birthDate, req.Policy.Value)
+	if err == nil {
+		return account(user), nil
 	}
 	var nonUniqueFields []string
 	if _, ok := errors.AsType[*apperror.NameNotUniqueError](err); ok {
-		// res := forumApi.NewErrorNotUniqueUserCreateBadRequest(
 		nonUniqueFields = append(nonUniqueFields, "name")
-		// return &res, nil
 	}
 	if _, ok := errors.AsType[*apperror.EmailNotUniqueError](err); ok {
-		// res := forumApi.NewErrorNotUniqueUserCreateBadRequest(
 		nonUniqueFields = append(nonUniqueFields, "email")
-		// return &res, nil
 	}
 	if len(nonUniqueFields) > 0 {
 		res := api.NewErrorNotUniqueUserCreateBadRequest(
@@ -101,22 +115,17 @@ func (u *UserHandler) UserCreate(ctx context.Context, req *api.UserCreateRequest
 	}
 }
 
-func (u *UserHandler) UserUpdate(ctx context.Context, req *api.UserUpdateRequest, params api.UserUpdateParams) (*api.UserCreateResponse, error) {
-	user, err := u.userService.Update(ctx, params.UserId, req.Name, req.Email)
+func (u *UserHandler) UserUpdate(ctx context.Context, req *api.UserUpdateRequest, params api.UserUpdateParams) (api.UserUpdateRes, error) {
+	userID, err := postViewer(ctx, true)
 	if err != nil {
 		return nil, err
 	}
-	userRes := &api.UserCreateResponse{
-		ID:          user.ID,
-		Name:        user.Name,
-		DisplayName: user.DisplayName,
-		Email:       user.Email,
-		Rank:        float64(user.Rank),
-		CreatedAt:   api.NewOptDateTime(user.CreatedAt),
+	if userID != params.UserId {
+		return (*api.UserUpdateForbidden)(apiError("Can only update your own account")), nil
 	}
-	if user.AvatarURL != nil {
-		userRes.AvatarUrl.SetTo(*user.AvatarURL)
+	user, err := u.userService.Update(ctx, userID, req.Name, req.Email)
+	if err != nil {
+		return nil, err
 	}
-
-	return userRes, nil
+	return account(user), nil
 }

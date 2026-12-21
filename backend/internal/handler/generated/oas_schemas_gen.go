@@ -12,6 +12,54 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
+// Ref: #/components/schemas/Achievement
+type Achievement struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Earned      bool   `json:"earned"`
+}
+
+// GetID returns the value of ID.
+func (s *Achievement) GetID() string {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *Achievement) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *Achievement) GetDescription() string {
+	return s.Description
+}
+
+// GetEarned returns the value of Earned.
+func (s *Achievement) GetEarned() bool {
+	return s.Earned
+}
+
+// SetID sets the value of ID.
+func (s *Achievement) SetID(val string) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *Achievement) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *Achievement) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetEarned sets the value of Earned.
+func (s *Achievement) SetEarned(val bool) {
+	s.Earned = val
+}
+
 // Ref: #/components/schemas/AnalyticsDayPosts
 type AnalyticsDayPosts struct {
 	Day        time.Time `json:"day"`
@@ -70,6 +118,7 @@ func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) analyticsMetricsGe
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) analyticsVisitBatchSubmitRes() {}
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) authLoginRes()                 {}
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) categoriesListRes()            {}
+func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) forumOverviewRes()             {}
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) mediaGetRes()                  {}
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) postsListRes()                 {}
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) userCreateRes()                {}
@@ -544,13 +593,21 @@ func (*AuthLoginBadRequest) authLoginRes() {}
 
 // Ref: #/components/schemas/AuthLoginRequest
 type AuthLoginRequest struct {
-	Login    string `json:"login"`
-	Password string `json:"password"`
+	// Account email or username.
+	Login string `json:"login"`
+	// When false, issue a session cookie without a persistent expiry.
+	RememberMe OptBool `json:"rememberMe"`
+	Password   string  `json:"password"`
 }
 
 // GetLogin returns the value of Login.
 func (s *AuthLoginRequest) GetLogin() string {
 	return s.Login
+}
+
+// GetRememberMe returns the value of RememberMe.
+func (s *AuthLoginRequest) GetRememberMe() OptBool {
+	return s.RememberMe
 }
 
 // GetPassword returns the value of Password.
@@ -561,6 +618,11 @@ func (s *AuthLoginRequest) GetPassword() string {
 // SetLogin sets the value of Login.
 func (s *AuthLoginRequest) SetLogin(val string) {
 	s.Login = val
+}
+
+// SetRememberMe sets the value of RememberMe.
+func (s *AuthLoginRequest) SetRememberMe(val OptBool) {
+	s.RememberMe = val
 }
 
 // SetPassword sets the value of Password.
@@ -720,7 +782,18 @@ func (s *ErrorStringMessage) SetMessage(val string) {
 
 func (*ErrorStringMessage) analyticsMetricsGetRes()       {}
 func (*ErrorStringMessage) analyticsVisitBatchSubmitRes() {}
-func (*ErrorStringMessage) postsListRes()                 {}
+func (*ErrorStringMessage) memberGetRes()                 {}
+func (*ErrorStringMessage) myCommentsRes()                {}
+func (*ErrorStringMessage) myNotificationsRes()           {}
+func (*ErrorStringMessage) myPostDraftRes()               {}
+func (*ErrorStringMessage) myPostStatsRes()               {}
+func (*ErrorStringMessage) postAddCommentRes()            {}
+func (*ErrorStringMessage) postCreateRes()                {}
+func (*ErrorStringMessage) postGetRes()                   {}
+func (*ErrorStringMessage) postViewRes()                  {}
+func (*ErrorStringMessage) readNotificationsRes()         {}
+func (*ErrorStringMessage) tagsListRes()                  {}
+func (*ErrorStringMessage) unreadNotificationsRes()       {}
 func (*ErrorStringMessage) userMeRes()                    {}
 
 type ErrorStringMessageCode string
@@ -757,6 +830,341 @@ func (s *ErrorStringMessageCode) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/ForumCategory
+type ForumCategory struct {
+	ID           int    `json:"id"`
+	Name         string `json:"name"`
+	PostCount    int    `json:"postCount"`
+	CommentCount int    `json:"commentCount"`
+}
+
+// GetID returns the value of ID.
+func (s *ForumCategory) GetID() int {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ForumCategory) GetName() string {
+	return s.Name
+}
+
+// GetPostCount returns the value of PostCount.
+func (s *ForumCategory) GetPostCount() int {
+	return s.PostCount
+}
+
+// GetCommentCount returns the value of CommentCount.
+func (s *ForumCategory) GetCommentCount() int {
+	return s.CommentCount
+}
+
+// SetID sets the value of ID.
+func (s *ForumCategory) SetID(val int) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ForumCategory) SetName(val string) {
+	s.Name = val
+}
+
+// SetPostCount sets the value of PostCount.
+func (s *ForumCategory) SetPostCount(val int) {
+	s.PostCount = val
+}
+
+// SetCommentCount sets the value of CommentCount.
+func (s *ForumCategory) SetCommentCount(val int) {
+	s.CommentCount = val
+}
+
+// Ref: #/components/schemas/ForumMember
+type ForumMember struct {
+	ID        int       `json:"id"`
+	Name      string    `json:"name"`
+	AvatarUrl OptString `json:"avatarUrl"`
+	// Posts and comments in the last 30 days, for activeUsers only.
+	Contributions OptInt `json:"contributions"`
+}
+
+// GetID returns the value of ID.
+func (s *ForumMember) GetID() int {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ForumMember) GetName() string {
+	return s.Name
+}
+
+// GetAvatarUrl returns the value of AvatarUrl.
+func (s *ForumMember) GetAvatarUrl() OptString {
+	return s.AvatarUrl
+}
+
+// GetContributions returns the value of Contributions.
+func (s *ForumMember) GetContributions() OptInt {
+	return s.Contributions
+}
+
+// SetID sets the value of ID.
+func (s *ForumMember) SetID(val int) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ForumMember) SetName(val string) {
+	s.Name = val
+}
+
+// SetAvatarUrl sets the value of AvatarUrl.
+func (s *ForumMember) SetAvatarUrl(val OptString) {
+	s.AvatarUrl = val
+}
+
+// SetContributions sets the value of Contributions.
+func (s *ForumMember) SetContributions(val OptInt) {
+	s.Contributions = val
+}
+
+// Ref: #/components/schemas/ForumNotification
+type ForumNotification struct {
+	ID        int                   `json:"id"`
+	Kind      ForumNotificationKind `json:"kind"`
+	CreatedAt time.Time             `json:"createdAt"`
+	Actor     MessageAuthor         `json:"actor"`
+	PostId    int                   `json:"postId"`
+	Title     string                `json:"title"`
+	CommentId OptInt                `json:"commentId"`
+	Excerpt   OptString             `json:"excerpt"`
+	Read      bool                  `json:"read"`
+}
+
+// GetID returns the value of ID.
+func (s *ForumNotification) GetID() int {
+	return s.ID
+}
+
+// GetKind returns the value of Kind.
+func (s *ForumNotification) GetKind() ForumNotificationKind {
+	return s.Kind
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *ForumNotification) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetActor returns the value of Actor.
+func (s *ForumNotification) GetActor() MessageAuthor {
+	return s.Actor
+}
+
+// GetPostId returns the value of PostId.
+func (s *ForumNotification) GetPostId() int {
+	return s.PostId
+}
+
+// GetTitle returns the value of Title.
+func (s *ForumNotification) GetTitle() string {
+	return s.Title
+}
+
+// GetCommentId returns the value of CommentId.
+func (s *ForumNotification) GetCommentId() OptInt {
+	return s.CommentId
+}
+
+// GetExcerpt returns the value of Excerpt.
+func (s *ForumNotification) GetExcerpt() OptString {
+	return s.Excerpt
+}
+
+// GetRead returns the value of Read.
+func (s *ForumNotification) GetRead() bool {
+	return s.Read
+}
+
+// SetID sets the value of ID.
+func (s *ForumNotification) SetID(val int) {
+	s.ID = val
+}
+
+// SetKind sets the value of Kind.
+func (s *ForumNotification) SetKind(val ForumNotificationKind) {
+	s.Kind = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *ForumNotification) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetActor sets the value of Actor.
+func (s *ForumNotification) SetActor(val MessageAuthor) {
+	s.Actor = val
+}
+
+// SetPostId sets the value of PostId.
+func (s *ForumNotification) SetPostId(val int) {
+	s.PostId = val
+}
+
+// SetTitle sets the value of Title.
+func (s *ForumNotification) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetCommentId sets the value of CommentId.
+func (s *ForumNotification) SetCommentId(val OptInt) {
+	s.CommentId = val
+}
+
+// SetExcerpt sets the value of Excerpt.
+func (s *ForumNotification) SetExcerpt(val OptString) {
+	s.Excerpt = val
+}
+
+// SetRead sets the value of Read.
+func (s *ForumNotification) SetRead(val bool) {
+	s.Read = val
+}
+
+type ForumNotificationKind string
+
+const (
+	ForumNotificationKindLike    ForumNotificationKind = "like"
+	ForumNotificationKindComment ForumNotificationKind = "comment"
+	ForumNotificationKindReply   ForumNotificationKind = "reply"
+)
+
+// AllValues returns all ForumNotificationKind values.
+func (ForumNotificationKind) AllValues() []ForumNotificationKind {
+	return []ForumNotificationKind{
+		ForumNotificationKindLike,
+		ForumNotificationKindComment,
+		ForumNotificationKindReply,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ForumNotificationKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ForumNotificationKindLike:
+		return []byte(s), nil
+	case ForumNotificationKindComment:
+		return []byte(s), nil
+	case ForumNotificationKindReply:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ForumNotificationKind) UnmarshalText(data []byte) error {
+	switch ForumNotificationKind(data) {
+	case ForumNotificationKindLike:
+		*s = ForumNotificationKindLike
+		return nil
+	case ForumNotificationKindComment:
+		*s = ForumNotificationKindComment
+		return nil
+	case ForumNotificationKindReply:
+		*s = ForumNotificationKindReply
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/ForumOverview
+type ForumOverview struct {
+	UserCount    int `json:"userCount"`
+	PostCount    int `json:"postCount"`
+	CommentCount int `json:"commentCount"`
+	// Posts created in the last seven days.
+	PostsLastWeek int `json:"postsLastWeek"`
+	// Up to four categories ordered by number of posts, then comments.
+	Categories []ForumCategory `json:"categories"`
+	// Five most recently registered users.
+	NewUsers []ForumMember `json:"newUsers"`
+	// Top four contributors by posts and comments in the last 30 days.
+	ActiveUsers []ForumMember `json:"activeUsers"`
+}
+
+// GetUserCount returns the value of UserCount.
+func (s *ForumOverview) GetUserCount() int {
+	return s.UserCount
+}
+
+// GetPostCount returns the value of PostCount.
+func (s *ForumOverview) GetPostCount() int {
+	return s.PostCount
+}
+
+// GetCommentCount returns the value of CommentCount.
+func (s *ForumOverview) GetCommentCount() int {
+	return s.CommentCount
+}
+
+// GetPostsLastWeek returns the value of PostsLastWeek.
+func (s *ForumOverview) GetPostsLastWeek() int {
+	return s.PostsLastWeek
+}
+
+// GetCategories returns the value of Categories.
+func (s *ForumOverview) GetCategories() []ForumCategory {
+	return s.Categories
+}
+
+// GetNewUsers returns the value of NewUsers.
+func (s *ForumOverview) GetNewUsers() []ForumMember {
+	return s.NewUsers
+}
+
+// GetActiveUsers returns the value of ActiveUsers.
+func (s *ForumOverview) GetActiveUsers() []ForumMember {
+	return s.ActiveUsers
+}
+
+// SetUserCount sets the value of UserCount.
+func (s *ForumOverview) SetUserCount(val int) {
+	s.UserCount = val
+}
+
+// SetPostCount sets the value of PostCount.
+func (s *ForumOverview) SetPostCount(val int) {
+	s.PostCount = val
+}
+
+// SetCommentCount sets the value of CommentCount.
+func (s *ForumOverview) SetCommentCount(val int) {
+	s.CommentCount = val
+}
+
+// SetPostsLastWeek sets the value of PostsLastWeek.
+func (s *ForumOverview) SetPostsLastWeek(val int) {
+	s.PostsLastWeek = val
+}
+
+// SetCategories sets the value of Categories.
+func (s *ForumOverview) SetCategories(val []ForumCategory) {
+	s.Categories = val
+}
+
+// SetNewUsers sets the value of NewUsers.
+func (s *ForumOverview) SetNewUsers(val []ForumMember) {
+	s.NewUsers = val
+}
+
+// SetActiveUsers sets the value of ActiveUsers.
+func (s *ForumOverview) SetActiveUsers(val []ForumMember) {
+	s.ActiveUsers = val
+}
+
+func (*ForumOverview) forumOverviewRes() {}
+
 type MediaGetBadRequest ErrorStringMessage
 
 func (*MediaGetBadRequest) mediaGetRes() {}
@@ -788,6 +1196,10 @@ func (*MediaGetUnauthorized) mediaGetRes() {}
 type MediaUploadInternalServerError ErrorStringMessage
 
 func (*MediaUploadInternalServerError) mediaUploadRes() {}
+
+type MediaUploadRequestEntityTooLarge ErrorStringMessage
+
+func (*MediaUploadRequestEntityTooLarge) mediaUploadRes() {}
 
 // Ref: #/components/schemas/MediaUploadRequest
 type MediaUploadRequestMultipart struct {
@@ -836,13 +1248,244 @@ type MediaUploadUnauthorized ErrorStringMessage
 
 func (*MediaUploadUnauthorized) mediaUploadRes() {}
 
+// Ref: #/components/schemas/MemberPage
+type MemberPage struct {
+	Members []MemberProfile `json:"members"`
+	Total   int             `json:"total"`
+}
+
+// GetMembers returns the value of Members.
+func (s *MemberPage) GetMembers() []MemberProfile {
+	return s.Members
+}
+
+// GetTotal returns the value of Total.
+func (s *MemberPage) GetTotal() int {
+	return s.Total
+}
+
+// SetMembers sets the value of Members.
+func (s *MemberPage) SetMembers(val []MemberProfile) {
+	s.Members = val
+}
+
+// SetTotal sets the value of Total.
+func (s *MemberPage) SetTotal(val int) {
+	s.Total = val
+}
+
+// Ref: #/components/schemas/MemberProfile
+type MemberProfile struct {
+	Author      MessageAuthor `json:"author"`
+	Description string        `json:"description"`
+	City        string        `json:"city"`
+	Country     string        `json:"country"`
+	Website     string        `json:"website"`
+	BannerUrl   string        `json:"bannerUrl"`
+	CreatedAt   OptDateTime   `json:"createdAt"`
+	UpdatedAt   OptDateTime   `json:"updatedAt"`
+	// Most recent public post or comment.
+	LastActivity  OptDateTime `json:"lastActivity"`
+	PostsCount    int         `json:"postsCount"`
+	CommentsCount int         `json:"commentsCount"`
+	LikesReceived int         `json:"likesReceived"`
+	// Posts and comments over the last 30 days.
+	Contributions int           `json:"contributions"`
+	Achievements  []Achievement `json:"achievements"`
+}
+
+// GetAuthor returns the value of Author.
+func (s *MemberProfile) GetAuthor() MessageAuthor {
+	return s.Author
+}
+
+// GetDescription returns the value of Description.
+func (s *MemberProfile) GetDescription() string {
+	return s.Description
+}
+
+// GetCity returns the value of City.
+func (s *MemberProfile) GetCity() string {
+	return s.City
+}
+
+// GetCountry returns the value of Country.
+func (s *MemberProfile) GetCountry() string {
+	return s.Country
+}
+
+// GetWebsite returns the value of Website.
+func (s *MemberProfile) GetWebsite() string {
+	return s.Website
+}
+
+// GetBannerUrl returns the value of BannerUrl.
+func (s *MemberProfile) GetBannerUrl() string {
+	return s.BannerUrl
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *MemberProfile) GetCreatedAt() OptDateTime {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *MemberProfile) GetUpdatedAt() OptDateTime {
+	return s.UpdatedAt
+}
+
+// GetLastActivity returns the value of LastActivity.
+func (s *MemberProfile) GetLastActivity() OptDateTime {
+	return s.LastActivity
+}
+
+// GetPostsCount returns the value of PostsCount.
+func (s *MemberProfile) GetPostsCount() int {
+	return s.PostsCount
+}
+
+// GetCommentsCount returns the value of CommentsCount.
+func (s *MemberProfile) GetCommentsCount() int {
+	return s.CommentsCount
+}
+
+// GetLikesReceived returns the value of LikesReceived.
+func (s *MemberProfile) GetLikesReceived() int {
+	return s.LikesReceived
+}
+
+// GetContributions returns the value of Contributions.
+func (s *MemberProfile) GetContributions() int {
+	return s.Contributions
+}
+
+// GetAchievements returns the value of Achievements.
+func (s *MemberProfile) GetAchievements() []Achievement {
+	return s.Achievements
+}
+
+// SetAuthor sets the value of Author.
+func (s *MemberProfile) SetAuthor(val MessageAuthor) {
+	s.Author = val
+}
+
+// SetDescription sets the value of Description.
+func (s *MemberProfile) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetCity sets the value of City.
+func (s *MemberProfile) SetCity(val string) {
+	s.City = val
+}
+
+// SetCountry sets the value of Country.
+func (s *MemberProfile) SetCountry(val string) {
+	s.Country = val
+}
+
+// SetWebsite sets the value of Website.
+func (s *MemberProfile) SetWebsite(val string) {
+	s.Website = val
+}
+
+// SetBannerUrl sets the value of BannerUrl.
+func (s *MemberProfile) SetBannerUrl(val string) {
+	s.BannerUrl = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *MemberProfile) SetCreatedAt(val OptDateTime) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *MemberProfile) SetUpdatedAt(val OptDateTime) {
+	s.UpdatedAt = val
+}
+
+// SetLastActivity sets the value of LastActivity.
+func (s *MemberProfile) SetLastActivity(val OptDateTime) {
+	s.LastActivity = val
+}
+
+// SetPostsCount sets the value of PostsCount.
+func (s *MemberProfile) SetPostsCount(val int) {
+	s.PostsCount = val
+}
+
+// SetCommentsCount sets the value of CommentsCount.
+func (s *MemberProfile) SetCommentsCount(val int) {
+	s.CommentsCount = val
+}
+
+// SetLikesReceived sets the value of LikesReceived.
+func (s *MemberProfile) SetLikesReceived(val int) {
+	s.LikesReceived = val
+}
+
+// SetContributions sets the value of Contributions.
+func (s *MemberProfile) SetContributions(val int) {
+	s.Contributions = val
+}
+
+// SetAchievements sets the value of Achievements.
+func (s *MemberProfile) SetAchievements(val []Achievement) {
+	s.Achievements = val
+}
+
+func (*MemberProfile) memberGetRes()     {}
+func (*MemberProfile) profileUpdateRes() {}
+
+type MembersListSortBy string
+
+const (
+	MembersListSortByNewest MembersListSortBy = "newest"
+	MembersListSortByActive MembersListSortBy = "active"
+)
+
+// AllValues returns all MembersListSortBy values.
+func (MembersListSortBy) AllValues() []MembersListSortBy {
+	return []MembersListSortBy{
+		MembersListSortByNewest,
+		MembersListSortByActive,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MembersListSortBy) MarshalText() ([]byte, error) {
+	switch s {
+	case MembersListSortByNewest:
+		return []byte(s), nil
+	case MembersListSortByActive:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MembersListSortBy) UnmarshalText(data []byte) error {
+	switch MembersListSortBy(data) {
+	case MembersListSortByNewest:
+		*s = MembersListSortByNewest
+		return nil
+	case MembersListSortByActive:
+		*s = MembersListSortByActive
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/MessageAuthor
 type MessageAuthor struct {
-	ID          int     `json:"id"`
-	Username    string  `json:"username"`
-	DisplayName string  `json:"displayName"`
-	AvatarUrl   OptURI  `json:"avatarUrl"`
-	Rank        float64 `json:"rank"`
+	ID          int      `json:"id"`
+	Username    string   `json:"username"`
+	DisplayName string   `json:"displayName"`
+	AvatarUrl   OptURI   `json:"avatarUrl"`
+	Rank        float64  `json:"rank"`
+	Role        UserRole `json:"role"`
 }
 
 // GetID returns the value of ID.
@@ -870,6 +1513,11 @@ func (s *MessageAuthor) GetRank() float64 {
 	return s.Rank
 }
 
+// GetRole returns the value of Role.
+func (s *MessageAuthor) GetRole() UserRole {
+	return s.Role
+}
+
 // SetID sets the value of ID.
 func (s *MessageAuthor) SetID(val int) {
 	s.ID = val
@@ -894,6 +1542,220 @@ func (s *MessageAuthor) SetAvatarUrl(val OptURI) {
 func (s *MessageAuthor) SetRank(val float64) {
 	s.Rank = val
 }
+
+// SetRole sets the value of Role.
+func (s *MessageAuthor) SetRole(val UserRole) {
+	s.Role = val
+}
+
+// Ref: #/components/schemas/MyComment
+type MyComment struct {
+	ID            int       `json:"id"`
+	PostId        int       `json:"postId"`
+	Title         string    `json:"title"`
+	Category      string    `json:"category"`
+	ContentMd     string    `json:"contentMd"`
+	CreatedAt     time.Time `json:"createdAt"`
+	ViewsCount    int       `json:"viewsCount"`
+	CommentsCount int       `json:"commentsCount"`
+}
+
+// GetID returns the value of ID.
+func (s *MyComment) GetID() int {
+	return s.ID
+}
+
+// GetPostId returns the value of PostId.
+func (s *MyComment) GetPostId() int {
+	return s.PostId
+}
+
+// GetTitle returns the value of Title.
+func (s *MyComment) GetTitle() string {
+	return s.Title
+}
+
+// GetCategory returns the value of Category.
+func (s *MyComment) GetCategory() string {
+	return s.Category
+}
+
+// GetContentMd returns the value of ContentMd.
+func (s *MyComment) GetContentMd() string {
+	return s.ContentMd
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *MyComment) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetViewsCount returns the value of ViewsCount.
+func (s *MyComment) GetViewsCount() int {
+	return s.ViewsCount
+}
+
+// GetCommentsCount returns the value of CommentsCount.
+func (s *MyComment) GetCommentsCount() int {
+	return s.CommentsCount
+}
+
+// SetID sets the value of ID.
+func (s *MyComment) SetID(val int) {
+	s.ID = val
+}
+
+// SetPostId sets the value of PostId.
+func (s *MyComment) SetPostId(val int) {
+	s.PostId = val
+}
+
+// SetTitle sets the value of Title.
+func (s *MyComment) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetCategory sets the value of Category.
+func (s *MyComment) SetCategory(val string) {
+	s.Category = val
+}
+
+// SetContentMd sets the value of ContentMd.
+func (s *MyComment) SetContentMd(val string) {
+	s.ContentMd = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *MyComment) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetViewsCount sets the value of ViewsCount.
+func (s *MyComment) SetViewsCount(val int) {
+	s.ViewsCount = val
+}
+
+// SetCommentsCount sets the value of CommentsCount.
+func (s *MyComment) SetCommentsCount(val int) {
+	s.CommentsCount = val
+}
+
+// Ref: #/components/schemas/MyCommentsPage
+type MyCommentsPage struct {
+	Comments []MyComment `json:"comments"`
+	Total    int         `json:"total"`
+}
+
+// GetComments returns the value of Comments.
+func (s *MyCommentsPage) GetComments() []MyComment {
+	return s.Comments
+}
+
+// GetTotal returns the value of Total.
+func (s *MyCommentsPage) GetTotal() int {
+	return s.Total
+}
+
+// SetComments sets the value of Comments.
+func (s *MyCommentsPage) SetComments(val []MyComment) {
+	s.Comments = val
+}
+
+// SetTotal sets the value of Total.
+func (s *MyCommentsPage) SetTotal(val int) {
+	s.Total = val
+}
+
+func (*MyCommentsPage) myCommentsRes() {}
+
+// Ref: #/components/schemas/MyPostStatsResponse
+type MyPostStatsResponse struct {
+	PostsCount     int `json:"postsCount"`
+	LikesGiven     int `json:"likesGiven"`
+	LikesReceived  int `json:"likesReceived"`
+	FavoritesCount int `json:"favoritesCount"`
+}
+
+// GetPostsCount returns the value of PostsCount.
+func (s *MyPostStatsResponse) GetPostsCount() int {
+	return s.PostsCount
+}
+
+// GetLikesGiven returns the value of LikesGiven.
+func (s *MyPostStatsResponse) GetLikesGiven() int {
+	return s.LikesGiven
+}
+
+// GetLikesReceived returns the value of LikesReceived.
+func (s *MyPostStatsResponse) GetLikesReceived() int {
+	return s.LikesReceived
+}
+
+// GetFavoritesCount returns the value of FavoritesCount.
+func (s *MyPostStatsResponse) GetFavoritesCount() int {
+	return s.FavoritesCount
+}
+
+// SetPostsCount sets the value of PostsCount.
+func (s *MyPostStatsResponse) SetPostsCount(val int) {
+	s.PostsCount = val
+}
+
+// SetLikesGiven sets the value of LikesGiven.
+func (s *MyPostStatsResponse) SetLikesGiven(val int) {
+	s.LikesGiven = val
+}
+
+// SetLikesReceived sets the value of LikesReceived.
+func (s *MyPostStatsResponse) SetLikesReceived(val int) {
+	s.LikesReceived = val
+}
+
+// SetFavoritesCount sets the value of FavoritesCount.
+func (s *MyPostStatsResponse) SetFavoritesCount(val int) {
+	s.FavoritesCount = val
+}
+
+func (*MyPostStatsResponse) myPostStatsRes() {}
+
+// Ref: #/components/schemas/NotificationPage
+type NotificationPage struct {
+	Notifications []ForumNotification `json:"notifications"`
+	Total         int                 `json:"total"`
+	Unread        int                 `json:"unread"`
+}
+
+// GetNotifications returns the value of Notifications.
+func (s *NotificationPage) GetNotifications() []ForumNotification {
+	return s.Notifications
+}
+
+// GetTotal returns the value of Total.
+func (s *NotificationPage) GetTotal() int {
+	return s.Total
+}
+
+// GetUnread returns the value of Unread.
+func (s *NotificationPage) GetUnread() int {
+	return s.Unread
+}
+
+// SetNotifications sets the value of Notifications.
+func (s *NotificationPage) SetNotifications(val []ForumNotification) {
+	s.Notifications = val
+}
+
+// SetTotal sets the value of Total.
+func (s *NotificationPage) SetTotal(val int) {
+	s.Total = val
+}
+
+// SetUnread sets the value of Unread.
+func (s *NotificationPage) SetUnread(val int) {
+	s.Unread = val
+}
+
+func (*NotificationPage) myNotificationsRes() {}
 
 // NewOptAnalyticsTopPost returns new OptAnalyticsTopPost with value set to v.
 func NewOptAnalyticsTopPost(v AnalyticsTopPost) OptAnalyticsTopPost {
@@ -1125,6 +1987,236 @@ func (o OptInt) Or(d int) int {
 	return d
 }
 
+// NewOptMembersListSortBy returns new OptMembersListSortBy with value set to v.
+func NewOptMembersListSortBy(v MembersListSortBy) OptMembersListSortBy {
+	return OptMembersListSortBy{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptMembersListSortBy is optional MembersListSortBy.
+type OptMembersListSortBy struct {
+	Value MembersListSortBy
+	Set   bool
+}
+
+// IsSet returns true if OptMembersListSortBy was set.
+func (o OptMembersListSortBy) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptMembersListSortBy) Reset() {
+	var v MembersListSortBy
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptMembersListSortBy) SetTo(v MembersListSortBy) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptMembersListSortBy) Get() (v MembersListSortBy, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptMembersListSortBy) Or(d MembersListSortBy) MembersListSortBy {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPostDraft returns new OptPostDraft with value set to v.
+func NewOptPostDraft(v PostDraft) OptPostDraft {
+	return OptPostDraft{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPostDraft is optional PostDraft.
+type OptPostDraft struct {
+	Value PostDraft
+	Set   bool
+}
+
+// IsSet returns true if OptPostDraft was set.
+func (o OptPostDraft) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPostDraft) Reset() {
+	var v PostDraft
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPostDraft) SetTo(v PostDraft) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPostDraft) Get() (v PostDraft, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPostDraft) Or(d PostDraft) PostDraft {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPostsListPeriod returns new OptPostsListPeriod with value set to v.
+func NewOptPostsListPeriod(v PostsListPeriod) OptPostsListPeriod {
+	return OptPostsListPeriod{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPostsListPeriod is optional PostsListPeriod.
+type OptPostsListPeriod struct {
+	Value PostsListPeriod
+	Set   bool
+}
+
+// IsSet returns true if OptPostsListPeriod was set.
+func (o OptPostsListPeriod) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPostsListPeriod) Reset() {
+	var v PostsListPeriod
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPostsListPeriod) SetTo(v PostsListPeriod) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPostsListPeriod) Get() (v PostsListPeriod, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPostsListPeriod) Or(d PostsListPeriod) PostsListPeriod {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPostsListSortBy returns new OptPostsListSortBy with value set to v.
+func NewOptPostsListSortBy(v PostsListSortBy) OptPostsListSortBy {
+	return OptPostsListSortBy{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPostsListSortBy is optional PostsListSortBy.
+type OptPostsListSortBy struct {
+	Value PostsListSortBy
+	Set   bool
+}
+
+// IsSet returns true if OptPostsListSortBy was set.
+func (o OptPostsListSortBy) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPostsListSortBy) Reset() {
+	var v PostsListSortBy
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPostsListSortBy) SetTo(v PostsListSortBy) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPostsListSortBy) Get() (v PostsListSortBy, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPostsListSortBy) Or(d PostsListSortBy) PostsListSortBy {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPostsListType returns new OptPostsListType with value set to v.
+func NewOptPostsListType(v PostsListType) OptPostsListType {
+	return OptPostsListType{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPostsListType is optional PostsListType.
+type OptPostsListType struct {
+	Value PostsListType
+	Set   bool
+}
+
+// IsSet returns true if OptPostsListType was set.
+func (o OptPostsListType) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPostsListType) Reset() {
+	var v PostsListType
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPostsListType) SetTo(v PostsListType) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPostsListType) Get() (v PostsListType, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPostsListType) Or(d PostsListType) PostsListType {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptSeoMeta returns new OptSeoMeta with value set to v.
 func NewOptSeoMeta(v SeoMeta) OptSeoMeta {
 	return OptSeoMeta{
@@ -1211,6 +2303,52 @@ func (o OptString) Get() (v string, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptTagsListType returns new OptTagsListType with value set to v.
+func NewOptTagsListType(v TagsListType) OptTagsListType {
+	return OptTagsListType{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptTagsListType is optional TagsListType.
+type OptTagsListType struct {
+	Value TagsListType
+	Set   bool
+}
+
+// IsSet returns true if OptTagsListType was set.
+func (o OptTagsListType) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptTagsListType) Reset() {
+	var v TagsListType
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptTagsListType) SetTo(v TagsListType) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptTagsListType) Get() (v TagsListType, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptTagsListType) Or(d TagsListType) TagsListType {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -1393,7 +2531,7 @@ type PostCreateRequest struct {
 	// Type of post ("Обсуждение", "Вопрос" или "Гайд").
 	Type      PostCreateRequestType `json:"type"`
 	ContentMd string                `json:"contentMd"`
-	// Optional tags for analytics (normalized to lowercase on server).
+	// Tags for filtering and analytics, normalized to lowercase on the server.
 	Tags []string `json:"tags"`
 	// Optional list of file URLs (uploaded via /api/media) to attach to the post.
 	Files []url.URL `json:"files"`
@@ -1511,6 +2649,189 @@ func (s *PostCreateRequestType) UnmarshalText(data []byte) error {
 type PostCreateUnauthorized AnalyticsMetricsGetInternalServerErrorApplicationJSON
 
 func (*PostCreateUnauthorized) postCreateRes() {}
+
+// Ref: #/components/schemas/PostDraft
+type PostDraft struct {
+	Category    PostDraftCategory `json:"category"`
+	Type        PostDraftType     `json:"type"`
+	Title       string            `json:"title"`
+	Description string            `json:"description"`
+	Tags        []string          `json:"tags"`
+	FileUrl     []string          `json:"fileUrl"`
+}
+
+// GetCategory returns the value of Category.
+func (s *PostDraft) GetCategory() PostDraftCategory {
+	return s.Category
+}
+
+// GetType returns the value of Type.
+func (s *PostDraft) GetType() PostDraftType {
+	return s.Type
+}
+
+// GetTitle returns the value of Title.
+func (s *PostDraft) GetTitle() string {
+	return s.Title
+}
+
+// GetDescription returns the value of Description.
+func (s *PostDraft) GetDescription() string {
+	return s.Description
+}
+
+// GetTags returns the value of Tags.
+func (s *PostDraft) GetTags() []string {
+	return s.Tags
+}
+
+// GetFileUrl returns the value of FileUrl.
+func (s *PostDraft) GetFileUrl() []string {
+	return s.FileUrl
+}
+
+// SetCategory sets the value of Category.
+func (s *PostDraft) SetCategory(val PostDraftCategory) {
+	s.Category = val
+}
+
+// SetType sets the value of Type.
+func (s *PostDraft) SetType(val PostDraftType) {
+	s.Type = val
+}
+
+// SetTitle sets the value of Title.
+func (s *PostDraft) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetDescription sets the value of Description.
+func (s *PostDraft) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetTags sets the value of Tags.
+func (s *PostDraft) SetTags(val []string) {
+	s.Tags = val
+}
+
+// SetFileUrl sets the value of FileUrl.
+func (s *PostDraft) SetFileUrl(val []string) {
+	s.FileUrl = val
+}
+
+type PostDraftCategory struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *PostDraftCategory) GetID() string {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *PostDraftCategory) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *PostDraftCategory) SetID(val string) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *PostDraftCategory) SetName(val string) {
+	s.Name = val
+}
+
+// Ref: #/components/schemas/PostDraftState
+type PostDraftState struct {
+	UserId   int          `json:"userId"`
+	Revision int          `json:"revision"`
+	Draft    OptPostDraft `json:"draft"`
+}
+
+// GetUserId returns the value of UserId.
+func (s *PostDraftState) GetUserId() int {
+	return s.UserId
+}
+
+// GetRevision returns the value of Revision.
+func (s *PostDraftState) GetRevision() int {
+	return s.Revision
+}
+
+// GetDraft returns the value of Draft.
+func (s *PostDraftState) GetDraft() OptPostDraft {
+	return s.Draft
+}
+
+// SetUserId sets the value of UserId.
+func (s *PostDraftState) SetUserId(val int) {
+	s.UserId = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *PostDraftState) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetDraft sets the value of Draft.
+func (s *PostDraftState) SetDraft(val OptPostDraft) {
+	s.Draft = val
+}
+
+func (*PostDraftState) myPostDraftRes()   {}
+func (*PostDraftState) savePostDraftRes() {}
+
+type PostDraftType string
+
+const (
+	PostDraftTypeDiscussion PostDraftType = "discussion"
+	PostDraftTypeQuestion   PostDraftType = "question"
+	PostDraftTypeGuide      PostDraftType = "guide"
+)
+
+// AllValues returns all PostDraftType values.
+func (PostDraftType) AllValues() []PostDraftType {
+	return []PostDraftType{
+		PostDraftTypeDiscussion,
+		PostDraftTypeQuestion,
+		PostDraftTypeGuide,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PostDraftType) MarshalText() ([]byte, error) {
+	switch s {
+	case PostDraftTypeDiscussion:
+		return []byte(s), nil
+	case PostDraftTypeQuestion:
+		return []byte(s), nil
+	case PostDraftTypeGuide:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PostDraftType) UnmarshalText(data []byte) error {
+	switch PostDraftType(data) {
+	case PostDraftTypeDiscussion:
+		*s = PostDraftTypeDiscussion
+		return nil
+	case PostDraftTypeQuestion:
+		*s = PostDraftTypeQuestion
+		return nil
+	case PostDraftTypeGuide:
+		*s = PostDraftTypeGuide
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 type PostGetBadRequest AnalyticsMetricsGetInternalServerErrorApplicationJSON
 
@@ -1858,8 +3179,112 @@ func (s *PostListResponse) SetHaveNext(val bool) {
 
 func (*PostListResponse) postsListRes() {}
 
+// Ref: #/components/schemas/PostReactionRequest
+type PostReactionRequest struct {
+	Active bool `json:"active"`
+}
+
+// GetActive returns the value of Active.
+func (s *PostReactionRequest) GetActive() bool {
+	return s.Active
+}
+
+// SetActive sets the value of Active.
+func (s *PostReactionRequest) SetActive(val bool) {
+	s.Active = val
+}
+
+type PostReportBadRequest ErrorStringMessage
+
+func (*PostReportBadRequest) postReportRes() {}
+
+// PostReportNoContent is response for PostReport operation.
+type PostReportNoContent struct{}
+
+func (*PostReportNoContent) postReportRes() {}
+
+type PostReportNotFound ErrorStringMessage
+
+func (*PostReportNotFound) postReportRes() {}
+
+// Ref: #/components/schemas/PostReportRequest
+type PostReportRequest struct {
+	Reason string `json:"reason"`
+}
+
+// GetReason returns the value of Reason.
+func (s *PostReportRequest) GetReason() string {
+	return s.Reason
+}
+
+// SetReason sets the value of Reason.
+func (s *PostReportRequest) SetReason(val string) {
+	s.Reason = val
+}
+
+type PostReportUnauthorized ErrorStringMessage
+
+func (*PostReportUnauthorized) postReportRes() {}
+
+type PostSetReactionBadRequest ErrorStringMessage
+
+func (*PostSetReactionBadRequest) postSetReactionRes() {}
+
+type PostSetReactionNotFound ErrorStringMessage
+
+func (*PostSetReactionNotFound) postSetReactionRes() {}
+
+type PostSetReactionReaction string
+
+const (
+	PostSetReactionReactionLike     PostSetReactionReaction = "like"
+	PostSetReactionReactionFavorite PostSetReactionReaction = "favorite"
+)
+
+// AllValues returns all PostSetReactionReaction values.
+func (PostSetReactionReaction) AllValues() []PostSetReactionReaction {
+	return []PostSetReactionReaction{
+		PostSetReactionReactionLike,
+		PostSetReactionReactionFavorite,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PostSetReactionReaction) MarshalText() ([]byte, error) {
+	switch s {
+	case PostSetReactionReactionLike:
+		return []byte(s), nil
+	case PostSetReactionReactionFavorite:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PostSetReactionReaction) UnmarshalText(data []byte) error {
+	switch PostSetReactionReaction(data) {
+	case PostSetReactionReactionLike:
+		*s = PostSetReactionReactionLike
+		return nil
+	case PostSetReactionReactionFavorite:
+		*s = PostSetReactionReactionFavorite
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type PostSetReactionUnauthorized ErrorStringMessage
+
+func (*PostSetReactionUnauthorized) postSetReactionRes() {}
+
 // Ref: #/components/schemas/PostStats
 type PostStats struct {
+	// True if the current user liked this post.
+	Liked bool `json:"liked"`
+	// True if the current user saved this post.
+	Favorited bool `json:"favorited"`
 	// Number of comments (rows in comments). The opening message lives in title/content only and is not
 	// counted.
 	CommentsCount int `json:"commentsCount"`
@@ -1867,6 +3292,16 @@ type PostStats struct {
 	LikesCount int `json:"likesCount"`
 	// Number of views for the post.
 	ViewsCount int `json:"viewsCount"`
+}
+
+// GetLiked returns the value of Liked.
+func (s *PostStats) GetLiked() bool {
+	return s.Liked
+}
+
+// GetFavorited returns the value of Favorited.
+func (s *PostStats) GetFavorited() bool {
+	return s.Favorited
 }
 
 // GetCommentsCount returns the value of CommentsCount.
@@ -1884,6 +3319,16 @@ func (s *PostStats) GetViewsCount() int {
 	return s.ViewsCount
 }
 
+// SetLiked sets the value of Liked.
+func (s *PostStats) SetLiked(val bool) {
+	s.Liked = val
+}
+
+// SetFavorited sets the value of Favorited.
+func (s *PostStats) SetFavorited(val bool) {
+	s.Favorited = val
+}
+
 // SetCommentsCount sets the value of CommentsCount.
 func (s *PostStats) SetCommentsCount(val int) {
 	s.CommentsCount = val
@@ -1897,6 +3342,34 @@ func (s *PostStats) SetLikesCount(val int) {
 // SetViewsCount sets the value of ViewsCount.
 func (s *PostStats) SetViewsCount(val int) {
 	s.ViewsCount = val
+}
+
+func (*PostStats) postSetReactionRes() {}
+
+// Ref: #/components/schemas/PostTagCount
+type PostTagCount struct {
+	Name      string `json:"name"`
+	PostCount int    `json:"postCount"`
+}
+
+// GetName returns the value of Name.
+func (s *PostTagCount) GetName() string {
+	return s.Name
+}
+
+// GetPostCount returns the value of PostCount.
+func (s *PostTagCount) GetPostCount() int {
+	return s.PostCount
+}
+
+// SetName sets the value of Name.
+func (s *PostTagCount) SetName(val string) {
+	s.Name = val
+}
+
+// SetPostCount sets the value of PostCount.
+func (s *PostTagCount) SetPostCount(val int) {
+	s.PostCount = val
 }
 
 // Ref: #/components/schemas/PostWithCommentsListResponse
@@ -2061,6 +3534,334 @@ func (s *PostWithCommentsListResponse) SetComments(val []PostCommentItem) {
 
 func (*PostWithCommentsListResponse) postGetRes() {}
 
+type PostsListBadRequest ErrorStringMessage
+
+func (*PostsListBadRequest) postsListRes() {}
+
+type PostsListPeriod string
+
+const (
+	PostsListPeriodAll   PostsListPeriod = "all"
+	PostsListPeriodWeek  PostsListPeriod = "week"
+	PostsListPeriodMonth PostsListPeriod = "month"
+	PostsListPeriodYear  PostsListPeriod = "year"
+)
+
+// AllValues returns all PostsListPeriod values.
+func (PostsListPeriod) AllValues() []PostsListPeriod {
+	return []PostsListPeriod{
+		PostsListPeriodAll,
+		PostsListPeriodWeek,
+		PostsListPeriodMonth,
+		PostsListPeriodYear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PostsListPeriod) MarshalText() ([]byte, error) {
+	switch s {
+	case PostsListPeriodAll:
+		return []byte(s), nil
+	case PostsListPeriodWeek:
+		return []byte(s), nil
+	case PostsListPeriodMonth:
+		return []byte(s), nil
+	case PostsListPeriodYear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PostsListPeriod) UnmarshalText(data []byte) error {
+	switch PostsListPeriod(data) {
+	case PostsListPeriodAll:
+		*s = PostsListPeriodAll
+		return nil
+	case PostsListPeriodWeek:
+		*s = PostsListPeriodWeek
+		return nil
+	case PostsListPeriodMonth:
+		*s = PostsListPeriodMonth
+		return nil
+	case PostsListPeriodYear:
+		*s = PostsListPeriodYear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type PostsListSortBy string
+
+const (
+	PostsListSortByNewest       PostsListSortBy = "newest"
+	PostsListSortByOldest       PostsListSortBy = "oldest"
+	PostsListSortByLastActivity PostsListSortBy = "last_activity"
+	PostsListSortByViews        PostsListSortBy = "views"
+	PostsListSortByLikes        PostsListSortBy = "likes"
+	PostsListSortByPopular      PostsListSortBy = "popular"
+)
+
+// AllValues returns all PostsListSortBy values.
+func (PostsListSortBy) AllValues() []PostsListSortBy {
+	return []PostsListSortBy{
+		PostsListSortByNewest,
+		PostsListSortByOldest,
+		PostsListSortByLastActivity,
+		PostsListSortByViews,
+		PostsListSortByLikes,
+		PostsListSortByPopular,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PostsListSortBy) MarshalText() ([]byte, error) {
+	switch s {
+	case PostsListSortByNewest:
+		return []byte(s), nil
+	case PostsListSortByOldest:
+		return []byte(s), nil
+	case PostsListSortByLastActivity:
+		return []byte(s), nil
+	case PostsListSortByViews:
+		return []byte(s), nil
+	case PostsListSortByLikes:
+		return []byte(s), nil
+	case PostsListSortByPopular:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PostsListSortBy) UnmarshalText(data []byte) error {
+	switch PostsListSortBy(data) {
+	case PostsListSortByNewest:
+		*s = PostsListSortByNewest
+		return nil
+	case PostsListSortByOldest:
+		*s = PostsListSortByOldest
+		return nil
+	case PostsListSortByLastActivity:
+		*s = PostsListSortByLastActivity
+		return nil
+	case PostsListSortByViews:
+		*s = PostsListSortByViews
+		return nil
+	case PostsListSortByLikes:
+		*s = PostsListSortByLikes
+		return nil
+	case PostsListSortByPopular:
+		*s = PostsListSortByPopular
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type PostsListType string
+
+const (
+	PostsListType_0 PostsListType = "Обсуждение"
+	PostsListType_1 PostsListType = "Вопрос"
+	PostsListType_2 PostsListType = "Гайд"
+)
+
+// AllValues returns all PostsListType values.
+func (PostsListType) AllValues() []PostsListType {
+	return []PostsListType{
+		PostsListType_0,
+		PostsListType_1,
+		PostsListType_2,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PostsListType) MarshalText() ([]byte, error) {
+	switch s {
+	case PostsListType_0:
+		return []byte(s), nil
+	case PostsListType_1:
+		return []byte(s), nil
+	case PostsListType_2:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PostsListType) UnmarshalText(data []byte) error {
+	switch PostsListType(data) {
+	case PostsListType_0:
+		*s = PostsListType_0
+		return nil
+	case PostsListType_1:
+		*s = PostsListType_1
+		return nil
+	case PostsListType_2:
+		*s = PostsListType_2
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type PostsListUnauthorized ErrorStringMessage
+
+func (*PostsListUnauthorized) postsListRes() {}
+
+type ProfileUpdateBadRequest ErrorStringMessage
+
+func (*ProfileUpdateBadRequest) profileUpdateRes() {}
+
+// Ref: #/components/schemas/ProfileUpdateRequest
+type ProfileUpdateRequest struct {
+	// Private YYYY-MM-DD. Omit to keep the value, send an empty string to clear it.
+	BirthDate   OptString `json:"birthDate"`
+	DisplayName string    `json:"displayName"`
+	Description string    `json:"description"`
+	City        string    `json:"city"`
+	Country     string    `json:"country"`
+	// HTTP(S) URL or empty to clear.
+	Website string `json:"website"`
+	// Uploaded image URL or empty to clear.
+	AvatarUrl string `json:"avatarUrl"`
+	// Uploaded image URL or empty to clear.
+	BannerUrl string `json:"bannerUrl"`
+}
+
+// GetBirthDate returns the value of BirthDate.
+func (s *ProfileUpdateRequest) GetBirthDate() OptString {
+	return s.BirthDate
+}
+
+// GetDisplayName returns the value of DisplayName.
+func (s *ProfileUpdateRequest) GetDisplayName() string {
+	return s.DisplayName
+}
+
+// GetDescription returns the value of Description.
+func (s *ProfileUpdateRequest) GetDescription() string {
+	return s.Description
+}
+
+// GetCity returns the value of City.
+func (s *ProfileUpdateRequest) GetCity() string {
+	return s.City
+}
+
+// GetCountry returns the value of Country.
+func (s *ProfileUpdateRequest) GetCountry() string {
+	return s.Country
+}
+
+// GetWebsite returns the value of Website.
+func (s *ProfileUpdateRequest) GetWebsite() string {
+	return s.Website
+}
+
+// GetAvatarUrl returns the value of AvatarUrl.
+func (s *ProfileUpdateRequest) GetAvatarUrl() string {
+	return s.AvatarUrl
+}
+
+// GetBannerUrl returns the value of BannerUrl.
+func (s *ProfileUpdateRequest) GetBannerUrl() string {
+	return s.BannerUrl
+}
+
+// SetBirthDate sets the value of BirthDate.
+func (s *ProfileUpdateRequest) SetBirthDate(val OptString) {
+	s.BirthDate = val
+}
+
+// SetDisplayName sets the value of DisplayName.
+func (s *ProfileUpdateRequest) SetDisplayName(val string) {
+	s.DisplayName = val
+}
+
+// SetDescription sets the value of Description.
+func (s *ProfileUpdateRequest) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetCity sets the value of City.
+func (s *ProfileUpdateRequest) SetCity(val string) {
+	s.City = val
+}
+
+// SetCountry sets the value of Country.
+func (s *ProfileUpdateRequest) SetCountry(val string) {
+	s.Country = val
+}
+
+// SetWebsite sets the value of Website.
+func (s *ProfileUpdateRequest) SetWebsite(val string) {
+	s.Website = val
+}
+
+// SetAvatarUrl sets the value of AvatarUrl.
+func (s *ProfileUpdateRequest) SetAvatarUrl(val string) {
+	s.AvatarUrl = val
+}
+
+// SetBannerUrl sets the value of BannerUrl.
+func (s *ProfileUpdateRequest) SetBannerUrl(val string) {
+	s.BannerUrl = val
+}
+
+type ProfileUpdateUnauthorized ErrorStringMessage
+
+func (*ProfileUpdateUnauthorized) profileUpdateRes() {}
+
+// ReadNotificationsNoContent is response for ReadNotifications operation.
+type ReadNotificationsNoContent struct{}
+
+func (*ReadNotificationsNoContent) readNotificationsRes() {}
+
+// Ref: #/components/schemas/ReadNotificationsRequest
+type ReadNotificationsRequest struct {
+	ID int `json:"id"`
+	// Also mark older notifications, preserving newer arrivals.
+	Through OptBool `json:"through"`
+}
+
+// GetID returns the value of ID.
+func (s *ReadNotificationsRequest) GetID() int {
+	return s.ID
+}
+
+// GetThrough returns the value of Through.
+func (s *ReadNotificationsRequest) GetThrough() OptBool {
+	return s.Through
+}
+
+// SetID sets the value of ID.
+func (s *ReadNotificationsRequest) SetID(val int) {
+	s.ID = val
+}
+
+// SetThrough sets the value of Through.
+func (s *ReadNotificationsRequest) SetThrough(val OptBool) {
+	s.Through = val
+}
+
+type SavePostDraftBadRequest ErrorStringMessage
+
+func (*SavePostDraftBadRequest) savePostDraftRes() {}
+
+type SavePostDraftConflict ErrorStringMessage
+
+func (*SavePostDraftConflict) savePostDraftRes() {}
+
+type SavePostDraftUnauthorized ErrorStringMessage
+
+func (*SavePostDraftUnauthorized) savePostDraftRes() {}
+
 // Ref: #/components/schemas/SeoMeta
 type SeoMeta struct {
 	Description OptString `json:"description"`
@@ -2097,6 +3898,75 @@ func (s *SeoMeta) SetOgImageUrl(val OptURI) {
 func (s *SeoMeta) SetKeywords(val []string) {
 	s.Keywords = val
 }
+
+type TagsListOKApplicationJSON []PostTagCount
+
+func (*TagsListOKApplicationJSON) tagsListRes() {}
+
+type TagsListType string
+
+const (
+	TagsListType_0 TagsListType = "Обсуждение"
+	TagsListType_1 TagsListType = "Вопрос"
+	TagsListType_2 TagsListType = "Гайд"
+)
+
+// AllValues returns all TagsListType values.
+func (TagsListType) AllValues() []TagsListType {
+	return []TagsListType{
+		TagsListType_0,
+		TagsListType_1,
+		TagsListType_2,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TagsListType) MarshalText() ([]byte, error) {
+	switch s {
+	case TagsListType_0:
+		return []byte(s), nil
+	case TagsListType_1:
+		return []byte(s), nil
+	case TagsListType_2:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TagsListType) UnmarshalText(data []byte) error {
+	switch TagsListType(data) {
+	case TagsListType_0:
+		*s = TagsListType_0
+		return nil
+	case TagsListType_1:
+		*s = TagsListType_1
+		return nil
+	case TagsListType_2:
+		*s = TagsListType_2
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/UnreadCount
+type UnreadCount struct {
+	Unread int `json:"unread"`
+}
+
+// GetUnread returns the value of Unread.
+func (s *UnreadCount) GetUnread() int {
+	return s.Unread
+}
+
+// SetUnread sets the value of Unread.
+func (s *UnreadCount) SetUnread(val int) {
+	s.Unread = val
+}
+
+func (*UnreadCount) unreadNotificationsRes() {}
 
 // UserCreateBadRequest represents sum type.
 type UserCreateBadRequest struct {
@@ -2171,9 +4041,23 @@ func (*UserCreateBadRequest) userCreateRes() {}
 
 // Ref: #/components/schemas/UserCreateRequest
 type UserCreateRequest struct {
-	Name     string `json:"name"`
-	Email    string `json:"email"`
-	Password string `json:"password"`
+	// Optional private birth date as YYYY-MM-DD.
+	BirthDate OptString `json:"birthDate"`
+	// Record acceptance when explicitly supplied by the registration form.
+	Policy   OptBool `json:"policy"`
+	Name     string  `json:"name"`
+	Email    string  `json:"email"`
+	Password string  `json:"password"`
+}
+
+// GetBirthDate returns the value of BirthDate.
+func (s *UserCreateRequest) GetBirthDate() OptString {
+	return s.BirthDate
+}
+
+// GetPolicy returns the value of Policy.
+func (s *UserCreateRequest) GetPolicy() OptBool {
+	return s.Policy
 }
 
 // GetName returns the value of Name.
@@ -2189,6 +4073,16 @@ func (s *UserCreateRequest) GetEmail() string {
 // GetPassword returns the value of Password.
 func (s *UserCreateRequest) GetPassword() string {
 	return s.Password
+}
+
+// SetBirthDate sets the value of BirthDate.
+func (s *UserCreateRequest) SetBirthDate(val OptString) {
+	s.BirthDate = val
+}
+
+// SetPolicy sets the value of Policy.
+func (s *UserCreateRequest) SetPolicy(val OptBool) {
+	s.Policy = val
 }
 
 // SetName sets the value of Name.
@@ -2208,13 +4102,21 @@ func (s *UserCreateRequest) SetPassword(val string) {
 
 // Ref: #/components/schemas/UserCreateResponse
 type UserCreateResponse struct {
+	// Private birth date as YYYY-MM-DD.
+	BirthDate   OptString   `json:"birthDate"`
 	ID          int         `json:"id"`
 	Name        string      `json:"name"`
 	DisplayName string      `json:"displayName"`
 	Email       string      `json:"email"`
 	AvatarUrl   OptURI      `json:"avatarUrl"`
 	Rank        float64     `json:"rank"`
+	Role        UserRole    `json:"role"`
 	CreatedAt   OptDateTime `json:"createdAt"`
+}
+
+// GetBirthDate returns the value of BirthDate.
+func (s *UserCreateResponse) GetBirthDate() OptString {
+	return s.BirthDate
 }
 
 // GetID returns the value of ID.
@@ -2247,9 +4149,19 @@ func (s *UserCreateResponse) GetRank() float64 {
 	return s.Rank
 }
 
+// GetRole returns the value of Role.
+func (s *UserCreateResponse) GetRole() UserRole {
+	return s.Role
+}
+
 // GetCreatedAt returns the value of CreatedAt.
 func (s *UserCreateResponse) GetCreatedAt() OptDateTime {
 	return s.CreatedAt
+}
+
+// SetBirthDate sets the value of BirthDate.
+func (s *UserCreateResponse) SetBirthDate(val OptString) {
+	s.BirthDate = val
 }
 
 // SetID sets the value of ID.
@@ -2282,6 +4194,11 @@ func (s *UserCreateResponse) SetRank(val float64) {
 	s.Rank = val
 }
 
+// SetRole sets the value of Role.
+func (s *UserCreateResponse) SetRole(val UserRole) {
+	s.Role = val
+}
+
 // SetCreatedAt sets the value of CreatedAt.
 func (s *UserCreateResponse) SetCreatedAt(val OptDateTime) {
 	s.CreatedAt = val
@@ -2291,6 +4208,7 @@ func (*UserCreateResponse) authLoginRes()  {}
 func (*UserCreateResponse) userCreateRes() {}
 func (*UserCreateResponse) userGetRes()    {}
 func (*UserCreateResponse) userMeRes()     {}
+func (*UserCreateResponse) userUpdateRes() {}
 
 // UserDeleteNoContent is response for UserDelete operation.
 type UserDeleteNoContent struct{}
@@ -2311,6 +4229,66 @@ func (*UserGetInternalServerError) userGetRes() {}
 type UserGetUnauthorized ErrorStringMessage
 
 func (*UserGetUnauthorized) userGetRes() {}
+
+// Ref: #/components/schemas/UserRole
+type UserRole string
+
+const (
+	UserRoleMember     UserRole = "member"
+	UserRoleModerator  UserRole = "moderator"
+	UserRoleSuperAdmin UserRole = "superAdmin"
+	UserRoleRude       UserRole = "rude"
+)
+
+// AllValues returns all UserRole values.
+func (UserRole) AllValues() []UserRole {
+	return []UserRole{
+		UserRoleMember,
+		UserRoleModerator,
+		UserRoleSuperAdmin,
+		UserRoleRude,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UserRole) MarshalText() ([]byte, error) {
+	switch s {
+	case UserRoleMember:
+		return []byte(s), nil
+	case UserRoleModerator:
+		return []byte(s), nil
+	case UserRoleSuperAdmin:
+		return []byte(s), nil
+	case UserRoleRude:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UserRole) UnmarshalText(data []byte) error {
+	switch UserRole(data) {
+	case UserRoleMember:
+		*s = UserRoleMember
+		return nil
+	case UserRoleModerator:
+		*s = UserRoleModerator
+		return nil
+	case UserRoleSuperAdmin:
+		*s = UserRoleSuperAdmin
+		return nil
+	case UserRoleRude:
+		*s = UserRoleRude
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type UserUpdateForbidden ErrorStringMessage
+
+func (*UserUpdateForbidden) userUpdateRes() {}
 
 // Ref: #/components/schemas/UserUpdateRequest
 type UserUpdateRequest struct {
@@ -2349,6 +4327,10 @@ func (s *UserUpdateRequest) SetPassword(val string) {
 	s.Password = val
 }
 
+type UserUpdateUnauthorized ErrorStringMessage
+
+func (*UserUpdateUnauthorized) userUpdateRes() {}
+
 // Ref: #/components/schemas/VersionResponse
 type VersionResponse struct {
 	// Application commit hash.
@@ -2366,3 +4348,20 @@ func (s *VersionResponse) SetCommit(val string) {
 }
 
 func (*VersionResponse) versionGetRes() {}
+
+// Ref: #/components/schemas/ViewCount
+type ViewCount struct {
+	ViewsCount int `json:"viewsCount"`
+}
+
+// GetViewsCount returns the value of ViewsCount.
+func (s *ViewCount) GetViewsCount() int {
+	return s.ViewsCount
+}
+
+// SetViewsCount sets the value of ViewsCount.
+func (s *ViewCount) SetViewsCount(val int) {
+	s.ViewsCount = val
+}
+
+func (*ViewCount) postViewRes() {}

@@ -59,6 +59,15 @@ func (UnimplementedHandler) CategoriesList(ctx context.Context) (r CategoriesLis
 	return r, ht.ErrNotImplemented
 }
 
+// ForumOverview implements forumOverview operation.
+//
+// Public forum totals, popular categories and members.
+//
+// GET /api/forum/overview
+func (UnimplementedHandler) ForumOverview(ctx context.Context) (r ForumOverviewRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // MediaGet implements mediaGet operation.
 //
 // Get media file by name.
@@ -74,6 +83,60 @@ func (UnimplementedHandler) MediaGet(ctx context.Context, params MediaGetParams)
 //
 // POST /api/media
 func (UnimplementedHandler) MediaUpload(ctx context.Context, req *MediaUploadRequestMultipart) (r MediaUploadRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MemberGet implements memberGet operation.
+//
+// Public profile without account or session information.
+//
+// GET /api/members/{userId}
+func (UnimplementedHandler) MemberGet(ctx context.Context, params MemberGetParams) (r MemberGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MembersList implements membersList operation.
+//
+// Public member directory.
+//
+// GET /api/members
+func (UnimplementedHandler) MembersList(ctx context.Context, params MembersListParams) (r *MemberPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MyComments implements myComments operation.
+//
+// My latest comments with their parent posts.
+//
+// GET /api/user/me/comments
+func (UnimplementedHandler) MyComments(ctx context.Context, params MyCommentsParams) (r MyCommentsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MyNotifications implements myNotifications operation.
+//
+// Likes and comments on my posts and direct replies to my comments.
+//
+// GET /api/user/me/notifications
+func (UnimplementedHandler) MyNotifications(ctx context.Context, params MyNotificationsParams) (r MyNotificationsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MyPostDraft implements myPostDraft operation.
+//
+// Read my private post draft and its current revision.
+//
+// GET /api/user/me/post-draft
+func (UnimplementedHandler) MyPostDraft(ctx context.Context) (r MyPostDraftRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MyPostStats implements myPostStats operation.
+//
+// Get the signed-in user's post, like and favorite counts.
+//
+// GET /api/user/me/post-stats
+func (UnimplementedHandler) MyPostStats(ctx context.Context) (r MyPostStatsRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -101,6 +164,33 @@ func (UnimplementedHandler) PostCreate(ctx context.Context, req *PostCreateReque
 //
 // GET /api/posts/{postId}
 func (UnimplementedHandler) PostGet(ctx context.Context, params PostGetParams) (r PostGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PostReport implements postReport operation.
+//
+// Submit or update my report for a post.
+//
+// PUT /api/posts/{postId}/report
+func (UnimplementedHandler) PostReport(ctx context.Context, req *PostReportRequest, params PostReportParams) (r PostReportRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PostSetReaction implements postSetReaction operation.
+//
+// Set or clear my like or favorite on a post.
+//
+// PUT /api/posts/{postId}/reactions/{reaction}
+func (UnimplementedHandler) PostSetReaction(ctx context.Context, req *PostReactionRequest, params PostSetReactionParams) (r PostSetReactionRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PostView implements postView operation.
+//
+// Record one visible opening of a post.
+//
+// POST /api/posts/{postId}/views
+func (UnimplementedHandler) PostView(ctx context.Context, params PostViewParams) (r PostViewRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -147,6 +237,52 @@ func (UnimplementedHandler) PostsList(ctx context.Context, params PostsListParam
 	return r, ht.ErrNotImplemented
 }
 
+// ProfileUpdate implements profileUpdate operation.
+//
+// Save my public profile and optionally set or clear my private birth date.
+//
+// PUT /api/user/me/profile
+func (UnimplementedHandler) ProfileUpdate(ctx context.Context, req *ProfileUpdateRequest) (r ProfileUpdateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ReadNotifications implements readNotifications operation.
+//
+// Mark a notification or all notifications through its id read.
+//
+// PUT /api/user/me/notifications/read
+func (UnimplementedHandler) ReadNotifications(ctx context.Context, req *ReadNotificationsRequest) (r ReadNotificationsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SavePostDraft implements savePostDraft operation.
+//
+// Save my incomplete draft or clear it by omitting draft. A stale revision cannot overwrite a newer
+// draft.
+//
+// PUT /api/user/me/post-draft
+func (UnimplementedHandler) SavePostDraft(ctx context.Context, req *PostDraftState) (r SavePostDraftRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TagsList implements tagsList operation.
+//
+// List tags by post count, optionally within a category or my favorites.
+//
+// GET /api/tags
+func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams) (r TagsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UnreadNotifications implements unreadNotifications operation.
+//
+// Count my unread notifications.
+//
+// GET /api/user/me/notifications/unread
+func (UnimplementedHandler) UnreadNotifications(ctx context.Context) (r UnreadNotificationsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // UserCreate implements userCreate operation.
 //
 // Create a new user.
@@ -188,7 +324,7 @@ func (UnimplementedHandler) UserMe(ctx context.Context) (r UserMeRes, _ error) {
 // Update user information.
 //
 // POST /api/user/{userId}
-func (UnimplementedHandler) UserUpdate(ctx context.Context, req *UserUpdateRequest, params UserUpdateParams) (r *UserCreateResponse, _ error) {
+func (UnimplementedHandler) UserUpdate(ctx context.Context, req *UserUpdateRequest, params UserUpdateParams) (r UserUpdateRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

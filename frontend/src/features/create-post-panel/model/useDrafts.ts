@@ -1,80 +1,62 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 
-import { CreatePostTypes } from './create-post.schema';
+import type { CreatePostTypes } from './create-post.schema';
+import { draftSession, DraftStatus, transferDraft } from './draftSession';
 
-const DRAFT_KEY = 'communicore_post_draft';
-const DEBOUNCE_DELAY = 800;
+import { useViewerId } from '@/entities/session';
 
-export const useDrafts = (
-  methods: UseFormReturn<CreatePostTypes>,
-  isActive: boolean = true,
-) => {
-  const { getValues, reset, watch } = methods;
-  const isAutoSaveActive = useRef(isActive);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+import { isMediaUrl } from '@/shared/guards/isMediaUrl';
 
-  const clearAutoSaveTimer = useCallback(() => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-  }, []);
-
-  const hasFormContent = (values: Partial<CreatePostTypes>) =>
-    Object.values(values).some((val) => Boolean(val));
-
-  const saveDraft = useCallback(() => {
-    if (!isAutoSaveActive.current || typeof window === 'undefined') return;
-
-    const values = getValues();
-    if (hasFormContent(values)) {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(values));
-    }
-  }, [getValues]);
+export function useDrafts(
+  { getValues, reset, setError, watch }: UseFormReturn<CreatePostTypes>,
+  defaults: CreatePostTypes,
+) {
+  const viewer = useViewerId();
+  const [status, setStatus] = useState<DraftStatus>('loading');
+  const current = useRef<ReturnType<typeof draftSession> | null>(null);
 
   useEffect(() => {
-    const subscription = watch(() => {
-      clearAutoSaveTimer();
-
-      timerRef.current = setTimeout(() => {
-        saveDraft();
-      }, DEBOUNCE_DELAY);
+    if (viewer === undefined) return;
+    const session = draftSession(
+      viewer ? Number(viewer) : null,
+      (values = defaults) => {
+        const fileUrl = values.fileUrl?.filter(isMediaUrl);
+        reset({ ...values, fileUrl });
+        if (fileUrl?.length !== values.fileUrl?.length) {
+          setError('root.publish', {
+            message:
+              'Некоторые вложения из черновика недоступны. Прикрепите их заново.',
+          });
+        }
+      },
+      setStatus,
+    );
+    current.current = session;
+    session.start();
+    const subscription = watch((_, { name }) => {
+      // Ignore form resets during restore and explicit deletion.
+      if (name) session.change(getValues());
     });
-
+    window.addEventListener('pagehide', session.flush);
     return () => {
       subscription.unsubscribe();
-      clearAutoSaveTimer();
+      window.removeEventListener('pagehide', session.flush);
+      session.close();
     };
-  }, [watch, saveDraft, clearAutoSaveTimer]);
-
-  const loadDraft = useCallback(() => {
-    if (typeof window === 'undefined') return;
-
-    const draft = localStorage.getItem(DRAFT_KEY);
-    if (draft) {
-      try {
-        const parsedDraft = JSON.parse(draft) as CreatePostTypes;
-        reset(parsedDraft);
-      } catch (e) {
-        console.error('Ошибка парсинга черновика:', e);
-        localStorage.removeItem(DRAFT_KEY);
-      }
-    }
-  }, [reset]);
-
-  const deleteDraft = useCallback(() => {
-    if (typeof window === 'undefined') return;
-
-    isAutoSaveActive.current = false;
-    localStorage.removeItem(DRAFT_KEY);
-  }, []);
+  }, [defaults, getValues, reset, setError, viewer, watch]);
 
   return {
-    saveDraft,
-    deleteDraft,
-    loadDraft,
+    status,
+    transfer: () => transferDraft(getValues()),
+    flush: () => current.current?.flush(),
+    clear: () => {
+      current.current?.change();
+      return current.current?.flush();
+    },
+    retry: () => current.current?.retry(),
+    resolve: (local: boolean) => current.current?.resolve(local),
   };
-};
+}

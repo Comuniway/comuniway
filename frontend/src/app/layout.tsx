@@ -27,7 +27,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export default function RootLayout({
@@ -38,7 +37,7 @@ export default function RootLayout({
   return (
     // suppressHydrationWarning: скрипт снимка сессии ставит data-session на <html>
     // до гидрации
-    <html lang='en' suppressHydrationWarning>
+    <html lang='ru' suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: sessionPrepaintScript }} />
       </head>

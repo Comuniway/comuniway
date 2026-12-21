@@ -2,13 +2,19 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { postDetailKey } from '@/entities/post';
+import { useViewerId } from '@/entities/session';
+import { invalidateMembers } from '@/entities/user';
+
 import type {
   MessageAuthor,
   PostWithCommentsListResponse,
 } from '@/shared/api/generated';
 import {
+  forumOverviewQueryKey,
+  myCommentsQueryKey,
   postAddCommentMutation,
-  postGetQueryKey,
+  postsListQueryKey,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
 
 interface AddCommentContext {
@@ -17,7 +23,7 @@ interface AddCommentContext {
 
 export const useAddComment = (postId: number, author: MessageAuthor | null) => {
   const queryClient = useQueryClient();
-  const queryKey = postGetQueryKey({ path: { postId } });
+  const queryKey = postDetailKey(postId, useViewerId());
   const { mutationFn } = postAddCommentMutation();
 
   return useMutation({
@@ -53,6 +59,12 @@ export const useAddComment = (postId: number, author: MessageAuthor | null) => {
       if (context?.previous) {
         queryClient.setQueryData(queryKey, context.previous);
       }
+    },
+    onSuccess: () => {
+      invalidateMembers(queryClient);
+      void queryClient.invalidateQueries({ queryKey: myCommentsQueryKey() });
+      void queryClient.invalidateQueries({ queryKey: postsListQueryKey() });
+      void queryClient.invalidateQueries({ queryKey: forumOverviewQueryKey() });
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });

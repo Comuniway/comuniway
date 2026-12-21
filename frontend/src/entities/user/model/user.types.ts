@@ -1,36 +1,13 @@
-import { ImageUrl } from '@/shared/types/image-url.type';
-
-export interface UserLocation {
-  country: string;
-  city: string;
-}
-
-export interface UserAchievement {
-  id: string;
-  name: string;
-  imageUrl: string;
-}
+import type { UserRole } from '@/shared/api/generated';
 
 export interface User {
   id: string;
-  avatarUrl: ImageUrl;
-  profileBanerUrl: ImageUrl;
+  avatarUrl: string | null;
   email: string;
+  birthDate?: string;
   name: string;
   userTag: string;
-  role: string;
-  verify: boolean;
-  description?: string;
+  role: UserRole;
   rank: number;
-  postsQuantity: number;
-  likes: number;
-  recivedLikes: number;
-  bookMarks: number;
-  achievements: UserAchievement[];
-  lastActivity: string | null;
   createdAt: string | null;
-  updatedAt: string | null;
-  birthday?: string;
-  webSite?: string;
-  location?: UserLocation;
 }

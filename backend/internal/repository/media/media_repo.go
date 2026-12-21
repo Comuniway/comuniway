@@ -11,12 +11,23 @@ import (
 	"io"
 	"os"
 	"path"
+	"regexp"
 
 	"github.com/comuniway/comuniway/backend/internal/lib/filetype"
 )
 
 type MediaRepo struct {
 	uploadDir string
+}
+
+// Only serve completed uploads (raw URL-safe SHA-256, with optional extension).
+var uploadName = regexp.MustCompile(`^[A-Za-z0-9_-]{43}(\.[A-Za-z0-9]+)?$`)
+
+func (r *MediaRepo) Open(name string) (io.ReadCloser, error) {
+	if !uploadName.MatchString(name) {
+		return nil, os.ErrNotExist
+	}
+	return os.OpenInRoot(r.uploadDir, name)
 }
 
 func NewMediaRepo(uploadDir string) (*MediaRepo, error) {
@@ -73,7 +84,6 @@ func (r *MediaRepo) MediaUpload(ctx context.Context, reader io.Reader) (string, 
 			os.Remove(temporaryFileName)
 		}
 	}()
-	defer dstFile.Close()
 
 	hash := sha256.New()
 
@@ -81,8 +91,14 @@ func (r *MediaRepo) MediaUpload(ctx context.Context, reader io.Reader) (string, 
 	mimeWriter := NewBufferWriter(mimeBuffer)
 
 	multiWriter := io.MultiWriter(dstFile, hash, mimeWriter)
-	if _, err := io.Copy(multiWriter, reader); err != nil {
-		return "", fmt.Errorf("failed to copy file content: %w", err)
+	_, copyErr := io.Copy(multiWriter, reader)
+	// Windows won't rename an open file. Check for delayed write errors too.
+	closeErr := dstFile.Close()
+	if copyErr != nil {
+		return "", fmt.Errorf("failed to copy file content: %w", copyErr)
+	}
+	if closeErr != nil {
+		return "", fmt.Errorf("failed to close uploaded file: %w", closeErr)
 	}
 
 	hashValue := hash.Sum(nil)
@@ -94,8 +110,8 @@ func (r *MediaRepo) MediaUpload(ctx context.Context, reader io.Reader) (string, 
 	fileName += fileExtention
 
 	newFileName := path.Join(r.uploadDir, fileName)
-	if err := os.Rename(dstFile.Name(), newFileName); err != nil {
-		return "", fmt.Errorf("failed to rename uploaded file")
+	if err := os.Rename(temporaryFileName, newFileName); err != nil {
+		return "", fmt.Errorf("failed to rename uploaded file: %w", err)
 	}
 	fileRenamed = true
 	err = os.Chmod(newFileName, 0644)
