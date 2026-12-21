@@ -110,9 +110,11 @@ function app_dir_clear() {
       echo "!!! error: app_dir_clear got empty app work dir" >&2
       exit 1
   fi
-
-  rm -rf "${APP_DIR:?APP_DIR is empty}"
-
+  echo "=== clearing work dir ${APP_DIR} ==="
+  rm -rf "${APP_DIR}"/{backend,frontend,upload}
+  ls -la "${APP_DIR}"
+  mkdir -p "${APP_DIR}"
+  chmod 755 "${APP_DIR}"
   echo "=== Work dir ${APP_DIR} cleared ==="
 }
 # archive_read APP_DIR
@@ -159,18 +161,45 @@ function service_file_check() {
       echo "!!! error: service_file_check got empty service file" >&2
       exit 1
   fi
+  echo "=== checking service file ${SERVICE_FILE} ==="
 
-  if ! diff -q "${ARCHIVE_DIR}/comuniway/$SERVICE_FILE" "/etc/systemd/system/$SERVICE_FILE";
+  if ! diff -q "/etc/systemd/system/$SERVICE_FILE" "${ARCHIVE_DIR}/comuniway/config/$SERVICE_FILE";
   then
-      diff -u "${ARCHIVE_DIR}/comuniway/$SERVICE_FILE" "/etc/systemd/system/$SERVICE_FILE";
-      echo "error new and installed $SERVICE_FILE differs"
-      echo "manual fix required"
-      echo "deploy stopped"
-      trap - EXIT
-      exit 1
+    trap - EXIT
+    diff -u "/etc/systemd/system/$SERVICE_FILE" "${ARCHIVE_DIR}/comuniway/config/$SERVICE_FILE";
+    echo "error new and installed $SERVICE_FILE differs"
+    echo "manual fix required"
+    echo "deploy stopped"
+    exit 1
   fi
   echo "=== $SERVICE_FILE file not changed - OK ==="
 }
+function deploy_scripts_check() {
+  echo "=== checking deploy scripts ==="
+  local ARCHIVE_DIR="$1"
+  if [[ -z "$ARCHIVE_DIR" ]];
+  then
+      echo "!!! error: deploy_scripts_check got empty archive dir" >&2
+      exit 1
+  fi
+
+  for f in "${ARCHIVE_DIR}/comuniway/scripts/"*;
+  do
+    [[ -e "$f" ]] || continue
+    script_name="${f##*/}"
+    if ! diff -q "/home/comuniway/bin/$script_name" "$f";
+    then
+      trap - EXIT
+      diff -u "/home/comuniway/bin/$script_name" "$f";
+      echo "error new and installed $script_name differs"
+      echo "manual fix required"
+      echo "deploy stopped"
+      exit 1
+    fi
+    echo "=== $script_name deploy script file not changed - OK ==="
+  done
+}
+# distributive_files_copy_to_dst_dir APP_DIR ARCHIVE_DIR
 function distributive_files_copy_to_dst_dir() {
   local APP_DIR="$1"
   if [[ -z "$APP_DIR" ]];
@@ -178,13 +207,81 @@ function distributive_files_copy_to_dst_dir() {
       echo "!!! error: distributive_files_copy_to_dst_dir got empty app dir" >&2
       exit 1
   fi
+  local ARCHIVE_DIR="$2"
+  if [[ -z "$ARCHIVE_DIR" ]];
+  then
+      echo "!!! error: distributive_files_copy_to_dst_dir got empty archive dir" >&2
+      exit 1
+  fi
 
-  mv ./comuniway/{backend,frontend} .
+  mv "${ARCHIVE_DIR}"/comuniway/{backend,frontend} .
   chmod 750 ./backend/bin/{comuniway,migrate}
-  rm -rf ./comuniway
 
   echo "=== distributive files copied to app dir ==="
   ls -la "${APP_DIR}"
+}
+# image_copy_application_files IMAGE_DIR APP_DIR
+# copy binary, bibs and other app files to the image directory
+function image_copy_application_files() {
+  local IMAGE_DIR="$1"
+  if [[ -z "$IMAGE_DIR" ]];
+  then
+      echo "!!! error: image_copy_application_files got empty image dir" >&2
+      exit 1
+  fi
+  local APP_DIR="$2"
+  if [[ -z "$APP_DIR" ]];
+  then
+      echo "!!! error: image_copy_application_files got empty app dir" >&2
+      exit 1
+  fi
+
+  if [[ -z "$SCRIPT_DIR" ]];
+  then
+      echo "!!! error: image_copy_application_files got empty script dir" >&2
+      exit 1
+  fi
+
+  "$SCRIPT_DIR/image_copy_executable.sh" --link --target /app/bin "${IMAGE_DIR}" "$APP_DIR/backend/bin/comuniway"
+  echo "comuniway executable with libs copied to ${IMAGE_DIR}/app"
+  "$SCRIPT_DIR/image_copy_executable.sh" --link --target /app/bin "${IMAGE_DIR}" "$APP_DIR/backend/bin/migrate"
+  echo "migrate executable with libs copied to ${IMAGE_DIR}/app"
+  cp -RLl "$APP_DIR"/backend/{bin,conf} "${IMAGE_DIR}/app"
+
+  echo "=== application files copied to image dir ==="
+}
+# image_copy_etc_files IMAGE_DIR
+# copy /etc files to the image directory
+function image_copy_etc_files() {
+  local IMAGE_DIR="$1"
+  if [[ -z "$IMAGE_DIR" ]];
+  then
+      echo "!!! error: image_copy_etc_files got empty image dir" >&2
+      exit 1
+  fi
+
+  install -d "${IMAGE_DIR}/etc"
+  cp -lL /etc/localtime "${IMAGE_DIR}/etc/localtime"
+  cp -lL /etc/resolv.conf "${IMAGE_DIR}/etc/resolv.conf"
+  cp -lL /etc/hosts "${IMAGE_DIR}/etc/hosts"
+  cp -lL /etc/hostname "${IMAGE_DIR}/etc/hostname"
+  cp -lL /etc/nsswitch.conf "${IMAGE_DIR}/etc/nsswitch.conf"
+
+  echo "=== etc files copied to image dir ==="
+}
+# image_dir_create "${APP_DIR}/image"
+function image_dir_create() {
+  local IMAGE_DIR="$1"
+  if [[ -z "$IMAGE_DIR" ]];
+  then
+      echo "!!! error: image_dir_create got empty image dir" >&2
+      exit 1
+  fi
+
+  rm -rf "${IMAGE_DIR:?IMAGE_DIR is empty}"
+  mkdir -p "${IMAGE_DIR}"
+
+  echo "=== image dir created ==="
 }
 # upload_dir_hardlink APP_DIR
 function upload_dir_hardlink() {
@@ -198,7 +295,7 @@ function upload_dir_hardlink() {
   ( cd "${APP_DIR}/backend" || exit
     [ -e "upload" ] && rm -rf upload
     mkdir upload && cd upload
-    cp -al /home/comuniway/upload/./ .
+    cp -RLl /home/comuniway/upload/./ .
   )
   echo "=== upload directory hardlinked to instance ==="
   echo "directory list head (note link count 2 or more)"

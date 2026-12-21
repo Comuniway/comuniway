@@ -2,13 +2,31 @@
 Description=Comuniway Forum Backend
 After=network.target
 
+Requires=comuniway_image.service
+After=comuniway_image.service
+
 [Service]
 User=comuniway
 Group=comuniway
-WorkingDirectory=/home/comuniway/app/backend
+
+ProtectSystem=strict
+MemoryDenyWriteExecute=true
+NoNewPrivileges=true
+
+PrivateTmp=true
+PrivatePIDs=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=strict
+
+RootDirectory=/home/comuniway/app/image
+BindPaths=/home/comuniway/upload:/app/upload
+NoExecPaths=-+/app/upload -+/dev/shm -+/dev/hugepages -+/root -+/run -+/tmp -+/var/tmp
+
+WorkingDirectory=/app
 EnvironmentFile=/home/comuniway/.comuniway.env
-ExecStartPre=/home/comuniway/app/backend/bin/migrate --config ./conf/server-config.toml
-ExecStart=/home/comuniway/app/backend/bin/comuniway --config ./conf/server-config.toml
+ExecStartPre=/app/bin/migrate --config ./conf/server-config.toml
+ExecStart=/app/bin/comuniway --config ./conf/server-config.toml
 Restart=always
 RestartSec=5
 StandardOutput=journal
