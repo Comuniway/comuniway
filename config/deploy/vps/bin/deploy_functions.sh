@@ -148,31 +148,31 @@ function archive_extract() {
   echo "=== extracted ==="
   ls -la "${ARCHIVE_DIR}"
 }
-function service_file_check() {
+function service_files_check() {
   local ARCHIVE_DIR="$1"
   if [[ -z "$ARCHIVE_DIR" ]];
   then
       echo "!!! error: service_file_check got empty archive dir" >&2
       exit 1
   fi
-  local SERVICE_FILE="$2"
-  if [[ -z "$SERVICE_FILE" ]];
-  then
-      echo "!!! error: service_file_check got empty service file" >&2
-      exit 1
-  fi
-  echo "=== checking service file ${SERVICE_FILE} ==="
 
-  if ! diff -q "/etc/systemd/system/$SERVICE_FILE" "${ARCHIVE_DIR}/comuniway/config/$SERVICE_FILE";
-  then
-    trap - EXIT
-    diff -u "/etc/systemd/system/$SERVICE_FILE" "${ARCHIVE_DIR}/comuniway/config/$SERVICE_FILE";
-    echo "error new and installed $SERVICE_FILE differs"
-    echo "manual fix required"
-    echo "deploy stopped"
-    exit 1
-  fi
-  echo "=== $SERVICE_FILE file not changed - OK ==="
+  for f in "${ARCHIVE_DIR}/comuniway/config/"*;
+  do
+    [[ -e "$f" ]] || continue
+    service_file="${f##*/}"
+    echo "=== checking service file ${service_file} ==="
+
+    if ! diff -q "/etc/systemd/system/$service_file" "${ARCHIVE_DIR}/comuniway/config/$service_file";
+    then
+      trap - EXIT
+      diff -u "/etc/systemd/system/$service_file" "${ARCHIVE_DIR}/comuniway/config/$service_file";
+      echo "error new and installed $service_file differs"
+      echo "manual fix required"
+      echo "deploy stopped"
+      exit 1
+    fi
+    echo "=== $service_file file not changed - OK ==="
+  done
 }
 function deploy_scripts_check() {
   echo "=== checking deploy scripts ==="
@@ -186,17 +186,17 @@ function deploy_scripts_check() {
   for f in "${ARCHIVE_DIR}/comuniway/scripts/"*;
   do
     [[ -e "$f" ]] || continue
-    script_name="${f##*/}"
-    if ! diff -q "/home/comuniway/bin/$script_name" "$f";
+    service_file="${f##*/}"
+    if ! diff -q "/home/comuniway/bin/$service_file" "$f";
     then
       trap - EXIT
-      diff -u "/home/comuniway/bin/$script_name" "$f";
-      echo "error new and installed $script_name differs"
+      diff -u "/home/comuniway/bin/$service_file" "$f";
+      echo "error new and installed $service_file differs"
       echo "manual fix required"
       echo "deploy stopped"
       exit 1
     fi
-    echo "=== $script_name deploy script file not changed - OK ==="
+    echo "=== $service_file deploy script file not changed - OK ==="
   done
 }
 # distributive_files_copy_to_dst_dir APP_DIR ARCHIVE_DIR

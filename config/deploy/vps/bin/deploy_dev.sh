@@ -23,8 +23,7 @@ trap cleanup EXIT
 archive_read "${TMP_DIR}"
 archive_extract "${TMP_DIR}"
 deploy_scripts_check "${TMP_DIR}"
-service_file_check "${TMP_DIR}" "comuniway_dev.service"
-service_file_check "${TMP_DIR}" "comuniway_dev_image.service"
+service_files_check "${TMP_DIR}"
 service_comuniway_development_stop
 app_dir_clear "${APP_DIR}"
 
