@@ -81,6 +81,7 @@ function app_backup () {
       echo "!!! error: app_backup got empty app dir" >&2
       exit 1
   fi
+  echo "=== backuping work dir ${APP_DIR} to ${BACKUP_DIR} ==="
   # remove dirs older 8 days except last two
   find "${BACKUP_DIR}" -maxdepth 1 -mindepth 1 -type d -mtime +7 -printf '%T@ %p\0' \
     | sort -znr \
@@ -93,7 +94,7 @@ function app_backup () {
   echo "CURRENT_BACKUP_DIR = ${CURRENT_BACKUP_DIR}"
   mkdir -p "${CURRENT_BACKUP_DIR}"
   # copy app work dir
-  cp -a "${APP_DIR}/./" "${CURRENT_BACKUP_DIR}"
+  cp -a "${APP_DIR}"/{backend,frontend} "${CURRENT_BACKUP_DIR}/"
   # hardlink upload dir
   [ -e "$CURRENT_BACKUP_DIR/upload" ] && rm -f "$CURRENT_BACKUP_DIR/upload"
   upload_dir_hardlink "${CURRENT_BACKUP_DIR}"
