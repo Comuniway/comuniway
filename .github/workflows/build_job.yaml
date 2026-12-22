@@ -169,9 +169,36 @@ jobs:
           backend_copy_files "$TMP_DIR"/comuniway .
           tar cf ./comuniway_bin_backend.tar -C "$TMP_DIR" comuniway
 
-      - name: Verify backend deployment archive
+      - name: Check backend archive layout
         if: inputs.run_build && inputs.run_tests && !inputs.upload_build_artifacts
-        run: bash config/dev/test_deploy_archive.sh ./comuniway_bin_backend.tar
+        shell: python
+        run: |
+          import tarfile
+          from pathlib import Path
+
+          expected = {
+              "comuniway/backend/bin/comuniway",
+              "comuniway/backend/bin/migrate",
+              "comuniway/backend/conf/server-config.toml",
+          }
+          for pattern, destination in [
+              ("backend/config/comuniway*.service", "config"),
+              ("config/deploy/vps/bin/*", "scripts"),
+              ("backend/internal/repository/migrations/*", "backend/bin/migrations"),
+          ]:
+              expected.update(f"comuniway/{destination}/{p.name}" for p in Path().glob(pattern))
+
+          with tarfile.open("comuniway_bin_backend.tar") as archive:
+              for entry in archive:
+                  if entry.isdir():
+                      continue
+                  if not entry.isfile() or not entry.size:
+                      raise SystemExit(f"Empty or invalid archive file: {entry.name}")
+                  if entry.name not in expected:
+                      raise SystemExit(f"Unexpected or duplicate archive file: {entry.name}")
+                  expected.remove(entry.name)
+          if expected:
+              raise SystemExit("Missing archive files: " + ", ".join(sorted(expected)))
 
       - name: Upload backend build artifacts
         id: upload_backend
