@@ -23,7 +23,7 @@ trap cleanup EXIT
 
 archive_read "${TMP_DIR}"
 archive_extract "${TMP_DIR}"
-service_file_check "${TMP_DIR}" "comuniway.service"
+service_files_check "${TMP_DIR}"
 service_comuniway_production_stop
 app_backup "${BACKUP_DIR}" "${APP_DIR}"
 app_dir_clear "${APP_DIR}"
