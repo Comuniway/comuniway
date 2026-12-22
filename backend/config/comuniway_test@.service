@@ -2,15 +2,33 @@
 Description=Comuniway Backend (test environment "%i")
 After=network.target
 
+Requires=comuniway_test_image@%i.service
+After=comuniway_test_image@%i.service
+
 [Service]
-Type=exec
 User=comuniway
 Group=comuniway
-WorkingDirectory=/home/comuniway/app_test/%i/backend
+
+ProtectSystem=strict
+MemoryDenyWriteExecute=true
+NoNewPrivileges=true
+
+PrivateTmp=true
+PrivatePIDs=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=strict
+
+RootDirectory=/home/comuniway/app_test/%i/image
+BindPaths=/home/comuniway/app_test/%i/backend/upload:/app/upload
+NoExecPaths=-+/app/upload -+/dev/shm -+/dev/hugepages -+/root -+/run -+/tmp -+/var/tmp
+
+WorkingDirectory=/app
 EnvironmentFile=/home/comuniway/.comuniway_%i.env
-ExecStartPre=/home/comuniway/app_test/%i/backend/bin/migrate --config ./conf/server-config.toml
-ExecStart=/home/comuniway/app_test/%i/backend/bin/comuniway --config ./conf/server-config.toml
-ExecStopPost=/home/comuniway/bin/test_instance_clean.sh %i
+ExecStartPre=/app/bin/migrate --config ./conf/server-config.toml
+ExecStart=/app/bin/comuniway_%i --config ./conf/server-config.toml
+# ExecStopPost=/home/comuniway/bin/test_instance_clean.sh %i
+
 RuntimeMaxSec=12hour
 TimeoutStopSec=10s
 Restart=no

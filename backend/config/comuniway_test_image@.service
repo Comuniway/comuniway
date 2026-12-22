@@ -1,0 +1,11 @@
+[Unit]
+Description=Comuniway Test Image Creator (test environment "%i")
+PartOf=comuniway_test@%i.service
+Before=comuniway_test@%i.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/comuniway/bin/image_create.sh "%i"
+ExecStopPost=sudo -u comuniway bash -c "cd; /home/comuniway/bin/test_instance_clean.sh %i"
+ExecStopPost=rm -rf "/home/comuniway/app_test/%i"
+RemainAfterExit=yes

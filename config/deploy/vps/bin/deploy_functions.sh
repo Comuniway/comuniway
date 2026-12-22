@@ -326,6 +326,46 @@ function upload_dir_symlink() {
   ls -la "${BACKEND_DIR}/upload/" | head
 }
 
+function db_drop_triggers() {
+  echo "=== dropping triggers ==="
+  local DB_NAME="$1"
+  if [[ -z "$DB_NAME" ]];
+  then
+      echo "!!! error: db_drop_triggers got empty db name" >&2
+      exit 1
+  fi
+
+  local DB_USER="$2"
+  if [[ -z "$DB_USER" ]];
+  then
+      echo "!!! error: db_drop_triggers got empty user name" >&2
+      exit 1
+  fi
+
+  psql -h localhost -p 5432 "${DB_NAME}" "${DB_USER}" << "DROP_TRIGGERS_SQL"
+DO $$
+DECLARE
+    r RECORD;
+BEGIN
+    FOR r IN
+        SELECT
+            event_object_schema AS schema_name,
+            event_object_table AS table_name,
+            trigger_name
+        FROM information_schema.triggers
+        WHERE trigger_schema NOT IN ('pg_catalog', 'information_schema')
+    LOOP
+        EXECUTE format(
+            'DROP TRIGGER IF EXISTS %I ON %I.%I CASCADE',
+            r.trigger_name,
+            r.schema_name,
+            r.table_name
+        );
+    END LOOP;
+END $$;
+DROP_TRIGGERS_SQL
+  echo "=== triggers dropped ==="
+}
 function db_drop_tables() {
   echo "=== dropping tables ==="
   local DB_NAME="$1"
@@ -347,7 +387,7 @@ function db_drop_tables() {
   declare
     l_stmt text;
   begin
-    select 'drop table ' || string_agg(format('%I.%I', schemaname, tablename), ',')
+    select 'drop table ' || string_agg(format('%I.%I', schemaname, tablename), ',') || ' CASCADE'
       into l_stmt
     from pg_tables
     where schemaname in ('public');

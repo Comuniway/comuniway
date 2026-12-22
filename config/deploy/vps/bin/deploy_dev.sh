@@ -28,8 +28,6 @@ service_file_check "${TMP_DIR}" "comuniway_dev_image.service"
 service_comuniway_development_stop
 app_dir_clear "${APP_DIR}"
 
-# mkdir -p "${APP_DIR}"
-# chmod 755 "${APP_DIR}"
 cd "$APP_DIR"
 distributive_files_copy_to_dst_dir "${APP_DIR}" "${TMP_DIR}"
 upload_dir_symlink "${APP_DIR}/backend" "$HOME_DIR/upload_dev"
