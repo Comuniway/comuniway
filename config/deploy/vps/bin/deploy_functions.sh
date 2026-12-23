@@ -10,13 +10,13 @@ function test_instance_name_check() {
 
   case "${INSTANCE_NAME:-}" in
     test1)
-        echo "will deploy \"test1\" instance"
+        echo "good instance name \"test1\""
         ;;
     test2)
-        echo "will deploy \"test2\" instance"
+        echo "good instance name \"test2\""
         ;;
     test3)
-        echo "will deploy \"test3\" instance"
+        echo "good instance name \"test3\""
         ;;
     *)
         echo "usage: $0 test1|test2|test3"
