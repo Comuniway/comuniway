@@ -27,7 +27,6 @@ WorkingDirectory=/app
 EnvironmentFile=/home/comuniway/.comuniway_%i.env
 ExecStartPre=/app/bin/migrate --config ./conf/server-config.toml
 ExecStart=/app/bin/comuniway_%i --config ./conf/server-config.toml
-# ExecStopPost=/home/comuniway/bin/test_instance_clean.sh %i
 
 RuntimeMaxSec=12hour
 TimeoutStopSec=10s

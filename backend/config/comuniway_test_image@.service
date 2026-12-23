@@ -2,6 +2,9 @@
 Description=Comuniway Test Image Creator (test environment "%i")
 PartOf=comuniway_test@%i.service
 Before=comuniway_test@%i.service
+# to clear database and files after stopping the test instance
+Requires=postgresql.service
+After=postgresql.service
 
 [Service]
 Type=oneshot
