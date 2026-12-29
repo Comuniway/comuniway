@@ -1,12 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { PostComment } from '../model/post-comment.types';
 
 import { CommentList } from './CommentList';
 
-import { AddCommentForm } from '@/features/add-comment';
+import { AddCommentForm, useCommentDraft } from '@/features/add-comment';
 
 import { createCommentReference, highlightComment } from '@/entities/comment';
 
@@ -21,7 +21,7 @@ export function PostComments({
   comments,
   commentsCount,
 }: PostCommentsProps) {
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useCommentDraft(postId);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -37,17 +37,20 @@ export function PostComments({
     };
   }, [postId]);
 
-  const handleReply = useCallback((comment: PostComment) => {
-    const reference = createCommentReference(comment.id, comment.author.name);
+  const handleReply = useCallback(
+    (comment: PostComment) => {
+      const reference = createCommentReference(comment.id, comment.author.name);
 
-    setDraft((current) => {
-      const separator = current && !current.endsWith(' ') ? ' ' : '';
-      return `${current}${separator}${reference} `;
-    });
+      setDraft((current) => {
+        const separator = current && !current.endsWith(' ') ? ' ' : '';
+        return `${current}${separator}${reference} `;
+      });
 
-    inputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    inputRef.current?.focus({ preventScroll: true });
-  }, []);
+      inputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inputRef.current?.focus({ preventScroll: true });
+    },
+    [setDraft],
+  );
 
   return (
     <>

@@ -1,6 +1,10 @@
 'use client';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  useIsMutating,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { postDetailKey } from '@/entities/post';
 import { useViewerId } from '@/entities/session';
@@ -21,12 +25,20 @@ interface AddCommentContext {
   previous?: PostWithCommentsListResponse;
 }
 
-export const useAddComment = (postId: number, author: MessageAuthor | null) => {
+export const useAddComment = (
+  postId: number,
+  author: MessageAuthor | null,
+  onSent: (text: string) => void,
+) => {
   const queryClient = useQueryClient();
-  const queryKey = postDetailKey(postId, useViewerId());
+  const viewer = useViewerId();
+  const queryKey = postDetailKey(postId, viewer);
+  const mutationKey = ['add-comment', viewer, postId];
+  const pending = useIsMutating({ mutationKey });
   const { mutationFn } = postAddCommentMutation();
 
-  return useMutation({
+  const mutation = useMutation({
+    mutationKey,
     mutationFn,
     onMutate: async ({ body }): Promise<AddCommentContext> => {
       await queryClient.cancelQueries({ queryKey });
@@ -60,7 +72,8 @@ export const useAddComment = (postId: number, author: MessageAuthor | null) => {
         queryClient.setQueryData(queryKey, context.previous);
       }
     },
-    onSuccess: () => {
+    onSuccess: (_, { body }) => {
+      onSent(body.contentMd);
       invalidateMembers(queryClient);
       void queryClient.invalidateQueries({ queryKey: myCommentsQueryKey() });
       void queryClient.invalidateQueries({ queryKey: postsListQueryKey() });
@@ -68,4 +81,9 @@ export const useAddComment = (postId: number, author: MessageAuthor | null) => {
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
+  return {
+    mutate: mutation.mutate,
+    isPending: mutation.isPending || pending > 0,
+    isError: mutation.isError,
+  };
 };
