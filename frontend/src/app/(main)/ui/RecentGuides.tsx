@@ -19,7 +19,7 @@ import { Tag } from '@/shared/ui';
 
 export default function RecentGuides() {
   const { data, isPending, refetch } = useQuery(
-    postListOptions(useViewerId(), { type: 'Гайд', limit: 4 }),
+    postListOptions(useViewerId(), { type: 'Гайд', limit: 4 }, 'home'),
   );
   if (isPending || data?.posts.length === 0) return null;
 

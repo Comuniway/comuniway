@@ -176,6 +176,22 @@ describe('Список постов', () => {
     ['неизвестную структуру', () => HttpResponse.json({ unexpected: true })],
     ['ответ без счётчика', () => HttpResponse.json({ posts: [] })],
     [
+      'строку вместо списка вложений',
+      () =>
+        HttpResponse.json({
+          posts: [{ ...post(), files: 'cover.jpg' }],
+          totalCountEstimated: 1,
+        }),
+    ],
+    [
+      'некорректную дату обновления',
+      () =>
+        HttpResponse.json({
+          posts: [{ ...post(), updatedAt: 'не дата' }],
+          totalCountEstimated: 1,
+        }),
+    ],
+    [
       'строку вместо списка тегов',
       () =>
         HttpResponse.json({
@@ -227,6 +243,47 @@ describe('Список постов', () => {
       '/user?id=42',
     );
   });
+
+  it('не показывает кнопки реакций, если нет их состояния', async () => {
+    respondWith([{ ...post(), postStats: { viewsCount: 7 } }]);
+    renderSection();
+    const card = within(await screen.findByRole('article'));
+    expect(card.getByText('7 просмотров')).toBeInTheDocument();
+    expect(card.queryByRole('group', { name: 'Реакции на пост' })).toBeNull();
+  });
+
+  it.each([
+    {
+      path: 'categories',
+      malformed: [{ id: 1, name: { title: 'Новости' } }],
+      valid: [{ id: 1, name: 'Новости' }],
+      retry: 'Загрузить разделы повторно',
+      label: 'Новости',
+    },
+    {
+      path: 'tags',
+      malformed: [{ name: 'go', postCount: {} }],
+      valid: [{ name: 'go', postCount: 1 }],
+      retry: 'Загрузить теги повторно',
+      label: '#go',
+    },
+  ])(
+    'не теряет посты при неверном ответе $path и повторяет запрос',
+    async ({ path, malformed, valid, retry, label }) => {
+      const user = userEvent.setup();
+      respondWith([post()]);
+      server.use(
+        http.get(`${api}/${path}`, () => HttpResponse.json(malformed)),
+      );
+      renderSection();
+      const button = await screen.findByRole('button', { name: retry });
+      expect(await screen.findByRole('article')).toBeVisible();
+      server.use(http.get(`${api}/${path}`, () => HttpResponse.json(valid)));
+      await user.click(button);
+      expect(await screen.findByText(label)).toBeVisible();
+      expect(button).not.toBeInTheDocument();
+    },
+  );
 
   it('показывает доступные заглушки до готовности страницы', () => {
     render(<PostsSectionSkeleton />);

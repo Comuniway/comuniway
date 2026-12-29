@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { LuChevronDown, LuSearch } from 'react-icons/lu';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import { z } from 'zod';
 
 import { useTagFilter } from '../model/useTagFilter';
 
@@ -15,6 +16,9 @@ import { cn } from '@/shared/lib/classNames';
 import { searchTerm } from '@/shared/ui';
 
 const POPULAR_COUNT = 8;
+const tagCounts = z.array(
+  z.object({ name: z.string().min(1), postCount: z.int().nonnegative() }),
+);
 
 export function FilterByTag({
   favorites = false,
@@ -45,8 +49,10 @@ export function FilterByTag({
     refetch,
   } = useQuery({
     queryKey: [...tagsListQueryKey({ query }), favorites ? viewerId : null],
-    queryFn: async ({ signal }) =>
-      (await tagsList({ query, signal, throwOnError: true })).data,
+    queryFn: async ({ signal }) => {
+      const { data } = await tagsList({ query, signal, throwOnError: true });
+      return tagCounts.parse(data);
+    },
     enabled: !favorites || !!viewerId,
     meta: { viewerId: favorites ? viewerId : null },
   });

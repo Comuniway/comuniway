@@ -65,6 +65,33 @@ function account(renderPage: (viewer: string) => React.ReactNode) {
 }
 
 describe('Данные аккаунта', () => {
+  it('показывает ошибку в списке профиля без данных статистики', async () => {
+    server.use(
+      http.get(api + '/posts', ({ request }) =>
+        HttpResponse.json(
+          new URL(request.url).searchParams.has('favorites')
+            ? { posts: [], totalCountEstimated: 0 }
+            : {
+                posts: [
+                  { id: 20, title: 'Пост', category: 'default', createdAt },
+                ],
+                totalCountEstimated: 1,
+              },
+        ),
+      ),
+      http.get(me + '/comments', () =>
+        HttpResponse.json({ comments: [], total: 0 }),
+      ),
+    );
+    account((viewer) => <ProfileDashboard userId={viewer} />);
+    expect(
+      await screen.findByText(/Не удалось загрузить список/),
+    ).toBeVisible();
+    expect(
+      await screen.findByText('Здесь появятся сохранённые посты.'),
+    ).toBeVisible();
+  });
+
   it('показывает посты автора, избранное и ссылки на каждый комментарий одного поста', async () => {
     server.use(
       http.get(api + '/posts', ({ request }) => {
