@@ -153,10 +153,11 @@ export const SelectContent = ({
   }, [isOpen]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
+    if (event.defaultPrevented || event.nativeEvent.isComposing) return;
     const options = getOptions(event.currentTarget);
     const activeIndex = options.indexOf(document.activeElement as HTMLElement);
 
-    switch (event.key) {
+    switch (event.code === 'Escape' ? 'Escape' : event.key) {
       case 'ArrowDown':
         event.preventDefault();
         options[Math.min(activeIndex + 1, options.length - 1)]?.focus();
