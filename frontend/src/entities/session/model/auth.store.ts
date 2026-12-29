@@ -9,12 +9,15 @@ import { clearSessionSnapshot } from './session-snapshot';
 export const useAuthStore = create<AuthStore>()(
   immer((set) => ({
     status: 'loading',
+    sessionExpired: false,
 
     actions: {
-      logout: () => {
+      logout: (reason) => {
         clearSessionSnapshot();
 
         set((state) => {
+          state.sessionExpired =
+            reason === 'expired' && state.status === 'authenticated';
           state.status = 'anonymous';
         });
       },
@@ -22,6 +25,7 @@ export const useAuthStore = create<AuthStore>()(
       setStatus: (status) =>
         set((state) => {
           state.status = status;
+          state.sessionExpired = false;
         }),
     },
   })),

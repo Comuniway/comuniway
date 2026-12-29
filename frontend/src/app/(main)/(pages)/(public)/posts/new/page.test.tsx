@@ -1,6 +1,16 @@
 import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import {
@@ -68,6 +78,7 @@ beforeEach(() => {
   useAuthStore.getState().actions.setStatus('loading');
 });
 afterEach(() => {
+  onlineManager.setOnline(true);
   store.clear();
   server.resetHandlers();
 });
@@ -90,6 +101,19 @@ const retry = () =>
 const change = (input: HTMLElement, value: string) =>
   fireEvent.change(input, { target: { value } });
 const guestDraft = JSON.stringify({ title: 'Гостевой текст' });
+const user = (id: number) => ({
+  id,
+  name: 'reader' + id,
+  displayName: 'Читатель',
+  role: 'member',
+  rank: 0,
+});
+const post = {
+  category: { id: '3', name: 'Форум' },
+  type: 'discussion',
+  title: 'Заголовок',
+  description: 'Исходный текст',
+} as const;
 const failStorage = () => {
   throw new DOMException('Denied', 'SecurityError');
 };
@@ -143,35 +167,109 @@ it.each(['QuotaExceededError', 'SecurityError'])(
   },
 );
 
-it.each([7, 9])(
-  'после 401 восстанавливает текст только автору при входе в аккаунт %i',
-  async (id) => {
+it('не перезаписывает непрочитанный гостевой текст без выбора пользователя', async () => {
+  localStorage.setItem(guestKey, guestDraft);
+  const read = vi
+    .spyOn(Storage.prototype, 'getItem')
+    .mockImplementation(failStorage);
+  render(layout(<NewPostPage />));
+  await screen.findByText(/Не удалось прочитать/);
+  expect(title()).toBeDisabled();
+  read.mockRestore();
+  fireEvent.click(screen.getByText('Продолжить без сохранения'));
+  expect(title()).toBeEnabled();
+  change(title(), 'Новый текст');
+  expect(title()).toHaveValue('Новый текст');
+  expect(localStorage.getItem(guestKey)).toBe(guestDraft);
+});
+
+it('показывает путь к входу при 401 во время загрузки черновика', async () => {
+  server.use(
+    http.get(api + '/user/me', () => HttpResponse.json(user(2))),
+    http.get(api + '/user/me/post-draft', unauthorized),
+  );
+  render(layout(<NewPostPage />));
+  expect(
+    await screen.findByText('Войти и вернуться к черновику'),
+  ).toHaveFocus();
+});
+
+it('не уводит гостя со страницы при позднем подтверждении публикации', async () => {
+  let finish!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const publish = vi.fn(async () => {
+    await pending;
+    return HttpResponse.json({ id: 42 }, { status: 201 });
+  });
+  server.use(
+    http.get(api + '/user/me', () => HttpResponse.json(user(2))),
+    http.get(api + '/user/me/post-draft', () =>
+      HttpResponse.json({ userId: 2, revision: 1, draft: post }),
+    ),
+    http.post(api + '/posts', publish),
+  );
+  render(layout(<NewPostPage />));
+  await screen.findByDisplayValue(post.title);
+  fireEvent.click(screen.getByText('Опубликовать пост'));
+  await waitFor(() => expect(publish).toHaveBeenCalledOnce());
+  act(() => useAuthStore.getState().actions.logout());
+  await screen.findByText('Войти для публикации');
+  change(title(), 'Гостевой пост');
+  finish();
+  await waitFor(() => expect(store.isMutating()).toBe(0));
+  expect(router.replace).not.toHaveBeenCalled();
+  expect(title()).toHaveValue('Гостевой пост');
+});
+
+it('при обрыве связи не откладывает публикацию до следующего входа', async () => {
+  const publish = vi.fn(() => HttpResponse.error());
+  server.use(
+    http.get(api + '/user/me', () => HttpResponse.json(user(2))),
+    http.get(api + '/user/me/post-draft', () =>
+      HttpResponse.json({ userId: 2, revision: 1, draft: post }),
+    ),
+    http.post(api + '/posts', publish),
+  );
+  render(layout(<NewPostPage />));
+  await screen.findByDisplayValue(post.description);
+  onlineManager.setOnline(false);
+  fireEvent.click(screen.getByText('Опубликовать пост'));
+  expect(await screen.findByText(/Не удалось опубликовать/)).toBeVisible();
+  expect(screen.getByDisplayValue(post.description)).toBeEnabled();
+  expect(publish).not.toHaveBeenCalled();
+  expect(store.isMutating()).toBe(0);
+  onlineManager.setOnline(true);
+  expect(publish).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('Опубликовать пост'));
+  await waitFor(() => expect(publish).toHaveBeenCalledOnce());
+  expect(await screen.findByText(/Проверьте соединение/)).toBeVisible();
+  expect(screen.getByDisplayValue(post.description)).toBeEnabled();
+});
+
+it.each([
+  { id: 7, autosave: false, blocked: false },
+  { id: 9, autosave: false, blocked: false },
+  { id: 7, autosave: true, blocked: false },
+  { id: 7, autosave: false, blocked: true },
+])(
+  'восстанавливает правку только у автора после 401 (вход $id, автосохранение $autosave, запрет записи $blocked)',
+  async ({ id, autosave, blocked }) => {
     let viewer: number | null = 7;
-    const account = () => ({
-      id: viewer,
-      name: 'reader' + viewer,
-      displayName: 'Читатель',
-      role: 'member',
-      rank: 0,
-    });
     let remote: PostDraftState = {
       userId: 7,
       revision: 1,
-      draft: {
-        category: { id: '3', name: 'Форум' },
-        type: 'discussion',
-        title: 'Заголовок',
-        description: 'Исходный текст',
-      },
+      draft: post,
     };
     const publish = vi.fn();
     server.use(
       http.get(api + '/user/me', () =>
-        viewer ? HttpResponse.json(account()) : unauthorized(),
+        viewer ? HttpResponse.json(user(viewer)) : unauthorized(),
       ),
       http.post(api + '/auth/login', () => {
         viewer = id;
-        return HttpResponse.json(account());
+        return HttpResponse.json(user(viewer));
       }),
       http.get(api + '/user/me/post-draft', () =>
         HttpResponse.json(
@@ -196,8 +294,20 @@ it.each([7, 9])(
     const page = render(layout(<NewPostPage />));
     const body = await screen.findByDisplayValue('Исходный текст');
     viewer = null;
+    if (blocked) {
+      const write = Storage.prototype.setItem;
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+        this: Storage,
+        key,
+        value,
+      ) {
+        if (this === sessionStorage) failStorage();
+        return write.call(this, key, value);
+      });
+    }
     change(body, 'Последнее изменение');
-    fireEvent.click(screen.getByText('Опубликовать пост'));
+    if (autosave) fireEvent(window, new Event('pagehide'));
+    else fireEvent.click(screen.getByText('Опубликовать пост'));
     expect(await screen.findByText(/Сессия истекла/)).toBeVisible();
     expect(screen.queryByDisplayValue('Последнее изменение')).toBeNull();
     expect(title()).toHaveValue('Гостевой текст');
@@ -237,10 +347,25 @@ it.each([7, 9])(
     await waitFor(() =>
       expect(router.replace).toHaveBeenCalledWith('/posts/42'),
     );
-    expect(publish).toHaveBeenCalledTimes(2);
+    expect(publish).toHaveBeenCalledTimes(autosave ? 1 : 2);
     expect(publish).toHaveBeenLastCalledWith(
       expect.objectContaining({ contentMd: 'Последнее изменение' }),
     );
     expect(remote.draft).toBeUndefined();
   },
 );
+
+it('после добровольного выхода не сообщает об истечении сессии и скрывает текст', async () => {
+  server.use(
+    http.get(api + '/user/me', () => HttpResponse.json(user(32))),
+    http.get(api + '/user/me/post-draft', () =>
+      HttpResponse.json({ userId: 32, revision: 1, draft: post }),
+    ),
+  );
+  render(layout(<NewPostPage />));
+  await screen.findByDisplayValue(post.title);
+  act(() => useAuthStore.getState().actions.logout());
+  await screen.findByText('Войти для публикации');
+  expect(title()).toHaveValue('');
+  expect(screen.queryByText(/Сессия истекла/)).toBeNull();
+});

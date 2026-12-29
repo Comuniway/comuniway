@@ -16,6 +16,7 @@ export type DraftStatus =
   | 'saved'
   | 'error'
   | 'read-error'
+  | 'temporary'
   | 'clear-error'
   | 'conflict';
 
@@ -38,6 +39,9 @@ const backupSchema = z.object({
   draft: draftSchema.optional(),
 });
 type Backup = z.infer<typeof backupSchema>;
+
+// Keep a private pending edit across sign-in even if the tab storage is full.
+const memory = new Map<string, Backup | undefined>();
 
 function read<T>(key: string, schema: z.ZodType<T>): T | undefined | null {
   try {
@@ -73,11 +77,21 @@ export function draftSession(
   let pending: Backup | undefined;
   let conflict: PostDraftState | undefined;
   let busy = false;
-  let closed = false;
+  let closed: 'unmounted' | 'signed-out' | undefined;
+  let temporary = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const show = (state: DraftStatus) => {
     if (!closed) status(state);
   };
+
+  function backup(value?: Backup) {
+    if (store(key, value)) memory.delete(key);
+    else memory.set(key, value);
+  }
+
+  function readBackup() {
+    return memory.has(key) ? memory.get(key) : read(key, backupSchema);
+  }
 
   function syncGuest() {
     // An empty pending draft is a deletion. Retry that operation, not a read.
@@ -98,7 +112,7 @@ export function draftSession(
     pending = undefined;
     conflict = undefined;
     revision = server.revision;
-    store(key);
+    backup();
     restore(server.draft);
     show(server.draft ? 'saved' : 'idle');
   }
@@ -156,6 +170,9 @@ export function draftSession(
             signal: AbortSignal.timeout(10000),
           },
         );
+        // A PUT may finish after logout. Keep any later edit for the original
+        // author instead of sending it with the next session's cookie.
+        if (closed === 'signed-out') return;
         if (response?.status === 409) {
           revision = null;
           break;
@@ -164,12 +181,11 @@ export function draftSession(
         revision = data.revision;
         if (sent === pending) {
           pending = undefined;
-          if (JSON.stringify(read(key, backupSchema)) === JSON.stringify(sent))
-            store(key);
+          if (JSON.stringify(readBackup()) === JSON.stringify(sent)) backup();
           show(sent.draft ? 'saved' : 'idle');
         } else {
           pending.revision = revision;
-          store(key, pending);
+          backup(pending);
         }
       }
     } catch {
@@ -181,9 +197,10 @@ export function draftSession(
   }
 
   function change(draft?: CreatePostTypes) {
+    if (closed || temporary) return;
     pending = { revision, draft: draft && draftSchema.parse(draft) };
     if (userId === null) return syncGuest();
-    store(key, pending);
+    backup(pending);
     if (conflict) return;
     clearTimeout(timer);
     show('saving');
@@ -193,7 +210,7 @@ export function draftSession(
   return {
     start() {
       if (userId === null) return syncGuest();
-      pending = read(key, backupSchema) ?? undefined;
+      pending = readBackup() ?? undefined;
       const transferKey = transferFor(userId);
       const guest = read(transferKey, draftSchema);
       if (!pending && guest && store(key, { revision: null, draft: guest })) {
@@ -209,6 +226,11 @@ export function draftSession(
     },
     change,
     flush,
+    continueWithoutSaving() {
+      if (userId !== null) return;
+      temporary = true;
+      show('temporary');
+    },
     retry() {
       if (userId === null) return syncGuest();
       if (revision === null) void load();
@@ -221,15 +243,15 @@ export function draftSession(
       conflict = undefined;
       void flush();
     },
-    close() {
-      closed = true;
+    close(signedOut = false) {
+      closed = signedOut ? 'signed-out' : 'unmounted';
       clearTimeout(timer);
-      if (revision !== null) void flush();
+      if (!signedOut && revision !== null) void flush();
     },
   };
 }
 
-export function transferDraft(draft: CreatePostTypes) {
+export function transferDraft(draft: CreatePostTypes, temporary = false) {
   // A blank guest form after sign-out must not compete with the account draft.
   if (
     !draft.category.name &&
@@ -240,5 +262,7 @@ export function transferDraft(draft: CreatePostTypes) {
     !draft.fileUrl?.length
   )
     return store(guestTransferKey);
-  return store(guestKey, draft) && store(guestTransferKey, draft);
+  return (
+    (temporary || store(guestKey, draft)) && store(guestTransferKey, draft)
+  );
 }

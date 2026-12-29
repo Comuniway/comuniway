@@ -6,7 +6,7 @@ import { UseFormReturn } from 'react-hook-form';
 import type { CreatePostTypes } from './create-post.schema';
 import { draftSession, DraftStatus, transferDraft } from './draftSession';
 
-import { useViewerId } from '@/entities/session';
+import { useAuthStore, useViewerId } from '@/entities/session';
 
 import { isMediaUrl } from '@/shared/guards/isMediaUrl';
 
@@ -44,13 +44,14 @@ export function useDrafts(
     return () => {
       subscription.unsubscribe();
       window.removeEventListener('pagehide', session.flush);
-      session.close();
+      session.close(useAuthStore.getState().status !== 'authenticated');
     };
   }, [defaults, getValues, reset, setError, viewer, watch]);
 
   return {
     status,
-    transfer: () => transferDraft(getValues()),
+    transfer: () => transferDraft(getValues(), status === 'temporary'),
+    continueWithoutSaving: () => current.current?.continueWithoutSaving(),
     flush: () => current.current?.flush(),
     clear: () => {
       current.current?.change();

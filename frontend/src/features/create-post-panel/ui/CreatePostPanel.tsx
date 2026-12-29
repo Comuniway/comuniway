@@ -23,7 +23,6 @@ interface CreatePostPanelProps {
   editorModeParam: string;
   previewMode: string;
   formDefaultValues: CreatePostTypes;
-  onSessionExpired: () => void;
 }
 
 export function CreatePostPanel(props: CreatePostPanelProps) {
@@ -33,7 +32,7 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
   const searchParams = useSearchParams();
   const methods = useFormContext<CreatePostTypes>();
   const { publish, signIn, status, isPublishing, hasCategories, draft } =
-    usePublishPost(formDefaultValues, props.onSessionExpired);
+    usePublishPost(formDefaultValues);
   const upload = useUploadMedia();
 
   const editorMode = searchParams.get(editorModeParam);
@@ -96,8 +95,42 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
           </button>
         </div>
       )}
+      {draft.status === 'read-error' && (
+        <div role='alert' className='flex flex-wrap gap-4 p-4'>
+          <p className='w-full'>
+            Не удалось прочитать черновик в браузере. Повторите попытку или
+            продолжите без автосохранения.
+          </p>
+          <button type='button' className='underline' onClick={draft.retry}>
+            Попробовать снова
+          </button>
+          <button
+            type='button'
+            className='underline'
+            onClick={draft.continueWithoutSaving}
+          >
+            Продолжить без сохранения
+          </button>
+          <button
+            type='button'
+            className='underline'
+            onClick={() => void draft.clear()}
+          >
+            Очистить копию в браузере
+          </button>
+        </div>
+      )}
+      {draft.status === 'temporary' && (
+        <p role='status' className='p-4'>
+          Автосохранение отключено. Скопируйте текст перед выходом.
+        </p>
+      )}
       <fieldset
-        disabled={isPublishing || draft.status === 'loading'}
+        disabled={
+          isPublishing ||
+          draft.status === 'loading' ||
+          draft.status === 'read-error'
+        }
         aria-busy={isPublishing || draft.status === 'loading'}
         className='min-w-0'
       >
@@ -121,16 +154,12 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
             </>
           )}
 
-          {(draft.status === 'error' ||
-            draft.status === 'read-error' ||
-            draft.status === 'clear-error') && (
+          {(draft.status === 'error' || draft.status === 'clear-error') && (
             <p role='alert'>
               Не удалось сохранить или загрузить черновик.{' '}
               {draft.status === 'clear-error'
                 ? 'Не удалось удалить копию в браузере. При следующем открытии старый текст может появиться снова.'
-                : draft.status === 'read-error'
-                  ? 'Не удалось прочитать данные в браузере. Повторите загрузку перед редактированием.'
-                  : 'Скопируйте текст перед выходом.'}{' '}
+                : 'Скопируйте текст перед выходом.'}{' '}
               <button type='button' className='underline' onClick={draft.retry}>
                 Попробовать снова
               </button>

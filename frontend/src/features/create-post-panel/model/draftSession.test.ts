@@ -171,4 +171,22 @@ describe('Синхронизация черновика', () => {
     await waitFor(() => expect(own.status).toHaveBeenLastCalledWith('saved'));
     own.session.close();
   });
+
+  it('не отправляет следующую правку после выхода, даже если пришёл ответ предыдущей записи', async () => {
+    const { session } = await open();
+    const gate = Promise.withResolvers<{ data: PostDraftState }>();
+    api.savePostDraft.mockReturnValueOnce(gate.promise);
+    session.change(draft('До выхода'));
+    const saving = session.flush();
+    session.change(draft('Последняя правка'));
+    session.close(true);
+    remote = { userId: 1, revision: 1, draft: draft('До выхода') };
+    gate.resolve({ data: remote });
+    await saving;
+    expect(api.savePostDraft).toHaveBeenCalledOnce();
+    const own = await open();
+    expect(own.restore).toHaveBeenCalledWith(draft('Последняя правка'));
+    expect(own.status).toHaveBeenLastCalledWith('conflict');
+    own.session.close();
+  });
 });

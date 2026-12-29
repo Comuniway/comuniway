@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod/dist/zod.js';
@@ -16,7 +16,7 @@ import {
   CreatePostTypes,
 } from '@/features/create-post-panel';
 
-import { useViewerId } from '@/entities/session';
+import { useAuthStore, useViewerId } from '@/entities/session';
 
 import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
@@ -41,8 +41,7 @@ const defaultValues = {
 export default function NewPostPage() {
   const router = useRouter();
   const viewer = useViewerId();
-  // A 401 remounts the form as a guest. Keep the notice, never the private fields.
-  const [expired, setExpired] = useState(false);
+  const expired = useAuthStore((state) => state.sessionExpired);
   if (viewer === undefined)
     return (
       <p role='status' className='p-8'>
@@ -62,7 +61,6 @@ export default function NewPostPage() {
               className='underline'
               onClick={() => {
                 completeGuestTransfer(null);
-                setExpired(false);
                 router.push(`${AppRouter.auth.login}&from=new-post`);
               }}
             >
@@ -71,15 +69,12 @@ export default function NewPostPage() {
           </p>
         </Container>
       )}
-      <Editor
-        key={viewer ?? 'guest'}
-        onSessionExpired={() => setExpired(true)}
-      />
+      <Editor key={viewer ?? 'guest'} />
     </>
   );
 }
 
-function Editor({ onSessionExpired }: { onSessionExpired: () => void }) {
+function Editor() {
   const methods = useForm<CreatePostTypes>({
     resolver: zodResolver(createPostSchema),
     defaultValues,
@@ -103,7 +98,6 @@ function Editor({ onSessionExpired }: { onSessionExpired: () => void }) {
               previewMode={PREVIEW_MODE}
             />
             <CreatePostPanel
-              onSessionExpired={onSessionExpired}
               editorModeParam={EDITOR_MODE_PARAM}
               previewMode={PREVIEW_MODE}
               formDefaultValues={defaultValues}
