@@ -1,7 +1,8 @@
 import { cn } from '@/shared/lib/classNames';
 import { Bone } from '@/shared/ui';
 
-const categoryWidths = ['w-32', 'w-48', 'w-40', 'w-28', 'w-36'];
+// Match the all-sections button and the two initial forum sections.
+const categoryWidths = ['w-33 md:w-42', 'w-46 md:w-58', 'w-47 md:w-59'];
 const titleWidths = ['w-4/5', 'w-3/5', 'w-5/6', 'w-2/3', 'w-3/4', 'w-1/2'];
 
 export function CategoriesSkeleton() {
@@ -30,6 +31,7 @@ export function PostsHeaderSkeleton() {
         </div>
         <Bone className='h-14 w-full max-w-120 xl:w-56' />
       </div>
+      <Bone className='h-12.5 w-full max-w-3xl rounded-xl sm:h-13.5' />
       <CategoriesSkeleton />
     </header>
   );
