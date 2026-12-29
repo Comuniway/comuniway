@@ -31,13 +31,9 @@ export function AddCommentForm({
   const currentUser = user?.user ?? null;
   const author = currentUser ? mapUserToMessageAuthor(currentUser) : null;
 
-  const { mutate, isPending, isError } = useAddComment(
-    postId,
-    author,
-    (sent) => {
-      onTextChange((current) => (current.trim() === sent ? '' : current));
-    },
-  );
+  const { mutate, isPending, error } = useAddComment(postId, author, (sent) => {
+    onTextChange((current) => (current.trim() === sent ? '' : current));
+  });
   const formRef = useRef<HTMLFormElement>(null);
 
   if (!isAuthenticated) {
@@ -61,7 +57,7 @@ export function AddCommentForm({
     );
     const parentCommentId = reference ? Number(reference.commentId) : undefined;
 
-    mutate({ path: { postId }, body: { contentMd, parentCommentId } });
+    mutate({ contentMd, parentCommentId });
   };
 
   return (
@@ -91,9 +87,9 @@ export function AddCommentForm({
         actionIconLabel='Отправить комментарий'
         onActionIconClick={() => formRef.current?.requestSubmit()}
       />
-      {isError && (
+      {error && (
         <p role='alert' className='text-red-ff text-sm'>
-          Не удалось отправить комментарий. Попробуйте ещё раз.
+          {error}
         </p>
       )}
     </form>

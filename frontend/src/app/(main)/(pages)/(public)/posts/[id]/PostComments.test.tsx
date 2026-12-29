@@ -1,5 +1,9 @@
 import { Suspense } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import {
   act,
   fireEvent,
@@ -16,7 +20,8 @@ import InterceptorProvider from '../../../../../providers/interceptor/intercepto
 
 import PostPage from './page';
 
-import { useAuthStore } from '@/entities/session';
+import { postDetailKey } from '@/entities/post';
+import { SESSION_SNAPSHOT_KEY, useAuthStore } from '@/entities/session';
 
 import type { PostCommentItem } from '@/shared/api/generated';
 import { client } from '@/shared/api/generated/client.gen';
@@ -221,3 +226,146 @@ it('при возврате на пост до подтверждения не �
   expect(send).toHaveBeenCalledOnce();
   resumed.close();
 });
+
+it('два нажатия до обновления интерфейса отправляют один запрос', async () => {
+  const gate = Promise.withResolvers<void>();
+  const send = vi.fn(async () => {
+    await gate.promise;
+    return HttpResponse.json({ id: 21 }, { status: 201 });
+  });
+  server.use(http.post(api + '/posts/42/comments', send));
+  const page = await openPost(7);
+  fireEvent.change(page.input, { target: { value: 'Один комментарий' } });
+  fireEvent.click(page.send);
+  fireEvent.click(page.send);
+  await waitFor(() => expect(page.input).toBeDisabled());
+  gate.resolve();
+  await waitFor(() => expect(page.input).toBeEnabled());
+  expect(send).toHaveBeenCalledOnce();
+  page.close();
+});
+
+it('нажатие «Ответить» при отправке не дублирует уже отправленный текст', async () => {
+  comments.push({
+    id: 120,
+    contentMd: 'Первый комментарий',
+    author,
+    createdAt: '2026-06-01T10:10:00Z',
+  });
+  const gate = Promise.withResolvers<void>();
+  server.use(
+    http.post(api + '/posts/42/comments', async () => {
+      await gate.promise;
+      return HttpResponse.json({ id: 121 }, { status: 201 });
+    }),
+  );
+  const page = await openPost(7);
+  const draft = 'Текст для первой отправки';
+  fireEvent.change(page.input, { target: { value: draft } });
+  fireEvent.click(page.send);
+  await waitFor(() => expect(page.input).toBeDisabled());
+  const reply = screen.getByRole('button', { name: 'Ответить' });
+  expect(reply).toBeDisabled();
+  fireEvent.click(reply);
+  gate.resolve();
+  await waitFor(() => expect(page.input).toBeEnabled());
+  expect(page.input).toHaveValue('');
+  expect(reply).toBeEnabled();
+  page.close();
+});
+
+it.each([{}, { id: -1 }, { id: '1' }])(
+  'сохраняет текст при недостоверном подтверждении %j',
+  async (response) => {
+    server.use(
+      http.post(api + '/posts/42/comments', () =>
+        HttpResponse.json(response, { status: 201 }),
+      ),
+    );
+    const page = await openPost(7);
+    const draft = 'Отправка без подтверждения';
+    fireEvent.change(page.input, { target: { value: draft } });
+    fireEvent.click(page.send);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Сервер не подтвердил отправку',
+    );
+    expect(page.input).toHaveValue(draft);
+    page.close();
+  },
+);
+
+it('не отправляет отложенный комментарий от имени другого аккаунта при восстановлении сети', async () => {
+  const cache = new QueryClient();
+  const postedBy: (number | null)[] = [];
+  server.use(
+    http.post(api + '/posts/42/comments', () => {
+      if (!onlineManager.isOnline()) return HttpResponse.error();
+      postedBy.push(viewer);
+      return HttpResponse.json({ id: 21 }, { status: 201 });
+    }),
+  );
+  const page = await openPost(7, 42, cache);
+  const draft = 'Текст первого пользователя';
+  fireEvent.change(page.input, { target: { value: draft } });
+  onlineManager.setOnline(false);
+  try {
+    fireEvent.click(page.send);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Не удалось отправить комментарий',
+    );
+    expect(page.input).toHaveValue(draft);
+    viewer = 8;
+    fireEvent(
+      window,
+      new StorageEvent('storage', {
+        key: SESSION_SNAPSHOT_KEY,
+        oldValue: localStorage.getItem(SESSION_SNAPSHOT_KEY),
+      }),
+    );
+  } finally {
+    onlineManager.setOnline(true);
+  }
+  await waitFor(() => expect(cache.isMutating()).toBe(0));
+  expect(postedBy).toEqual([]);
+  expect(await screen.findByLabelText('Комментарий')).toHaveValue('');
+  page.close();
+  const resumed = await openPost(7);
+  expect(resumed.input).toHaveValue(draft);
+  fireEvent.click(resumed.send);
+  await waitFor(() => expect(resumed.input).toHaveValue(''));
+  expect(postedBy).toEqual([7]);
+  resumed.close();
+});
+
+it.each([401, 500])(
+  'поздний ответ %i не сбрасывает новую сессию и не возвращает данные прошлого аккаунта',
+  async (status) => {
+    const cache = new QueryClient();
+    const gate = Promise.withResolvers<void>();
+    const send = vi.fn(async () => {
+      await gate.promise;
+      return HttpResponse.json({}, { status });
+    });
+    server.use(http.post(api + '/posts/42/comments', send));
+    const page = await openPost(7, 42, cache);
+    fireEvent.change(page.input, { target: { value: 'Содержимое черновика' } });
+    fireEvent.click(page.send);
+    await waitFor(() => expect(send).toHaveBeenCalledOnce());
+    viewer = 8;
+    fireEvent(
+      window,
+      new StorageEvent('storage', {
+        key: SESSION_SNAPSHOT_KEY,
+        oldValue: localStorage.getItem(SESSION_SNAPSHOT_KEY),
+      }),
+    );
+    const oldPost = postDetailKey(42, '7');
+    await waitFor(() => expect(cache.getQueryData(oldPost)).toBeUndefined());
+    expect(await screen.findByLabelText('Комментарий')).toHaveValue('');
+    gate.resolve();
+    await waitFor(() => expect(cache.isMutating()).toBe(0));
+    expect(useAuthStore.getState().status).toBe('authenticated');
+    expect(cache.getQueryData(oldPost)).toBeUndefined();
+    page.close();
+  },
+);
