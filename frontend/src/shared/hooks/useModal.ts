@@ -63,8 +63,7 @@ export const useModal = (
     if (!closeByEsc || !modalOpen) return;
 
     const handlerEsc = (event: KeyboardEvent) => {
-      const { code } = event;
-      if (modalOpen && code === 'Escape') {
+      if (event.key === 'Escape' || event.code === 'Escape') {
         setModalOpen(false);
       }
     };
