@@ -27,7 +27,10 @@ const apiType: Record<PostTypeOption, PostCreateRequest['type']> = {
   guide: 'Гайд',
 };
 
-export function usePublishPost(defaults: CreatePostTypes) {
+export function usePublishPost(
+  defaults: CreatePostTypes,
+  onSessionExpired: () => void,
+) {
   const router = useRouter();
   const client = useQueryClient();
   const methods = useFormContext<CreatePostTypes>();
@@ -40,6 +43,7 @@ export function usePublishPost(defaults: CreatePostTypes) {
   useEffect(() => {
     if (
       draft.status === 'loading' ||
+      draft.status === 'read-error' ||
       !initialCategory ||
       !categories ||
       categoryApplied.current
@@ -123,6 +127,10 @@ export function usePublishPost(defaults: CreatePostTypes) {
       router.replace(AppRouter.posts.getRoute(String(post.id)));
     } catch (error) {
       submitting.current = false;
+      if (useAuthStore.getState().status === 'anonymous') {
+        onSessionExpired();
+        return;
+      }
       if (
         error &&
         typeof error === 'object' &&
@@ -138,9 +146,7 @@ export function usePublishPost(defaults: CreatePostTypes) {
       }
       methods.setError('root.publish', {
         message:
-          useAuthStore.getState().status === 'anonymous'
-            ? 'Сессия истекла. Войдите снова, чтобы опубликовать пост.'
-            : 'Не удалось опубликовать пост. Проверьте соединение и попробуйте ещё раз.',
+          'Не удалось опубликовать пост. Проверьте соединение и попробуйте ещё раз.',
       });
     }
   };

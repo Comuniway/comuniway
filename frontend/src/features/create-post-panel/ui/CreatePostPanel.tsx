@@ -23,6 +23,7 @@ interface CreatePostPanelProps {
   editorModeParam: string;
   previewMode: string;
   formDefaultValues: CreatePostTypes;
+  onSessionExpired: () => void;
 }
 
 export function CreatePostPanel(props: CreatePostPanelProps) {
@@ -32,7 +33,7 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
   const searchParams = useSearchParams();
   const methods = useFormContext<CreatePostTypes>();
   const { publish, signIn, status, isPublishing, hasCategories, draft } =
-    usePublishPost(formDefaultValues);
+    usePublishPost(formDefaultValues, props.onSessionExpired);
   const upload = useUploadMedia();
 
   const editorMode = searchParams.get(editorModeParam);
@@ -120,24 +121,26 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
             </>
           )}
 
-          {draft.status === 'error' && (
+          {(draft.status === 'error' ||
+            draft.status === 'read-error' ||
+            draft.status === 'clear-error') && (
             <p role='alert'>
-              Не удалось сохранить или загрузить черновик. Скопируйте текст
-              перед выходом.{' '}
-              {status === 'authenticated' && (
-                <button
-                  type='button'
-                  className='underline'
-                  onClick={draft.retry}
-                >
-                  Попробовать снова
-                </button>
-              )}
+              Не удалось сохранить или загрузить черновик.{' '}
+              {draft.status === 'clear-error'
+                ? 'Не удалось удалить копию в браузере. При следующем открытии старый текст может появиться снова.'
+                : draft.status === 'read-error'
+                  ? 'Не удалось прочитать данные в браузере. Повторите загрузку перед редактированием.'
+                  : 'Скопируйте текст перед выходом.'}{' '}
+              <button type='button' className='underline' onClick={draft.retry}>
+                Попробовать снова
+              </button>
             </p>
           )}
           {draft.status === 'saved' && (
             <p role='status' className='text-sm'>
-              Черновик сохранён в аккаунте
+              {status === 'authenticated'
+                ? 'Черновик сохранён в аккаунте'
+                : 'Черновик сохранён в этом браузере'}
             </p>
           )}
           {errors.root?.publish?.message && (
