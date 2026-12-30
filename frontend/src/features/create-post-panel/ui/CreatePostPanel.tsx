@@ -108,7 +108,11 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
               <SelectCategory />
               <PostType />
               <TitleInput />
-              <MarkdownArea />
+              <MarkdownArea
+                onPaste={
+                  status === 'authenticated' ? upload.handlePaste : undefined
+                }
+              />
               <TagsInput />
               {status === 'authenticated' ? (
                 <FileInput upload={upload} />
