@@ -82,25 +82,30 @@ export function FileInput({
         {errors.fileUrl?.message && (
           <ErrorMessage error={errors.fileUrl.message} />
         )}
-        {upload.failed.map(({ id, file }) => (
-          <div key={id} className='flex min-w-0 items-center gap-3'>
-            <span className='max-w-80 min-w-0 truncate' title={file.name}>
-              {file.name}
-            </span>
-            <button
-              type='button'
-              className='underline'
-              onClick={() => upload.retry(id)}
-            >
-              Повторить
-            </button>
-          </div>
-        ))}
         {upload.error && (
           <div className='grid justify-items-start gap-y-1'>
             <div className='whitespace-pre-line'>
               <ErrorMessage error={upload.error} />{' '}
             </div>
+            {upload.failed.map(({ id, file }) => (
+              <div key={id} className='flex min-w-0 items-center gap-3'>
+                <span className='max-w-80 min-w-0 truncate' title={file.name}>
+                  {file.name}
+                </span>
+                <button
+                  type='button'
+                  className='underline'
+                  onClick={() => upload.retry(id)}
+                >
+                  Повторить
+                </button>
+              </div>
+            ))}
+
+            {upload.failedMessage && (
+              <ErrorMessage error={upload.failedMessage} />
+            )}
+
             <button
               type='button'
               className='underline'

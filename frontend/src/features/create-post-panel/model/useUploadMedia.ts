@@ -120,7 +120,8 @@ export const useUploadMedia = () => {
 
   return {
     isUploading: pending > 0,
-    error: [inputError, failedMessage].filter(Boolean).join('\n') || null,
+    failedMessage,
+    error: [inputError].filter(Boolean).join('\n') || null,
     failed,
     retry,
     clearError: () => {
