@@ -1,12 +1,20 @@
 package media
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
+	"net/http"
 	"net/url"
 	"path"
+	"strings"
+	"time"
+
+	"github.com/comuniway/comuniway/backend/internal/lib/lossless"
 )
+
+const MaxUploadBytes = 5 << 20
 
 type MediaRepo interface {
 	MediaUpload(ctx context.Context, reader io.Reader) (string, error)
@@ -16,10 +24,16 @@ type MediaRepo interface {
 type MediaService struct {
 	mediaRepo    MediaRepo
 	mediaBaseUrl string
+	optimizeSlot chan struct{}
 }
 
 func NewMediaService(mediaBaseUrl string, mediaRepo MediaRepo) *MediaService {
-	return &MediaService{mediaRepo: mediaRepo, mediaBaseUrl: mediaBaseUrl}
+	s := &MediaService{mediaRepo: mediaRepo, mediaBaseUrl: mediaBaseUrl}
+	// Scope the trial to the configured dev instance, never the request Host.
+	if strings.TrimSuffix(mediaBaseUrl, "/") == "https://dev.comuniway.com" {
+		s.optimizeSlot = make(chan struct{}, 1)
+	}
+	return s
 }
 
 func (r *MediaService) MediaGet(name string) (io.ReadCloser, error) {
@@ -27,6 +41,13 @@ func (r *MediaService) MediaGet(name string) (io.ReadCloser, error) {
 }
 
 func (r *MediaService) MediaUpload(ctx context.Context, reader io.Reader) (url.URL, error) {
+	if r.optimizeSlot != nil {
+		prepared, err := r.prepareUpload(ctx, reader)
+		if err != nil {
+			return url.URL{}, err
+		}
+		reader = prepared
+	}
 	fileHash, err := r.mediaRepo.MediaUpload(ctx, reader)
 	if err != nil {
 		return url.URL{}, fmt.Errorf("failed to upload media: %w", err)
@@ -40,6 +61,31 @@ func (r *MediaService) MediaUpload(ctx context.Context, reader io.Reader) (url.U
 		return url.URL{}, fmt.Errorf("failed to construct media URL")
 	}
 	return *fileURL, nil
+}
+
+// Serialize codec work, including the input buffer. During a burst, allow
+// normal streaming uploads rather than building up a queue of decoded images.
+func (s *MediaService) prepareUpload(ctx context.Context, src io.Reader) (io.Reader, error) {
+	select {
+	case s.optimizeSlot <- struct{}{}:
+		defer func() { <-s.optimizeSlot }()
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case <-time.After(2 * time.Second):
+		return src, nil
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	data, err := io.ReadAll(io.LimitReader(src, MaxUploadBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(data) > MaxUploadBytes {
+		return nil, &http.MaxBytesError{Limit: MaxUploadBytes}
+	}
+	result := lossless.Optimize(ctx, data)
+	return bytes.NewReader(result), ctx.Err()
 }
 
 // Only accept images uploaded through our media endpoint. Never fetch a remote URL.

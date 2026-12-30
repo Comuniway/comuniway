@@ -3,6 +3,7 @@ module github.com/comuniway/comuniway/backend
 go 1.27
 
 require (
+	github.com/HugoSmits86/nativewebp v1.3.0
 	github.com/gavv/httpexpect/v2 v2.17.0
 	github.com/go-faster/errors v0.8.0
 	github.com/go-faster/jx v1.2.0
@@ -17,6 +18,7 @@ require (
 	github.com/testcontainers/testcontainers-go v0.45.0
 	github.com/testcontainers/testcontainers-go/modules/postgres v0.45.0
 	golang.org/x/crypto v0.60.0
+	golang.org/x/image v0.49.0
 )
 
 require (
@@ -101,7 +103,7 @@ require (
 	golang.org/x/exp v0.0.0-20261204235906-32bfc6760be1 // indirect
 	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	moul.io/http2curl/v2 v2.3.0 // indirect
 )
