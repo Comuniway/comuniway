@@ -2,7 +2,7 @@
 
 import { type Client, formDataBodySerializer, type Options as Options2, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdminCategoryCreateData, AdminCategoryCreateErrors, AdminCategoryCreateResponses, AdminCategoryDeleteData, AdminCategoryDeleteErrors, AdminCategoryDeleteResponses, AdminCategoryOrderData, AdminCategoryOrderErrors, AdminCategoryOrderResponses, AdminCategoryUpdateData, AdminCategoryUpdateErrors, AdminCategoryUpdateResponses, AdminOverviewGetData, AdminOverviewGetErrors, AdminOverviewGetResponses, AdminReportDecideData, AdminReportDecideErrors, AdminReportDecideResponses, AdminReportRestoreData, AdminReportRestoreErrors, AdminReportRestoreResponses, AdminReportsListData, AdminReportsListErrors, AdminReportsListResponses, AnalyticsMetricsGetData, AnalyticsMetricsGetErrors, AnalyticsMetricsGetResponses, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitErrors, AnalyticsVisitBatchSubmitResponses, AuthChangePasswordData, AuthChangePasswordErrors, AuthChangePasswordResponses, AuthLoginData, AuthLoginErrors, AuthLoginResponses, AuthLogoutAllData, AuthLogoutAllErrors, AuthLogoutAllResponses, AuthLogoutData, AuthLogoutResponses, CategoriesListData, CategoriesListErrors, CategoriesListResponses, ForumOverviewData, ForumOverviewErrors, ForumOverviewResponses, MediaGetData, MediaGetErrors, MediaGetResponses, MediaUploadData, MediaUploadErrors, MediaUploadResponses, MemberGetData, MemberGetErrors, MemberGetResponses, MembersListData, MembersListResponses, MyCommentsData, MyCommentsErrors, MyCommentsResponses, MyNotificationsData, MyNotificationsErrors, MyNotificationsResponses, MyPostDraftData, MyPostDraftErrors, MyPostDraftResponses, MyPostStatsData, MyPostStatsErrors, MyPostStatsResponses, PostAddCommentData, PostAddCommentErrors, PostAddCommentResponses, PostCreateData, PostCreateErrors, PostCreateResponses, PostGetData, PostGetErrors, PostGetResponses, PostReportData, PostReportErrors, PostReportResponses, PostSetReactionData, PostSetReactionErrors, PostSetReactionResponses, PostsListData, PostsListErrors, PostsListResponses, PostViewData, PostViewErrors, PostViewResponses, ProfileUpdateData, ProfileUpdateErrors, ProfileUpdateResponses, ReadNotificationsData, ReadNotificationsErrors, ReadNotificationsResponses, SavePostDraftData, SavePostDraftErrors, SavePostDraftResponses, TagsListData, TagsListErrors, TagsListResponses, UnreadNotificationsData, UnreadNotificationsErrors, UnreadNotificationsResponses, UserCreateData, UserCreateErrors, UserCreateResponses, UserDeleteData, UserDeleteResponses, UserGetData, UserGetErrors, UserGetResponses, UserMeData, UserMeErrors, UserMeResponses, UserUpdateData, UserUpdateErrors, UserUpdateResponses, VersionGetData, VersionGetErrors, VersionGetResponses } from './types.gen';
+import type { AdminCategoryCreateData, AdminCategoryCreateErrors, AdminCategoryCreateResponses, AdminCategoryDeleteData, AdminCategoryDeleteErrors, AdminCategoryDeleteResponses, AdminCategoryOrderData, AdminCategoryOrderErrors, AdminCategoryOrderResponses, AdminCategoryUpdateData, AdminCategoryUpdateErrors, AdminCategoryUpdateResponses, AdminOverviewGetData, AdminOverviewGetErrors, AdminOverviewGetResponses, AdminReportDecideData, AdminReportDecideErrors, AdminReportDecideResponses, AdminReportRestoreData, AdminReportRestoreErrors, AdminReportRestoreResponses, AdminReportsListData, AdminReportsListErrors, AdminReportsListResponses, AdminUserActData, AdminUserActErrors, AdminUserActResponses, AdminUserGetData, AdminUserGetErrors, AdminUserGetResponses, AdminUsersSearchData, AdminUsersSearchErrors, AdminUsersSearchResponses, AnalyticsMetricsGetData, AnalyticsMetricsGetErrors, AnalyticsMetricsGetResponses, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitErrors, AnalyticsVisitBatchSubmitResponses, AuthChangePasswordData, AuthChangePasswordErrors, AuthChangePasswordResponses, AuthLoginData, AuthLoginErrors, AuthLoginResponses, AuthLogoutAllData, AuthLogoutAllErrors, AuthLogoutAllResponses, AuthLogoutData, AuthLogoutResponses, CategoriesListData, CategoriesListErrors, CategoriesListResponses, ForumOverviewData, ForumOverviewErrors, ForumOverviewResponses, MediaGetData, MediaGetErrors, MediaGetResponses, MediaUploadData, MediaUploadErrors, MediaUploadResponses, MemberGetData, MemberGetErrors, MemberGetResponses, MembersListData, MembersListResponses, MyCommentsData, MyCommentsErrors, MyCommentsResponses, MyNotificationsData, MyNotificationsErrors, MyNotificationsResponses, MyPostDraftData, MyPostDraftErrors, MyPostDraftResponses, MyPostStatsData, MyPostStatsErrors, MyPostStatsResponses, PostAddCommentData, PostAddCommentErrors, PostAddCommentResponses, PostCreateData, PostCreateErrors, PostCreateResponses, PostGetData, PostGetErrors, PostGetResponses, PostReportData, PostReportErrors, PostReportResponses, PostSetReactionData, PostSetReactionErrors, PostSetReactionResponses, PostsListData, PostsListErrors, PostsListResponses, PostViewData, PostViewErrors, PostViewResponses, ProfileUpdateData, ProfileUpdateErrors, ProfileUpdateResponses, ReadNotificationsData, ReadNotificationsErrors, ReadNotificationsResponses, SavePostDraftData, SavePostDraftErrors, SavePostDraftResponses, TagsListData, TagsListErrors, TagsListResponses, UnreadNotificationsData, UnreadNotificationsErrors, UnreadNotificationsResponses, UserCreateData, UserCreateErrors, UserCreateResponses, UserDeleteData, UserDeleteResponses, UserGetData, UserGetErrors, UserGetResponses, UserMeData, UserMeErrors, UserMeResponses, UserUpdateData, UserUpdateErrors, UserUpdateResponses, VersionGetData, VersionGetErrors, VersionGetResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -267,6 +267,55 @@ export const authLogout = <ThrowOnError extends boolean = false>(options?: Optio
         }],
     url: '/api/auth/logout',
     ...options
+});
+
+/**
+ * Find accounts by ID, username, display name or email
+ *
+ * Search terms stay in the request body to keep email addresses out of URL logs.
+ */
+export const adminUsersSearch = <ThrowOnError extends boolean = false>(options: Options<AdminUsersSearchData, ThrowOnError>) => (options.client ?? client).post<AdminUsersSearchResponses, AdminUsersSearchErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/users/search',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get the current account and its moderation history
+ */
+export const adminUserGet = <ThrowOnError extends boolean = false>(options: Options<AdminUserGetData, ThrowOnError>) => (options.client ?? client).get<AdminUserGetResponses, AdminUserGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/users/{userId}',
+    ...options
+});
+
+/**
+ * Record a reasoned moderation decision, update a role or revoke sessions
+ */
+export const adminUserAct = <ThrowOnError extends boolean = false>(options: Options<AdminUserActData, ThrowOnError>) => (options.client ?? client).post<AdminUserActResponses, AdminUserActErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/users/{userId}/actions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**

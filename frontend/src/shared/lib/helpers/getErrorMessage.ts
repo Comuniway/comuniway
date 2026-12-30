@@ -1,8 +1,13 @@
-import type { UserCreateError } from '../../api/generated';
+import type { AccountRestriction, UserCreateError } from '../../api/generated';
 
-export const getErrorMessage = (error: UserCreateError): string => {
+import { restrictionMessage } from './accountRestriction';
+
+export const getErrorMessage = (
+  error: UserCreateError | AccountRestriction,
+): string => {
   if (!error || typeof error !== 'object')
     return 'Не удалось связаться с сервером. Попробуйте ещё раз.';
+  if ('kind' in error) return restrictionMessage(error) ?? 'Доступ ограничен.';
   if (error.code === 'RateLimited') {
     return `Слишком много попыток. Повторите через ${error.retryAfter} сек.`;
   }

@@ -22,6 +22,7 @@ import {
   usePageNumber,
 } from '@/shared/hooks/usePageNavigation';
 import { cn } from '@/shared/lib/classNames';
+import { restrictionTime } from '@/shared/lib/helpers/accountRestriction';
 import { formatTimeAgo } from '@/shared/lib/helpers/formatTimeAgo';
 import { Bone, Pagination, ProfileAvatar, Tile } from '@/shared/ui';
 
@@ -29,6 +30,11 @@ const actions: Record<ForumNotification['kind'], string> = {
   like: 'оценил(а) ваш пост',
   comment: 'оставил(а) комментарий к вашему посту',
   reply: 'ответил(а) на ваш комментарий',
+  warn: 'Предупреждение от администрации',
+  mute: 'Публикация постов и комментариев ограничена',
+  unmute: 'Ограничение на публикации снято',
+  ban: 'Блокировка аккаунта',
+  unban: 'Блокировка аккаунта снята',
 };
 const limit = 20;
 
@@ -77,8 +83,7 @@ export default function NotificationsPage() {
           <LuBell className='text-purple-86' size={32} aria-hidden />
           <h2 className='text-xl font-medium'>Уведомлений пока нет</h2>
           <p className='text-gray-9e'>
-            Здесь появятся лайки, комментарии к вашим постам и ответы на ваши
-            комментарии.
+            Здесь появятся реакции, ответы и сообщения администрации.
           </p>
         </Tile>
       ) : (
@@ -112,16 +117,18 @@ export default function NotificationsPage() {
                 title,
                 kind,
                 createdAt,
+                expiresAt,
                 excerpt,
                 commentId,
                 read: seen,
               }) => {
                 const name = actor.displayName || actor.username;
-                const href =
-                  AppRouter.posts.getRoute(String(postId)) +
-                  (commentId
-                    ? `#${getCommentElementId(String(commentId))}`
-                    : '');
+                const href = postId
+                  ? AppRouter.posts.getRoute(String(postId)) +
+                    (commentId
+                      ? `#${getCommentElementId(String(commentId))}`
+                      : '')
+                  : null;
                 return (
                   <li key={id}>
                     <Tile
@@ -146,30 +153,43 @@ export default function NotificationsPage() {
                           >
                             {name}
                           </Link>{' '}
-                          {actions[kind]}
+                          {postId ? actions[kind] : '· Администрация'}
                         </p>
-                        <Link
-                          className='group grid gap-1'
-                          href={href}
-                          onClick={() => {
-                            if (!seen && !markRead.isPending) read(id);
-                          }}
-                        >
-                          <span className='group-hover:text-purple-86 font-medium md:text-lg'>
-                            {title}
-                          </span>
-                          {excerpt && (
-                            <span className='text-gray-9e line-clamp-2'>
-                              {parseCommentText(excerpt)
-                                .map((part) =>
-                                  part.type === 'text'
-                                    ? part.value
-                                    : '@' + part.authorName,
-                                )
-                                .join('')}
+                        {!href ? (
+                          <div className='grid gap-1.5'>
+                            <strong className='font-medium text-violet-200 md:text-lg'>
+                              {actions[kind]}
+                              {(kind === 'ban' || kind === 'mute') &&
+                                ' ' + restrictionTime(expiresAt)}
+                            </strong>
+                            <p className='whitespace-pre-line text-slate-300'>
+                              {excerpt}
+                            </p>
+                          </div>
+                        ) : (
+                          <Link
+                            className='group grid gap-1'
+                            href={href}
+                            onClick={() => {
+                              if (!seen && !markRead.isPending) read(id);
+                            }}
+                          >
+                            <span className='group-hover:text-purple-86 font-medium md:text-lg'>
+                              {title}
                             </span>
-                          )}
-                        </Link>
+                            {excerpt && (
+                              <span className='text-gray-9e line-clamp-2'>
+                                {parseCommentText(excerpt)
+                                  .map((part) =>
+                                    part.type === 'text'
+                                      ? part.value
+                                      : '@' + part.authorName,
+                                  )
+                                  .join('')}
+                              </span>
+                            )}
+                          </Link>
+                        )}
                         <div className='flex flex-wrap items-center justify-between gap-2 text-sm'>
                           <time dateTime={createdAt} className='text-gray-9e'>
                             {formatTimeAgo(createdAt)}

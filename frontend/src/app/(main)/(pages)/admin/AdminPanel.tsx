@@ -9,6 +9,7 @@ import {
   LuPlus,
   LuRefreshCw,
   LuShieldCheck,
+  LuUsers,
 } from 'react-icons/lu';
 
 import AdminDialog from './AdminDialog';
@@ -23,6 +24,7 @@ import {
   useAdmin,
 } from './model';
 import Reports from './Reports';
+import Users from './Users';
 
 import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
@@ -30,6 +32,7 @@ import { Bone, Button, Container } from '@/shared/ui';
 
 const tabs = [
   { id: 'categories', label: 'Разделы', Icon: LuLayers },
+  { id: 'users', label: 'Пользователи', Icon: LuUsers },
   { id: 'pending', label: 'Жалобы', Icon: LuFlag },
   { id: 'hidden', label: 'Скрытые посты', Icon: LuEyeOff },
   { id: 'history', label: 'История', Icon: LuHistory },
@@ -59,6 +62,10 @@ function LoadError({ retry }: { retry: () => void }) {
 
 export default function AdminPanel() {
   const [tab, setTab] = useState<Tab>('categories');
+  const [reportAuthor, setReportAuthor] = useState<{
+    id: number;
+    from: Tab;
+  } | null>(null);
   const [page, setPage] = useState(1);
   const [dialog, setDialog] = useState<DialogAction | null>(null);
   const [notice, setNotice] = useState('');
@@ -68,7 +75,8 @@ export default function AdminPanel() {
   const refreshing = overview.isFetching || reports.isFetching;
   const current = reports.data;
   const showError =
-    overview.isError || (tab !== 'categories' && reports.isError);
+    overview.isError ||
+    (tab !== 'categories' && tab !== 'users' && reports.isError);
   useEffect(() => {
     if (!notice) return;
     const id = window.setTimeout(() => setNotice(''), 4000);
@@ -145,7 +153,7 @@ export default function AdminPanel() {
       </div>
       <nav
         aria-label='Управление форумом'
-        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 sm:mb-7 sm:flex sm:gap-5 lg:gap-9'
+        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 sm:mb-7 md:flex md:gap-1.5 lg:gap-5 xl:gap-9'
       >
         {tabs.map(({ id, Icon, label }) => {
           const count =
@@ -159,11 +167,12 @@ export default function AdminPanel() {
               disabled={busy}
               onClick={() => {
                 open(null);
+                setReportAuthor(null);
                 setTab(id);
                 setPage(1);
               }}
               className={cn(
-                'flex min-h-12 items-center justify-center gap-1.5 border-b-2 px-1 text-[13px] font-medium transition-colors sm:gap-2 sm:pb-2 sm:text-sm lg:text-base',
+                'flex min-h-12 items-center justify-center gap-1.5 border-b-2 px-1 text-[13px] font-medium transition-colors last:col-span-2 sm:pb-2 sm:text-sm lg:gap-2 lg:text-base',
                 active
                   ? 'text-pink-d5 border-violet-500'
                   : 'border-transparent text-slate-400 hover:text-white',
@@ -172,7 +181,7 @@ export default function AdminPanel() {
               <Icon
                 size={18}
                 aria-hidden
-                className='hidden shrink-0 min-[430px]:block'
+                className='hidden shrink-0 min-[430px]:block md:hidden lg:block'
               />
               {label}
               {count !== undefined && (
@@ -204,11 +213,29 @@ export default function AdminPanel() {
           open={open}
           submit={submit}
         />
+      ) : tab === 'users' ? (
+        <Users
+          key={reportAuthor?.id ?? 'list'}
+          initialUserId={reportAuthor?.id}
+          returnToReports={
+            reportAuthor
+              ? () => {
+                  setTab(reportAuthor.from);
+                  setReportAuthor(null);
+                }
+              : undefined
+          }
+        />
       ) : !current ? (
         <Loading />
       ) : (
         <Reports
           tab={tab}
+          showAuthor={(id) => {
+            setReportAuthor({ id, from: tab });
+            setTab('users');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }}
           rows={current.items}
           page={page}
           pages={Math.max(1, Math.ceil(current.total / pageSize))}

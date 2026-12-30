@@ -1,0 +1,103 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
+
+import AdminPanel from './AdminPanel';
+
+import { AdminAccess } from '@/features/admin-access';
+
+import { ViewerIdContext } from '@/entities/session';
+
+import type {
+  AdminOverview,
+  AdminReport,
+  UserRole,
+} from '@/shared/api/generated';
+import { client } from '@/shared/api/generated/client.gen';
+
+const base = 'http://localhost:18921';
+export const admin = base + '/api/admin';
+export const server = setupServer();
+const original = client.getConfig().baseUrl;
+export const categories = [
+  { id: 0, name: 'default', description: '', postCount: 2, revision: 1 },
+  { id: 5, name: 'Дизайн', description: 'Проекты', postCount: 0, revision: 3 },
+  { id: 1, name: 'Разработка', description: '', postCount: 1, revision: 1 },
+];
+export const report: AdminReport = {
+  id: 34,
+  postId: 12,
+  title: 'Пост на проверке',
+  reporter: 'reader',
+  author: 'author',
+  authorId: 7,
+  reason: 'Похоже на спам',
+  createdAt: '2026-01-03T08:30:00Z',
+  hidden: false,
+  contentMd: 'Текст публикации',
+};
+export const overview: AdminOverview = {
+  categories,
+  users: 2,
+  pending: 1,
+  hidden: 0,
+  history: 0,
+};
+export const ok = () => new HttpResponse(null, { status: 204 });
+export const dialog = () => within(screen.getByRole('dialog'));
+
+beforeAll(() => {
+  client.setConfig({ baseUrl: base });
+  server.listen({ onUnhandledRequest: 'error' });
+});
+beforeEach(() => {
+  vi.stubEnv('NEXT_PUBLIC_API_URL', base);
+  // jsdom versions without a top layer still need the native dialog state.
+  if (!HTMLDialogElement.prototype.showModal) {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
+  }
+  server.use(http.get(admin + '/overview', () => HttpResponse.json(overview)));
+});
+afterEach(() => {
+  server.resetHandlers();
+  vi.unstubAllEnvs();
+});
+afterAll(() => {
+  client.setConfig({ baseUrl: original });
+  server.close();
+});
+
+export function mount(role: UserRole | null = 'superAdmin') {
+  const cache = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  server.use(
+    http.get(base + '/api/user/me', () =>
+      HttpResponse.json({
+        role,
+        id: 4,
+        name: 'Test',
+        email: 'test@example.com',
+        rank: 0,
+      }),
+    ),
+  );
+  render(
+    <QueryClientProvider client={cache}>
+      <ViewerIdContext.Provider value={role ? '4' : null}>
+        <AdminAccess>
+          <AdminPanel />
+        </AdminAccess>
+      </ViewerIdContext.Provider>
+    </QueryClientProvider>,
+  );
+  return userEvent.setup();
+}

@@ -318,6 +318,8 @@ paths:
             schema:
               $ref: '#/components/schemas/AuthLoginRequest'
       responses:
+        '403':
+          $ref: '#/components/responses/AccountRestricted'
         '200':
           description: Authenticated account and HTTP-only session cookie
           content:
@@ -383,6 +385,83 @@ paths:
       responses:
         '204':
           description: No Content
+  /api/admin/users/search:
+    post:
+      operationId: adminUsersSearch
+      summary: Find accounts by ID, username, display name or email
+      description: Search terms stay in the request body to keep email addresses out of URL logs.
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserSearch'
+      responses:
+        '200':
+          description: Matching accounts, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/users/{userId}:
+    get:
+      operationId: adminUserGet
+      summary: Get the current account and its moderation history
+      parameters:
+        - $ref: '#/components/parameters/AdminUserId'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Account details and decisions, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserDetails'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '404':
+          $ref: '#/components/responses/AdminUserNotFound'
+  /api/admin/users/{userId}/actions:
+    post:
+      operationId: adminUserAct
+      summary: Record a reasoned moderation decision, update a role or revoke sessions
+      parameters:
+        - $ref: '#/components/parameters/AdminUserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserActionInput'
+      responses:
+        '204':
+          description: Decision saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '404':
+          $ref: '#/components/responses/AdminUserNotFound'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/admin/overview:
     get:
       operationId: adminOverviewGet
@@ -727,6 +806,8 @@ paths:
             schema:
               $ref: '#/components/schemas/PostCreateRequest'
       responses:
+        '403':
+          $ref: '#/components/responses/AccountRestricted'
         '201':
           description: Created
           content:
@@ -857,6 +938,8 @@ paths:
             schema:
               $ref: '#/components/schemas/PostCreateCommentRequest'
       responses:
+        '403':
+          $ref: '#/components/responses/AccountRestricted'
         '201':
           description: Created
           content:
@@ -1025,6 +1108,11 @@ paths:
           $ref: '#/components/responses/ErrorStringDescription'
 components:
   parameters:
+    AdminUserId:
+      name: userId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
     AdminCategoryId:
       name: categoryId
       in: path
@@ -1087,6 +1175,18 @@ components:
       in: cookie
       name: sid
   responses:
+    AdminUserNotFound:
+      description: The target account does not exist
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorStringMessage'
+    AccountRestricted:
+      description: Publishing or login is restricted for the authenticated account
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AccountRestriction'
     AdminForbidden:
       description: Requires superAdmin
       content:
@@ -1140,6 +1240,111 @@ components:
           schema:
             type: string
   schemas:
+    AccountRestriction:
+      type: object
+      required: [kind, reason]
+      properties:
+        kind: { type: string, enum: [mute, ban] }
+        reason: { type: string }
+        expiresAt: { type: string, format: date-time }
+    AdminUserSearch:
+      type: object
+      properties:
+        search: { type: string, maxLength: 320 }
+        role:
+          $ref: '#/components/schemas/UserRole'
+        status: { type: string, enum: [active, mute, ban] }
+    AdminUser:
+      type: object
+      required: [id, username, displayName, email, role, revision, createdAt, lastActivity, sessionCount, postCount, commentCount, pendingReports, reviewedReports]
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        displayName: { type: string }
+        email: { type: string }
+        avatarUrl: { type: string }
+        role:
+          $ref: '#/components/schemas/UserRole'
+        revision: { type: integer }
+        createdAt: { type: string, format: date-time }
+        lastActivity: { type: string, format: date-time }
+        sessionCount: { type: integer }
+        postCount: { type: integer }
+        commentCount: { type: integer }
+        pendingReports: { type: integer }
+        reviewedReports: { type: integer }
+        mute:
+          $ref: '#/components/schemas/AdminRestriction'
+        ban:
+          $ref: '#/components/schemas/AdminRestriction'
+    AdminRestriction:
+      type: object
+      required: [id, reason]
+      properties:
+        id: { type: integer }
+        reason: { type: string }
+        expiresAt: { type: string, format: date-time }
+    AdminUserPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUser'
+    AdminUserActionKind:
+      type: string
+      enum: [warn, mute, unmute, ban, unban, logout, role]
+    AssignableRole:
+      type: string
+      enum: [member, moderator, rude]
+    AdminUserActionInput:
+      type: object
+      required: [action, reason, revision, expectedRole]
+      description: A mute needs a duration. A ban needs a duration or explicit permanent=true. Lifting requires the original restriction ID. Role changes require the acting administrator's current password.
+      properties:
+        action:
+          $ref: '#/components/schemas/AdminUserActionKind'
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        expectedRole:
+          $ref: '#/components/schemas/UserRole'
+        durationMinutes: { type: integer, minimum: 1, maximum: 5256000 }
+        permanent: { type: boolean }
+        restrictionId: { type: integer, minimum: 1, maximum: 2147483647 }
+        newRole:
+          $ref: '#/components/schemas/AssignableRole'
+        currentPassword: { type: string, minLength: 1, maxLength: 256, writeOnly: true }
+    AdminUserAction:
+      type: object
+      required: [id, action, actorId, actor, createdAt, reason, endedSessions]
+      properties:
+        id: { type: integer }
+        action:
+          $ref: '#/components/schemas/AdminUserActionKind'
+        actorId: { type: integer }
+        actor: { type: string }
+        createdAt: { type: string, format: date-time }
+        reason: { type: string }
+        endedSessions: { type: integer }
+        expiresAt: { type: string, format: date-time }
+        liftedId: { type: integer }
+        previousRole:
+          $ref: '#/components/schemas/UserRole'
+        newRole:
+          $ref: '#/components/schemas/UserRole'
+    AdminUserDetails:
+      type: object
+      required: [account, history, total]
+      properties:
+        account:
+          $ref: '#/components/schemas/AdminUser'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUserAction'
+        total: { type: integer }
     AdminCategoryInput:
       type: object
       required: [name, description]
@@ -1157,7 +1362,7 @@ components:
         postCount: { type: integer, description: Includes hidden posts }
     AdminOverview:
       type: object
-      required: [categories, pending, hidden, history]
+      required: [categories, pending, hidden, history, users]
       properties:
         categories:
           type: array
@@ -1166,6 +1371,7 @@ components:
         pending: { type: integer }
         hidden: { type: integer }
         history: { type: integer }
+        users: { type: integer }
     AdminOrder:
       type: object
       required: [previous, ids]
@@ -1199,12 +1405,13 @@ components:
         at: { type: string, format: date-time }
     AdminReport:
       type: object
-      required: [id, postId, title, author, contentMd, hidden, reporter, reason, createdAt]
+      required: [id, postId, title, author, authorId, contentMd, hidden, reporter, reason, createdAt]
       properties:
         id: { type: integer }
         postId: { type: integer }
         title: { type: string }
         author: { type: string }
+        authorId: { type: integer }
         contentMd: { type: string }
         hidden: { type: boolean }
         reporter: { type: string }
@@ -1341,10 +1548,11 @@ components:
         unread: { type: integer }
     ForumNotification:
       type: object
-      required: [id, kind, createdAt, actor, postId, title, read]
+      required: [id, kind, createdAt, actor, title, read]
       properties:
         id: { type: integer }
-        kind: { type: string, enum: [like, comment, reply] }
+        kind: { type: string, enum: [like, comment, reply, warn, mute, unmute, ban, unban] }
+        expiresAt: { type: string, format: date-time }
         createdAt: { type: string, format: date-time }
         actor:
           $ref: '#/components/schemas/MessageAuthor'

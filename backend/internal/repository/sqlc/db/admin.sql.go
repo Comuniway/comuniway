@@ -11,6 +11,223 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const adminAccount = `-- name: AdminAccount :one
+SELECT id, name, display_name, email, avatar_url, role, created_at, revision, mute_id, muted_until, mute_reason, ban_id, banned_until, ban_reason, session_count, post_count, comment_count, pending_reports, reviewed_reports, last_activity FROM admin_accounts WHERE id = $1
+`
+
+func (q *Queries) AdminAccount(ctx context.Context, id int32) (AdminAccount, error) {
+	row := q.db.QueryRow(ctx, adminAccount, id)
+	var i AdminAccount
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.DisplayName,
+		&i.Email,
+		&i.AvatarUrl,
+		&i.Role,
+		&i.CreatedAt,
+		&i.Revision,
+		&i.MuteID,
+		&i.MutedUntil,
+		&i.MuteReason,
+		&i.BanID,
+		&i.BannedUntil,
+		&i.BanReason,
+		&i.SessionCount,
+		&i.PostCount,
+		&i.CommentCount,
+		&i.PendingReports,
+		&i.ReviewedReports,
+		&i.LastActivity,
+	)
+	return i, err
+}
+
+const adminAccountsSearch = `-- name: AdminAccountsSearch :many
+WITH matches AS (
+    SELECT u.id FROM users u
+    WHERE ($1::text = '' OR u.role = $1)
+      AND ($2::text = ''
+         OR u.id::text = ltrim($2, '#')
+         OR strpos(lower(u.name COLLATE pg_unicode_fast), lower($2::text COLLATE pg_unicode_fast)) > 0
+         OR strpos(lower(u.display_name COLLATE pg_unicode_fast), lower($2::text COLLATE pg_unicode_fast)) > 0
+         OR strpos(lower(u.email COLLATE pg_unicode_fast), lower($2::text COLLATE pg_unicode_fast)) > 0)
+      AND ($3::text = ''
+         OR ($3 = 'active' AND NOT EXISTS (
+             SELECT 1 FROM active_restrictions a WHERE a.user_id = u.id))
+         OR EXISTS (SELECT 1 FROM active_restrictions a
+                    WHERE a.user_id = u.id AND a.action = $3))
+), page AS (
+    SELECT id FROM matches ORDER BY id DESC
+    LIMIT $5 OFFSET $4
+)
+SELECT ac.id, ac.name, ac.display_name, ac.email, ac.avatar_url, ac.role, ac.created_at, ac.revision, ac.mute_id, ac.muted_until, ac.mute_reason, ac.ban_id, ac.banned_until, ac.ban_reason, ac.session_count, ac.post_count, ac.comment_count, ac.pending_reports, ac.reviewed_reports, ac.last_activity, (SELECT count(*) FROM matches) AS total
+FROM page JOIN admin_accounts ac ON ac.id = page.id
+ORDER BY ac.id DESC
+`
+
+type AdminAccountsSearchParams struct {
+	RoleFilter   string
+	Search       string
+	StatusFilter string
+	PageOffset   int32
+	PageSize     int32
+}
+
+type AdminAccountsSearchRow struct {
+	AdminAccount AdminAccount
+	Total        int64
+}
+
+// Filter IDs before loading activity, counts and contact details.
+func (q *Queries) AdminAccountsSearch(ctx context.Context, arg AdminAccountsSearchParams) ([]AdminAccountsSearchRow, error) {
+	rows, err := q.db.Query(ctx, adminAccountsSearch,
+		arg.RoleFilter,
+		arg.Search,
+		arg.StatusFilter,
+		arg.PageOffset,
+		arg.PageSize,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AdminAccountsSearchRow
+	for rows.Next() {
+		var i AdminAccountsSearchRow
+		if err := rows.Scan(
+			&i.AdminAccount.ID,
+			&i.AdminAccount.Name,
+			&i.AdminAccount.DisplayName,
+			&i.AdminAccount.Email,
+			&i.AdminAccount.AvatarUrl,
+			&i.AdminAccount.Role,
+			&i.AdminAccount.CreatedAt,
+			&i.AdminAccount.Revision,
+			&i.AdminAccount.MuteID,
+			&i.AdminAccount.MutedUntil,
+			&i.AdminAccount.MuteReason,
+			&i.AdminAccount.BanID,
+			&i.AdminAccount.BannedUntil,
+			&i.AdminAccount.BanReason,
+			&i.AdminAccount.SessionCount,
+			&i.AdminAccount.PostCount,
+			&i.AdminAccount.CommentCount,
+			&i.AdminAccount.PendingReports,
+			&i.AdminAccount.ReviewedReports,
+			&i.AdminAccount.LastActivity,
+			&i.Total,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const adminActionCreate = `-- name: AdminActionCreate :exec
+INSERT INTO account_actions
+(user_id, actor_id, action, reason, expires_at, previous_role, new_role, lifted_id, ended_sessions, notice_id)
+VALUES ($1, $2, $3::text, $4,
+        statement_timestamp() + $5::integer * interval '1 minute',
+        $6, $7, $8, $9,
+        CASE WHEN $3 IN ('warn','mute','ban','unmute','unban')
+             THEN nextval('forum_notifications_id_seq')::integer END)
+`
+
+type AdminActionCreateParams struct {
+	UserID          int32
+	ActorID         int32
+	Action          string
+	Reason          string
+	DurationMinutes pgtype.Int4
+	PreviousRole    pgtype.Text
+	NewRole         pgtype.Text
+	LiftedID        pgtype.Int4
+	EndedSessions   int32
+}
+
+func (q *Queries) AdminActionCreate(ctx context.Context, arg AdminActionCreateParams) error {
+	_, err := q.db.Exec(ctx, adminActionCreate,
+		arg.UserID,
+		arg.ActorID,
+		arg.Action,
+		arg.Reason,
+		arg.DurationMinutes,
+		arg.PreviousRole,
+		arg.NewRole,
+		arg.LiftedID,
+		arg.EndedSessions,
+	)
+	return err
+}
+
+const adminActionPage = `-- name: AdminActionPage :many
+SELECT a.id, a.action, a.created_at, a.reason, a.expires_at, a.previous_role, a.new_role,
+       a.ended_sessions, a.lifted_id, actor.id AS actor_id, actor.name AS actor,
+       count(*) OVER () AS total
+FROM account_actions a JOIN users actor ON actor.id = a.actor_id
+WHERE a.user_id = $1::int
+ORDER BY a.id DESC LIMIT $3 OFFSET $2
+`
+
+type AdminActionPageParams struct {
+	UserID     int32
+	PageOffset int32
+	PageSize   int32
+}
+
+type AdminActionPageRow struct {
+	ID            int32
+	Action        string
+	CreatedAt     pgtype.Timestamptz
+	Reason        string
+	ExpiresAt     pgtype.Timestamptz
+	PreviousRole  pgtype.Text
+	NewRole       pgtype.Text
+	EndedSessions int32
+	LiftedID      pgtype.Int4
+	ActorID       int32
+	Actor         string
+	Total         int64
+}
+
+func (q *Queries) AdminActionPage(ctx context.Context, arg AdminActionPageParams) ([]AdminActionPageRow, error) {
+	rows, err := q.db.Query(ctx, adminActionPage, arg.UserID, arg.PageOffset, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AdminActionPageRow
+	for rows.Next() {
+		var i AdminActionPageRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Action,
+			&i.CreatedAt,
+			&i.Reason,
+			&i.ExpiresAt,
+			&i.PreviousRole,
+			&i.NewRole,
+			&i.EndedSessions,
+			&i.LiftedID,
+			&i.ActorID,
+			&i.Actor,
+			&i.Total,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const adminArchiveReports = `-- name: AdminArchiveReports :execrows
 WITH moved AS (
     DELETE FROM post_reports r
@@ -38,6 +255,7 @@ func (q *Queries) AdminArchiveReports(ctx context.Context, arg AdminArchiveRepor
 const adminAuthorize = `-- name: AdminAuthorize :one
 SELECT u.role FROM sessions s JOIN users u ON u.id = s.user_id
 WHERE s.session_id = $1 AND s.user_id = $2 AND s.expires_at > statement_timestamp()
+    AND NOT EXISTS (SELECT 1 FROM active_restrictions a WHERE a.user_id = u.id AND a.action = 'ban')
 FOR SHARE OF u, s
 `
 
@@ -164,22 +382,44 @@ func (q *Queries) AdminCategoryUpdate(ctx context.Context, arg AdminCategoryUpda
 	return result.RowsAffected(), nil
 }
 
+const adminChangeRole = `-- name: AdminChangeRole :exec
+UPDATE users SET role = $2 WHERE id = $1 AND role <> 'superAdmin'
+    AND $2::text IN ('member','moderator','rude')
+`
+
+type AdminChangeRoleParams struct {
+	ID   int32
+	Role string
+}
+
+func (q *Queries) AdminChangeRole(ctx context.Context, arg AdminChangeRoleParams) error {
+	_, err := q.db.Exec(ctx, adminChangeRole, arg.ID, arg.Role)
+	return err
+}
+
 const adminCounts = `-- name: AdminCounts :one
 SELECT (SELECT count(*) FROM post_reports) AS pending,
        (SELECT count(*) FROM posts WHERE hidden_by_report_id IS NOT NULL) AS hidden,
-       (SELECT count(*) FROM reviewed_reports) AS history
+       (SELECT count(*) FROM reviewed_reports) AS history,
+       (SELECT count(*) FROM users) AS users
 `
 
 type AdminCountsRow struct {
 	Pending int64
 	Hidden  int64
 	History int64
+	Users   int64
 }
 
 func (q *Queries) AdminCounts(ctx context.Context) (AdminCountsRow, error) {
 	row := q.db.QueryRow(ctx, adminCounts)
 	var i AdminCountsRow
-	err := row.Scan(&i.Pending, &i.Hidden, &i.History)
+	err := row.Scan(
+		&i.Pending,
+		&i.Hidden,
+		&i.History,
+		&i.Users,
+	)
 	return i, err
 }
 
@@ -243,6 +483,17 @@ func (q *Queries) AdminLockReportedPost(ctx context.Context, reportID int32) (in
 	return id, err
 }
 
+const adminLockTarget = `-- name: AdminLockTarget :one
+SELECT role FROM users WHERE id = $1 AND role <> 'superAdmin' FOR UPDATE
+`
+
+func (q *Queries) AdminLockTarget(ctx context.Context, id int32) (string, error) {
+	row := q.db.QueryRow(ctx, adminLockTarget, id)
+	var role string
+	err := row.Scan(&role)
+	return role, err
+}
+
 const adminRecordRestore = `-- name: AdminRecordRestore :execrows
 UPDATE report_decisions SET restored_by = $1::int, restore_note = $2::text,
     restored_at = clock_timestamp()
@@ -282,7 +533,7 @@ WITH reports AS (
 )
 SELECT r.id::int AS id, r.post_id, p.title, p.content,
        (p.hidden_by_report_id IS NOT NULL)::boolean AS hidden,
-       author.name AS author, reporter.name AS reporter, r.reason, r.created_at,
+       author.name AS author, author.id AS author_id, reporter.name AS reporter, r.reason, r.created_at,
        d.id AS decision_id, d.action, d.note, d.decided_at, actor.name AS decided_by,
        d.restored_at, d.restore_note, restorer.name AS restored_by
 FROM page r JOIN posts p ON p.id = r.post_id
@@ -307,6 +558,7 @@ type AdminReportPageRow struct {
 	Content     string
 	Hidden      bool
 	Author      string
+	AuthorID    int32
 	Reporter    string
 	Reason      string
 	CreatedAt   pgtype.Timestamptz
@@ -336,6 +588,7 @@ func (q *Queries) AdminReportPage(ctx context.Context, arg AdminReportPageParams
 			&i.Content,
 			&i.Hidden,
 			&i.Author,
+			&i.AuthorID,
 			&i.Reporter,
 			&i.Reason,
 			&i.CreatedAt,
@@ -364,6 +617,18 @@ UPDATE posts SET hidden_by_report_id = NULL WHERE hidden_by_report_id = $1::int
 
 func (q *Queries) AdminRestorePost(ctx context.Context, reportID int32) (int64, error) {
 	result, err := q.db.Exec(ctx, adminRestorePost, reportID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const adminRevokeSessions = `-- name: AdminRevokeSessions :execrows
+DELETE FROM sessions WHERE user_id = $1 AND expires_at > statement_timestamp()
+`
+
+func (q *Queries) AdminRevokeSessions(ctx context.Context, userID int32) (int64, error) {
+	result, err := q.db.Exec(ctx, adminRevokeSessions, userID)
 	if err != nil {
 		return 0, err
 	}

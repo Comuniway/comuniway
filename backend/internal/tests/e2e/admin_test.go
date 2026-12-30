@@ -228,6 +228,7 @@ func TestAdminModeration(t *testing.T) {
 	hidden := queuePage(a, "hidden", 1, 1)
 	require.Len(t, hidden.Items, 1)
 	item := hidden.Items[0]
+	require.Equal(t, author.ID, item.AuthorId)
 	require.Equal(t, second.ID, item.ID)
 	require.True(t, item.Hidden)
 	require.Equal(t, "Реклама", item.Decision.Value.Note)

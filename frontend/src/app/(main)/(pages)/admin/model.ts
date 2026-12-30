@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { useViewerId } from '@/entities/session';
 
@@ -19,7 +24,10 @@ import {
 } from '@/shared/api/generated';
 import { userMeQueryKey } from '@/shared/api/generated/@tanstack/react-query.gen';
 
-export type Tab = 'categories' | AdminReportsListData['query']['queue'];
+export type Tab =
+  | 'categories'
+  | 'users'
+  | AdminReportsListData['query']['queue'];
 export type DialogAction =
   | { kind: 'create' }
   | { kind: 'edit' | 'delete'; category: AdminCategory }
@@ -52,9 +60,16 @@ const reasons: Record<string, string> = {
     'Данные уже изменились. Проверьте обновлённый список и повторите действие.',
   invalid_admin_input: 'Проверьте заполнение полей и повторите попытку.',
   admin_forbidden: 'Недостаточно прав для управления форумом.',
+  admin_self_action:
+    'Нельзя изменить собственную учётную запись в этой панели.',
+  admin_protected_account:
+    'Управление главными администраторами через панель запрещено.',
+  admin_wrong_password: 'Неверный пароль администратора.',
+  admin_user_not_found: 'Пользователь не найден.',
+  admin_restricted_role: 'Снимите ограничения перед назначением модератора.',
 };
 
-function errorCode(error: unknown) {
+export function errorCode(error: unknown) {
   return error &&
     typeof error === 'object' &&
     'message' in error &&
@@ -64,6 +79,13 @@ function errorCode(error: unknown) {
 }
 
 export function saveError(error: unknown) {
+  if (
+    error &&
+    typeof error === 'object' &&
+    'code' in error &&
+    error.code === 'RateLimited'
+  )
+    return 'Слишком много попыток. Повторите через минуту.';
   const code = errorCode(error);
   return Object.hasOwn(reasons, code)
     ? reasons[code]
@@ -124,9 +146,24 @@ const forumReads = new Set([
   'membersList',
 ]);
 
-export function useAdmin(tab: Tab, page: number) {
+export function invalidateForum(client: QueryClient) {
+  const affected = {
+    predicate: ({ queryKey }: { queryKey: readonly unknown[] }) => {
+      const first = queryKey[0];
+      return (
+        !!first &&
+        typeof first === 'object' &&
+        '_id' in first &&
+        forumReads.has(String(first._id))
+      );
+    },
+  };
+  client.removeQueries({ ...affected, type: 'inactive' });
+  void client.invalidateQueries(affected);
+}
+
+export function useAdminQueries() {
   const viewerId = useViewerId();
-  const client = useQueryClient();
   const key = ['admin', viewerId] as const;
   const privateQuery = {
     meta: { viewerId },
@@ -135,6 +172,12 @@ export function useAdmin(tab: Tab, page: number) {
     refetchOnWindowFocus: 'always',
     refetchInterval: 60000,
   } as const;
+  return { viewerId, key, privateQuery };
+}
+
+export function useAdmin(tab: Tab, page: number) {
+  const { viewerId, key, privateQuery } = useAdminQueries();
+  const client = useQueryClient();
   const overview = useQuery({
     ...privateQuery,
     queryKey: [...key, 'overview'],
@@ -151,9 +194,14 @@ export function useAdmin(tab: Tab, page: number) {
   const reports = useQuery({
     ...privateQuery,
     queryKey: [...key, tab, page],
-    enabled: !!viewerId && tab !== 'categories' && overview.isSuccess,
+    enabled:
+      !!viewerId &&
+      tab !== 'categories' &&
+      tab !== 'users' &&
+      overview.isSuccess,
     queryFn: async ({ signal }) => {
-      if (tab === 'categories') throw new Error('Invalid queue');
+      if (tab === 'categories' || tab === 'users')
+        throw new Error('Invalid queue');
       return (
         await adminReportsList({
           signal,
@@ -172,19 +220,7 @@ export function useAdmin(tab: Tab, page: number) {
     gcTime: 0,
     onSuccess: async (_, action) => {
       if (action.kind !== 'dismiss') {
-        const affected = {
-          predicate: ({ queryKey }: { queryKey: readonly unknown[] }) => {
-            const first = queryKey[0];
-            return (
-              !!first &&
-              typeof first === 'object' &&
-              '_id' in first &&
-              forumReads.has(String(first._id))
-            );
-          },
-        };
-        client.removeQueries({ ...affected, type: 'inactive' });
-        void client.invalidateQueries(affected);
+        invalidateForum(client);
       }
       await refresh();
     },

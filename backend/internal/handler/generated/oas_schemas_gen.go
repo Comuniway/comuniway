@@ -12,6 +12,88 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
+// Ref: #/components/schemas/AccountRestriction
+type AccountRestriction struct {
+	Kind      AccountRestrictionKind `json:"kind"`
+	Reason    string                 `json:"reason"`
+	ExpiresAt OptDateTime            `json:"expiresAt"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AccountRestriction) GetKind() AccountRestrictionKind {
+	return s.Kind
+}
+
+// GetReason returns the value of Reason.
+func (s *AccountRestriction) GetReason() string {
+	return s.Reason
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *AccountRestriction) GetExpiresAt() OptDateTime {
+	return s.ExpiresAt
+}
+
+// SetKind sets the value of Kind.
+func (s *AccountRestriction) SetKind(val AccountRestrictionKind) {
+	s.Kind = val
+}
+
+// SetReason sets the value of Reason.
+func (s *AccountRestriction) SetReason(val string) {
+	s.Reason = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *AccountRestriction) SetExpiresAt(val OptDateTime) {
+	s.ExpiresAt = val
+}
+
+func (*AccountRestriction) authLoginRes()      {}
+func (*AccountRestriction) postAddCommentRes() {}
+func (*AccountRestriction) postCreateRes()     {}
+
+type AccountRestrictionKind string
+
+const (
+	AccountRestrictionKindMute AccountRestrictionKind = "mute"
+	AccountRestrictionKindBan  AccountRestrictionKind = "ban"
+)
+
+// AllValues returns all AccountRestrictionKind values.
+func (AccountRestrictionKind) AllValues() []AccountRestrictionKind {
+	return []AccountRestrictionKind{
+		AccountRestrictionKindMute,
+		AccountRestrictionKindBan,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AccountRestrictionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AccountRestrictionKindMute:
+		return []byte(s), nil
+	case AccountRestrictionKindBan:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AccountRestrictionKind) UnmarshalText(data []byte) error {
+	switch AccountRestrictionKind(data) {
+	case AccountRestrictionKindMute:
+		*s = AccountRestrictionKindMute
+		return nil
+	case AccountRestrictionKindBan:
+		*s = AccountRestrictionKindBan
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/Achievement
 type Achievement struct {
 	ID          string `json:"id"`
@@ -367,6 +449,7 @@ type AdminOverview struct {
 	Pending    int             `json:"pending"`
 	Hidden     int             `json:"hidden"`
 	History    int             `json:"history"`
+	Users      int             `json:"users"`
 }
 
 // GetCategories returns the value of Categories.
@@ -389,6 +472,11 @@ func (s *AdminOverview) GetHistory() int {
 	return s.History
 }
 
+// GetUsers returns the value of Users.
+func (s *AdminOverview) GetUsers() int {
+	return s.Users
+}
+
 // SetCategories sets the value of Categories.
 func (s *AdminOverview) SetCategories(val []AdminCategory) {
 	s.Categories = val
@@ -407,6 +495,11 @@ func (s *AdminOverview) SetHidden(val int) {
 // SetHistory sets the value of History.
 func (s *AdminOverview) SetHistory(val int) {
 	s.History = val
+}
+
+// SetUsers sets the value of Users.
+func (s *AdminOverview) SetUsers(val int) {
+	s.Users = val
 }
 
 func (*AdminOverview) adminOverviewGetRes() {}
@@ -477,6 +570,7 @@ type AdminReport struct {
 	PostId     int                  `json:"postId"`
 	Title      string               `json:"title"`
 	Author     string               `json:"author"`
+	AuthorId   int                  `json:"authorId"`
 	ContentMd  string               `json:"contentMd"`
 	Hidden     bool                 `json:"hidden"`
 	Reporter   string               `json:"reporter"`
@@ -506,6 +600,11 @@ func (s *AdminReport) GetTitle() string {
 // GetAuthor returns the value of Author.
 func (s *AdminReport) GetAuthor() string {
 	return s.Author
+}
+
+// GetAuthorId returns the value of AuthorId.
+func (s *AdminReport) GetAuthorId() int {
+	return s.AuthorId
 }
 
 // GetContentMd returns the value of ContentMd.
@@ -571,6 +670,11 @@ func (s *AdminReport) SetTitle(val string) {
 // SetAuthor sets the value of Author.
 func (s *AdminReport) SetAuthor(val string) {
 	s.Author = val
+}
+
+// SetAuthorId sets the value of AuthorId.
+func (s *AdminReport) SetAuthorId(val int) {
+	s.AuthorId = val
 }
 
 // SetContentMd sets the value of ContentMd.
@@ -755,6 +859,735 @@ func (s *AdminRestoreInput) GetNote() string {
 func (s *AdminRestoreInput) SetNote(val string) {
 	s.Note = val
 }
+
+// Ref: #/components/schemas/AdminRestriction
+type AdminRestriction struct {
+	ID        int         `json:"id"`
+	Reason    string      `json:"reason"`
+	ExpiresAt OptDateTime `json:"expiresAt"`
+}
+
+// GetID returns the value of ID.
+func (s *AdminRestriction) GetID() int {
+	return s.ID
+}
+
+// GetReason returns the value of Reason.
+func (s *AdminRestriction) GetReason() string {
+	return s.Reason
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *AdminRestriction) GetExpiresAt() OptDateTime {
+	return s.ExpiresAt
+}
+
+// SetID sets the value of ID.
+func (s *AdminRestriction) SetID(val int) {
+	s.ID = val
+}
+
+// SetReason sets the value of Reason.
+func (s *AdminRestriction) SetReason(val string) {
+	s.Reason = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *AdminRestriction) SetExpiresAt(val OptDateTime) {
+	s.ExpiresAt = val
+}
+
+// Ref: #/components/schemas/AdminUser
+type AdminUser struct {
+	ID              int                 `json:"id"`
+	Username        string              `json:"username"`
+	DisplayName     string              `json:"displayName"`
+	Email           string              `json:"email"`
+	AvatarUrl       OptString           `json:"avatarUrl"`
+	Role            UserRole            `json:"role"`
+	Revision        int                 `json:"revision"`
+	CreatedAt       time.Time           `json:"createdAt"`
+	LastActivity    time.Time           `json:"lastActivity"`
+	SessionCount    int                 `json:"sessionCount"`
+	PostCount       int                 `json:"postCount"`
+	CommentCount    int                 `json:"commentCount"`
+	PendingReports  int                 `json:"pendingReports"`
+	ReviewedReports int                 `json:"reviewedReports"`
+	Mute            OptAdminRestriction `json:"mute"`
+	Ban             OptAdminRestriction `json:"ban"`
+}
+
+// GetID returns the value of ID.
+func (s *AdminUser) GetID() int {
+	return s.ID
+}
+
+// GetUsername returns the value of Username.
+func (s *AdminUser) GetUsername() string {
+	return s.Username
+}
+
+// GetDisplayName returns the value of DisplayName.
+func (s *AdminUser) GetDisplayName() string {
+	return s.DisplayName
+}
+
+// GetEmail returns the value of Email.
+func (s *AdminUser) GetEmail() string {
+	return s.Email
+}
+
+// GetAvatarUrl returns the value of AvatarUrl.
+func (s *AdminUser) GetAvatarUrl() OptString {
+	return s.AvatarUrl
+}
+
+// GetRole returns the value of Role.
+func (s *AdminUser) GetRole() UserRole {
+	return s.Role
+}
+
+// GetRevision returns the value of Revision.
+func (s *AdminUser) GetRevision() int {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *AdminUser) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetLastActivity returns the value of LastActivity.
+func (s *AdminUser) GetLastActivity() time.Time {
+	return s.LastActivity
+}
+
+// GetSessionCount returns the value of SessionCount.
+func (s *AdminUser) GetSessionCount() int {
+	return s.SessionCount
+}
+
+// GetPostCount returns the value of PostCount.
+func (s *AdminUser) GetPostCount() int {
+	return s.PostCount
+}
+
+// GetCommentCount returns the value of CommentCount.
+func (s *AdminUser) GetCommentCount() int {
+	return s.CommentCount
+}
+
+// GetPendingReports returns the value of PendingReports.
+func (s *AdminUser) GetPendingReports() int {
+	return s.PendingReports
+}
+
+// GetReviewedReports returns the value of ReviewedReports.
+func (s *AdminUser) GetReviewedReports() int {
+	return s.ReviewedReports
+}
+
+// GetMute returns the value of Mute.
+func (s *AdminUser) GetMute() OptAdminRestriction {
+	return s.Mute
+}
+
+// GetBan returns the value of Ban.
+func (s *AdminUser) GetBan() OptAdminRestriction {
+	return s.Ban
+}
+
+// SetID sets the value of ID.
+func (s *AdminUser) SetID(val int) {
+	s.ID = val
+}
+
+// SetUsername sets the value of Username.
+func (s *AdminUser) SetUsername(val string) {
+	s.Username = val
+}
+
+// SetDisplayName sets the value of DisplayName.
+func (s *AdminUser) SetDisplayName(val string) {
+	s.DisplayName = val
+}
+
+// SetEmail sets the value of Email.
+func (s *AdminUser) SetEmail(val string) {
+	s.Email = val
+}
+
+// SetAvatarUrl sets the value of AvatarUrl.
+func (s *AdminUser) SetAvatarUrl(val OptString) {
+	s.AvatarUrl = val
+}
+
+// SetRole sets the value of Role.
+func (s *AdminUser) SetRole(val UserRole) {
+	s.Role = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *AdminUser) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *AdminUser) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetLastActivity sets the value of LastActivity.
+func (s *AdminUser) SetLastActivity(val time.Time) {
+	s.LastActivity = val
+}
+
+// SetSessionCount sets the value of SessionCount.
+func (s *AdminUser) SetSessionCount(val int) {
+	s.SessionCount = val
+}
+
+// SetPostCount sets the value of PostCount.
+func (s *AdminUser) SetPostCount(val int) {
+	s.PostCount = val
+}
+
+// SetCommentCount sets the value of CommentCount.
+func (s *AdminUser) SetCommentCount(val int) {
+	s.CommentCount = val
+}
+
+// SetPendingReports sets the value of PendingReports.
+func (s *AdminUser) SetPendingReports(val int) {
+	s.PendingReports = val
+}
+
+// SetReviewedReports sets the value of ReviewedReports.
+func (s *AdminUser) SetReviewedReports(val int) {
+	s.ReviewedReports = val
+}
+
+// SetMute sets the value of Mute.
+func (s *AdminUser) SetMute(val OptAdminRestriction) {
+	s.Mute = val
+}
+
+// SetBan sets the value of Ban.
+func (s *AdminUser) SetBan(val OptAdminRestriction) {
+	s.Ban = val
+}
+
+type AdminUserActBadRequest ErrorStringMessage
+
+func (*AdminUserActBadRequest) adminUserActRes() {}
+
+type AdminUserActConflict ErrorStringMessage
+
+func (*AdminUserActConflict) adminUserActRes() {}
+
+type AdminUserActForbidden ErrorStringMessage
+
+func (*AdminUserActForbidden) adminUserActRes() {}
+
+// AdminUserActNoContent is response for AdminUserAct operation.
+type AdminUserActNoContent struct{}
+
+func (*AdminUserActNoContent) adminUserActRes() {}
+
+type AdminUserActNotFound ErrorStringMessage
+
+func (*AdminUserActNotFound) adminUserActRes() {}
+
+type AdminUserActUnauthorized ErrorStringMessage
+
+func (*AdminUserActUnauthorized) adminUserActRes() {}
+
+// Ref: #/components/schemas/AdminUserAction
+type AdminUserAction struct {
+	ID            int                 `json:"id"`
+	Action        AdminUserActionKind `json:"action"`
+	ActorId       int                 `json:"actorId"`
+	Actor         string              `json:"actor"`
+	CreatedAt     time.Time           `json:"createdAt"`
+	Reason        string              `json:"reason"`
+	EndedSessions int                 `json:"endedSessions"`
+	ExpiresAt     OptDateTime         `json:"expiresAt"`
+	LiftedId      OptInt              `json:"liftedId"`
+	PreviousRole  OptUserRole         `json:"previousRole"`
+	NewRole       OptUserRole         `json:"newRole"`
+}
+
+// GetID returns the value of ID.
+func (s *AdminUserAction) GetID() int {
+	return s.ID
+}
+
+// GetAction returns the value of Action.
+func (s *AdminUserAction) GetAction() AdminUserActionKind {
+	return s.Action
+}
+
+// GetActorId returns the value of ActorId.
+func (s *AdminUserAction) GetActorId() int {
+	return s.ActorId
+}
+
+// GetActor returns the value of Actor.
+func (s *AdminUserAction) GetActor() string {
+	return s.Actor
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *AdminUserAction) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetReason returns the value of Reason.
+func (s *AdminUserAction) GetReason() string {
+	return s.Reason
+}
+
+// GetEndedSessions returns the value of EndedSessions.
+func (s *AdminUserAction) GetEndedSessions() int {
+	return s.EndedSessions
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *AdminUserAction) GetExpiresAt() OptDateTime {
+	return s.ExpiresAt
+}
+
+// GetLiftedId returns the value of LiftedId.
+func (s *AdminUserAction) GetLiftedId() OptInt {
+	return s.LiftedId
+}
+
+// GetPreviousRole returns the value of PreviousRole.
+func (s *AdminUserAction) GetPreviousRole() OptUserRole {
+	return s.PreviousRole
+}
+
+// GetNewRole returns the value of NewRole.
+func (s *AdminUserAction) GetNewRole() OptUserRole {
+	return s.NewRole
+}
+
+// SetID sets the value of ID.
+func (s *AdminUserAction) SetID(val int) {
+	s.ID = val
+}
+
+// SetAction sets the value of Action.
+func (s *AdminUserAction) SetAction(val AdminUserActionKind) {
+	s.Action = val
+}
+
+// SetActorId sets the value of ActorId.
+func (s *AdminUserAction) SetActorId(val int) {
+	s.ActorId = val
+}
+
+// SetActor sets the value of Actor.
+func (s *AdminUserAction) SetActor(val string) {
+	s.Actor = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *AdminUserAction) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetReason sets the value of Reason.
+func (s *AdminUserAction) SetReason(val string) {
+	s.Reason = val
+}
+
+// SetEndedSessions sets the value of EndedSessions.
+func (s *AdminUserAction) SetEndedSessions(val int) {
+	s.EndedSessions = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *AdminUserAction) SetExpiresAt(val OptDateTime) {
+	s.ExpiresAt = val
+}
+
+// SetLiftedId sets the value of LiftedId.
+func (s *AdminUserAction) SetLiftedId(val OptInt) {
+	s.LiftedId = val
+}
+
+// SetPreviousRole sets the value of PreviousRole.
+func (s *AdminUserAction) SetPreviousRole(val OptUserRole) {
+	s.PreviousRole = val
+}
+
+// SetNewRole sets the value of NewRole.
+func (s *AdminUserAction) SetNewRole(val OptUserRole) {
+	s.NewRole = val
+}
+
+// A mute needs a duration. A ban needs a duration or explicit permanent=true. Lifting requires the
+// original restriction ID. Role changes require the acting administrator's current password.
+// Ref: #/components/schemas/AdminUserActionInput
+type AdminUserActionInput struct {
+	Action          AdminUserActionKind `json:"action"`
+	Reason          string              `json:"reason"`
+	Revision        int                 `json:"revision"`
+	ExpectedRole    UserRole            `json:"expectedRole"`
+	DurationMinutes OptInt              `json:"durationMinutes"`
+	Permanent       OptBool             `json:"permanent"`
+	RestrictionId   OptInt              `json:"restrictionId"`
+	NewRole         OptAssignableRole   `json:"newRole"`
+	CurrentPassword OptString           `json:"currentPassword"`
+}
+
+// GetAction returns the value of Action.
+func (s *AdminUserActionInput) GetAction() AdminUserActionKind {
+	return s.Action
+}
+
+// GetReason returns the value of Reason.
+func (s *AdminUserActionInput) GetReason() string {
+	return s.Reason
+}
+
+// GetRevision returns the value of Revision.
+func (s *AdminUserActionInput) GetRevision() int {
+	return s.Revision
+}
+
+// GetExpectedRole returns the value of ExpectedRole.
+func (s *AdminUserActionInput) GetExpectedRole() UserRole {
+	return s.ExpectedRole
+}
+
+// GetDurationMinutes returns the value of DurationMinutes.
+func (s *AdminUserActionInput) GetDurationMinutes() OptInt {
+	return s.DurationMinutes
+}
+
+// GetPermanent returns the value of Permanent.
+func (s *AdminUserActionInput) GetPermanent() OptBool {
+	return s.Permanent
+}
+
+// GetRestrictionId returns the value of RestrictionId.
+func (s *AdminUserActionInput) GetRestrictionId() OptInt {
+	return s.RestrictionId
+}
+
+// GetNewRole returns the value of NewRole.
+func (s *AdminUserActionInput) GetNewRole() OptAssignableRole {
+	return s.NewRole
+}
+
+// GetCurrentPassword returns the value of CurrentPassword.
+func (s *AdminUserActionInput) GetCurrentPassword() OptString {
+	return s.CurrentPassword
+}
+
+// SetAction sets the value of Action.
+func (s *AdminUserActionInput) SetAction(val AdminUserActionKind) {
+	s.Action = val
+}
+
+// SetReason sets the value of Reason.
+func (s *AdminUserActionInput) SetReason(val string) {
+	s.Reason = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *AdminUserActionInput) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetExpectedRole sets the value of ExpectedRole.
+func (s *AdminUserActionInput) SetExpectedRole(val UserRole) {
+	s.ExpectedRole = val
+}
+
+// SetDurationMinutes sets the value of DurationMinutes.
+func (s *AdminUserActionInput) SetDurationMinutes(val OptInt) {
+	s.DurationMinutes = val
+}
+
+// SetPermanent sets the value of Permanent.
+func (s *AdminUserActionInput) SetPermanent(val OptBool) {
+	s.Permanent = val
+}
+
+// SetRestrictionId sets the value of RestrictionId.
+func (s *AdminUserActionInput) SetRestrictionId(val OptInt) {
+	s.RestrictionId = val
+}
+
+// SetNewRole sets the value of NewRole.
+func (s *AdminUserActionInput) SetNewRole(val OptAssignableRole) {
+	s.NewRole = val
+}
+
+// SetCurrentPassword sets the value of CurrentPassword.
+func (s *AdminUserActionInput) SetCurrentPassword(val OptString) {
+	s.CurrentPassword = val
+}
+
+// Ref: #/components/schemas/AdminUserActionKind
+type AdminUserActionKind string
+
+const (
+	AdminUserActionKindWarn   AdminUserActionKind = "warn"
+	AdminUserActionKindMute   AdminUserActionKind = "mute"
+	AdminUserActionKindUnmute AdminUserActionKind = "unmute"
+	AdminUserActionKindBan    AdminUserActionKind = "ban"
+	AdminUserActionKindUnban  AdminUserActionKind = "unban"
+	AdminUserActionKindLogout AdminUserActionKind = "logout"
+	AdminUserActionKindRole   AdminUserActionKind = "role"
+)
+
+// AllValues returns all AdminUserActionKind values.
+func (AdminUserActionKind) AllValues() []AdminUserActionKind {
+	return []AdminUserActionKind{
+		AdminUserActionKindWarn,
+		AdminUserActionKindMute,
+		AdminUserActionKindUnmute,
+		AdminUserActionKindBan,
+		AdminUserActionKindUnban,
+		AdminUserActionKindLogout,
+		AdminUserActionKindRole,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminUserActionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminUserActionKindWarn:
+		return []byte(s), nil
+	case AdminUserActionKindMute:
+		return []byte(s), nil
+	case AdminUserActionKindUnmute:
+		return []byte(s), nil
+	case AdminUserActionKindBan:
+		return []byte(s), nil
+	case AdminUserActionKindUnban:
+		return []byte(s), nil
+	case AdminUserActionKindLogout:
+		return []byte(s), nil
+	case AdminUserActionKindRole:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminUserActionKind) UnmarshalText(data []byte) error {
+	switch AdminUserActionKind(data) {
+	case AdminUserActionKindWarn:
+		*s = AdminUserActionKindWarn
+		return nil
+	case AdminUserActionKindMute:
+		*s = AdminUserActionKindMute
+		return nil
+	case AdminUserActionKindUnmute:
+		*s = AdminUserActionKindUnmute
+		return nil
+	case AdminUserActionKindBan:
+		*s = AdminUserActionKindBan
+		return nil
+	case AdminUserActionKindUnban:
+		*s = AdminUserActionKindUnban
+		return nil
+	case AdminUserActionKindLogout:
+		*s = AdminUserActionKindLogout
+		return nil
+	case AdminUserActionKindRole:
+		*s = AdminUserActionKindRole
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AdminUserDetails
+type AdminUserDetails struct {
+	Account AdminUser         `json:"account"`
+	History []AdminUserAction `json:"history"`
+	Total   int               `json:"total"`
+}
+
+// GetAccount returns the value of Account.
+func (s *AdminUserDetails) GetAccount() AdminUser {
+	return s.Account
+}
+
+// GetHistory returns the value of History.
+func (s *AdminUserDetails) GetHistory() []AdminUserAction {
+	return s.History
+}
+
+// GetTotal returns the value of Total.
+func (s *AdminUserDetails) GetTotal() int {
+	return s.Total
+}
+
+// SetAccount sets the value of Account.
+func (s *AdminUserDetails) SetAccount(val AdminUser) {
+	s.Account = val
+}
+
+// SetHistory sets the value of History.
+func (s *AdminUserDetails) SetHistory(val []AdminUserAction) {
+	s.History = val
+}
+
+// SetTotal sets the value of Total.
+func (s *AdminUserDetails) SetTotal(val int) {
+	s.Total = val
+}
+
+func (*AdminUserDetails) adminUserGetRes() {}
+
+type AdminUserGetBadRequest ErrorStringMessage
+
+func (*AdminUserGetBadRequest) adminUserGetRes() {}
+
+type AdminUserGetForbidden ErrorStringMessage
+
+func (*AdminUserGetForbidden) adminUserGetRes() {}
+
+type AdminUserGetNotFound ErrorStringMessage
+
+func (*AdminUserGetNotFound) adminUserGetRes() {}
+
+type AdminUserGetUnauthorized ErrorStringMessage
+
+func (*AdminUserGetUnauthorized) adminUserGetRes() {}
+
+// Ref: #/components/schemas/AdminUserPage
+type AdminUserPage struct {
+	Total int         `json:"total"`
+	Items []AdminUser `json:"items"`
+}
+
+// GetTotal returns the value of Total.
+func (s *AdminUserPage) GetTotal() int {
+	return s.Total
+}
+
+// GetItems returns the value of Items.
+func (s *AdminUserPage) GetItems() []AdminUser {
+	return s.Items
+}
+
+// SetTotal sets the value of Total.
+func (s *AdminUserPage) SetTotal(val int) {
+	s.Total = val
+}
+
+// SetItems sets the value of Items.
+func (s *AdminUserPage) SetItems(val []AdminUser) {
+	s.Items = val
+}
+
+func (*AdminUserPage) adminUsersSearchRes() {}
+
+// Ref: #/components/schemas/AdminUserSearch
+type AdminUserSearch struct {
+	Search OptString                `json:"search"`
+	Role   OptUserRole              `json:"role"`
+	Status OptAdminUserSearchStatus `json:"status"`
+}
+
+// GetSearch returns the value of Search.
+func (s *AdminUserSearch) GetSearch() OptString {
+	return s.Search
+}
+
+// GetRole returns the value of Role.
+func (s *AdminUserSearch) GetRole() OptUserRole {
+	return s.Role
+}
+
+// GetStatus returns the value of Status.
+func (s *AdminUserSearch) GetStatus() OptAdminUserSearchStatus {
+	return s.Status
+}
+
+// SetSearch sets the value of Search.
+func (s *AdminUserSearch) SetSearch(val OptString) {
+	s.Search = val
+}
+
+// SetRole sets the value of Role.
+func (s *AdminUserSearch) SetRole(val OptUserRole) {
+	s.Role = val
+}
+
+// SetStatus sets the value of Status.
+func (s *AdminUserSearch) SetStatus(val OptAdminUserSearchStatus) {
+	s.Status = val
+}
+
+type AdminUserSearchStatus string
+
+const (
+	AdminUserSearchStatusActive AdminUserSearchStatus = "active"
+	AdminUserSearchStatusMute   AdminUserSearchStatus = "mute"
+	AdminUserSearchStatusBan    AdminUserSearchStatus = "ban"
+)
+
+// AllValues returns all AdminUserSearchStatus values.
+func (AdminUserSearchStatus) AllValues() []AdminUserSearchStatus {
+	return []AdminUserSearchStatus{
+		AdminUserSearchStatusActive,
+		AdminUserSearchStatusMute,
+		AdminUserSearchStatusBan,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminUserSearchStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminUserSearchStatusActive:
+		return []byte(s), nil
+	case AdminUserSearchStatusMute:
+		return []byte(s), nil
+	case AdminUserSearchStatusBan:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminUserSearchStatus) UnmarshalText(data []byte) error {
+	switch AdminUserSearchStatus(data) {
+	case AdminUserSearchStatusActive:
+		*s = AdminUserSearchStatusActive
+		return nil
+	case AdminUserSearchStatusMute:
+		*s = AdminUserSearchStatusMute
+		return nil
+	case AdminUserSearchStatusBan:
+		*s = AdminUserSearchStatusBan
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminUsersSearchBadRequest ErrorStringMessage
+
+func (*AdminUsersSearchBadRequest) adminUsersSearchRes() {}
+
+type AdminUsersSearchForbidden ErrorStringMessage
+
+func (*AdminUsersSearchForbidden) adminUsersSearchRes() {}
+
+type AdminUsersSearchUnauthorized ErrorStringMessage
+
+func (*AdminUsersSearchUnauthorized) adminUsersSearchRes() {}
 
 // Ref: #/components/schemas/AnalyticsDayPosts
 type AnalyticsDayPosts struct {
@@ -1291,6 +2124,55 @@ type AnalyticsVisitBatchSubmitNoContent struct{}
 
 func (*AnalyticsVisitBatchSubmitNoContent) analyticsVisitBatchSubmitRes() {}
 
+// Ref: #/components/schemas/AssignableRole
+type AssignableRole string
+
+const (
+	AssignableRoleMember    AssignableRole = "member"
+	AssignableRoleModerator AssignableRole = "moderator"
+	AssignableRoleRude      AssignableRole = "rude"
+)
+
+// AllValues returns all AssignableRole values.
+func (AssignableRole) AllValues() []AssignableRole {
+	return []AssignableRole{
+		AssignableRoleMember,
+		AssignableRoleModerator,
+		AssignableRoleRude,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AssignableRole) MarshalText() ([]byte, error) {
+	switch s {
+	case AssignableRoleMember:
+		return []byte(s), nil
+	case AssignableRoleModerator:
+		return []byte(s), nil
+	case AssignableRoleRude:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AssignableRole) UnmarshalText(data []byte) error {
+	switch AssignableRole(data) {
+	case AssignableRoleMember:
+		*s = AssignableRoleMember
+		return nil
+	case AssignableRoleModerator:
+		*s = AssignableRoleModerator
+		return nil
+	case AssignableRoleRude:
+		*s = AssignableRoleRude
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type AuthChangePasswordBadRequest ErrorStringMessage
 
 func (*AuthChangePasswordBadRequest) authChangePasswordRes() {}
@@ -1707,9 +2589,10 @@ func (s *ForumMember) SetContributions(val OptInt) {
 type ForumNotification struct {
 	ID        int                   `json:"id"`
 	Kind      ForumNotificationKind `json:"kind"`
+	ExpiresAt OptDateTime           `json:"expiresAt"`
 	CreatedAt time.Time             `json:"createdAt"`
 	Actor     MessageAuthor         `json:"actor"`
-	PostId    int                   `json:"postId"`
+	PostId    OptInt                `json:"postId"`
 	Title     string                `json:"title"`
 	CommentId OptInt                `json:"commentId"`
 	Excerpt   OptString             `json:"excerpt"`
@@ -1726,6 +2609,11 @@ func (s *ForumNotification) GetKind() ForumNotificationKind {
 	return s.Kind
 }
 
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *ForumNotification) GetExpiresAt() OptDateTime {
+	return s.ExpiresAt
+}
+
 // GetCreatedAt returns the value of CreatedAt.
 func (s *ForumNotification) GetCreatedAt() time.Time {
 	return s.CreatedAt
@@ -1737,7 +2625,7 @@ func (s *ForumNotification) GetActor() MessageAuthor {
 }
 
 // GetPostId returns the value of PostId.
-func (s *ForumNotification) GetPostId() int {
+func (s *ForumNotification) GetPostId() OptInt {
 	return s.PostId
 }
 
@@ -1771,6 +2659,11 @@ func (s *ForumNotification) SetKind(val ForumNotificationKind) {
 	s.Kind = val
 }
 
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *ForumNotification) SetExpiresAt(val OptDateTime) {
+	s.ExpiresAt = val
+}
+
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ForumNotification) SetCreatedAt(val time.Time) {
 	s.CreatedAt = val
@@ -1782,7 +2675,7 @@ func (s *ForumNotification) SetActor(val MessageAuthor) {
 }
 
 // SetPostId sets the value of PostId.
-func (s *ForumNotification) SetPostId(val int) {
+func (s *ForumNotification) SetPostId(val OptInt) {
 	s.PostId = val
 }
 
@@ -1812,6 +2705,11 @@ const (
 	ForumNotificationKindLike    ForumNotificationKind = "like"
 	ForumNotificationKindComment ForumNotificationKind = "comment"
 	ForumNotificationKindReply   ForumNotificationKind = "reply"
+	ForumNotificationKindWarn    ForumNotificationKind = "warn"
+	ForumNotificationKindMute    ForumNotificationKind = "mute"
+	ForumNotificationKindUnmute  ForumNotificationKind = "unmute"
+	ForumNotificationKindBan     ForumNotificationKind = "ban"
+	ForumNotificationKindUnban   ForumNotificationKind = "unban"
 )
 
 // AllValues returns all ForumNotificationKind values.
@@ -1820,6 +2718,11 @@ func (ForumNotificationKind) AllValues() []ForumNotificationKind {
 		ForumNotificationKindLike,
 		ForumNotificationKindComment,
 		ForumNotificationKindReply,
+		ForumNotificationKindWarn,
+		ForumNotificationKindMute,
+		ForumNotificationKindUnmute,
+		ForumNotificationKindBan,
+		ForumNotificationKindUnban,
 	}
 }
 
@@ -1831,6 +2734,16 @@ func (s ForumNotificationKind) MarshalText() ([]byte, error) {
 	case ForumNotificationKindComment:
 		return []byte(s), nil
 	case ForumNotificationKindReply:
+		return []byte(s), nil
+	case ForumNotificationKindWarn:
+		return []byte(s), nil
+	case ForumNotificationKindMute:
+		return []byte(s), nil
+	case ForumNotificationKindUnmute:
+		return []byte(s), nil
+	case ForumNotificationKindBan:
+		return []byte(s), nil
+	case ForumNotificationKindUnban:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1848,6 +2761,21 @@ func (s *ForumNotificationKind) UnmarshalText(data []byte) error {
 		return nil
 	case ForumNotificationKindReply:
 		*s = ForumNotificationKindReply
+		return nil
+	case ForumNotificationKindWarn:
+		*s = ForumNotificationKindWarn
+		return nil
+	case ForumNotificationKindMute:
+		*s = ForumNotificationKindMute
+		return nil
+	case ForumNotificationKindUnmute:
+		*s = ForumNotificationKindUnmute
+		return nil
+	case ForumNotificationKindBan:
+		*s = ForumNotificationKindBan
+		return nil
+	case ForumNotificationKindUnban:
+		*s = ForumNotificationKindUnban
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -2625,6 +3553,98 @@ func (o OptAdminReportAction) Or(d AdminReportAction) AdminReportAction {
 	return d
 }
 
+// NewOptAdminRestriction returns new OptAdminRestriction with value set to v.
+func NewOptAdminRestriction(v AdminRestriction) OptAdminRestriction {
+	return OptAdminRestriction{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminRestriction is optional AdminRestriction.
+type OptAdminRestriction struct {
+	Value AdminRestriction
+	Set   bool
+}
+
+// IsSet returns true if OptAdminRestriction was set.
+func (o OptAdminRestriction) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminRestriction) Reset() {
+	var v AdminRestriction
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminRestriction) SetTo(v AdminRestriction) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminRestriction) Get() (v AdminRestriction, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminRestriction) Or(d AdminRestriction) AdminRestriction {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminUserSearchStatus returns new OptAdminUserSearchStatus with value set to v.
+func NewOptAdminUserSearchStatus(v AdminUserSearchStatus) OptAdminUserSearchStatus {
+	return OptAdminUserSearchStatus{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminUserSearchStatus is optional AdminUserSearchStatus.
+type OptAdminUserSearchStatus struct {
+	Value AdminUserSearchStatus
+	Set   bool
+}
+
+// IsSet returns true if OptAdminUserSearchStatus was set.
+func (o OptAdminUserSearchStatus) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminUserSearchStatus) Reset() {
+	var v AdminUserSearchStatus
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminUserSearchStatus) SetTo(v AdminUserSearchStatus) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminUserSearchStatus) Get() (v AdminUserSearchStatus, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminUserSearchStatus) Or(d AdminUserSearchStatus) AdminUserSearchStatus {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptAnalyticsTopPost returns new OptAnalyticsTopPost with value set to v.
 func NewOptAnalyticsTopPost(v AnalyticsTopPost) OptAnalyticsTopPost {
 	return OptAnalyticsTopPost{
@@ -2711,6 +3731,52 @@ func (o OptAnalyticsTopTag) Get() (v AnalyticsTopTag, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptAnalyticsTopTag) Or(d AnalyticsTopTag) AnalyticsTopTag {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAssignableRole returns new OptAssignableRole with value set to v.
+func NewOptAssignableRole(v AssignableRole) OptAssignableRole {
+	return OptAssignableRole{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAssignableRole is optional AssignableRole.
+type OptAssignableRole struct {
+	Value AssignableRole
+	Set   bool
+}
+
+// IsSet returns true if OptAssignableRole was set.
+func (o OptAssignableRole) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAssignableRole) Reset() {
+	var v AssignableRole
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAssignableRole) SetTo(v AssignableRole) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAssignableRole) Get() (v AssignableRole, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAssignableRole) Or(d AssignableRole) AssignableRole {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -3263,6 +4329,52 @@ func (o OptURI) Get() (v url.URL, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptURI) Or(d url.URL) url.URL {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUserRole returns new OptUserRole with value set to v.
+func NewOptUserRole(v UserRole) OptUserRole {
+	return OptUserRole{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUserRole is optional UserRole.
+type OptUserRole struct {
+	Value UserRole
+	Set   bool
+}
+
+// IsSet returns true if OptUserRole was set.
+func (o OptUserRole) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUserRole) Reset() {
+	var v UserRole
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUserRole) SetTo(v UserRole) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUserRole) Get() (v UserRole, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUserRole) Or(d UserRole) UserRole {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -4784,6 +5896,7 @@ func (s *RateLimitedHeaders) SetResponse(val RateLimitError) {
 	s.Response = val
 }
 
+func (*RateLimitedHeaders) adminUserActRes()       {}
 func (*RateLimitedHeaders) authChangePasswordRes() {}
 func (*RateLimitedHeaders) authLoginRes()          {}
 func (*RateLimitedHeaders) userCreateRes()         {}

@@ -8,6 +8,58 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type AccountAction struct {
+	ID            int32
+	UserID        int32
+	ActorID       int32
+	Action        string
+	Reason        string
+	CreatedAt     pgtype.Timestamptz
+	ExpiresAt     pgtype.Timestamptz
+	LiftedID      pgtype.Int4
+	PreviousRole  pgtype.Text
+	NewRole       pgtype.Text
+	EndedSessions int32
+	NoticeID      pgtype.Int4
+	ReadAt        pgtype.Timestamptz
+}
+
+type AccountLogin struct {
+	UserID    int32
+	LastLogin pgtype.Timestamptz
+}
+
+type ActiveRestriction struct {
+	ID        int32
+	UserID    int32
+	Action    string
+	Reason    string
+	ExpiresAt pgtype.Timestamptz
+}
+
+type AdminAccount struct {
+	ID              int32
+	Name            string
+	DisplayName     string
+	Email           string
+	AvatarUrl       pgtype.Text
+	Role            string
+	CreatedAt       pgtype.Timestamptz
+	Revision        int32
+	MuteID          pgtype.Int4
+	MutedUntil      pgtype.Timestamptz
+	MuteReason      pgtype.Text
+	BanID           pgtype.Int4
+	BannedUntil     pgtype.Timestamptz
+	BanReason       pgtype.Text
+	SessionCount    int64
+	PostCount       int64
+	CommentCount    int64
+	PendingReports  int64
+	ReviewedReports int64
+	LastActivity    pgtype.Timestamptz
+}
+
 type AnalyticsVisitBatch struct {
 	ID                 int64
 	UserID             pgtype.Int4
@@ -176,6 +228,19 @@ type User struct {
 	BannerUrl        string
 	BirthDate        pgtype.Date
 	PolicyAcceptedAt pgtype.Timestamptz
+}
+
+type UserInbox struct {
+	ID          int32
+	RecipientID int32
+	ActorID     int32
+	Kind        string
+	CreatedAt   pgtype.Timestamptz
+	ReadAt      pgtype.Timestamptz
+	PostID      int32
+	CommentID   pgtype.Int4
+	Reason      pgtype.Text
+	ExpiresAt   pgtype.Timestamptz
 }
 
 type VisibleComment struct {

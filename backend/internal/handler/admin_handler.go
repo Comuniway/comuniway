@@ -45,6 +45,11 @@ func writeAdminError(w http.ResponseWriter, err error) bool {
 		{admin.ErrNotEmpty, http.StatusConflict},
 		{admin.ErrProtected, http.StatusConflict},
 		{admin.ErrDuplicate, http.StatusConflict},
+		{admin.ErrNoAccount, http.StatusNotFound},
+		{admin.ErrSelf, http.StatusForbidden},
+		{admin.ErrProtectedAccount, http.StatusForbidden},
+		{admin.ErrRestrictedRole, http.StatusConflict},
+		{admin.ErrPassword, http.StatusForbidden},
 	} {
 		if errors.Is(err, e.cause) {
 			sendErrorStringMessage(w, e.status, e.cause.Error())
@@ -60,6 +65,7 @@ func (h *OgenHandler) AdminOverviewGet(ctx context.Context) (api.AdminOverviewGe
 		return nil, err
 	}
 	result := &api.AdminOverview{
+		Users:      int(counts.Users),
 		Categories: make([]api.AdminCategory, len(rows)),
 		Pending:    int(counts.Pending), Hidden: int(counts.Hidden), History: int(counts.History),
 	}
@@ -109,7 +115,8 @@ func (h *OgenHandler) AdminReportsList(ctx context.Context, p api.AdminReportsLi
 	result := &api.AdminReportPage{Total: total, Items: make([]api.AdminReport, len(rows))}
 	for i, r := range rows {
 		item := api.AdminReport{
-			ID: int(r.ID), PostId: int(r.PostID), Author: r.Author, Title: r.Title, ContentMd: r.Content, Hidden: r.Hidden,
+			AuthorId: int(r.AuthorID),
+			ID:       int(r.ID), PostId: int(r.PostID), Author: r.Author, Title: r.Title, ContentMd: r.Content, Hidden: r.Hidden,
 			Reporter: r.Reporter, Reason: r.Reason, CreatedAt: r.CreatedAt.Time,
 		}
 		if r.DecisionID.Valid {

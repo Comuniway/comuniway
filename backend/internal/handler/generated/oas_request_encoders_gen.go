@@ -84,6 +84,34 @@ func encodeAdminReportRestoreRequest(
 	return nil
 }
 
+func encodeAdminUserActRequest(
+	req *AdminUserActionInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeAdminUsersSearchRequest(
+	req *AdminUserSearch,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeAnalyticsVisitBatchSubmitRequest(
 	req *AnalyticsVisitBatchRequest,
 	r *http.Request,

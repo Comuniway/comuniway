@@ -3,12 +3,14 @@
 -- name: AdminAuthorize :one
 SELECT u.role FROM sessions s JOIN users u ON u.id = s.user_id
 WHERE s.session_id = $1 AND s.user_id = $2 AND s.expires_at > statement_timestamp()
+    AND NOT EXISTS (SELECT 1 FROM active_restrictions a WHERE a.user_id = u.id AND a.action = 'ban')
 FOR SHARE OF u, s;
 
 -- name: AdminCounts :one
 SELECT (SELECT count(*) FROM post_reports) AS pending,
        (SELECT count(*) FROM posts WHERE hidden_by_report_id IS NOT NULL) AS hidden,
-       (SELECT count(*) FROM reviewed_reports) AS history;
+       (SELECT count(*) FROM reviewed_reports) AS history,
+       (SELECT count(*) FROM users) AS users;
 
 -- name: AdminCategories :many
 SELECT c.id, c.name, c.description, c.revision, count(p.id) AS post_count
@@ -51,7 +53,7 @@ WITH reports AS (
 )
 SELECT r.id::int AS id, r.post_id, p.title, p.content,
        (p.hidden_by_report_id IS NOT NULL)::boolean AS hidden,
-       author.name AS author, reporter.name AS reporter, r.reason, r.created_at,
+       author.name AS author, author.id AS author_id, reporter.name AS reporter, r.reason, r.created_at,
        d.id AS decision_id, d.action, d.note, d.decided_at, actor.name AS decided_by,
        d.restored_at, d.restore_note, restorer.name AS restored_by
 FROM page r JOIN posts p ON p.id = r.post_id
@@ -93,3 +95,56 @@ UPDATE posts SET hidden_by_report_id = NULL WHERE hidden_by_report_id = sqlc.arg
 UPDATE report_decisions SET restored_by = sqlc.arg(restored_by)::int, restore_note = sqlc.arg(restore_note)::text,
     restored_at = clock_timestamp()
 WHERE id = sqlc.arg(id)::int AND action = 'hide' AND restored_at IS NULL;
+
+-- name: AdminAccount :one
+SELECT * FROM admin_accounts WHERE id = $1;
+
+-- name: AdminAccountsSearch :many
+-- Filter IDs before loading activity, counts and contact details.
+WITH matches AS (
+    SELECT u.id FROM users u
+    WHERE (sqlc.arg(role_filter)::text = '' OR u.role = sqlc.arg(role_filter))
+      AND (sqlc.arg(search)::text = ''
+         OR u.id::text = ltrim(sqlc.arg(search), '#')
+         OR strpos(lower(u.name COLLATE pg_unicode_fast), lower(sqlc.arg(search)::text COLLATE pg_unicode_fast)) > 0
+         OR strpos(lower(u.display_name COLLATE pg_unicode_fast), lower(sqlc.arg(search)::text COLLATE pg_unicode_fast)) > 0
+         OR strpos(lower(u.email COLLATE pg_unicode_fast), lower(sqlc.arg(search)::text COLLATE pg_unicode_fast)) > 0)
+      AND (sqlc.arg(status_filter)::text = ''
+         OR (sqlc.arg(status_filter) = 'active' AND NOT EXISTS (
+             SELECT 1 FROM active_restrictions a WHERE a.user_id = u.id))
+         OR EXISTS (SELECT 1 FROM active_restrictions a
+                    WHERE a.user_id = u.id AND a.action = sqlc.arg(status_filter)))
+), page AS (
+    SELECT id FROM matches ORDER BY id DESC
+    LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset)
+)
+SELECT sqlc.embed(ac), (SELECT count(*) FROM matches) AS total
+FROM page JOIN admin_accounts ac ON ac.id = page.id
+ORDER BY ac.id DESC;
+
+-- name: AdminActionPage :many
+SELECT a.id, a.action, a.created_at, a.reason, a.expires_at, a.previous_role, a.new_role,
+       a.ended_sessions, a.lifted_id, actor.id AS actor_id, actor.name AS actor,
+       count(*) OVER () AS total
+FROM account_actions a JOIN users actor ON actor.id = a.actor_id
+WHERE a.user_id = sqlc.arg(user_id)::int
+ORDER BY a.id DESC LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
+
+-- name: AdminLockTarget :one
+SELECT role FROM users WHERE id = $1 AND role <> 'superAdmin' FOR UPDATE;
+
+-- name: AdminChangeRole :exec
+UPDATE users SET role = $2 WHERE id = $1 AND role <> 'superAdmin'
+    AND $2::text IN ('member','moderator','rude');
+
+-- name: AdminRevokeSessions :execrows
+DELETE FROM sessions WHERE user_id = $1 AND expires_at > statement_timestamp();
+
+-- name: AdminActionCreate :exec
+INSERT INTO account_actions
+(user_id, actor_id, action, reason, expires_at, previous_role, new_role, lifted_id, ended_sessions, notice_id)
+VALUES (sqlc.arg(user_id), sqlc.arg(actor_id), sqlc.arg(action)::text, sqlc.arg(reason),
+        statement_timestamp() + sqlc.narg(duration_minutes)::integer * interval '1 minute',
+        sqlc.narg(previous_role), sqlc.narg(new_role), sqlc.narg(lifted_id), sqlc.arg(ended_sessions),
+        CASE WHEN sqlc.arg(action) IN ('warn','mute','ban','unmute','unban')
+             THEN nextval('forum_notifications_id_seq')::integer END);

@@ -11,6 +11,30 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const accountRestriction = `-- name: AccountRestriction :one
+SELECT action, reason, expires_at FROM active_restrictions
+WHERE user_id = $1 AND (action = 'ban' OR $2::boolean)
+ORDER BY (action = 'ban') DESC LIMIT 1
+`
+
+type AccountRestrictionParams struct {
+	UserID     int32
+	Publishing bool
+}
+
+type AccountRestrictionRow struct {
+	Action    string
+	Reason    string
+	ExpiresAt pgtype.Timestamptz
+}
+
+func (q *Queries) AccountRestriction(ctx context.Context, arg AccountRestrictionParams) (AccountRestrictionRow, error) {
+	row := q.db.QueryRow(ctx, accountRestriction, arg.UserID, arg.Publishing)
+	var i AccountRestrictionRow
+	err := row.Scan(&i.Action, &i.Reason, &i.ExpiresAt)
+	return i, err
+}
+
 const analyticsActivityHourDistribution = `-- name: AnalyticsActivityHourDistribution :many
 WITH hourly AS (
     SELECT EXTRACT(HOUR FROM batch_start_at AT TIME ZONE 'UTC')::int AS hr, COUNT(*) AS cnt
@@ -542,7 +566,8 @@ func (q *Queries) AuthGetUserAndPasswordHash(ctx context.Context, login string) 
 }
 
 const authGetUserIDBySessionID = `-- name: AuthGetUserIDBySessionID :one
-SELECT user_id FROM sessions WHERE session_id = $1 AND expires_at > statement_timestamp()
+SELECT s.user_id FROM sessions s WHERE s.session_id = $1 AND s.expires_at > statement_timestamp()
+    AND NOT EXISTS (SELECT 1 FROM active_restrictions a WHERE a.user_id = s.user_id AND a.action = 'ban')
 `
 
 func (q *Queries) AuthGetUserIDBySessionID(ctx context.Context, sessionID pgtype.UUID) (int32, error) {
@@ -988,6 +1013,17 @@ func (q *Queries) GetPostDraft(ctx context.Context, userID int32) (GetPostDraftR
 	return i, err
 }
 
+const lockPublisher = `-- name: LockPublisher :one
+SELECT id FROM users WHERE id = $1 FOR SHARE
+`
+
+func (q *Queries) LockPublisher(ctx context.Context, id int32) (int32, error) {
+	row := q.db.QueryRow(ctx, lockPublisher, id)
+	var id_2 int32
+	err := row.Scan(&id_2)
+	return id_2, err
+}
+
 const memberCount = `-- name: MemberCount :one
 SELECT COUNT(*) FROM users u
 WHERE $1::text = '' OR strpos(lower(u.name), lower($1)) > 0
@@ -1192,10 +1228,11 @@ func (q *Queries) MyPostStats(ctx context.Context, userID int32) (MyPostStatsRow
 
 const notificationPage = `-- name: NotificationPage :many
 SELECT n.id, n.kind, n.created_at, (n.read_at IS NOT NULL)::boolean AS is_read,
-       p.id AS post_id, p.title, n.comment_id, LEFT(COALESCE(c.content,''), 300)::text AS excerpt,
+       COALESCE(p.id,0)::int AS post_id, COALESCE(p.title,'')::text AS title, n.comment_id,
+       COALESCE(n.reason,LEFT(c.content, 300),'')::text AS excerpt, n.expires_at,
        u.id AS actor_id, u.name AS username, u.display_name, u.avatar_url, u.rank, u.role
-FROM forum_notifications n
-JOIN users u ON u.id = n.actor_id JOIN visible_posts p ON p.id = n.post_id
+FROM user_inbox n
+JOIN users u ON u.id = n.actor_id LEFT JOIN visible_posts p ON p.id = n.post_id
 LEFT JOIN comments c ON c.id = n.comment_id
 WHERE n.recipient_id = $1::int
 ORDER BY n.id DESC
@@ -1217,6 +1254,7 @@ type NotificationPageRow struct {
 	Title       string
 	CommentID   pgtype.Int4
 	Excerpt     string
+	ExpiresAt   pgtype.Timestamptz
 	ActorID     int32
 	Username    string
 	DisplayName string
@@ -1243,6 +1281,7 @@ func (q *Queries) NotificationPage(ctx context.Context, arg NotificationPagePara
 			&i.Title,
 			&i.CommentID,
 			&i.Excerpt,
+			&i.ExpiresAt,
 			&i.ActorID,
 			&i.Username,
 			&i.DisplayName,
@@ -1262,7 +1301,7 @@ func (q *Queries) NotificationPage(ctx context.Context, arg NotificationPagePara
 
 const notificationTotals = `-- name: NotificationTotals :one
 SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE read_at IS NULL) AS unread
-FROM visible_notifications WHERE recipient_id = $1
+FROM user_inbox WHERE recipient_id = $1
 `
 
 type NotificationTotalsRow struct {
@@ -1278,7 +1317,7 @@ func (q *Queries) NotificationTotals(ctx context.Context, recipientID int32) (No
 }
 
 const notificationUnread = `-- name: NotificationUnread :one
-SELECT COUNT(*) FROM visible_notifications WHERE recipient_id = $1 AND read_at IS NULL
+SELECT COUNT(*) FROM user_inbox WHERE recipient_id = $1 AND read_at IS NULL
 `
 
 func (q *Queries) NotificationUnread(ctx context.Context, recipientID int32) (int64, error) {
@@ -1807,6 +1846,11 @@ func (q *Queries) PostTags(ctx context.Context, postID int32) ([]string, error) 
 }
 
 const readNotifications = `-- name: ReadNotifications :exec
+WITH notices AS (
+    UPDATE account_actions SET read_at = CURRENT_TIMESTAMP
+    WHERE user_id = $1::int AND read_at IS NULL AND notice_id IS NOT NULL
+      AND (notice_id = $2::int OR ($3::boolean AND notice_id < $2))
+)
 UPDATE forum_notifications SET read_at = CURRENT_TIMESTAMP
 WHERE recipient_id = $1::int AND read_at IS NULL
   AND post_id IN (SELECT id FROM visible_posts)
@@ -1821,6 +1865,16 @@ type ReadNotificationsParams struct {
 
 func (q *Queries) ReadNotifications(ctx context.Context, arg ReadNotificationsParams) error {
 	_, err := q.db.Exec(ctx, readNotifications, arg.UserID, arg.NotificationID, arg.Through)
+	return err
+}
+
+const recordLogin = `-- name: RecordLogin :exec
+INSERT INTO account_logins (user_id, last_login) VALUES ($1, statement_timestamp())
+ON CONFLICT (user_id) DO UPDATE SET last_login = EXCLUDED.last_login
+`
+
+func (q *Queries) RecordLogin(ctx context.Context, userID int32) error {
+	_, err := q.db.Exec(ctx, recordLogin, userID)
 	return err
 }
 

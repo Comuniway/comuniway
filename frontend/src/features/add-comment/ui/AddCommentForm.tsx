@@ -10,6 +10,7 @@ import { parseCommentText } from '@/entities/comment';
 import { selectIsAuthenticated, useAuthStore } from '@/entities/session';
 import { mapUserToMessageAuthor, useUser } from '@/entities/user';
 
+import { restrictionMessage } from '@/shared/lib/helpers/accountRestriction';
 import { postLoginRoute } from '@/shared/lib/helpers/authReturn';
 import { Input } from '@/shared/ui';
 
@@ -32,7 +33,7 @@ export function AddCommentForm({
   const author = currentUser ? mapUserToMessageAuthor(currentUser) : null;
 
   const { mutate, isPending } = useAddComment(postId, author);
-  const [hasError, setHasError] = useState(false);
+  const [errorText, setErrorText] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
 
   if (!isAuthenticated) {
@@ -57,14 +58,17 @@ export function AddCommentForm({
     const parentCommentId = reference ? Number(reference.commentId) : undefined;
 
     onTextChange('');
-    setHasError(false);
+    setErrorText('');
 
     mutate(
       { path: { postId }, body: { contentMd, parentCommentId } },
       {
-        onError: () => {
+        onError: (error) => {
           onTextChange(contentMd);
-          setHasError(true);
+          setErrorText(
+            restrictionMessage(error) ??
+              'Не удалось отправить комментарий. Попробуйте ещё раз.',
+          );
         },
       },
     );
@@ -97,9 +101,9 @@ export function AddCommentForm({
         actionIconLabel='Отправить комментарий'
         onActionIconClick={() => formRef.current?.requestSubmit()}
       />
-      {hasError && (
-        <p role='alert' className='text-red-ff text-sm'>
-          Не удалось отправить комментарий. Попробуйте ещё раз.
+      {errorText && (
+        <p role='alert' className='text-red-ff text-sm wrap-anywhere'>
+          {errorText}
         </p>
       )}
     </form>

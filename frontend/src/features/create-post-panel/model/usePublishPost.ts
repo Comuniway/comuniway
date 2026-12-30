@@ -20,6 +20,7 @@ import {
   userMeQueryKey,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
 import { AppRouter } from '@/shared/config/app-router';
+import { restrictionMessage } from '@/shared/lib/helpers/accountRestriction';
 
 const apiType: Record<PostTypeOption, PostCreateRequest['type']> = {
   discussion: 'Обсуждение',
@@ -145,6 +146,11 @@ export function usePublishPost(defaults: CreatePostTypes) {
       router.replace(AppRouter.posts.getRoute(String(post.id)));
     } catch (error) {
       submitting.current = false;
+      const restriction = restrictionMessage(error);
+      if (restriction) {
+        methods.setError('root.publish', { message: restriction });
+        return;
+      }
       if (
         error &&
         typeof error === 'object' &&

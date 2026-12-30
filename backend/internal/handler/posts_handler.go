@@ -50,6 +50,9 @@ func (h *PostsHandler) PostAddComment(
 	}
 
 	comment, err := h.postsService.AddComment(ctx, commentToCreate)
+	if r := restricted(ctx, err); r != nil {
+		return r, nil
+	}
 	if errors.Is(err, apperror.NotFoundError) {
 		return apiError("Post or parent comment not found"), nil
 	}
@@ -102,6 +105,9 @@ func (h *PostsHandler) PostCreate(
 	}
 
 	post, err := h.postsService.Create(ctx, modelPostCreate)
+	if r := restricted(ctx, err); r != nil {
+		return r, nil
+	}
 	if errors.Is(err, apperror.NotFoundError) {
 		return &api.ErrorStringMessage{
 			Code: api.ErrorStringMessageCodeErrorStringMessage, Message: "Unknown category",

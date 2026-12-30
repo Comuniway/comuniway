@@ -69,9 +69,11 @@ func (r *PostsRepo) Create(ctx context.Context, post model.PostCreateRepo) (mode
 		return model.PostRepoInfo{}, err
 	}
 	params.Files = jsonArray
-	row, err := r.queries.PostCreate(ctx, params)
+	row, err := repository.Publish(ctx, r.dbpool, params.UserID, func(q *postdDb.Queries) (postdDb.PostCreateRow, error) {
+		return q.PostCreate(ctx, params)
+	})
 	if err != nil {
-		return model.PostRepoInfo{}, apperror.AppErrorFromPgError(err)
+		return model.PostRepoInfo{}, err
 	}
 	postRepo := model.PostRepoInfo{
 		ID:        int(row.ID),

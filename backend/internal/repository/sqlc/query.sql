@@ -65,7 +65,20 @@ DELETE FROM sessions WHERE session_id = $1;
 -- name: AuthDeleteAllUserSessions :exec
 DELETE FROM sessions WHERE user_id = $1;
 -- name: AuthGetUserIDBySessionID :one
-SELECT user_id FROM sessions WHERE session_id = $1 AND expires_at > statement_timestamp();
+SELECT s.user_id FROM sessions s WHERE s.session_id = $1 AND s.expires_at > statement_timestamp()
+    AND NOT EXISTS (SELECT 1 FROM active_restrictions a WHERE a.user_id = s.user_id AND a.action = 'ban');
+
+-- name: RecordLogin :exec
+INSERT INTO account_logins (user_id, last_login) VALUES ($1, statement_timestamp())
+ON CONFLICT (user_id) DO UPDATE SET last_login = EXCLUDED.last_login;
+
+-- name: AccountRestriction :one
+SELECT action, reason, expires_at FROM active_restrictions
+WHERE user_id = $1 AND (action = 'ban' OR sqlc.arg(publishing)::boolean)
+ORDER BY (action = 'ban') DESC LIMIT 1;
+
+-- name: LockPublisher :one
+SELECT id FROM users WHERE id = $1 FOR SHARE;
 
 -- name: CommentCreate :one
 INSERT INTO comments (post_id, user_id, content, parent_id)
@@ -319,23 +332,29 @@ LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
 
 -- name: NotificationTotals :one
 SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE read_at IS NULL) AS unread
-FROM visible_notifications WHERE recipient_id = $1;
+FROM user_inbox WHERE recipient_id = $1;
 
 -- name: NotificationUnread :one
-SELECT COUNT(*) FROM visible_notifications WHERE recipient_id = $1 AND read_at IS NULL;
+SELECT COUNT(*) FROM user_inbox WHERE recipient_id = $1 AND read_at IS NULL;
 
 -- name: NotificationPage :many
 SELECT n.id, n.kind, n.created_at, (n.read_at IS NOT NULL)::boolean AS is_read,
-       p.id AS post_id, p.title, n.comment_id, LEFT(COALESCE(c.content,''), 300)::text AS excerpt,
+       COALESCE(p.id,0)::int AS post_id, COALESCE(p.title,'')::text AS title, n.comment_id,
+       COALESCE(n.reason,LEFT(c.content, 300),'')::text AS excerpt, n.expires_at,
        u.id AS actor_id, u.name AS username, u.display_name, u.avatar_url, u.rank, u.role
-FROM forum_notifications n
-JOIN users u ON u.id = n.actor_id JOIN visible_posts p ON p.id = n.post_id
+FROM user_inbox n
+JOIN users u ON u.id = n.actor_id LEFT JOIN visible_posts p ON p.id = n.post_id
 LEFT JOIN comments c ON c.id = n.comment_id
 WHERE n.recipient_id = sqlc.arg(user_id)::int
 ORDER BY n.id DESC
 LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
 
 -- name: ReadNotifications :exec
+WITH notices AS (
+    UPDATE account_actions SET read_at = CURRENT_TIMESTAMP
+    WHERE user_id = sqlc.arg(user_id)::int AND read_at IS NULL AND notice_id IS NOT NULL
+      AND (notice_id = sqlc.arg(notification_id)::int OR (sqlc.arg(through)::boolean AND notice_id < sqlc.arg(notification_id)))
+)
 UPDATE forum_notifications SET read_at = CURRENT_TIMESTAMP
 WHERE recipient_id = sqlc.arg(user_id)::int AND read_at IS NULL
   AND post_id IN (SELECT id FROM visible_posts)

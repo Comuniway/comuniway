@@ -18,13 +18,18 @@ import (
 )
 
 var (
-	ErrSession   = errors.New("invalid_session")
-	ErrForbidden = errors.New("admin_forbidden")
-	ErrInvalid   = errors.New("invalid_admin_input")
-	ErrConflict  = errors.New("admin_state_changed")
-	ErrNotEmpty  = errors.New("category_not_empty")
-	ErrDuplicate = errors.New("category_name_taken")
-	ErrProtected = errors.New("default_category_protected")
+	ErrSession          = errors.New("invalid_session")
+	ErrForbidden        = errors.New("admin_forbidden")
+	ErrInvalid          = errors.New("invalid_admin_input")
+	ErrConflict         = errors.New("admin_state_changed")
+	ErrNotEmpty         = errors.New("category_not_empty")
+	ErrDuplicate        = errors.New("category_name_taken")
+	ErrProtected        = errors.New("default_category_protected")
+	ErrNoAccount        = errors.New("admin_user_not_found")
+	ErrSelf             = errors.New("admin_self_action")
+	ErrProtectedAccount = errors.New("admin_protected_account")
+	ErrRestrictedRole   = errors.New("admin_restricted_role")
+	ErrPassword         = errors.New("admin_wrong_password")
 )
 
 type Session struct {
@@ -48,6 +53,7 @@ const (
 	read access = iota
 	writeReport
 	writeCategories
+	writeAccounts
 )
 
 func (s *Store) authorized(ctx context.Context, session Session, mode access, f func(*db.Queries) error) error {

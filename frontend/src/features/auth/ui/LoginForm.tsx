@@ -101,7 +101,7 @@ export function LoginForm() {
       </p>
       {serverError && (
         <ErrorMessage
-          className='text-center'
+          className='text-center wrap-anywhere'
           error={getErrorMessage(serverError)}
         />
       )}

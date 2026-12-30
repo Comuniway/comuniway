@@ -33,6 +33,18 @@ type AdminReportsListRes interface {
 	adminReportsListRes()
 }
 
+type AdminUserActRes interface {
+	adminUserActRes()
+}
+
+type AdminUserGetRes interface {
+	adminUserGetRes()
+}
+
+type AdminUsersSearchRes interface {
+	adminUsersSearchRes()
+}
+
 type AnalyticsMetricsGetRes interface {
 	analyticsMetricsGetRes()
 }

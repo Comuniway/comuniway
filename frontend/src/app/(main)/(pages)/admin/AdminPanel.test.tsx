@@ -1,113 +1,19 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
+import { expect, it, vi } from 'vitest';
+
 import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  expect,
-  it,
-  vi,
-} from 'vitest';
-
-import AdminPanel from './AdminPanel';
-
-import { AdminAccess } from '@/features/admin-access';
-
-import { ViewerIdContext } from '@/entities/session';
-
-import type {
-  AdminOverview,
-  AdminReport,
-  UserRole,
-} from '@/shared/api/generated';
-import { client } from '@/shared/api/generated/client.gen';
-import { canOpenAdmin } from '@/shared/config/admin';
-
-const base = 'http://localhost:18921';
-const admin = base + '/api/admin';
-const server = setupServer();
-const original = client.getConfig().baseUrl;
-const categories = [
-  { id: 0, name: 'default', description: '', postCount: 2, revision: 1 },
-  { id: 5, name: 'Дизайн', description: 'Проекты', postCount: 0, revision: 3 },
-  { id: 1, name: 'Разработка', description: '', postCount: 1, revision: 1 },
-];
-const report: AdminReport = {
-  id: 34,
-  postId: 12,
-  title: 'Пост на проверке',
-  reporter: 'reader',
-  author: 'author',
-  reason: 'Похоже на спам',
-  createdAt: '2026-01-03T08:30:00Z',
-  hidden: false,
-  contentMd: 'Текст публикации',
-};
-const overview: AdminOverview = {
+  admin,
   categories,
-  pending: 1,
-  hidden: 0,
-  history: 0,
-};
-const ok = () => new HttpResponse(null, { status: 204 });
-const dialog = () => within(screen.getByRole('dialog'));
+  dialog,
+  mount,
+  ok,
+  overview,
+  report,
+  server,
+} from './adminTestUtils';
 
-beforeAll(() => {
-  client.setConfig({ baseUrl: base });
-  server.listen({ onUnhandledRequest: 'error' });
-});
-beforeEach(() => {
-  vi.stubEnv('NEXT_PUBLIC_API_URL', base);
-  // jsdom versions without a top layer still need the native dialog state.
-  if (!HTMLDialogElement.prototype.showModal) {
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function () {
-      this.open = false;
-    };
-  }
-  server.use(http.get(admin + '/overview', () => HttpResponse.json(overview)));
-});
-afterEach(() => {
-  server.resetHandlers();
-  vi.unstubAllEnvs();
-});
-afterAll(() => {
-  client.setConfig({ baseUrl: original });
-  server.close();
-});
-
-function mount(role: UserRole | null = 'superAdmin') {
-  const cache = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  server.use(
-    http.get(base + '/api/user/me', () =>
-      HttpResponse.json({
-        role,
-        id: 4,
-        name: 'Test',
-        email: 'test@example.com',
-        rank: 0,
-      }),
-    ),
-  );
-  render(
-    <QueryClientProvider client={cache}>
-      <ViewerIdContext.Provider value={role ? '4' : null}>
-        <AdminAccess>
-          <AdminPanel />
-        </AdminAccess>
-      </ViewerIdContext.Provider>
-    </QueryClientProvider>,
-  );
-  return userEvent.setup();
-}
+import { canOpenAdmin } from '@/shared/config/admin';
 
 it('hides the panel on production, even for an administrator', () => {
   expect(canOpenAdmin('superAdmin', 'https://comuniway.com')).toBe(false);

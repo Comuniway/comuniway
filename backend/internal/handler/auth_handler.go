@@ -34,8 +34,24 @@ func NewAuthHandler(
 	}
 }
 
+func restricted(ctx context.Context, err error) *api.AccountRestriction {
+	r, ok := errors.AsType[*apperror.AccountRestriction](err)
+	if !ok {
+		return nil
+	}
+	GlobalContextFromContext(ctx).ResponseWriter.Header().Set("Cache-Control", "private, no-store")
+	result := &api.AccountRestriction{Kind: api.AccountRestrictionKind(r.Kind), Reason: r.Reason}
+	if !r.ExpiresAt.IsZero() {
+		result.ExpiresAt.SetTo(r.ExpiresAt)
+	}
+	return result
+}
+
 func (u *AuthHandler) AuthLogin(ctx context.Context, req *api.AuthLoginRequest) (api.AuthLoginRes, error) {
 	user, session, err := u.authService.Login(ctx, req.Login, req.Password, req.RememberMe.Or(false))
+	if r := restricted(ctx, err); r != nil {
+		return r, nil
+	}
 	if err != nil {
 		return nil, err
 	}

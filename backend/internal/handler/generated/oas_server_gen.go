@@ -56,6 +56,24 @@ type Handler interface {
 	//
 	// GET /api/admin/reports
 	AdminReportsList(ctx context.Context, params AdminReportsListParams) (AdminReportsListRes, error)
+	// AdminUserAct implements adminUserAct operation.
+	//
+	// Record a reasoned moderation decision, update a role or revoke sessions.
+	//
+	// POST /api/admin/users/{userId}/actions
+	AdminUserAct(ctx context.Context, req *AdminUserActionInput, params AdminUserActParams) (AdminUserActRes, error)
+	// AdminUserGet implements adminUserGet operation.
+	//
+	// Get the current account and its moderation history.
+	//
+	// GET /api/admin/users/{userId}
+	AdminUserGet(ctx context.Context, params AdminUserGetParams) (AdminUserGetRes, error)
+	// AdminUsersSearch implements adminUsersSearch operation.
+	//
+	// Search terms stay in the request body to keep email addresses out of URL logs.
+	//
+	// POST /api/admin/users/search
+	AdminUsersSearch(ctx context.Context, req *AdminUserSearch, params AdminUsersSearchParams) (AdminUsersSearchRes, error)
 	// AnalyticsMetricsGet implements analyticsMetricsGet operation.
 	//
 	// Aggregated analytics for superAdmin.

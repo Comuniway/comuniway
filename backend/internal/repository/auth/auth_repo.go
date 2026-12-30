@@ -96,11 +96,18 @@ func (r *AuthRepo) Login(ctx context.Context, login, secret string, remember boo
 			(current.Login != login && (strings.Contains(login, "@") || current.Name != login)) {
 			return unauthorized()
 		}
+		// Revocation and bans use this same credential lock.
+		if err := repository.CheckRestriction(ctx, q, row.UserID, false); err != nil {
+			return err
+		}
 		created, err = q.AuthCreateSession(ctx, db.AuthCreateSessionParams{
 			UserID: row.UserID, SessionID: sessionID(id), RememberMe: remember,
 			TtlSeconds: int32(model.SessionTTL(remember) / time.Second),
 		})
 		if err != nil {
+			return err
+		}
+		if err := q.RecordLogin(ctx, row.UserID); err != nil {
 			return err
 		}
 		_, err = q.AuthCleanupExpired(ctx)

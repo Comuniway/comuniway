@@ -1,6 +1,4 @@
 import {
-  LuChevronLeft,
-  LuChevronRight,
   LuExternalLink,
   LuEye,
   LuEyeOff,
@@ -10,6 +8,7 @@ import {
 } from 'react-icons/lu';
 import Link from 'next/link';
 
+import AdminPager from './AdminPager';
 import { type DialogAction, type Tab } from './model';
 
 import type { AdminAudit, AdminReport } from '@/shared/api/generated';
@@ -60,12 +59,13 @@ function Audit({ data, label }: { data: AdminAudit; label: string }) {
 }
 
 type Props = {
-  tab: Exclude<Tab, 'categories'>;
+  tab: Exclude<Tab, 'categories' | 'users'>;
   rows: AdminReport[];
   page: number;
   pages: number;
   setPage: (value: number) => void;
   open: (action: DialogAction) => void;
+  showAuthor: (id: number) => void;
 };
 
 export default function Reports({
@@ -75,6 +75,7 @@ export default function Reports({
   pages,
   setPage,
   open,
+  showAuthor,
 }: Props) {
   const { Icon, title, text } = empty[tab];
   function navigate(next: number) {
@@ -153,7 +154,15 @@ export default function Reports({
               )}
             </h2>
             <p className='text-sm text-slate-400'>
-              Пост №{report.postId} · @{report.author}
+              Пост №{report.postId} ·{' '}
+              <button
+                type='button'
+                className='text-violet-300 hover:underline'
+                aria-label={'Открыть карточку @' + report.author}
+                onClick={() => showAuthor(report.authorId)}
+              >
+                @{report.author}
+              </button>
               {report.hidden && ' · Скрыт'}
             </p>
             <details className='mt-1 text-sm leading-6'>
@@ -220,34 +229,7 @@ export default function Reports({
           )}
         </article>
       ))}
-      {pages > 1 && (
-        <nav
-          aria-label='Страницы списка'
-          className='mt-2 flex items-center justify-center gap-3 text-sm sm:gap-5'
-        >
-          <button
-            type='button'
-            className={control}
-            disabled={page === 1}
-            onClick={() => navigate(page - 1)}
-            aria-label='Предыдущая страница'
-          >
-            <LuChevronLeft aria-hidden size={18} />
-          </button>
-          <span aria-live='polite'>
-            Страница {page} из {pages}
-          </span>
-          <button
-            type='button'
-            className={control}
-            disabled={page >= pages}
-            onClick={() => navigate(page + 1)}
-            aria-label='Следующая страница'
-          >
-            <LuChevronRight aria-hidden size={18} />
-          </button>
-        </nav>
-      )}
+      <AdminPager page={page} pages={pages} navigate={navigate} />
     </section>
   );
 }

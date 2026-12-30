@@ -85,6 +85,33 @@ func (UnimplementedHandler) AdminReportsList(ctx context.Context, params AdminRe
 	return r, ht.ErrNotImplemented
 }
 
+// AdminUserAct implements adminUserAct operation.
+//
+// Record a reasoned moderation decision, update a role or revoke sessions.
+//
+// POST /api/admin/users/{userId}/actions
+func (UnimplementedHandler) AdminUserAct(ctx context.Context, req *AdminUserActionInput, params AdminUserActParams) (r AdminUserActRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminUserGet implements adminUserGet operation.
+//
+// Get the current account and its moderation history.
+//
+// GET /api/admin/users/{userId}
+func (UnimplementedHandler) AdminUserGet(ctx context.Context, params AdminUserGetParams) (r AdminUserGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminUsersSearch implements adminUsersSearch operation.
+//
+// Search terms stay in the request body to keep email addresses out of URL logs.
+//
+// POST /api/admin/users/search
+func (UnimplementedHandler) AdminUsersSearch(ctx context.Context, req *AdminUserSearch, params AdminUsersSearchParams) (r AdminUsersSearchRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AnalyticsMetricsGet implements analyticsMetricsGet operation.
 //
 // Aggregated analytics for superAdmin.

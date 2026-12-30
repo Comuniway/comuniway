@@ -4,6 +4,86 @@ export type ClientOptions = {
     baseUrl: 'https://comuniway.com/' | (string & {});
 };
 
+export type AccountRestriction = {
+    kind: 'mute' | 'ban';
+    reason: string;
+    expiresAt?: string;
+};
+
+export type AdminUserSearch = {
+    search?: string;
+    role?: UserRole;
+    status?: 'active' | 'mute' | 'ban';
+};
+
+export type AdminUser = {
+    id: number;
+    username: string;
+    displayName: string;
+    email: string;
+    avatarUrl?: string;
+    role: UserRole;
+    revision: number;
+    createdAt: string;
+    lastActivity: string;
+    sessionCount: number;
+    postCount: number;
+    commentCount: number;
+    pendingReports: number;
+    reviewedReports: number;
+    mute?: AdminRestriction;
+    ban?: AdminRestriction;
+};
+
+export type AdminRestriction = {
+    id: number;
+    reason: string;
+    expiresAt?: string;
+};
+
+export type AdminUserPage = {
+    total: number;
+    items: Array<AdminUser>;
+};
+
+export type AdminUserActionKind = 'warn' | 'mute' | 'unmute' | 'ban' | 'unban' | 'logout' | 'role';
+
+export type AssignableRole = 'member' | 'moderator' | 'rude';
+
+/**
+ * A mute needs a duration. A ban needs a duration or explicit permanent=true. Lifting requires the original restriction ID. Role changes require the acting administrator's current password.
+ */
+export type AdminUserActionInput = {
+    action: AdminUserActionKind;
+    reason: string;
+    revision: number;
+    expectedRole: UserRole;
+    durationMinutes?: number;
+    permanent?: boolean;
+    restrictionId?: number;
+    newRole?: AssignableRole;
+};
+
+export type AdminUserAction = {
+    id: number;
+    action: AdminUserActionKind;
+    actorId: number;
+    actor: string;
+    createdAt: string;
+    reason: string;
+    endedSessions: number;
+    expiresAt?: string;
+    liftedId?: number;
+    previousRole?: UserRole;
+    newRole?: UserRole;
+};
+
+export type AdminUserDetails = {
+    account: AdminUser;
+    history: Array<AdminUserAction>;
+    total: number;
+};
+
 export type AdminCategoryInput = {
     name: string;
     description: string;
@@ -25,6 +105,7 @@ export type AdminOverview = {
     pending: number;
     hidden: number;
     history: number;
+    users: number;
 };
 
 export type AdminOrder = {
@@ -55,6 +136,7 @@ export type AdminReport = {
     postId: number;
     title: string;
     author: string;
+    authorId: number;
     contentMd: string;
     hidden: boolean;
     reporter: string;
@@ -173,10 +255,11 @@ export type NotificationPage = {
 
 export type ForumNotification = {
     id: number;
-    kind: 'like' | 'comment' | 'reply';
+    kind: 'like' | 'comment' | 'reply' | 'warn' | 'mute' | 'unmute' | 'ban' | 'unban';
+    expiresAt?: string;
     createdAt: string;
     actor: MessageAuthor;
-    postId: number;
+    postId?: number;
     title: string;
     commentId?: number;
     excerpt?: string;
@@ -619,6 +702,21 @@ export type ErrorNotUnique = {
     data?: Array<string>;
 };
 
+/**
+ * A mute needs a duration. A ban needs a duration or explicit permanent=true. Lifting requires the original restriction ID. Role changes require the acting administrator's current password.
+ */
+export type AdminUserActionInputWritable = {
+    action: AdminUserActionKind;
+    reason: string;
+    revision: number;
+    expectedRole: UserRole;
+    durationMinutes?: number;
+    permanent?: boolean;
+    restrictionId?: number;
+    newRole?: AssignableRole;
+    currentPassword?: string;
+};
+
 export type UserCreateRequestWritable = {
     /**
      * Optional private birth date as YYYY-MM-DD
@@ -644,6 +742,8 @@ export type UserUpdateRequestWritable = {
      */
     password: string;
 };
+
+export type AdminUserId = number;
 
 export type AdminCategoryId = number;
 
@@ -1135,6 +1235,10 @@ export type AuthLoginErrors = {
      */
     401: ErrorStringMessage;
     /**
+     * Publishing or login is restricted for the authenticated account
+     */
+    403: AccountRestriction;
+    /**
      * Too many attempts. Retry after the indicated number of seconds.
      */
     429: RateLimitError;
@@ -1232,6 +1336,131 @@ export type AuthLogoutResponses = {
 };
 
 export type AuthLogoutResponse = AuthLogoutResponses[keyof AuthLogoutResponses];
+
+export type AdminUsersSearchData = {
+    body: AdminUserSearch;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/users/search';
+};
+
+export type AdminUsersSearchErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminUsersSearchError = AdminUsersSearchErrors[keyof AdminUsersSearchErrors];
+
+export type AdminUsersSearchResponses = {
+    /**
+     * Matching accounts, newest first
+     */
+    200: AdminUserPage;
+};
+
+export type AdminUsersSearchResponse = AdminUsersSearchResponses[keyof AdminUsersSearchResponses];
+
+export type AdminUserGetData = {
+    body?: never;
+    path: {
+        userId: number;
+    };
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/users/{userId}';
+};
+
+export type AdminUserGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * The target account does not exist
+     */
+    404: ErrorStringMessage;
+};
+
+export type AdminUserGetError = AdminUserGetErrors[keyof AdminUserGetErrors];
+
+export type AdminUserGetResponses = {
+    /**
+     * Account details and decisions, newest first
+     */
+    200: AdminUserDetails;
+};
+
+export type AdminUserGetResponse = AdminUserGetResponses[keyof AdminUserGetResponses];
+
+export type AdminUserActData = {
+    body: AdminUserActionInputWritable;
+    path: {
+        userId: number;
+    };
+    query?: never;
+    url: '/api/admin/users/{userId}/actions';
+};
+
+export type AdminUserActErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * The target account does not exist
+     */
+    404: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AdminUserActError = AdminUserActErrors[keyof AdminUserActErrors];
+
+export type AdminUserActResponses = {
+    /**
+     * Decision saved
+     */
+    204: void;
+};
+
+export type AdminUserActResponse = AdminUserActResponses[keyof AdminUserActResponses];
 
 export type AdminOverviewGetData = {
     body?: never;
@@ -1733,6 +1962,10 @@ export type PostCreateErrors = {
      */
     401: string;
     /**
+     * Publishing or login is restricted for the authenticated account
+     */
+    403: AccountRestriction;
+    /**
      * Error in request with string description (for log, not for user).
      */
     500: string;
@@ -1899,6 +2132,10 @@ export type PostAddCommentErrors = {
      * Error in request with string description (for log, not for user).
      */
     400: string;
+    /**
+     * Publishing or login is restricted for the authenticated account
+     */
+    403: AccountRestriction;
     /**
      * Post does not exist
      */
