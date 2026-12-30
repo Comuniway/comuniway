@@ -18,7 +18,11 @@ import {
 const TOOLBAR_BUTTON_WIDTH = 32;
 const TOOLBAR_GAP = 16;
 
-export function MarkdownArea() {
+export function MarkdownArea({
+  onPaste,
+}: {
+  onPaste?: (event: React.ClipboardEvent<HTMLTextAreaElement>) => void;
+}) {
   const {
     register,
     formState: { errors },
@@ -166,6 +170,7 @@ export function MarkdownArea() {
         </div>
         <div className='relative z-10'>
           <textarea
+            onPaste={onPaste}
             {...restRegister}
             ref={(e) => {
               registerRef(e);

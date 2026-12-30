@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "dev:local": "cross-env NEXT_PUBLIC_API_URL=http://localhost:8080 next dev",
+    "dev:local": "cross-env NEXT_PUBLIC_API_URL=https://dev.comuniway.com next dev",
     "dev:prod": "cross-env NEXT_PUBLIC_API_URL=https://comuniway.com next dev",
     "build": "next build",
     "start": "next start",
@@ -29,6 +29,7 @@
     "isomorphic-dompurify": "^3.5.1",
     "markdown-it": "^14.3.3",
     "next": "16.4.5",
+    "p-limit": "^7.3.3",
     "postcss": "^8.5.23",
     "react": "19.2.3",
     "react-dom": "19.2.3",

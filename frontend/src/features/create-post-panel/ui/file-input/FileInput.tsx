@@ -24,7 +24,10 @@ export function FileInput({
 
   const removeImage = (url: string) => {
     const updatedFileUrls = fileUrls.filter((fileUrl) => fileUrl !== url);
-    setValue('fileUrl', updatedFileUrls);
+    setValue('fileUrl', updatedFileUrls, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
   };
 
   const { handleFileChange, isUploading, handleDragOver, handleDrop } = upload;
@@ -92,6 +95,19 @@ export function FileInput({
             </button>
           </div>
         )}
+        {upload.failed.map(({ id, file }) => (
+          <div key={id} className='flex gap-3'>
+            <span>{file.name}</span>
+            <button
+              type='button'
+              className='underline'
+              onClick={() => upload.retry(id)}
+            >
+              Повторить
+            </button>
+          </div>
+        ))}
+        {isUploading && <p role='status'>Загрузка файлов…</p>}
 
         <p className='text-gray-9e max-sm:text-sm'>
           Изображения и документы до 5 МБ каждый
