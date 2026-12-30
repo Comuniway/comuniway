@@ -12,7 +12,7 @@ import (
 	mediaService "github.com/comuniway/comuniway/backend/internal/service/media"
 )
 
-const maxMediaSize = 5 << 20
+const maxMediaSize = mediaService.MaxUploadBytes
 
 type MediaHandler struct {
 	mediaService *mediaService.MediaService
