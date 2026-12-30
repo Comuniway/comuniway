@@ -82,20 +82,6 @@ export function FileInput({
         {errors.fileUrl?.message && (
           <ErrorMessage error={errors.fileUrl.message} />
         )}
-        {upload.error && (
-          <div className='grid justify-items-start gap-y-1'>
-            <div className='whitespace-pre-line'>
-              <ErrorMessage error={upload.error} />{' '}
-            </div>
-            <button
-              type='button'
-              className='underline'
-              onClick={upload.clearError}
-            >
-              Продолжить без этих файлов
-            </button>
-          </div>
-        )}
         {upload.failed.map(({ id, file }) => (
           <div key={id} className='flex min-w-0 items-center gap-3'>
             <span className='max-w-80 min-w-0 truncate' title={file.name}>
@@ -110,6 +96,20 @@ export function FileInput({
             </button>
           </div>
         ))}
+        {upload.error && (
+          <div className='grid justify-items-start gap-y-1'>
+            <div className='whitespace-pre-line'>
+              <ErrorMessage error={upload.error} />{' '}
+            </div>
+            <button
+              type='button'
+              className='underline'
+              onClick={upload.clearError}
+            >
+              Продолжить без этих файлов
+            </button>
+          </div>
+        )}
         {isUploading && <p role='status'>Загрузка файлов…</p>}
 
         <p className='text-gray-9e max-sm:text-sm'>
