@@ -60,7 +60,6 @@ export function FileInput({
             onDragOver={handleDragOver}
             onDrop={handleDrop}
             multiple
-            disabled={isUploading}
             accept='image/*,.pdf,.doc,.docx'
           />
 
@@ -96,8 +95,10 @@ export function FileInput({
           </div>
         )}
         {upload.failed.map(({ id, file }) => (
-          <div key={id} className='flex gap-3'>
-            <span>{file.name}</span>
+          <div key={id} className='flex min-w-0 items-center gap-3'>
+            <span className='max-w-80 min-w-0 truncate' title={file.name}>
+              {file.name}
+            </span>
             <button
               type='button'
               className='underline'

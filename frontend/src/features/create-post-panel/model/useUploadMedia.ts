@@ -99,7 +99,7 @@ export const useUploadMedia = () => {
   };
 
   const failedMessage = failed.length
-    ? `Не удалось загрузить: ${failed.map((f) => f.file.name).join(', ')}`
+    ? `Не удалось загрузить файлов: ${failed.length}`
     : null;
 
   return {
