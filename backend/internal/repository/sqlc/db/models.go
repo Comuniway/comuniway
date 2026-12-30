@@ -29,8 +29,11 @@ type AuthPassword struct {
 }
 
 type Category struct {
-	ID   int32
-	Name string
+	ID          int32
+	Name        string
+	Description string
+	SortOrder   int32
+	Revision    int32
 }
 
 type Comment struct {
@@ -76,17 +79,18 @@ type ForumNotification struct {
 }
 
 type Post struct {
-	ID         int32
-	Uuid       pgtype.UUID
-	CategoryID int32
-	Type       string
-	Title      string
-	Content    string
-	UserID     int32
-	SeoMeta    []byte
-	Files      []byte
-	CreatedAt  pgtype.Timestamptz
-	UpdatedAt  pgtype.Timestamptz
+	ID               int32
+	Uuid             pgtype.UUID
+	CategoryID       int32
+	Type             string
+	Title            string
+	Content          string
+	UserID           int32
+	SeoMeta          []byte
+	Files            []byte
+	CreatedAt        pgtype.Timestamptz
+	UpdatedAt        pgtype.Timestamptz
+	HiddenByReportID pgtype.Int4
 }
 
 type PostDraft struct {
@@ -112,6 +116,7 @@ type PostReport struct {
 	UserID    int32
 	Reason    string
 	CreatedAt pgtype.Timestamptz
+	ID        pgtype.Int4
 }
 
 type PostTag struct {
@@ -124,6 +129,26 @@ type PostsExtra struct {
 	LikesCount    int32
 	ViewsCount    int32
 	CommentsCount int32
+}
+
+type ReportDecision struct {
+	ID          int32
+	PostID      int32
+	Action      string
+	Note        string
+	ActorID     int32
+	DecidedAt   pgtype.Timestamptz
+	RestoredBy  pgtype.Int4
+	RestoredAt  pgtype.Timestamptz
+	RestoreNote pgtype.Text
+}
+
+type ReviewedReport struct {
+	ID         int32
+	DecisionID int32
+	UserID     int32
+	Reason     string
+	CreatedAt  pgtype.Timestamptz
 }
 
 type Session struct {
@@ -151,4 +176,44 @@ type User struct {
 	BannerUrl        string
 	BirthDate        pgtype.Date
 	PolicyAcceptedAt pgtype.Timestamptz
+}
+
+type VisibleComment struct {
+	ID        int32
+	ParentID  pgtype.Int4
+	PostID    int32
+	UserID    int32
+	Content   string
+	CreatedAt pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
+}
+
+type VisibleNotification struct {
+	ID          int32
+	RecipientID int32
+	ActorID     int32
+	PostID      int32
+	CommentID   pgtype.Int4
+	Kind        string
+	CreatedAt   pgtype.Timestamptz
+	ReadAt      pgtype.Timestamptz
+}
+
+type VisiblePost struct {
+	ID         int32
+	Uuid       pgtype.UUID
+	CategoryID int32
+	Type       string
+	Title      string
+	Content    string
+	UserID     int32
+	SeoMeta    []byte
+	Files      []byte
+	CreatedAt  pgtype.Timestamptz
+	UpdatedAt  pgtype.Timestamptz
+}
+
+type VisibleTag struct {
+	PostID int32
+	Tag    string
 }

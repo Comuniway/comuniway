@@ -5,6 +5,7 @@ export function authReturn(from: string | null) {
   if (from === 'new-post')
     return { route: AppRouter.posts.new, suffix: '&from=new-post' };
   const accountRoutes = {
+    admin: AppRouter.admin,
     favorites: AppRouter.favorites,
     notifications: AppRouter.notification,
     award: AppRouter.award,

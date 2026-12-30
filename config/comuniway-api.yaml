@@ -383,6 +383,173 @@ paths:
       responses:
         '204':
           description: No Content
+  /api/admin/overview:
+    get:
+      operationId: adminOverviewGet
+      summary: Section list and moderation counters
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOverview'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/categories:
+    post:
+      operationId: adminCategoryCreate
+      summary: Create a section at the end of the list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCategoryInput'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/categories/{categoryId}:
+    put:
+      operationId: adminCategoryUpdate
+      summary: Update a non-default section
+      parameters:
+        - $ref: '#/components/parameters/AdminCategoryId'
+        - $ref: '#/components/parameters/AdminRevision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCategoryInput'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+    delete:
+      operationId: adminCategoryDelete
+      summary: Remove an empty non-default section including a check for hidden posts
+      parameters:
+        - $ref: '#/components/parameters/AdminCategoryId'
+        - $ref: '#/components/parameters/AdminRevision'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/categories/order:
+    put:
+      operationId: adminCategoryOrder
+      summary: Reorder sections with the default section pinned first
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminOrder'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/reports:
+    get:
+      operationId: adminReportsList
+      summary: List pending reports, hidden posts or report history
+      parameters:
+        - $ref: '#/components/parameters/AdminQueue'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminReportPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/reports/{reportId}/decision:
+    put:
+      operationId: adminReportDecide
+      summary: Dismiss this report or hide the post and close all its pending reports
+      parameters:
+        - $ref: '#/components/parameters/AdminReportId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminDecisionInput'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/reports/{reportId}/restore:
+    put:
+      operationId: adminReportRestore
+      summary: Restore a post if it is still hidden by this decision
+      parameters:
+        - $ref: '#/components/parameters/AdminReportId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminRestoreInput'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
   /api/categories:
     get:
       operationId: categoriesList
@@ -730,7 +897,7 @@ paths:
   /api/analytics/metrics:
     get:
       operationId: analyticsMetricsGet
-      summary: Aggregated analytics (requires login)
+      summary: Aggregated analytics for superAdmin
       parameters:
         - name: dropoffAfterMessages
           in: query
@@ -754,6 +921,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnalyticsMetricsResponse'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
         '401':
           description: Authentication required
           content:
@@ -856,6 +1025,26 @@ paths:
           $ref: '#/components/responses/ErrorStringDescription'
 components:
   parameters:
+    AdminCategoryId:
+      name: categoryId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 0, maximum: 2147483647 }
+    AdminRevision:
+      name: revision
+      in: query
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    AdminReportId:
+      name: reportId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    AdminQueue:
+      name: queue
+      in: query
+      required: true
+      schema: { type: string, enum: [pending, hidden, history] }
     PostId:
       name: postId
       in: path
@@ -898,6 +1087,18 @@ components:
       in: cookie
       name: sid
   responses:
+    AdminForbidden:
+      description: Requires superAdmin
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorStringMessage'
+    AdminConflict:
+      description: Conflict with the current sections, report or post state
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorStringMessage'
     RateLimited:
       description: Too many attempts. Retry after the indicated number of seconds.
       headers:
@@ -939,6 +1140,91 @@ components:
           schema:
             type: string
   schemas:
+    AdminCategoryInput:
+      type: object
+      required: [name, description]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        description: { type: string, maxLength: 300 }
+    AdminCategory:
+      type: object
+      required: [id, name, description, revision, postCount]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        revision: { type: integer }
+        postCount: { type: integer, description: Includes hidden posts }
+    AdminOverview:
+      type: object
+      required: [categories, pending, hidden, history]
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminCategory'
+        pending: { type: integer }
+        hidden: { type: integer }
+        history: { type: integer }
+    AdminOrder:
+      type: object
+      required: [previous, ids]
+      properties:
+        previous:
+          description: Full list of IDs before the change, for optimistic concurrency control
+          type: array
+          minItems: 1
+          items: { type: integer, minimum: 0, maximum: 2147483647 }
+        ids:
+          type: array
+          minItems: 1
+          items: { type: integer, minimum: 0, maximum: 2147483647 }
+    AdminDecisionInput:
+      type: object
+      required: [action, note]
+      properties:
+        action: { type: string, enum: [dismiss, hide] }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+    AdminRestoreInput:
+      type: object
+      required: [note]
+      properties:
+        note: { type: string, minLength: 1, maxLength: 1000 }
+    AdminAudit:
+      type: object
+      required: [actor, note, at]
+      properties:
+        actor: { type: string }
+        note: { type: string }
+        at: { type: string, format: date-time }
+    AdminReport:
+      type: object
+      required: [id, postId, title, author, contentMd, hidden, reporter, reason, createdAt]
+      properties:
+        id: { type: integer }
+        postId: { type: integer }
+        title: { type: string }
+        author: { type: string }
+        contentMd: { type: string }
+        hidden: { type: boolean }
+        reporter: { type: string }
+        reason: { type: string }
+        createdAt: { type: string, format: date-time }
+        decisionId: { type: integer }
+        action: { type: string, enum: [dismiss, hide] }
+        decision:
+          $ref: '#/components/schemas/AdminAudit'
+        restore:
+          $ref: '#/components/schemas/AdminAudit'
+    AdminReportPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminReport'
     UserRole:
       type: string
       enum: [member, moderator, superAdmin, rude]
@@ -1419,6 +1705,8 @@ components:
             type: integer
           name:
             type: string
+          description:
+            type: string
         required:
           - id
           - name
@@ -1460,6 +1748,8 @@ components:
         id:
           type: integer
         name:
+          type: string
+        description:
           type: string
         postCount:
           type: integer
@@ -1716,6 +2006,11 @@ components:
     PostCreateRequest:
       type: object
       properties:
+        categoryId:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: When supplied, both ID and name must still refer to the same section.
         category:
           type: string
           minLength: 1

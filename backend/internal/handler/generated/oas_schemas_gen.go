@@ -60,6 +60,702 @@ func (s *Achievement) SetEarned(val bool) {
 	s.Earned = val
 }
 
+// Ref: #/components/schemas/AdminAudit
+type AdminAudit struct {
+	Actor string    `json:"actor"`
+	Note  string    `json:"note"`
+	At    time.Time `json:"at"`
+}
+
+// GetActor returns the value of Actor.
+func (s *AdminAudit) GetActor() string {
+	return s.Actor
+}
+
+// GetNote returns the value of Note.
+func (s *AdminAudit) GetNote() string {
+	return s.Note
+}
+
+// GetAt returns the value of At.
+func (s *AdminAudit) GetAt() time.Time {
+	return s.At
+}
+
+// SetActor sets the value of Actor.
+func (s *AdminAudit) SetActor(val string) {
+	s.Actor = val
+}
+
+// SetNote sets the value of Note.
+func (s *AdminAudit) SetNote(val string) {
+	s.Note = val
+}
+
+// SetAt sets the value of At.
+func (s *AdminAudit) SetAt(val time.Time) {
+	s.At = val
+}
+
+// Ref: #/components/schemas/AdminCategory
+type AdminCategory struct {
+	ID          int    `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Revision    int    `json:"revision"`
+	// Includes hidden posts.
+	PostCount int `json:"postCount"`
+}
+
+// GetID returns the value of ID.
+func (s *AdminCategory) GetID() int {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *AdminCategory) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *AdminCategory) GetDescription() string {
+	return s.Description
+}
+
+// GetRevision returns the value of Revision.
+func (s *AdminCategory) GetRevision() int {
+	return s.Revision
+}
+
+// GetPostCount returns the value of PostCount.
+func (s *AdminCategory) GetPostCount() int {
+	return s.PostCount
+}
+
+// SetID sets the value of ID.
+func (s *AdminCategory) SetID(val int) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *AdminCategory) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *AdminCategory) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *AdminCategory) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetPostCount sets the value of PostCount.
+func (s *AdminCategory) SetPostCount(val int) {
+	s.PostCount = val
+}
+
+type AdminCategoryCreateBadRequest ErrorStringMessage
+
+func (*AdminCategoryCreateBadRequest) adminCategoryCreateRes() {}
+
+type AdminCategoryCreateConflict ErrorStringMessage
+
+func (*AdminCategoryCreateConflict) adminCategoryCreateRes() {}
+
+type AdminCategoryCreateForbidden ErrorStringMessage
+
+func (*AdminCategoryCreateForbidden) adminCategoryCreateRes() {}
+
+// AdminCategoryCreateNoContent is response for AdminCategoryCreate operation.
+type AdminCategoryCreateNoContent struct{}
+
+func (*AdminCategoryCreateNoContent) adminCategoryCreateRes() {}
+
+type AdminCategoryCreateUnauthorized ErrorStringMessage
+
+func (*AdminCategoryCreateUnauthorized) adminCategoryCreateRes() {}
+
+type AdminCategoryDeleteBadRequest ErrorStringMessage
+
+func (*AdminCategoryDeleteBadRequest) adminCategoryDeleteRes() {}
+
+type AdminCategoryDeleteConflict ErrorStringMessage
+
+func (*AdminCategoryDeleteConflict) adminCategoryDeleteRes() {}
+
+type AdminCategoryDeleteForbidden ErrorStringMessage
+
+func (*AdminCategoryDeleteForbidden) adminCategoryDeleteRes() {}
+
+// AdminCategoryDeleteNoContent is response for AdminCategoryDelete operation.
+type AdminCategoryDeleteNoContent struct{}
+
+func (*AdminCategoryDeleteNoContent) adminCategoryDeleteRes() {}
+
+type AdminCategoryDeleteUnauthorized ErrorStringMessage
+
+func (*AdminCategoryDeleteUnauthorized) adminCategoryDeleteRes() {}
+
+// Ref: #/components/schemas/AdminCategoryInput
+type AdminCategoryInput struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+}
+
+// GetName returns the value of Name.
+func (s *AdminCategoryInput) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *AdminCategoryInput) GetDescription() string {
+	return s.Description
+}
+
+// SetName sets the value of Name.
+func (s *AdminCategoryInput) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *AdminCategoryInput) SetDescription(val string) {
+	s.Description = val
+}
+
+type AdminCategoryOrderBadRequest ErrorStringMessage
+
+func (*AdminCategoryOrderBadRequest) adminCategoryOrderRes() {}
+
+type AdminCategoryOrderConflict ErrorStringMessage
+
+func (*AdminCategoryOrderConflict) adminCategoryOrderRes() {}
+
+type AdminCategoryOrderForbidden ErrorStringMessage
+
+func (*AdminCategoryOrderForbidden) adminCategoryOrderRes() {}
+
+// AdminCategoryOrderNoContent is response for AdminCategoryOrder operation.
+type AdminCategoryOrderNoContent struct{}
+
+func (*AdminCategoryOrderNoContent) adminCategoryOrderRes() {}
+
+type AdminCategoryOrderUnauthorized ErrorStringMessage
+
+func (*AdminCategoryOrderUnauthorized) adminCategoryOrderRes() {}
+
+type AdminCategoryUpdateBadRequest ErrorStringMessage
+
+func (*AdminCategoryUpdateBadRequest) adminCategoryUpdateRes() {}
+
+type AdminCategoryUpdateConflict ErrorStringMessage
+
+func (*AdminCategoryUpdateConflict) adminCategoryUpdateRes() {}
+
+type AdminCategoryUpdateForbidden ErrorStringMessage
+
+func (*AdminCategoryUpdateForbidden) adminCategoryUpdateRes() {}
+
+// AdminCategoryUpdateNoContent is response for AdminCategoryUpdate operation.
+type AdminCategoryUpdateNoContent struct{}
+
+func (*AdminCategoryUpdateNoContent) adminCategoryUpdateRes() {}
+
+type AdminCategoryUpdateUnauthorized ErrorStringMessage
+
+func (*AdminCategoryUpdateUnauthorized) adminCategoryUpdateRes() {}
+
+// Ref: #/components/schemas/AdminDecisionInput
+type AdminDecisionInput struct {
+	Action AdminDecisionInputAction `json:"action"`
+	Note   string                   `json:"note"`
+}
+
+// GetAction returns the value of Action.
+func (s *AdminDecisionInput) GetAction() AdminDecisionInputAction {
+	return s.Action
+}
+
+// GetNote returns the value of Note.
+func (s *AdminDecisionInput) GetNote() string {
+	return s.Note
+}
+
+// SetAction sets the value of Action.
+func (s *AdminDecisionInput) SetAction(val AdminDecisionInputAction) {
+	s.Action = val
+}
+
+// SetNote sets the value of Note.
+func (s *AdminDecisionInput) SetNote(val string) {
+	s.Note = val
+}
+
+type AdminDecisionInputAction string
+
+const (
+	AdminDecisionInputActionDismiss AdminDecisionInputAction = "dismiss"
+	AdminDecisionInputActionHide    AdminDecisionInputAction = "hide"
+)
+
+// AllValues returns all AdminDecisionInputAction values.
+func (AdminDecisionInputAction) AllValues() []AdminDecisionInputAction {
+	return []AdminDecisionInputAction{
+		AdminDecisionInputActionDismiss,
+		AdminDecisionInputActionHide,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminDecisionInputAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminDecisionInputActionDismiss:
+		return []byte(s), nil
+	case AdminDecisionInputActionHide:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminDecisionInputAction) UnmarshalText(data []byte) error {
+	switch AdminDecisionInputAction(data) {
+	case AdminDecisionInputActionDismiss:
+		*s = AdminDecisionInputActionDismiss
+		return nil
+	case AdminDecisionInputActionHide:
+		*s = AdminDecisionInputActionHide
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AdminOrder
+type AdminOrder struct {
+	// Full list of IDs before the change, for optimistic concurrency control.
+	Previous []int `json:"previous"`
+	Ids      []int `json:"ids"`
+}
+
+// GetPrevious returns the value of Previous.
+func (s *AdminOrder) GetPrevious() []int {
+	return s.Previous
+}
+
+// GetIds returns the value of Ids.
+func (s *AdminOrder) GetIds() []int {
+	return s.Ids
+}
+
+// SetPrevious sets the value of Previous.
+func (s *AdminOrder) SetPrevious(val []int) {
+	s.Previous = val
+}
+
+// SetIds sets the value of Ids.
+func (s *AdminOrder) SetIds(val []int) {
+	s.Ids = val
+}
+
+// Ref: #/components/schemas/AdminOverview
+type AdminOverview struct {
+	Categories []AdminCategory `json:"categories"`
+	Pending    int             `json:"pending"`
+	Hidden     int             `json:"hidden"`
+	History    int             `json:"history"`
+}
+
+// GetCategories returns the value of Categories.
+func (s *AdminOverview) GetCategories() []AdminCategory {
+	return s.Categories
+}
+
+// GetPending returns the value of Pending.
+func (s *AdminOverview) GetPending() int {
+	return s.Pending
+}
+
+// GetHidden returns the value of Hidden.
+func (s *AdminOverview) GetHidden() int {
+	return s.Hidden
+}
+
+// GetHistory returns the value of History.
+func (s *AdminOverview) GetHistory() int {
+	return s.History
+}
+
+// SetCategories sets the value of Categories.
+func (s *AdminOverview) SetCategories(val []AdminCategory) {
+	s.Categories = val
+}
+
+// SetPending sets the value of Pending.
+func (s *AdminOverview) SetPending(val int) {
+	s.Pending = val
+}
+
+// SetHidden sets the value of Hidden.
+func (s *AdminOverview) SetHidden(val int) {
+	s.Hidden = val
+}
+
+// SetHistory sets the value of History.
+func (s *AdminOverview) SetHistory(val int) {
+	s.History = val
+}
+
+func (*AdminOverview) adminOverviewGetRes() {}
+
+type AdminOverviewGetBadRequest ErrorStringMessage
+
+func (*AdminOverviewGetBadRequest) adminOverviewGetRes() {}
+
+type AdminOverviewGetForbidden ErrorStringMessage
+
+func (*AdminOverviewGetForbidden) adminOverviewGetRes() {}
+
+type AdminOverviewGetUnauthorized ErrorStringMessage
+
+func (*AdminOverviewGetUnauthorized) adminOverviewGetRes() {}
+
+type AdminQueue string
+
+const (
+	AdminQueuePending AdminQueue = "pending"
+	AdminQueueHidden  AdminQueue = "hidden"
+	AdminQueueHistory AdminQueue = "history"
+)
+
+// AllValues returns all AdminQueue values.
+func (AdminQueue) AllValues() []AdminQueue {
+	return []AdminQueue{
+		AdminQueuePending,
+		AdminQueueHidden,
+		AdminQueueHistory,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminQueue) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminQueuePending:
+		return []byte(s), nil
+	case AdminQueueHidden:
+		return []byte(s), nil
+	case AdminQueueHistory:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminQueue) UnmarshalText(data []byte) error {
+	switch AdminQueue(data) {
+	case AdminQueuePending:
+		*s = AdminQueuePending
+		return nil
+	case AdminQueueHidden:
+		*s = AdminQueueHidden
+		return nil
+	case AdminQueueHistory:
+		*s = AdminQueueHistory
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AdminReport
+type AdminReport struct {
+	ID         int                  `json:"id"`
+	PostId     int                  `json:"postId"`
+	Title      string               `json:"title"`
+	Author     string               `json:"author"`
+	ContentMd  string               `json:"contentMd"`
+	Hidden     bool                 `json:"hidden"`
+	Reporter   string               `json:"reporter"`
+	Reason     string               `json:"reason"`
+	CreatedAt  time.Time            `json:"createdAt"`
+	DecisionId OptInt               `json:"decisionId"`
+	Action     OptAdminReportAction `json:"action"`
+	Decision   OptAdminAudit        `json:"decision"`
+	Restore    OptAdminAudit        `json:"restore"`
+}
+
+// GetID returns the value of ID.
+func (s *AdminReport) GetID() int {
+	return s.ID
+}
+
+// GetPostId returns the value of PostId.
+func (s *AdminReport) GetPostId() int {
+	return s.PostId
+}
+
+// GetTitle returns the value of Title.
+func (s *AdminReport) GetTitle() string {
+	return s.Title
+}
+
+// GetAuthor returns the value of Author.
+func (s *AdminReport) GetAuthor() string {
+	return s.Author
+}
+
+// GetContentMd returns the value of ContentMd.
+func (s *AdminReport) GetContentMd() string {
+	return s.ContentMd
+}
+
+// GetHidden returns the value of Hidden.
+func (s *AdminReport) GetHidden() bool {
+	return s.Hidden
+}
+
+// GetReporter returns the value of Reporter.
+func (s *AdminReport) GetReporter() string {
+	return s.Reporter
+}
+
+// GetReason returns the value of Reason.
+func (s *AdminReport) GetReason() string {
+	return s.Reason
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *AdminReport) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetDecisionId returns the value of DecisionId.
+func (s *AdminReport) GetDecisionId() OptInt {
+	return s.DecisionId
+}
+
+// GetAction returns the value of Action.
+func (s *AdminReport) GetAction() OptAdminReportAction {
+	return s.Action
+}
+
+// GetDecision returns the value of Decision.
+func (s *AdminReport) GetDecision() OptAdminAudit {
+	return s.Decision
+}
+
+// GetRestore returns the value of Restore.
+func (s *AdminReport) GetRestore() OptAdminAudit {
+	return s.Restore
+}
+
+// SetID sets the value of ID.
+func (s *AdminReport) SetID(val int) {
+	s.ID = val
+}
+
+// SetPostId sets the value of PostId.
+func (s *AdminReport) SetPostId(val int) {
+	s.PostId = val
+}
+
+// SetTitle sets the value of Title.
+func (s *AdminReport) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetAuthor sets the value of Author.
+func (s *AdminReport) SetAuthor(val string) {
+	s.Author = val
+}
+
+// SetContentMd sets the value of ContentMd.
+func (s *AdminReport) SetContentMd(val string) {
+	s.ContentMd = val
+}
+
+// SetHidden sets the value of Hidden.
+func (s *AdminReport) SetHidden(val bool) {
+	s.Hidden = val
+}
+
+// SetReporter sets the value of Reporter.
+func (s *AdminReport) SetReporter(val string) {
+	s.Reporter = val
+}
+
+// SetReason sets the value of Reason.
+func (s *AdminReport) SetReason(val string) {
+	s.Reason = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *AdminReport) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetDecisionId sets the value of DecisionId.
+func (s *AdminReport) SetDecisionId(val OptInt) {
+	s.DecisionId = val
+}
+
+// SetAction sets the value of Action.
+func (s *AdminReport) SetAction(val OptAdminReportAction) {
+	s.Action = val
+}
+
+// SetDecision sets the value of Decision.
+func (s *AdminReport) SetDecision(val OptAdminAudit) {
+	s.Decision = val
+}
+
+// SetRestore sets the value of Restore.
+func (s *AdminReport) SetRestore(val OptAdminAudit) {
+	s.Restore = val
+}
+
+type AdminReportAction string
+
+const (
+	AdminReportActionDismiss AdminReportAction = "dismiss"
+	AdminReportActionHide    AdminReportAction = "hide"
+)
+
+// AllValues returns all AdminReportAction values.
+func (AdminReportAction) AllValues() []AdminReportAction {
+	return []AdminReportAction{
+		AdminReportActionDismiss,
+		AdminReportActionHide,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminReportAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminReportActionDismiss:
+		return []byte(s), nil
+	case AdminReportActionHide:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminReportAction) UnmarshalText(data []byte) error {
+	switch AdminReportAction(data) {
+	case AdminReportActionDismiss:
+		*s = AdminReportActionDismiss
+		return nil
+	case AdminReportActionHide:
+		*s = AdminReportActionHide
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminReportDecideBadRequest ErrorStringMessage
+
+func (*AdminReportDecideBadRequest) adminReportDecideRes() {}
+
+type AdminReportDecideConflict ErrorStringMessage
+
+func (*AdminReportDecideConflict) adminReportDecideRes() {}
+
+type AdminReportDecideForbidden ErrorStringMessage
+
+func (*AdminReportDecideForbidden) adminReportDecideRes() {}
+
+// AdminReportDecideNoContent is response for AdminReportDecide operation.
+type AdminReportDecideNoContent struct{}
+
+func (*AdminReportDecideNoContent) adminReportDecideRes() {}
+
+type AdminReportDecideUnauthorized ErrorStringMessage
+
+func (*AdminReportDecideUnauthorized) adminReportDecideRes() {}
+
+// Ref: #/components/schemas/AdminReportPage
+type AdminReportPage struct {
+	Total int           `json:"total"`
+	Items []AdminReport `json:"items"`
+}
+
+// GetTotal returns the value of Total.
+func (s *AdminReportPage) GetTotal() int {
+	return s.Total
+}
+
+// GetItems returns the value of Items.
+func (s *AdminReportPage) GetItems() []AdminReport {
+	return s.Items
+}
+
+// SetTotal sets the value of Total.
+func (s *AdminReportPage) SetTotal(val int) {
+	s.Total = val
+}
+
+// SetItems sets the value of Items.
+func (s *AdminReportPage) SetItems(val []AdminReport) {
+	s.Items = val
+}
+
+func (*AdminReportPage) adminReportsListRes() {}
+
+type AdminReportRestoreBadRequest ErrorStringMessage
+
+func (*AdminReportRestoreBadRequest) adminReportRestoreRes() {}
+
+type AdminReportRestoreConflict ErrorStringMessage
+
+func (*AdminReportRestoreConflict) adminReportRestoreRes() {}
+
+type AdminReportRestoreForbidden ErrorStringMessage
+
+func (*AdminReportRestoreForbidden) adminReportRestoreRes() {}
+
+// AdminReportRestoreNoContent is response for AdminReportRestore operation.
+type AdminReportRestoreNoContent struct{}
+
+func (*AdminReportRestoreNoContent) adminReportRestoreRes() {}
+
+type AdminReportRestoreUnauthorized ErrorStringMessage
+
+func (*AdminReportRestoreUnauthorized) adminReportRestoreRes() {}
+
+type AdminReportsListBadRequest ErrorStringMessage
+
+func (*AdminReportsListBadRequest) adminReportsListRes() {}
+
+type AdminReportsListForbidden ErrorStringMessage
+
+func (*AdminReportsListForbidden) adminReportsListRes() {}
+
+type AdminReportsListUnauthorized ErrorStringMessage
+
+func (*AdminReportsListUnauthorized) adminReportsListRes() {}
+
+// Ref: #/components/schemas/AdminRestoreInput
+type AdminRestoreInput struct {
+	Note string `json:"note"`
+}
+
+// GetNote returns the value of Note.
+func (s *AdminRestoreInput) GetNote() string {
+	return s.Note
+}
+
+// SetNote sets the value of Note.
+func (s *AdminRestoreInput) SetNote(val string) {
+	s.Note = val
+}
+
 // Ref: #/components/schemas/AnalyticsDayPosts
 type AnalyticsDayPosts struct {
 	Day        time.Time `json:"day"`
@@ -112,6 +808,10 @@ func (s *AnalyticsHourBucket) SetSharePercent(val float64) {
 	s.SharePercent = val
 }
 
+type AnalyticsMetricsGetForbidden ErrorStringMessage
+
+func (*AnalyticsMetricsGetForbidden) analyticsMetricsGetRes() {}
+
 type AnalyticsMetricsGetInternalServerErrorApplicationJSON string
 
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) analyticsMetricsGetRes()       {}
@@ -124,6 +824,10 @@ func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) postsListRes()    
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) userCreateRes()                {}
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) userMeRes()                    {}
 func (*AnalyticsMetricsGetInternalServerErrorApplicationJSON) versionGetRes()                {}
+
+type AnalyticsMetricsGetUnauthorized ErrorStringMessage
+
+func (*AnalyticsMetricsGetUnauthorized) analyticsMetricsGetRes() {}
 
 // Ref: #/components/schemas/AnalyticsMetricsResponse
 type AnalyticsMetricsResponse struct {
@@ -665,8 +1369,9 @@ type CategoriesListResponse []CategoriesListResponseItem
 func (*CategoriesListResponse) categoriesListRes() {}
 
 type CategoriesListResponseItem struct {
-	ID   int    `json:"id"`
-	Name string `json:"name"`
+	ID          int       `json:"id"`
+	Name        string    `json:"name"`
+	Description OptString `json:"description"`
 }
 
 // GetID returns the value of ID.
@@ -679,6 +1384,11 @@ func (s *CategoriesListResponseItem) GetName() string {
 	return s.Name
 }
 
+// GetDescription returns the value of Description.
+func (s *CategoriesListResponseItem) GetDescription() OptString {
+	return s.Description
+}
+
 // SetID sets the value of ID.
 func (s *CategoriesListResponseItem) SetID(val int) {
 	s.ID = val
@@ -687,6 +1397,11 @@ func (s *CategoriesListResponseItem) SetID(val int) {
 // SetName sets the value of Name.
 func (s *CategoriesListResponseItem) SetName(val string) {
 	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *CategoriesListResponseItem) SetDescription(val OptString) {
+	s.Description = val
 }
 
 // Ref: #/components/schemas/ChangePasswordRequest
@@ -830,7 +1545,6 @@ func (s *ErrorStringMessage) SetMessage(val string) {
 	s.Message = val
 }
 
-func (*ErrorStringMessage) analyticsMetricsGetRes()       {}
 func (*ErrorStringMessage) analyticsVisitBatchSubmitRes() {}
 func (*ErrorStringMessage) authLogoutAllRes()             {}
 func (*ErrorStringMessage) memberGetRes()                 {}
@@ -883,10 +1597,11 @@ func (s *ErrorStringMessageCode) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/ForumCategory
 type ForumCategory struct {
-	ID           int    `json:"id"`
-	Name         string `json:"name"`
-	PostCount    int    `json:"postCount"`
-	CommentCount int    `json:"commentCount"`
+	ID           int       `json:"id"`
+	Name         string    `json:"name"`
+	Description  OptString `json:"description"`
+	PostCount    int       `json:"postCount"`
+	CommentCount int       `json:"commentCount"`
 }
 
 // GetID returns the value of ID.
@@ -897,6 +1612,11 @@ func (s *ForumCategory) GetID() int {
 // GetName returns the value of Name.
 func (s *ForumCategory) GetName() string {
 	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *ForumCategory) GetDescription() OptString {
+	return s.Description
 }
 
 // GetPostCount returns the value of PostCount.
@@ -917,6 +1637,11 @@ func (s *ForumCategory) SetID(val int) {
 // SetName sets the value of Name.
 func (s *ForumCategory) SetName(val string) {
 	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *ForumCategory) SetDescription(val OptString) {
+	s.Description = val
 }
 
 // SetPostCount sets the value of PostCount.
@@ -1808,6 +2533,98 @@ func (s *NotificationPage) SetUnread(val int) {
 
 func (*NotificationPage) myNotificationsRes() {}
 
+// NewOptAdminAudit returns new OptAdminAudit with value set to v.
+func NewOptAdminAudit(v AdminAudit) OptAdminAudit {
+	return OptAdminAudit{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminAudit is optional AdminAudit.
+type OptAdminAudit struct {
+	Value AdminAudit
+	Set   bool
+}
+
+// IsSet returns true if OptAdminAudit was set.
+func (o OptAdminAudit) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminAudit) Reset() {
+	var v AdminAudit
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminAudit) SetTo(v AdminAudit) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminAudit) Get() (v AdminAudit, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminAudit) Or(d AdminAudit) AdminAudit {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminReportAction returns new OptAdminReportAction with value set to v.
+func NewOptAdminReportAction(v AdminReportAction) OptAdminReportAction {
+	return OptAdminReportAction{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminReportAction is optional AdminReportAction.
+type OptAdminReportAction struct {
+	Value AdminReportAction
+	Set   bool
+}
+
+// IsSet returns true if OptAdminReportAction was set.
+func (o OptAdminReportAction) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminReportAction) Reset() {
+	var v AdminReportAction
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminReportAction) SetTo(v AdminReportAction) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminReportAction) Get() (v AdminReportAction, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminReportAction) Or(d AdminReportAction) AdminReportAction {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptAnalyticsTopPost returns new OptAnalyticsTopPost with value set to v.
 func NewOptAnalyticsTopPost(v AnalyticsTopPost) OptAnalyticsTopPost {
 	return OptAnalyticsTopPost{
@@ -2577,8 +3394,10 @@ func (*PostCreateInternalServerError) postCreateRes() {}
 
 // Ref: #/components/schemas/PostCreateRequest
 type PostCreateRequest struct {
-	Category string `json:"category"`
-	Title    string `json:"title"`
+	// When supplied, both ID and name must still refer to the same section.
+	CategoryId OptInt `json:"categoryId"`
+	Category   string `json:"category"`
+	Title      string `json:"title"`
 	// Type of post ("Обсуждение", "Вопрос" или "Гайд").
 	Type      PostCreateRequestType `json:"type"`
 	ContentMd string                `json:"contentMd"`
@@ -2586,6 +3405,11 @@ type PostCreateRequest struct {
 	Tags []string `json:"tags"`
 	// Optional list of file URLs (uploaded via /api/media) to attach to the post.
 	Files []url.URL `json:"files"`
+}
+
+// GetCategoryId returns the value of CategoryId.
+func (s *PostCreateRequest) GetCategoryId() OptInt {
+	return s.CategoryId
 }
 
 // GetCategory returns the value of Category.
@@ -2616,6 +3440,11 @@ func (s *PostCreateRequest) GetTags() []string {
 // GetFiles returns the value of Files.
 func (s *PostCreateRequest) GetFiles() []url.URL {
 	return s.Files
+}
+
+// SetCategoryId sets the value of CategoryId.
+func (s *PostCreateRequest) SetCategoryId(val OptInt) {
+	s.CategoryId = val
 }
 
 // SetCategory sets the value of Category.

@@ -2,6 +2,7 @@ import { routeGroup } from '../lib/helpers/routeGroup';
 
 export const AppRouter = {
   main: '/',
+  admin: '/admin',
   verification: '/verification',
   settings: '/settings',
   questions: '/questions',

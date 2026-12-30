@@ -1,0 +1,255 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import {
+  LuEyeOff,
+  LuFlag,
+  LuHistory,
+  LuLayers,
+  LuPlus,
+  LuRefreshCw,
+  LuShieldCheck,
+} from 'react-icons/lu';
+
+import AdminDialog from './AdminDialog';
+import Categories from './Categories';
+import {
+  type Command,
+  type DialogAction,
+  pageSize,
+  saveError,
+  successText,
+  type Tab,
+  useAdmin,
+} from './model';
+import Reports from './Reports';
+
+import { AppRouter } from '@/shared/config/app-router';
+import { cn } from '@/shared/lib/classNames';
+import { Bone, Button, Container } from '@/shared/ui';
+
+const tabs = [
+  { id: 'categories', label: 'Разделы', Icon: LuLayers },
+  { id: 'pending', label: 'Жалобы', Icon: LuFlag },
+  { id: 'hidden', label: 'Скрытые посты', Icon: LuEyeOff },
+  { id: 'history', label: 'История', Icon: LuHistory },
+] as const;
+
+function Loading() {
+  return (
+    <div role='status' className='bg-dark-1b grid gap-6 rounded-2xl p-6'>
+      <span className='sr-only'>Загрузка данных…</span>
+      {[1, 2, 3, 4].map((i) => (
+        <Bone key={i} className='h-14 rounded-lg' />
+      ))}
+    </div>
+  );
+}
+
+function LoadError({ retry }: { retry: () => void }) {
+  return (
+    <div className='bg-dark-1b flex flex-col items-center gap-5 rounded-2xl px-6 py-14 text-center'>
+      <p role='alert'>Не удалось загрузить данные. Попробуйте ещё раз.</p>
+      <Button color='bordered' onClick={retry}>
+        Повторить
+      </Button>
+    </div>
+  );
+}
+
+export default function AdminPanel() {
+  const [tab, setTab] = useState<Tab>('categories');
+  const [page, setPage] = useState(1);
+  const [dialog, setDialog] = useState<DialogAction | null>(null);
+  const [notice, setNotice] = useState('');
+  const { overview, reports, save, refresh, denied } = useAdmin(tab, page);
+  const data = overview.data;
+  const busy = save.isPending;
+  const refreshing = overview.isFetching || reports.isFetching;
+  const current = reports.data;
+  const showError =
+    overview.isError || (tab !== 'categories' && reports.isError);
+  useEffect(() => {
+    if (!notice) return;
+    const id = window.setTimeout(() => setNotice(''), 4000);
+    return () => window.clearTimeout(id);
+  }, [notice]);
+
+  function open(action: DialogAction | null) {
+    save.reset();
+    setNotice('');
+    setDialog(action);
+  }
+  function submit(command: Command) {
+    if (busy) return;
+    setNotice('');
+    save.mutate(command, {
+      onSuccess: () => {
+        setDialog(null);
+        setNotice(successText[command.kind]);
+        if (tab !== 'categories' && page > 1 && current?.items.length === 1)
+          setPage(page - 1);
+      },
+    });
+  }
+  if (denied)
+    return (
+      <Container className='flex flex-col items-center gap-5 py-20 text-center'>
+        <h1 className='text-3xl font-semibold'>Доступ ограничен</h1>
+        <p role='alert'>У вас нет прав на управление форумом.</p>
+        <Button href={AppRouter.main}>На главную</Button>
+      </Container>
+    );
+
+  return (
+    <Container className='mx-auto w-full max-w-[1440px] py-7 sm:py-11 lg:py-14'>
+      <div className='mb-7 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:mb-9 md:flex'>
+        <div className='flex min-w-0 flex-1 items-center gap-3 sm:gap-4'>
+          <div className='bg-purple-67/20 text-pink-d5 grid size-11 shrink-0 place-items-center rounded-2xl sm:size-14'>
+            <LuShieldCheck aria-hidden className='size-6 sm:size-8' />
+          </div>
+          <h1 className='text-[24px] leading-tight font-bold sm:text-3xl lg:text-4xl'>
+            Управление форумом
+          </h1>
+        </div>
+        <div className='contents'>
+          <button
+            type='button'
+            title='Обновить данные'
+            aria-label='Обновить данные'
+            disabled={busy || refreshing}
+            onClick={() => {
+              save.reset();
+              void refresh();
+            }}
+            className='bg-dark-1b grid size-11 shrink-0 place-items-center rounded-xl border border-white/10 text-slate-300 transition-colors hover:border-white/30 hover:text-white disabled:opacity-60'
+          >
+            <LuRefreshCw
+              size={18}
+              aria-hidden
+              className={cn(refreshing && 'motion-safe:animate-spin')}
+            />
+          </button>
+          {tab === 'categories' && (
+            <button
+              type='button'
+              onClick={() => open({ kind: 'create' })}
+              className='bg-purple-67 col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white transition-colors hover:bg-violet-600 disabled:opacity-50'
+              disabled={busy || !data || overview.isError}
+            >
+              <LuPlus size={19} aria-hidden />
+              Создать раздел
+            </button>
+          )}
+        </div>
+      </div>
+      <nav
+        aria-label='Управление форумом'
+        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 sm:mb-7 sm:flex sm:gap-5 lg:gap-9'
+      >
+        {tabs.map(({ id, Icon, label }) => {
+          const count =
+            id === 'categories' ? data?.categories.length : data?.[id];
+          const active = tab === id;
+          return (
+            <button
+              key={id}
+              type='button'
+              aria-pressed={active}
+              disabled={busy}
+              onClick={() => {
+                open(null);
+                setTab(id);
+                setPage(1);
+              }}
+              className={cn(
+                'flex min-h-12 items-center justify-center gap-1.5 border-b-2 px-1 text-[13px] font-medium transition-colors sm:gap-2 sm:pb-2 sm:text-sm lg:text-base',
+                active
+                  ? 'text-pink-d5 border-violet-500'
+                  : 'border-transparent text-slate-400 hover:text-white',
+              )}
+            >
+              <Icon
+                size={18}
+                aria-hidden
+                className='hidden shrink-0 min-[430px]:block'
+              />
+              {label}
+              {count !== undefined && (
+                <span
+                  className={cn(
+                    'min-w-5 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums',
+                    active
+                      ? 'bg-violet-500/20 text-violet-200'
+                      : id === 'pending' && count
+                        ? 'bg-amber-400/15 text-amber-200'
+                        : 'bg-white/[0.07] text-slate-300',
+                  )}
+                >
+                  {count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+      {showError ? (
+        <LoadError retry={() => void refresh()} />
+      ) : !data ? (
+        <Loading />
+      ) : tab === 'categories' ? (
+        <Categories
+          rows={data.categories}
+          busy={busy}
+          open={open}
+          submit={submit}
+        />
+      ) : !current ? (
+        <Loading />
+      ) : (
+        <Reports
+          tab={tab}
+          rows={current.items}
+          page={page}
+          pages={Math.max(1, Math.ceil(current.total / pageSize))}
+          setPage={setPage}
+          open={open}
+        />
+      )}
+      {dialog && (
+        <AdminDialog
+          action={dialog}
+          busy={busy}
+          error={save.error ? saveError(save.error) : null}
+          close={() => open(null)}
+          submit={submit}
+        />
+      )}
+      <div
+        role='status'
+        className={cn(
+          'pointer-events-none fixed inset-x-3 bottom-5 z-50 mx-auto w-fit max-w-[94%] rounded-xl text-sm font-medium shadow-xl',
+          notice &&
+            'border border-emerald-300/25 bg-[#16312d] px-5 py-3 text-emerald-100',
+        )}
+      >
+        {notice}
+      </div>
+      {!dialog && save.error && (
+        <div
+          role='alert'
+          className='fixed inset-x-3 bottom-5 z-50 mx-auto flex w-fit items-center gap-4 rounded-xl border border-rose-300/20 bg-[#391e2b] px-5 py-3 text-sm text-rose-100'
+        >
+          {saveError(save.error)}{' '}
+          <button
+            type='button'
+            onClick={() => save.reset()}
+            className='underline'
+          >
+            Закрыть
+          </button>
+        </div>
+      )}
+    </Container>
+  );
+}

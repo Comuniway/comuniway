@@ -70,13 +70,13 @@ SELECT user_id FROM sessions WHERE session_id = $1 AND expires_at > statement_ti
 -- name: CommentCreate :one
 INSERT INTO comments (post_id, user_id, content, parent_id)
 SELECT p.id, sqlc.arg(user_id)::int, sqlc.arg(content)::text, sqlc.narg(parent_id)::int
-FROM posts p WHERE p.id = sqlc.arg(post_id)::int AND (sqlc.narg(parent_id)::int IS NULL
-    OR EXISTS (SELECT 1 FROM comments c WHERE c.id = sqlc.narg(parent_id) AND c.post_id = p.id))
+FROM visible_posts p WHERE p.id = sqlc.arg(post_id)::int AND (sqlc.narg(parent_id)::int IS NULL
+    OR EXISTS (SELECT 1 FROM comments c WHERE c.id = sqlc.narg(parent_id) AND c.post_id = p.id)) FOR SHARE OF p
 RETURNING id, parent_id, post_id, user_id, content, created_at, updated_at;
 -- name: CommentListByPostId :many
 SELECT c.id, c.parent_id, c.post_id, c.user_id, c.content, c.created_at, c.updated_at,
        u.name AS username, u.display_name, u.avatar_url, u.rank, u.role
-FROM comments c JOIN users u ON u.id = c.user_id
+FROM visible_comments c JOIN users u ON u.id = c.user_id
 WHERE c.post_id = $1 ORDER BY c.created_at DESC, c.id DESC;
 
 -- name: PostCreate :one
@@ -85,11 +85,13 @@ SELECT sqlc.arg(uuid)::uuid, c.id, sqlc.arg(type)::text, sqlc.arg(title)::text,
        sqlc.arg(content)::text, sqlc.arg(user_id)::int, sqlc.arg(files)::jsonb
 FROM categories c
 WHERE c.name = sqlc.arg(category)
+  AND (sqlc.narg(expected_category_id)::int IS NULL OR c.id = sqlc.narg(expected_category_id))
+FOR KEY SHARE
 RETURNING id, uuid, category_id, type, title, content, user_id, seo_meta, files, created_at, updated_at;
 -- name: PostGetById :one
 SELECT p.id, p.uuid, COALESCE(c.name, 'default')::text AS category, p.type, p.title,
        p.content, p.user_id, p.seo_meta, p.files, p.created_at, p.updated_at
-FROM posts p
+FROM visible_posts p
 LEFT JOIN categories c ON c.id = p.category_id
 WHERE p.id = $1;
 -- name: PostPage :many
@@ -101,7 +103,7 @@ SELECT p.id, p.uuid, p.type, p.title, p.seo_meta, p.files, p.created_at, p.updat
        (l.post_id IS NOT NULL)::boolean AS liked,
        (f.post_id IS NOT NULL)::boolean AS favorited,
        ARRAY(SELECT t.tag FROM post_tags t WHERE t.post_id = p.id ORDER BY t.tag)::text[] AS tags
-FROM posts p
+FROM visible_posts p
 LEFT JOIN categories c ON c.id = p.category_id
 JOIN users u ON u.id = p.user_id
 LEFT JOIN posts_extras e ON e.post_id = p.id
@@ -138,7 +140,7 @@ LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
 
 -- name: PostPageTotals :one
 SELECT COUNT(*) AS total, COALESCE(MIN(p.id), 0)::int AS oldest, COALESCE(MAX(p.id), 0)::int AS newest
-FROM posts p
+FROM visible_posts p
 LEFT JOIN categories c ON c.id = p.category_id
 JOIN users u ON u.id = p.user_id
 LEFT JOIN posts_extras e ON e.post_id = p.id
@@ -160,19 +162,19 @@ WHERE (sqlc.arg(category)::text = '' OR COALESCE(c.name, 'default') = sqlc.arg(c
 
 -- name: ForumTotals :one
 SELECT (SELECT COUNT(*) FROM users) AS user_count,
-       (SELECT COUNT(*) FROM comments) AS comment_count,
+       (SELECT COUNT(*) FROM visible_comments) AS comment_count,
        COUNT(*) AS post_count,
        COUNT(*) FILTER (WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '7 days') AS posts_last_week
-FROM posts;
+FROM visible_posts;
 
 -- name: ForumCategories :many
-SELECT c.id, c.name, COUNT(p.id) AS post_count,
+SELECT c.id, c.name, c.description, COUNT(p.id) AS post_count,
        COALESCE(SUM(e.comments_count), 0)::bigint AS comment_count
 FROM categories c
-LEFT JOIN posts p ON p.category_id = c.id
+LEFT JOIN visible_posts p ON p.category_id = c.id
 LEFT JOIN posts_extras e ON e.post_id = p.id
 GROUP BY c.id, c.name
-ORDER BY post_count DESC, comment_count DESC, c.id
+ORDER BY post_count DESC, comment_count DESC, c.sort_order, c.id
 LIMIT 4;
 
 -- name: ForumNewUsers :many
@@ -181,9 +183,9 @@ ORDER BY created_at DESC NULLS LAST, id DESC LIMIT 5;
 
 -- name: ForumActiveUsers :many
 WITH contributions AS (
-    SELECT user_id FROM posts WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+    SELECT user_id FROM visible_posts WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
     UNION ALL
-    SELECT user_id FROM comments WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+    SELECT user_id FROM visible_comments WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
 )
 SELECT u.id, u.name, u.display_name, u.avatar_url, COUNT(*) AS contribution_count
 FROM contributions a
@@ -200,14 +202,14 @@ SELECT COALESCE(e.comments_count, 0)::int AS comments_count,
        COALESCE(e.views_count, 0)::int AS views_count,
        (l.post_id IS NOT NULL)::boolean AS liked,
        (f.post_id IS NOT NULL)::boolean AS favorited
-FROM posts p
+FROM visible_posts p
 LEFT JOIN posts_extras e ON e.post_id = p.id
 LEFT JOIN post_likes l ON l.post_id = p.id AND l.user_id = sqlc.arg(viewer_id)::int
 LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = sqlc.arg(viewer_id)::int
 WHERE p.id = sqlc.arg(post_id)::int;
 
 -- name: PostLockForReaction :one
-SELECT id FROM posts WHERE id = $1 FOR KEY SHARE;
+SELECT id FROM visible_posts WHERE id = $1 FOR SHARE;
 
 -- name: PostLikeAdd :exec
 INSERT INTO post_likes (post_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING;
@@ -224,7 +226,7 @@ DELETE FROM post_favorites WHERE post_id = $1 AND user_id = $2;
 -- name: PostTagCounts :many
 SELECT t.tag, COUNT(*) AS post_count
 FROM post_tags t
-JOIN posts p ON p.id = t.post_id
+JOIN visible_posts p ON p.id = t.post_id
 JOIN users u ON u.id = p.user_id
 LEFT JOIN categories c ON c.id = p.category_id
 LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = sqlc.arg(viewer_id)::int
@@ -241,17 +243,17 @@ ORDER BY post_count DESC, t.tag;
 -- name: MyPostStats :one
 SELECT COUNT(*) AS posts_count,
        COALESCE(SUM(e.likes_count), 0)::bigint AS likes_received,
-       (SELECT COUNT(*) FROM post_likes WHERE user_id = sqlc.arg(user_id)::int) AS likes_given,
-       (SELECT COUNT(*) FROM post_favorites WHERE user_id = sqlc.arg(user_id)::int) AS favorites_count
-FROM posts p
+       (SELECT COUNT(*) FROM post_likes r JOIN visible_posts v ON v.id = r.post_id WHERE r.user_id = sqlc.arg(user_id)::int) AS likes_given,
+       (SELECT COUNT(*) FROM post_favorites r JOIN visible_posts v ON v.id = r.post_id WHERE r.user_id = sqlc.arg(user_id)::int) AS favorites_count
+FROM visible_posts p
 LEFT JOIN posts_extras e ON e.post_id = p.id
 WHERE p.user_id = sqlc.arg(user_id)::int;
 
 -- name: PostTags :many
-SELECT tag FROM post_tags WHERE post_id = $1;
+SELECT tag FROM visible_tags WHERE post_id = $1;
 
 -- name: GetAllCategories :many
-SELECT id, name FROM categories ORDER BY id;
+SELECT * FROM categories ORDER BY (id = 0) DESC, sort_order, id;
 -- name: GetCategoriesByIDList :many
 SELECT id, name FROM categories WHERE id = ANY($1::bigint[]);
 -- name: GetCategoryByID :one
@@ -301,14 +303,14 @@ WHERE post_drafts.revision = sqlc.arg(expected_revision)
 RETURNING revision;
 
 -- name: MyCommentCount :one
-SELECT COUNT(*) FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.user_id = $1;
+SELECT COUNT(*) FROM comments c JOIN visible_posts p ON p.id = c.post_id WHERE c.user_id = $1;
 
 -- name: MyCommentPage :many
 SELECT c.id, c.post_id, c.content, c.created_at, p.title,
        COALESCE(cat.name, 'default')::text AS category,
        COALESCE(e.views_count, 0)::int AS views_count,
        COALESCE(e.comments_count, 0)::int AS comments_count
-FROM comments c JOIN posts p ON p.id = c.post_id
+FROM comments c JOIN visible_posts p ON p.id = c.post_id
 LEFT JOIN categories cat ON cat.id = p.category_id
 LEFT JOIN posts_extras e ON e.post_id = p.id
 WHERE c.user_id = sqlc.arg(user_id)::int
@@ -317,17 +319,17 @@ LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
 
 -- name: NotificationTotals :one
 SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE read_at IS NULL) AS unread
-FROM forum_notifications WHERE recipient_id = $1;
+FROM visible_notifications WHERE recipient_id = $1;
 
 -- name: NotificationUnread :one
-SELECT COUNT(*) FROM forum_notifications WHERE recipient_id = $1 AND read_at IS NULL;
+SELECT COUNT(*) FROM visible_notifications WHERE recipient_id = $1 AND read_at IS NULL;
 
 -- name: NotificationPage :many
 SELECT n.id, n.kind, n.created_at, (n.read_at IS NOT NULL)::boolean AS is_read,
        p.id AS post_id, p.title, n.comment_id, LEFT(COALESCE(c.content,''), 300)::text AS excerpt,
        u.id AS actor_id, u.name AS username, u.display_name, u.avatar_url, u.rank, u.role
 FROM forum_notifications n
-JOIN users u ON u.id = n.actor_id JOIN posts p ON p.id = n.post_id
+JOIN users u ON u.id = n.actor_id JOIN visible_posts p ON p.id = n.post_id
 LEFT JOIN comments c ON c.id = n.comment_id
 WHERE n.recipient_id = sqlc.arg(user_id)::int
 ORDER BY n.id DESC
@@ -336,18 +338,22 @@ LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
 -- name: ReadNotifications :exec
 UPDATE forum_notifications SET read_at = CURRENT_TIMESTAMP
 WHERE recipient_id = sqlc.arg(user_id)::int AND read_at IS NULL
+  AND post_id IN (SELECT id FROM visible_posts)
   AND (id = sqlc.arg(notification_id)::int OR (sqlc.arg(through)::boolean AND id < sqlc.arg(notification_id)));
 
 -- name: ViewPost :one
 INSERT INTO posts_extras (post_id, views_count)
-SELECT id, 1 FROM posts WHERE id = $1
+SELECT id, 1 FROM visible_posts WHERE id = $1 FOR SHARE
 ON CONFLICT (post_id) DO UPDATE SET views_count = posts_extras.views_count + 1
 RETURNING views_count;
 
 -- name: ReportPost :one
 INSERT INTO post_reports (post_id, user_id, reason)
-SELECT id, sqlc.arg(user_id)::int, sqlc.arg(reason)::text FROM posts WHERE id = sqlc.arg(post_id)::int
-ON CONFLICT (post_id, user_id) DO UPDATE SET reason = EXCLUDED.reason, created_at = CURRENT_TIMESTAMP
+SELECT id, sqlc.arg(user_id)::int, sqlc.arg(reason)::text FROM visible_posts WHERE id = sqlc.arg(post_id)::int FOR SHARE
+ON CONFLICT (post_id, user_id) DO UPDATE
+SET reason = EXCLUDED.reason,
+    id = CASE WHEN post_reports.reason = EXCLUDED.reason THEN post_reports.id ELSE EXCLUDED.id END,
+    created_at = CASE WHEN post_reports.reason = EXCLUDED.reason THEN post_reports.created_at ELSE CURRENT_TIMESTAMP END
 RETURNING post_id;
 
 -- name: AnalyticsVisitBatchInsert :exec
@@ -367,11 +373,11 @@ FROM analytics_visit_batches;
 -- name: AnalyticsConnectionDensity :one
 SELECT
     COALESCE(
-        (SELECT COUNT(*)::double precision FROM comments) / NULLIF((
+        (SELECT COUNT(*)::double precision FROM visible_comments) / NULLIF((
         SELECT COUNT(*)::double precision FROM (
-            SELECT user_id FROM comments
+            SELECT user_id FROM visible_comments
             UNION
-            SELECT user_id FROM posts
+            SELECT user_id FROM visible_posts
         ) AS u
     ), 0.0),
     0.0
@@ -382,7 +388,7 @@ WITH user_stats AS (
     SELECT user_id,
            COUNT(*) AS post_count,
            MAX(created_at) AS last_post_at
-    FROM comments
+    FROM visible_comments
     GROUP BY user_id
 ),
 eligible AS (
@@ -439,14 +445,14 @@ ORDER BY hourly.hr;
 
 -- name: AnalyticsTopTag :one
 SELECT tag, COUNT(*)::bigint AS usage_count
-FROM post_tags
+FROM visible_tags
 GROUP BY tag
 ORDER BY usage_count DESC, tag ASC
 LIMIT 1;
 
 -- name: AnalyticsTopPostInRange :one
 SELECT t.id, t.title, COUNT(c.id)::bigint AS reply_count_in_range
-FROM posts t
+FROM visible_posts t
 LEFT JOIN comments c ON c.post_id = t.id
     AND c.created_at >= sqlc.arg(start_at)
     AND c.created_at < sqlc.arg(end_at)
@@ -457,35 +463,35 @@ LIMIT 1;
 -- name: AnalyticsTopUsersByComments :many
 SELECT u.id, u.name, COUNT(c.id)::bigint AS comment_count
 FROM users u
-JOIN comments c ON u.id = c.user_id
+JOIN visible_comments c ON u.id = c.user_id
 GROUP BY u.id, u.name
 ORDER BY comment_count DESC, u.id ASC
 LIMIT 10;
 
 -- name: AnalyticsPopularTagsByPostCount :many
 SELECT tag, COUNT(*)::bigint AS post_count
-FROM post_tags
+FROM visible_tags
 GROUP BY tag
 ORDER BY post_count DESC, tag ASC;
 
 -- name: AnalyticsCommentsActivityByDay :many
 SELECT DATE(created_at) AS day, COUNT(*)::bigint AS comments_count
-FROM comments
+FROM visible_comments
 GROUP BY day
 ORDER BY day;
 
 -- name: AnalyticsTopUsersByPosts :many
 SELECT u.id, u.name, COUNT(t.id)::bigint AS post_count
 FROM users u
-JOIN posts t ON u.id = t.user_id
+JOIN visible_posts t ON u.id = t.user_id
 GROUP BY u.id, u.name
 ORDER BY post_count DESC, u.id ASC;
 
 -- name: AnalyticsUsersWithCommentsButNoPosts :many
 SELECT u.id, u.name, COUNT(c.id)::bigint AS comment_count
 FROM users u
-JOIN comments c ON u.id = c.user_id
-LEFT JOIN posts t ON u.id = t.user_id
+JOIN visible_comments c ON u.id = c.user_id
+LEFT JOIN visible_posts t ON u.id = t.user_id
 WHERE t.id IS NULL
 GROUP BY u.id, u.name
 ORDER BY comment_count DESC, u.id ASC;

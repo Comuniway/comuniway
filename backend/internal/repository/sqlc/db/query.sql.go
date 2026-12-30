@@ -73,7 +73,7 @@ func (q *Queries) AnalyticsAvgDurations(ctx context.Context) (AnalyticsAvgDurati
 
 const analyticsCommentsActivityByDay = `-- name: AnalyticsCommentsActivityByDay :many
 SELECT DATE(created_at) AS day, COUNT(*)::bigint AS comments_count
-FROM comments
+FROM visible_comments
 GROUP BY day
 ORDER BY day
 `
@@ -106,11 +106,11 @@ func (q *Queries) AnalyticsCommentsActivityByDay(ctx context.Context) ([]Analyti
 const analyticsConnectionDensity = `-- name: AnalyticsConnectionDensity :one
 SELECT
     COALESCE(
-        (SELECT COUNT(*)::double precision FROM comments) / NULLIF((
+        (SELECT COUNT(*)::double precision FROM visible_comments) / NULLIF((
         SELECT COUNT(*)::double precision FROM (
-            SELECT user_id FROM comments
+            SELECT user_id FROM visible_comments
             UNION
-            SELECT user_id FROM posts
+            SELECT user_id FROM visible_posts
         ) AS u
     ), 0.0),
     0.0
@@ -129,7 +129,7 @@ WITH user_stats AS (
     SELECT user_id,
            COUNT(*) AS post_count,
            MAX(created_at) AS last_post_at
-    FROM comments
+    FROM visible_comments
     GROUP BY user_id
 ),
 eligible AS (
@@ -208,7 +208,7 @@ func (q *Queries) AnalyticsMobileUserPercent(ctx context.Context) (float64, erro
 
 const analyticsPopularTagsByPostCount = `-- name: AnalyticsPopularTagsByPostCount :many
 SELECT tag, COUNT(*)::bigint AS post_count
-FROM post_tags
+FROM visible_tags
 GROUP BY tag
 ORDER BY post_count DESC, tag ASC
 `
@@ -240,7 +240,7 @@ func (q *Queries) AnalyticsPopularTagsByPostCount(ctx context.Context) ([]Analyt
 
 const analyticsTopPostInRange = `-- name: AnalyticsTopPostInRange :one
 SELECT t.id, t.title, COUNT(c.id)::bigint AS reply_count_in_range
-FROM posts t
+FROM visible_posts t
 LEFT JOIN comments c ON c.post_id = t.id
     AND c.created_at >= $1
     AND c.created_at < $2
@@ -269,7 +269,7 @@ func (q *Queries) AnalyticsTopPostInRange(ctx context.Context, arg AnalyticsTopP
 
 const analyticsTopTag = `-- name: AnalyticsTopTag :one
 SELECT tag, COUNT(*)::bigint AS usage_count
-FROM post_tags
+FROM visible_tags
 GROUP BY tag
 ORDER BY usage_count DESC, tag ASC
 LIMIT 1
@@ -290,7 +290,7 @@ func (q *Queries) AnalyticsTopTag(ctx context.Context) (AnalyticsTopTagRow, erro
 const analyticsTopUsersByComments = `-- name: AnalyticsTopUsersByComments :many
 SELECT u.id, u.name, COUNT(c.id)::bigint AS comment_count
 FROM users u
-JOIN comments c ON u.id = c.user_id
+JOIN visible_comments c ON u.id = c.user_id
 GROUP BY u.id, u.name
 ORDER BY comment_count DESC, u.id ASC
 LIMIT 10
@@ -325,7 +325,7 @@ func (q *Queries) AnalyticsTopUsersByComments(ctx context.Context) ([]AnalyticsT
 const analyticsTopUsersByPosts = `-- name: AnalyticsTopUsersByPosts :many
 SELECT u.id, u.name, COUNT(t.id)::bigint AS post_count
 FROM users u
-JOIN posts t ON u.id = t.user_id
+JOIN visible_posts t ON u.id = t.user_id
 GROUP BY u.id, u.name
 ORDER BY post_count DESC, u.id ASC
 `
@@ -359,8 +359,8 @@ func (q *Queries) AnalyticsTopUsersByPosts(ctx context.Context) ([]AnalyticsTopU
 const analyticsUsersWithCommentsButNoPosts = `-- name: AnalyticsUsersWithCommentsButNoPosts :many
 SELECT u.id, u.name, COUNT(c.id)::bigint AS comment_count
 FROM users u
-JOIN comments c ON u.id = c.user_id
-LEFT JOIN posts t ON u.id = t.user_id
+JOIN visible_comments c ON u.id = c.user_id
+LEFT JOIN visible_posts t ON u.id = t.user_id
 WHERE t.id IS NULL
 GROUP BY u.id, u.name
 ORDER BY comment_count DESC, u.id ASC
@@ -637,8 +637,8 @@ func (q *Queries) AuthUpdatePassword(ctx context.Context, arg AuthUpdatePassword
 const commentCreate = `-- name: CommentCreate :one
 INSERT INTO comments (post_id, user_id, content, parent_id)
 SELECT p.id, $1::int, $2::text, $3::int
-FROM posts p WHERE p.id = $4::int AND ($3::int IS NULL
-    OR EXISTS (SELECT 1 FROM comments c WHERE c.id = $3 AND c.post_id = p.id))
+FROM visible_posts p WHERE p.id = $4::int AND ($3::int IS NULL
+    OR EXISTS (SELECT 1 FROM comments c WHERE c.id = $3 AND c.post_id = p.id)) FOR SHARE OF p
 RETURNING id, parent_id, post_id, user_id, content, created_at, updated_at
 `
 
@@ -672,7 +672,7 @@ func (q *Queries) CommentCreate(ctx context.Context, arg CommentCreateParams) (C
 const commentListByPostId = `-- name: CommentListByPostId :many
 SELECT c.id, c.parent_id, c.post_id, c.user_id, c.content, c.created_at, c.updated_at,
        u.name AS username, u.display_name, u.avatar_url, u.rank, u.role
-FROM comments c JOIN users u ON u.id = c.user_id
+FROM visible_comments c JOIN users u ON u.id = c.user_id
 WHERE c.post_id = $1 ORDER BY c.created_at DESC, c.id DESC
 `
 
@@ -726,9 +726,9 @@ func (q *Queries) CommentListByPostId(ctx context.Context, postID int32) ([]Comm
 
 const forumActiveUsers = `-- name: ForumActiveUsers :many
 WITH contributions AS (
-    SELECT user_id FROM posts WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+    SELECT user_id FROM visible_posts WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
     UNION ALL
-    SELECT user_id FROM comments WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+    SELECT user_id FROM visible_comments WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
 )
 SELECT u.id, u.name, u.display_name, u.avatar_url, COUNT(*) AS contribution_count
 FROM contributions a
@@ -773,19 +773,20 @@ func (q *Queries) ForumActiveUsers(ctx context.Context) ([]ForumActiveUsersRow, 
 }
 
 const forumCategories = `-- name: ForumCategories :many
-SELECT c.id, c.name, COUNT(p.id) AS post_count,
+SELECT c.id, c.name, c.description, COUNT(p.id) AS post_count,
        COALESCE(SUM(e.comments_count), 0)::bigint AS comment_count
 FROM categories c
-LEFT JOIN posts p ON p.category_id = c.id
+LEFT JOIN visible_posts p ON p.category_id = c.id
 LEFT JOIN posts_extras e ON e.post_id = p.id
 GROUP BY c.id, c.name
-ORDER BY post_count DESC, comment_count DESC, c.id
+ORDER BY post_count DESC, comment_count DESC, c.sort_order, c.id
 LIMIT 4
 `
 
 type ForumCategoriesRow struct {
 	ID           int32
 	Name         string
+	Description  string
 	PostCount    int64
 	CommentCount int64
 }
@@ -802,6 +803,7 @@ func (q *Queries) ForumCategories(ctx context.Context) ([]ForumCategoriesRow, er
 		if err := rows.Scan(
 			&i.ID,
 			&i.Name,
+			&i.Description,
 			&i.PostCount,
 			&i.CommentCount,
 		); err != nil {
@@ -854,10 +856,10 @@ func (q *Queries) ForumNewUsers(ctx context.Context) ([]ForumNewUsersRow, error)
 
 const forumTotals = `-- name: ForumTotals :one
 SELECT (SELECT COUNT(*) FROM users) AS user_count,
-       (SELECT COUNT(*) FROM comments) AS comment_count,
+       (SELECT COUNT(*) FROM visible_comments) AS comment_count,
        COUNT(*) AS post_count,
        COUNT(*) FILTER (WHERE created_at >= CURRENT_TIMESTAMP - INTERVAL '7 days') AS posts_last_week
-FROM posts
+FROM visible_posts
 `
 
 type ForumTotalsRow struct {
@@ -880,7 +882,7 @@ func (q *Queries) ForumTotals(ctx context.Context) (ForumTotalsRow, error) {
 }
 
 const getAllCategories = `-- name: GetAllCategories :many
-SELECT id, name FROM categories ORDER BY id
+SELECT id, name, description, sort_order, revision FROM categories ORDER BY (id = 0) DESC, sort_order, id
 `
 
 func (q *Queries) GetAllCategories(ctx context.Context) ([]Category, error) {
@@ -892,7 +894,13 @@ func (q *Queries) GetAllCategories(ctx context.Context) ([]Category, error) {
 	var items []Category
 	for rows.Next() {
 		var i Category
-		if err := rows.Scan(&i.ID, &i.Name); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Description,
+			&i.SortOrder,
+			&i.Revision,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -907,15 +915,20 @@ const getCategoriesByIDList = `-- name: GetCategoriesByIDList :many
 SELECT id, name FROM categories WHERE id = ANY($1::bigint[])
 `
 
-func (q *Queries) GetCategoriesByIDList(ctx context.Context, dollar_1 []int64) ([]Category, error) {
+type GetCategoriesByIDListRow struct {
+	ID   int32
+	Name string
+}
+
+func (q *Queries) GetCategoriesByIDList(ctx context.Context, dollar_1 []int64) ([]GetCategoriesByIDListRow, error) {
 	rows, err := q.db.Query(ctx, getCategoriesByIDList, dollar_1)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []Category
+	var items []GetCategoriesByIDListRow
 	for rows.Next() {
-		var i Category
+		var i GetCategoriesByIDListRow
 		if err := rows.Scan(&i.ID, &i.Name); err != nil {
 			return nil, err
 		}
@@ -931,9 +944,14 @@ const getCategoryByID = `-- name: GetCategoryByID :one
 SELECT id, name FROM categories WHERE id = $1
 `
 
-func (q *Queries) GetCategoryByID(ctx context.Context, id int32) (Category, error) {
+type GetCategoryByIDRow struct {
+	ID   int32
+	Name string
+}
+
+func (q *Queries) GetCategoryByID(ctx context.Context, id int32) (GetCategoryByIDRow, error) {
 	row := q.db.QueryRow(ctx, getCategoryByID, id)
-	var i Category
+	var i GetCategoryByIDRow
 	err := row.Scan(&i.ID, &i.Name)
 	return i, err
 }
@@ -942,9 +960,14 @@ const getCategoryByName = `-- name: GetCategoryByName :one
 SELECT id, name FROM categories WHERE name = $1
 `
 
-func (q *Queries) GetCategoryByName(ctx context.Context, name string) (Category, error) {
+type GetCategoryByNameRow struct {
+	ID   int32
+	Name string
+}
+
+func (q *Queries) GetCategoryByName(ctx context.Context, name string) (GetCategoryByNameRow, error) {
 	row := q.db.QueryRow(ctx, getCategoryByName, name)
-	var i Category
+	var i GetCategoryByNameRow
 	err := row.Scan(&i.ID, &i.Name)
 	return i, err
 }
@@ -1069,7 +1092,7 @@ func (q *Queries) MemberPage(ctx context.Context, arg MemberPageParams) ([]Forum
 }
 
 const myCommentCount = `-- name: MyCommentCount :one
-SELECT COUNT(*) FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.user_id = $1
+SELECT COUNT(*) FROM comments c JOIN visible_posts p ON p.id = c.post_id WHERE c.user_id = $1
 `
 
 func (q *Queries) MyCommentCount(ctx context.Context, userID int32) (int64, error) {
@@ -1084,7 +1107,7 @@ SELECT c.id, c.post_id, c.content, c.created_at, p.title,
        COALESCE(cat.name, 'default')::text AS category,
        COALESCE(e.views_count, 0)::int AS views_count,
        COALESCE(e.comments_count, 0)::int AS comments_count
-FROM comments c JOIN posts p ON p.id = c.post_id
+FROM comments c JOIN visible_posts p ON p.id = c.post_id
 LEFT JOIN categories cat ON cat.id = p.category_id
 LEFT JOIN posts_extras e ON e.post_id = p.id
 WHERE c.user_id = $1::int
@@ -1141,9 +1164,9 @@ func (q *Queries) MyCommentPage(ctx context.Context, arg MyCommentPageParams) ([
 const myPostStats = `-- name: MyPostStats :one
 SELECT COUNT(*) AS posts_count,
        COALESCE(SUM(e.likes_count), 0)::bigint AS likes_received,
-       (SELECT COUNT(*) FROM post_likes WHERE user_id = $1::int) AS likes_given,
-       (SELECT COUNT(*) FROM post_favorites WHERE user_id = $1::int) AS favorites_count
-FROM posts p
+       (SELECT COUNT(*) FROM post_likes r JOIN visible_posts v ON v.id = r.post_id WHERE r.user_id = $1::int) AS likes_given,
+       (SELECT COUNT(*) FROM post_favorites r JOIN visible_posts v ON v.id = r.post_id WHERE r.user_id = $1::int) AS favorites_count
+FROM visible_posts p
 LEFT JOIN posts_extras e ON e.post_id = p.id
 WHERE p.user_id = $1::int
 `
@@ -1172,7 +1195,7 @@ SELECT n.id, n.kind, n.created_at, (n.read_at IS NOT NULL)::boolean AS is_read,
        p.id AS post_id, p.title, n.comment_id, LEFT(COALESCE(c.content,''), 300)::text AS excerpt,
        u.id AS actor_id, u.name AS username, u.display_name, u.avatar_url, u.rank, u.role
 FROM forum_notifications n
-JOIN users u ON u.id = n.actor_id JOIN posts p ON p.id = n.post_id
+JOIN users u ON u.id = n.actor_id JOIN visible_posts p ON p.id = n.post_id
 LEFT JOIN comments c ON c.id = n.comment_id
 WHERE n.recipient_id = $1::int
 ORDER BY n.id DESC
@@ -1239,7 +1262,7 @@ func (q *Queries) NotificationPage(ctx context.Context, arg NotificationPagePara
 
 const notificationTotals = `-- name: NotificationTotals :one
 SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE read_at IS NULL) AS unread
-FROM forum_notifications WHERE recipient_id = $1
+FROM visible_notifications WHERE recipient_id = $1
 `
 
 type NotificationTotalsRow struct {
@@ -1255,7 +1278,7 @@ func (q *Queries) NotificationTotals(ctx context.Context, recipientID int32) (No
 }
 
 const notificationUnread = `-- name: NotificationUnread :one
-SELECT COUNT(*) FROM forum_notifications WHERE recipient_id = $1 AND read_at IS NULL
+SELECT COUNT(*) FROM visible_notifications WHERE recipient_id = $1 AND read_at IS NULL
 `
 
 func (q *Queries) NotificationUnread(ctx context.Context, recipientID int32) (int64, error) {
@@ -1271,20 +1294,37 @@ SELECT $1::uuid, c.id, $2::text, $3::text,
        $4::text, $5::int, $6::jsonb
 FROM categories c
 WHERE c.name = $7
+  AND ($8::int IS NULL OR c.id = $8)
+FOR KEY SHARE
 RETURNING id, uuid, category_id, type, title, content, user_id, seo_meta, files, created_at, updated_at
 `
 
 type PostCreateParams struct {
-	Uuid     pgtype.UUID
-	Type     string
-	Title    string
-	Content  string
-	UserID   int32
-	Files    []byte
-	Category string
+	Uuid               pgtype.UUID
+	Type               string
+	Title              string
+	Content            string
+	UserID             int32
+	Files              []byte
+	Category           string
+	ExpectedCategoryID pgtype.Int4
 }
 
-func (q *Queries) PostCreate(ctx context.Context, arg PostCreateParams) (Post, error) {
+type PostCreateRow struct {
+	ID         int32
+	Uuid       pgtype.UUID
+	CategoryID int32
+	Type       string
+	Title      string
+	Content    string
+	UserID     int32
+	SeoMeta    []byte
+	Files      []byte
+	CreatedAt  pgtype.Timestamptz
+	UpdatedAt  pgtype.Timestamptz
+}
+
+func (q *Queries) PostCreate(ctx context.Context, arg PostCreateParams) (PostCreateRow, error) {
 	row := q.db.QueryRow(ctx, postCreate,
 		arg.Uuid,
 		arg.Type,
@@ -1293,8 +1333,9 @@ func (q *Queries) PostCreate(ctx context.Context, arg PostCreateParams) (Post, e
 		arg.UserID,
 		arg.Files,
 		arg.Category,
+		arg.ExpectedCategoryID,
 	)
-	var i Post
+	var i PostCreateRow
 	err := row.Scan(
 		&i.ID,
 		&i.Uuid,
@@ -1351,7 +1392,7 @@ func (q *Queries) PostFavoriteRemove(ctx context.Context, arg PostFavoriteRemove
 const postGetById = `-- name: PostGetById :one
 SELECT p.id, p.uuid, COALESCE(c.name, 'default')::text AS category, p.type, p.title,
        p.content, p.user_id, p.seo_meta, p.files, p.created_at, p.updated_at
-FROM posts p
+FROM visible_posts p
 LEFT JOIN categories c ON c.id = p.category_id
 WHERE p.id = $1
 `
@@ -1418,7 +1459,7 @@ func (q *Queries) PostLikeRemove(ctx context.Context, arg PostLikeRemoveParams) 
 }
 
 const postLockForReaction = `-- name: PostLockForReaction :one
-SELECT id FROM posts WHERE id = $1 FOR KEY SHARE
+SELECT id FROM visible_posts WHERE id = $1 FOR SHARE
 `
 
 func (q *Queries) PostLockForReaction(ctx context.Context, id int32) (int32, error) {
@@ -1437,7 +1478,7 @@ SELECT p.id, p.uuid, p.type, p.title, p.seo_meta, p.files, p.created_at, p.updat
        (l.post_id IS NOT NULL)::boolean AS liked,
        (f.post_id IS NOT NULL)::boolean AS favorited,
        ARRAY(SELECT t.tag FROM post_tags t WHERE t.post_id = p.id ORDER BY t.tag)::text[] AS tags
-FROM posts p
+FROM visible_posts p
 LEFT JOIN categories c ON c.id = p.category_id
 JOIN users u ON u.id = p.user_id
 LEFT JOIN posts_extras e ON e.post_id = p.id
@@ -1573,7 +1614,7 @@ func (q *Queries) PostPage(ctx context.Context, arg PostPageParams) ([]PostPageR
 
 const postPageTotals = `-- name: PostPageTotals :one
 SELECT COUNT(*) AS total, COALESCE(MIN(p.id), 0)::int AS oldest, COALESCE(MAX(p.id), 0)::int AS newest
-FROM posts p
+FROM visible_posts p
 LEFT JOIN categories c ON c.id = p.category_id
 JOIN users u ON u.id = p.user_id
 LEFT JOIN posts_extras e ON e.post_id = p.id
@@ -1635,7 +1676,7 @@ SELECT COALESCE(e.comments_count, 0)::int AS comments_count,
        COALESCE(e.views_count, 0)::int AS views_count,
        (l.post_id IS NOT NULL)::boolean AS liked,
        (f.post_id IS NOT NULL)::boolean AS favorited
-FROM posts p
+FROM visible_posts p
 LEFT JOIN posts_extras e ON e.post_id = p.id
 LEFT JOIN post_likes l ON l.post_id = p.id AND l.user_id = $1::int
 LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = $1::int
@@ -1671,7 +1712,7 @@ func (q *Queries) PostStats(ctx context.Context, arg PostStatsParams) (PostStats
 const postTagCounts = `-- name: PostTagCounts :many
 SELECT t.tag, COUNT(*) AS post_count
 FROM post_tags t
-JOIN posts p ON p.id = t.post_id
+JOIN visible_posts p ON p.id = t.post_id
 JOIN users u ON u.id = p.user_id
 LEFT JOIN categories c ON c.id = p.category_id
 LEFT JOIN post_favorites f ON f.post_id = p.id AND f.user_id = $1::int
@@ -1742,7 +1783,7 @@ func (q *Queries) PostTagInsert(ctx context.Context, arg PostTagInsertParams) er
 }
 
 const postTags = `-- name: PostTags :many
-SELECT tag FROM post_tags WHERE post_id = $1
+SELECT tag FROM visible_tags WHERE post_id = $1
 `
 
 func (q *Queries) PostTags(ctx context.Context, postID int32) ([]string, error) {
@@ -1768,6 +1809,7 @@ func (q *Queries) PostTags(ctx context.Context, postID int32) ([]string, error) 
 const readNotifications = `-- name: ReadNotifications :exec
 UPDATE forum_notifications SET read_at = CURRENT_TIMESTAMP
 WHERE recipient_id = $1::int AND read_at IS NULL
+  AND post_id IN (SELECT id FROM visible_posts)
   AND (id = $2::int OR ($3::boolean AND id < $2))
 `
 
@@ -1784,8 +1826,11 @@ func (q *Queries) ReadNotifications(ctx context.Context, arg ReadNotificationsPa
 
 const reportPost = `-- name: ReportPost :one
 INSERT INTO post_reports (post_id, user_id, reason)
-SELECT id, $1::int, $2::text FROM posts WHERE id = $3::int
-ON CONFLICT (post_id, user_id) DO UPDATE SET reason = EXCLUDED.reason, created_at = CURRENT_TIMESTAMP
+SELECT id, $1::int, $2::text FROM visible_posts WHERE id = $3::int FOR SHARE
+ON CONFLICT (post_id, user_id) DO UPDATE
+SET reason = EXCLUDED.reason,
+    id = CASE WHEN post_reports.reason = EXCLUDED.reason THEN post_reports.id ELSE EXCLUDED.id END,
+    created_at = CASE WHEN post_reports.reason = EXCLUDED.reason THEN post_reports.created_at ELSE CURRENT_TIMESTAMP END
 RETURNING post_id
 `
 
@@ -2016,7 +2061,7 @@ func (q *Queries) UserUpdate(ctx context.Context, arg UserUpdateParams) (User, e
 
 const viewPost = `-- name: ViewPost :one
 INSERT INTO posts_extras (post_id, views_count)
-SELECT id, 1 FROM posts WHERE id = $1
+SELECT id, 1 FROM visible_posts WHERE id = $1 FOR SHARE
 ON CONFLICT (post_id) DO UPDATE SET views_count = posts_extras.views_count + 1
 RETURNING views_count
 `

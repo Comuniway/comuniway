@@ -4,6 +4,73 @@ export type ClientOptions = {
     baseUrl: 'https://comuniway.com/' | (string & {});
 };
 
+export type AdminCategoryInput = {
+    name: string;
+    description: string;
+};
+
+export type AdminCategory = {
+    id: number;
+    name: string;
+    description: string;
+    revision: number;
+    /**
+     * Includes hidden posts
+     */
+    postCount: number;
+};
+
+export type AdminOverview = {
+    categories: Array<AdminCategory>;
+    pending: number;
+    hidden: number;
+    history: number;
+};
+
+export type AdminOrder = {
+    /**
+     * Full list of IDs before the change, for optimistic concurrency control
+     */
+    previous: Array<number>;
+    ids: Array<number>;
+};
+
+export type AdminDecisionInput = {
+    action: 'dismiss' | 'hide';
+    note: string;
+};
+
+export type AdminRestoreInput = {
+    note: string;
+};
+
+export type AdminAudit = {
+    actor: string;
+    note: string;
+    at: string;
+};
+
+export type AdminReport = {
+    id: number;
+    postId: number;
+    title: string;
+    author: string;
+    contentMd: string;
+    hidden: boolean;
+    reporter: string;
+    reason: string;
+    createdAt: string;
+    decisionId?: number;
+    action?: 'dismiss' | 'hide';
+    decision?: AdminAudit;
+    restore?: AdminAudit;
+};
+
+export type AdminReportPage = {
+    total: number;
+    items: Array<AdminReport>;
+};
+
 export type UserRole = 'member' | 'moderator' | 'superAdmin' | 'rude';
 
 export type PostDraftState = {
@@ -277,6 +344,7 @@ export type PostStats = {
 export type CategoriesListResponse = Array<{
     id: number;
     name: string;
+    description?: string;
 }>;
 
 export type ForumOverview = {
@@ -304,6 +372,7 @@ export type ForumOverview = {
 export type ForumCategory = {
     id: number;
     name: string;
+    description?: string;
     postCount: number;
     commentCount: number;
 };
@@ -382,6 +451,10 @@ export type PostCommentItem = {
 };
 
 export type PostCreateRequest = {
+    /**
+     * When supplied, both ID and name must still refer to the same section.
+     */
+    categoryId?: number;
     category: string;
     title: string;
     /**
@@ -571,6 +644,14 @@ export type UserUpdateRequestWritable = {
      */
     password: string;
 };
+
+export type AdminCategoryId = number;
+
+export type AdminRevision = number;
+
+export type AdminReportId = number;
+
+export type AdminQueue = 'pending' | 'hidden' | 'history';
 
 export type PostId = number;
 
@@ -1152,6 +1233,310 @@ export type AuthLogoutResponses = {
 
 export type AuthLogoutResponse = AuthLogoutResponses[keyof AuthLogoutResponses];
 
+export type AdminOverviewGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/overview';
+};
+
+export type AdminOverviewGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminOverviewGetError = AdminOverviewGetErrors[keyof AdminOverviewGetErrors];
+
+export type AdminOverviewGetResponses = {
+    /**
+     * OK
+     */
+    200: AdminOverview;
+};
+
+export type AdminOverviewGetResponse = AdminOverviewGetResponses[keyof AdminOverviewGetResponses];
+
+export type AdminCategoryCreateData = {
+    body: AdminCategoryInput;
+    path?: never;
+    query?: never;
+    url: '/api/admin/categories';
+};
+
+export type AdminCategoryCreateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminCategoryCreateError = AdminCategoryCreateErrors[keyof AdminCategoryCreateErrors];
+
+export type AdminCategoryCreateResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminCategoryCreateResponse = AdminCategoryCreateResponses[keyof AdminCategoryCreateResponses];
+
+export type AdminCategoryDeleteData = {
+    body?: never;
+    path: {
+        categoryId: number;
+    };
+    query: {
+        revision: number;
+    };
+    url: '/api/admin/categories/{categoryId}';
+};
+
+export type AdminCategoryDeleteErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminCategoryDeleteError = AdminCategoryDeleteErrors[keyof AdminCategoryDeleteErrors];
+
+export type AdminCategoryDeleteResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminCategoryDeleteResponse = AdminCategoryDeleteResponses[keyof AdminCategoryDeleteResponses];
+
+export type AdminCategoryUpdateData = {
+    body: AdminCategoryInput;
+    path: {
+        categoryId: number;
+    };
+    query: {
+        revision: number;
+    };
+    url: '/api/admin/categories/{categoryId}';
+};
+
+export type AdminCategoryUpdateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminCategoryUpdateError = AdminCategoryUpdateErrors[keyof AdminCategoryUpdateErrors];
+
+export type AdminCategoryUpdateResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminCategoryUpdateResponse = AdminCategoryUpdateResponses[keyof AdminCategoryUpdateResponses];
+
+export type AdminCategoryOrderData = {
+    body: AdminOrder;
+    path?: never;
+    query?: never;
+    url: '/api/admin/categories/order';
+};
+
+export type AdminCategoryOrderErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminCategoryOrderError = AdminCategoryOrderErrors[keyof AdminCategoryOrderErrors];
+
+export type AdminCategoryOrderResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminCategoryOrderResponse = AdminCategoryOrderResponses[keyof AdminCategoryOrderResponses];
+
+export type AdminReportsListData = {
+    body?: never;
+    path?: never;
+    query: {
+        queue: 'pending' | 'hidden' | 'history';
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/reports';
+};
+
+export type AdminReportsListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminReportsListError = AdminReportsListErrors[keyof AdminReportsListErrors];
+
+export type AdminReportsListResponses = {
+    /**
+     * OK
+     */
+    200: AdminReportPage;
+};
+
+export type AdminReportsListResponse = AdminReportsListResponses[keyof AdminReportsListResponses];
+
+export type AdminReportDecideData = {
+    body: AdminDecisionInput;
+    path: {
+        reportId: number;
+    };
+    query?: never;
+    url: '/api/admin/reports/{reportId}/decision';
+};
+
+export type AdminReportDecideErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminReportDecideError = AdminReportDecideErrors[keyof AdminReportDecideErrors];
+
+export type AdminReportDecideResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminReportDecideResponse = AdminReportDecideResponses[keyof AdminReportDecideResponses];
+
+export type AdminReportRestoreData = {
+    body: AdminRestoreInput;
+    path: {
+        reportId: number;
+    };
+    query?: never;
+    url: '/api/admin/reports/{reportId}/restore';
+};
+
+export type AdminReportRestoreErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminReportRestoreError = AdminReportRestoreErrors[keyof AdminReportRestoreErrors];
+
+export type AdminReportRestoreResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminReportRestoreResponse = AdminReportRestoreResponses[keyof AdminReportRestoreResponses];
+
 export type CategoriesListData = {
     body?: never;
     path?: never;
@@ -1582,6 +1967,10 @@ export type AnalyticsMetricsGetErrors = {
      * Authentication required
      */
     401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
     /**
      * Error in request with string description (for log, not for user).
      */

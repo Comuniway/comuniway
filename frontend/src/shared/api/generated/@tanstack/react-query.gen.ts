@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { analyticsMetricsGet, analyticsVisitBatchSubmit, authChangePassword, authLogin, authLogout, authLogoutAll, categoriesList, forumOverview, mediaGet, mediaUpload, memberGet, membersList, myComments, myNotifications, myPostDraft, myPostStats, type Options, postAddComment, postCreate, postGet, postReport, postSetReaction, postsList, postView, profileUpdate, readNotifications, savePostDraft, tagsList, unreadNotifications, userCreate, userDelete, userGet, userMe, userUpdate, versionGet } from '../sdk.gen';
-import type { AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthChangePasswordData, AuthChangePasswordError, AuthChangePasswordResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutAllData, AuthLogoutAllError, AuthLogoutAllResponse, AuthLogoutData, AuthLogoutResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, ForumOverviewData, ForumOverviewError, ForumOverviewResponse, MediaGetData, MediaGetError, MediaGetResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, MemberGetData, MemberGetError, MemberGetResponse, MembersListData, MembersListResponse, MyCommentsData, MyCommentsError, MyCommentsResponse, MyNotificationsData, MyNotificationsError, MyNotificationsResponse, MyPostDraftData, MyPostDraftError, MyPostDraftResponse, MyPostStatsData, MyPostStatsError, MyPostStatsResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostReportData, PostReportError, PostReportResponse, PostSetReactionData, PostSetReactionError, PostSetReactionResponse, PostsListData, PostsListError, PostsListResponse, PostViewData, PostViewError, PostViewResponse, ProfileUpdateData, ProfileUpdateError, ProfileUpdateResponse, ReadNotificationsData, ReadNotificationsError, ReadNotificationsResponse, SavePostDraftData, SavePostDraftError, SavePostDraftResponse, TagsListData, TagsListError, TagsListResponse, UnreadNotificationsData, UnreadNotificationsError, UnreadNotificationsResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateError, UserUpdateResponse, VersionGetData, VersionGetError, VersionGetResponse } from '../types.gen';
+import { adminCategoryCreate, adminCategoryDelete, adminCategoryOrder, adminCategoryUpdate, adminOverviewGet, adminReportDecide, adminReportRestore, adminReportsList, analyticsMetricsGet, analyticsVisitBatchSubmit, authChangePassword, authLogin, authLogout, authLogoutAll, categoriesList, forumOverview, mediaGet, mediaUpload, memberGet, membersList, myComments, myNotifications, myPostDraft, myPostStats, type Options, postAddComment, postCreate, postGet, postReport, postSetReaction, postsList, postView, profileUpdate, readNotifications, savePostDraft, tagsList, unreadNotifications, userCreate, userDelete, userGet, userMe, userUpdate, versionGet } from '../sdk.gen';
+import type { AdminCategoryCreateData, AdminCategoryCreateError, AdminCategoryCreateResponse, AdminCategoryDeleteData, AdminCategoryDeleteError, AdminCategoryDeleteResponse, AdminCategoryOrderData, AdminCategoryOrderError, AdminCategoryOrderResponse, AdminCategoryUpdateData, AdminCategoryUpdateError, AdminCategoryUpdateResponse, AdminOverviewGetData, AdminOverviewGetError, AdminOverviewGetResponse, AdminReportDecideData, AdminReportDecideError, AdminReportDecideResponse, AdminReportRestoreData, AdminReportRestoreError, AdminReportRestoreResponse, AdminReportsListData, AdminReportsListError, AdminReportsListResponse, AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthChangePasswordData, AuthChangePasswordError, AuthChangePasswordResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutAllData, AuthLogoutAllError, AuthLogoutAllResponse, AuthLogoutData, AuthLogoutResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, ForumOverviewData, ForumOverviewError, ForumOverviewResponse, MediaGetData, MediaGetError, MediaGetResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, MemberGetData, MemberGetError, MemberGetResponse, MembersListData, MembersListResponse, MyCommentsData, MyCommentsError, MyCommentsResponse, MyNotificationsData, MyNotificationsError, MyNotificationsResponse, MyPostDraftData, MyPostDraftError, MyPostDraftResponse, MyPostStatsData, MyPostStatsError, MyPostStatsResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostReportData, PostReportError, PostReportResponse, PostSetReactionData, PostSetReactionError, PostSetReactionResponse, PostsListData, PostsListError, PostsListResponse, PostViewData, PostViewError, PostViewResponse, ProfileUpdateData, ProfileUpdateError, ProfileUpdateResponse, ReadNotificationsData, ReadNotificationsError, ReadNotificationsResponse, SavePostDraftData, SavePostDraftError, SavePostDraftResponse, TagsListData, TagsListError, TagsListResponse, UnreadNotificationsData, UnreadNotificationsError, UnreadNotificationsResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateError, UserUpdateResponse, VersionGetData, VersionGetError, VersionGetResponse } from '../types.gen';
 
 /**
  * Create a new user
@@ -483,6 +483,171 @@ export const authLogoutMutation = (options?: Partial<Options<AuthLogoutData>>): 
     return mutationOptions;
 };
 
+export const adminOverviewGetQueryKey = (options?: Options<AdminOverviewGetData>) => createQueryKey('adminOverviewGet', options);
+
+/**
+ * Section list and moderation counters
+ */
+export const adminOverviewGetOptions = (options?: Options<AdminOverviewGetData>) => queryOptions<AdminOverviewGetResponse, AdminOverviewGetError, AdminOverviewGetResponse, ReturnType<typeof adminOverviewGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminOverviewGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminOverviewGetQueryKey(options)
+});
+
+/**
+ * Create a section at the end of the list
+ */
+export const adminCategoryCreateMutation = (options?: Partial<Options<AdminCategoryCreateData>>): UseMutationOptions<AdminCategoryCreateResponse, AdminCategoryCreateError, Options<AdminCategoryCreateData>> => {
+    const mutationOptions: UseMutationOptions<AdminCategoryCreateResponse, AdminCategoryCreateError, Options<AdminCategoryCreateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminCategoryCreate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Remove an empty non-default section including a check for hidden posts
+ */
+export const adminCategoryDeleteMutation = (options?: Partial<Options<AdminCategoryDeleteData>>): UseMutationOptions<AdminCategoryDeleteResponse, AdminCategoryDeleteError, Options<AdminCategoryDeleteData>> => {
+    const mutationOptions: UseMutationOptions<AdminCategoryDeleteResponse, AdminCategoryDeleteError, Options<AdminCategoryDeleteData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminCategoryDelete({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Update a non-default section
+ */
+export const adminCategoryUpdateMutation = (options?: Partial<Options<AdminCategoryUpdateData>>): UseMutationOptions<AdminCategoryUpdateResponse, AdminCategoryUpdateError, Options<AdminCategoryUpdateData>> => {
+    const mutationOptions: UseMutationOptions<AdminCategoryUpdateResponse, AdminCategoryUpdateError, Options<AdminCategoryUpdateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminCategoryUpdate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Reorder sections with the default section pinned first
+ */
+export const adminCategoryOrderMutation = (options?: Partial<Options<AdminCategoryOrderData>>): UseMutationOptions<AdminCategoryOrderResponse, AdminCategoryOrderError, Options<AdminCategoryOrderData>> => {
+    const mutationOptions: UseMutationOptions<AdminCategoryOrderResponse, AdminCategoryOrderError, Options<AdminCategoryOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminCategoryOrder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminReportsListQueryKey = (options: Options<AdminReportsListData>) => createQueryKey('adminReportsList', options);
+
+/**
+ * List pending reports, hidden posts or report history
+ */
+export const adminReportsListOptions = (options: Options<AdminReportsListData>) => queryOptions<AdminReportsListResponse, AdminReportsListError, AdminReportsListResponse, ReturnType<typeof adminReportsListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminReportsList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminReportsListQueryKey(options)
+});
+
+export const adminReportsListInfiniteQueryKey = (options: Options<AdminReportsListData>): QueryKey<Options<AdminReportsListData>> => createQueryKey('adminReportsList', options, true);
+
+/**
+ * List pending reports, hidden posts or report history
+ */
+export const adminReportsListInfiniteOptions = (options: Options<AdminReportsListData>) => infiniteQueryOptions<AdminReportsListResponse, AdminReportsListError, InfiniteData<AdminReportsListResponse>, QueryKey<Options<AdminReportsListData>>, number | Pick<QueryKey<Options<AdminReportsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminReportsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminReportsList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminReportsListInfiniteQueryKey(options)
+});
+
+/**
+ * Dismiss this report or hide the post and close all its pending reports
+ */
+export const adminReportDecideMutation = (options?: Partial<Options<AdminReportDecideData>>): UseMutationOptions<AdminReportDecideResponse, AdminReportDecideError, Options<AdminReportDecideData>> => {
+    const mutationOptions: UseMutationOptions<AdminReportDecideResponse, AdminReportDecideError, Options<AdminReportDecideData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminReportDecide({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Restore a post if it is still hidden by this decision
+ */
+export const adminReportRestoreMutation = (options?: Partial<Options<AdminReportRestoreData>>): UseMutationOptions<AdminReportRestoreResponse, AdminReportRestoreError, Options<AdminReportRestoreData>> => {
+    const mutationOptions: UseMutationOptions<AdminReportRestoreResponse, AdminReportRestoreError, Options<AdminReportRestoreData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminReportRestore({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const categoriesListQueryKey = (options?: Options<CategoriesListData>) => createQueryKey('categoriesList', options);
 
 /**
@@ -755,7 +920,7 @@ export const analyticsVisitBatchSubmitMutation = (options?: Partial<Options<Anal
 export const analyticsMetricsGetQueryKey = (options?: Options<AnalyticsMetricsGetData>) => createQueryKey('analyticsMetricsGet', options);
 
 /**
- * Aggregated analytics (requires login)
+ * Aggregated analytics for superAdmin
  */
 export const analyticsMetricsGetOptions = (options?: Options<AnalyticsMetricsGetData>) => queryOptions<AnalyticsMetricsGetResponse, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, ReturnType<typeof analyticsMetricsGetQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {

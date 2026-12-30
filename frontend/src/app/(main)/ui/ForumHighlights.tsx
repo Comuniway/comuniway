@@ -43,7 +43,7 @@ const accents = ['bg-purple-67', 'bg-blue-3e', 'bg-green-39', 'bg-orange-ff'];
 function Categories({ categories }: { categories: ForumCategory[] }) {
   return (
     <ul className='grid gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]'>
-      {categories.map(({ id, name, postCount, commentCount }) => {
+      {categories.map(({ id, name, description, postCount, commentCount }) => {
         const Icon = name === 'Программирование' ? LuCode : BsChatFill;
         return (
           <li key={id} className='min-w-0'>
@@ -69,6 +69,11 @@ function Categories({ categories }: { categories: ForumCategory[] }) {
               <h3 className='mb-3 flex-1 text-lg font-bold wrap-anywhere'>
                 {categoryLabel(name)}
               </h3>
+              {description && (
+                <p className='mb-3 line-clamp-3 text-sm leading-5 wrap-anywhere text-slate-300'>
+                  {description}
+                </p>
+              )}
               <div className='text-gray-9e flex flex-wrap gap-x-5 gap-y-1 text-sm'>
                 <span>{formatCount(postCount, 'тема', 'темы', 'тем')}</span>
                 <span>

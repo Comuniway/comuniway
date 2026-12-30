@@ -28,23 +28,25 @@ type PostWithComments struct {
 	Comments  []CommentListItem
 }
 type PostCreateService struct {
-	Category string
-	Type     string
-	Title    string
-	Content  string
-	Files    mo.Option[[]url.URL]
-	UserID   int
-	Tags     []string
+	CategoryID mo.Option[int]
+	Category   string
+	Type       string
+	Title      string
+	Content    string
+	Files      mo.Option[[]url.URL]
+	UserID     int
+	Tags       []string
 }
 type PostCreateRepo struct {
-	UUID     uuid.UUID
-	Category string
-	Type     string
-	Title    string
-	Content  string
-	Files    mo.Option[[]url.URL]
-	UserID   int
-	Tags     []string
+	CategoryID mo.Option[int]
+	UUID       uuid.UUID
+	Category   string
+	Type       string
+	Title      string
+	Content    string
+	Files      mo.Option[[]url.URL]
+	UserID     int
+	Tags       []string
 }
 type PostRepoInfo struct {
 	ID        int

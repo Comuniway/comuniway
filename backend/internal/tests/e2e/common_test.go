@@ -21,9 +21,10 @@ import (
 func postgresStart(ctx context.Context) (stop func()) {
 	postgresContainer, err := postgres.Run(ctx,
 		"postgres:18",
-		postgres.WithInitScripts(
+		postgres.WithOrderedInitScripts(
 			"../../repository/sqlc/01_schema.sql",
 			"../../repository/sqlc/02_initial-data.sql",
+			"../../repository/migrations/admin/000001_forum_admin.up.sql",
 		),
 		postgres.WithDatabase(globalConfig.DbName),
 		postgres.WithUsername(globalConfig.DbUser),

@@ -25,6 +25,7 @@ import (
 	urlencode "github.com/comuniway/comuniway/backend/internal/lib/urlEncode"
 	"github.com/ogen-go/ogen/ogenerrors"
 
+	"github.com/comuniway/comuniway/backend/internal/repository/admin"
 	analyticsRepo "github.com/comuniway/comuniway/backend/internal/repository/analytics"
 	authRepo "github.com/comuniway/comuniway/backend/internal/repository/auth"
 	categoryRepo "github.com/comuniway/comuniway/backend/internal/repository/categories"
@@ -45,6 +46,7 @@ import (
 
 // OgenHandler implements api.Handler.
 type OgenHandler struct {
+	admin             *admin.Store
 	reauth            *ratelimit.Limiter
 	authHandler       *AuthHandler
 	userHandler       *UserHandler
@@ -133,6 +135,9 @@ func sendErrorStringMessage(w http.ResponseWriter, httpCode int, errMessage stri
 	_, _ = w.Write(data)
 }
 func (h *errorHandler) handler(ctx context.Context, w http.ResponseWriter, r *http.Request, err error) {
+	if writeAdminError(w, err) {
+		return
+	}
 	if writeRateLimit(w, err) {
 		return
 	}
@@ -146,7 +151,9 @@ func (h *errorHandler) handler(ctx context.Context, w http.ResponseWriter, r *ht
 	}
 	if decodeErr, ok := errors.AsType[*ogenerrors.DecodeRequestError](err); ok {
 		message := "Invalid account request"
-		if !strings.HasPrefix(r.URL.Path, "/api/auth/") && !strings.HasPrefix(r.URL.Path, "/api/user") {
+		if strings.HasPrefix(r.URL.Path, "/api/admin/") {
+			message = admin.ErrInvalid.Error()
+		} else if !strings.HasPrefix(r.URL.Path, "/api/auth/") && !strings.HasPrefix(r.URL.Path, "/api/user") {
 			message = decodeErr.Error()
 		}
 		sendErrorStringMessage(w, http.StatusBadRequest, message)
@@ -215,6 +222,12 @@ func RegisterOgenRoutes(mux *http.ServeMux, cfg *config.AppConfig) {
 	versionH := NewVersionHandler()
 
 	ogenHandler := NewOgenHandler(authH, userH, categoriesH, postsH, mediaH, analyticsH, versionH)
+	if adminEnabled(cfg.Server.BaseURL) {
+		ogenHandler.admin, err = admin.New(cfg.Database.DSN())
+		if err != nil {
+			panic(err)
+		}
+	}
 	secHandler := &securityHandler{}
 
 	errHandler := &errorHandler{}
@@ -378,6 +391,9 @@ func (h *OgenHandler) AnalyticsVisitBatchSubmit(ctx context.Context, req *api.An
 }
 
 func (h *OgenHandler) AnalyticsMetricsGet(ctx context.Context, params api.AnalyticsMetricsGetParams) (api.AnalyticsMetricsGetRes, error) {
+	if err := h.admin.Check(ctx, adminSession(ctx)); err != nil {
+		return nil, err
+	}
 	return h.analyticsHandler.AnalyticsMetricsGet(ctx, params)
 }
 

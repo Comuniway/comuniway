@@ -8,9 +8,57 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// AdminCategoryCreate implements adminCategoryCreate operation.
+	//
+	// Create a section at the end of the list.
+	//
+	// POST /api/admin/categories
+	AdminCategoryCreate(ctx context.Context, req *AdminCategoryInput) (AdminCategoryCreateRes, error)
+	// AdminCategoryDelete implements adminCategoryDelete operation.
+	//
+	// Remove an empty non-default section including a check for hidden posts.
+	//
+	// DELETE /api/admin/categories/{categoryId}
+	AdminCategoryDelete(ctx context.Context, params AdminCategoryDeleteParams) (AdminCategoryDeleteRes, error)
+	// AdminCategoryOrder implements adminCategoryOrder operation.
+	//
+	// Reorder sections with the default section pinned first.
+	//
+	// PUT /api/admin/categories/order
+	AdminCategoryOrder(ctx context.Context, req *AdminOrder) (AdminCategoryOrderRes, error)
+	// AdminCategoryUpdate implements adminCategoryUpdate operation.
+	//
+	// Update a non-default section.
+	//
+	// PUT /api/admin/categories/{categoryId}
+	AdminCategoryUpdate(ctx context.Context, req *AdminCategoryInput, params AdminCategoryUpdateParams) (AdminCategoryUpdateRes, error)
+	// AdminOverviewGet implements adminOverviewGet operation.
+	//
+	// Section list and moderation counters.
+	//
+	// GET /api/admin/overview
+	AdminOverviewGet(ctx context.Context) (AdminOverviewGetRes, error)
+	// AdminReportDecide implements adminReportDecide operation.
+	//
+	// Dismiss this report or hide the post and close all its pending reports.
+	//
+	// PUT /api/admin/reports/{reportId}/decision
+	AdminReportDecide(ctx context.Context, req *AdminDecisionInput, params AdminReportDecideParams) (AdminReportDecideRes, error)
+	// AdminReportRestore implements adminReportRestore operation.
+	//
+	// Restore a post if it is still hidden by this decision.
+	//
+	// PUT /api/admin/reports/{reportId}/restore
+	AdminReportRestore(ctx context.Context, req *AdminRestoreInput, params AdminReportRestoreParams) (AdminReportRestoreRes, error)
+	// AdminReportsList implements adminReportsList operation.
+	//
+	// List pending reports, hidden posts or report history.
+	//
+	// GET /api/admin/reports
+	AdminReportsList(ctx context.Context, params AdminReportsListParams) (AdminReportsListRes, error)
 	// AnalyticsMetricsGet implements analyticsMetricsGet operation.
 	//
-	// Aggregated analytics (requires login).
+	// Aggregated analytics for superAdmin.
 	//
 	// GET /api/analytics/metrics
 	AnalyticsMetricsGet(ctx context.Context, params AnalyticsMetricsGetParams) (AnalyticsMetricsGetRes, error)

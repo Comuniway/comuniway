@@ -1,0 +1,209 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { useViewerId } from '@/entities/session';
+
+import {
+  type AdminCategory,
+  adminCategoryCreate,
+  adminCategoryDelete,
+  type AdminCategoryInput,
+  adminCategoryOrder,
+  adminCategoryUpdate,
+  type AdminOrder,
+  adminOverviewGet,
+  type AdminReport,
+  adminReportDecide,
+  adminReportRestore,
+  adminReportsList,
+  type AdminReportsListData,
+} from '@/shared/api/generated';
+import { userMeQueryKey } from '@/shared/api/generated/@tanstack/react-query.gen';
+
+export type Tab = 'categories' | AdminReportsListData['query']['queue'];
+export type DialogAction =
+  | { kind: 'create' }
+  | { kind: 'edit' | 'delete'; category: AdminCategory }
+  | { kind: 'hide' | 'dismiss' | 'restore'; report: AdminReport };
+export type Command =
+  | { kind: 'create'; body: AdminCategoryInput }
+  | { kind: 'edit'; category: AdminCategory; body: AdminCategoryInput }
+  | { kind: 'delete'; category: AdminCategory }
+  | { kind: 'order'; body: AdminOrder }
+  | { kind: 'hide' | 'dismiss' | 'restore'; reportId: number; note: string };
+
+export const pageSize = 10;
+
+export const successText: Record<Command['kind'], string> = {
+  create: 'Раздел создан',
+  edit: 'Изменения сохранены',
+  delete: 'Раздел удалён',
+  order: 'Порядок разделов сохранён',
+  hide: 'Пост скрыт. Все открытые жалобы на него перенесены в историю.',
+  dismiss: 'Жалоба отклонена',
+  restore: 'Пост снова виден на форуме',
+};
+
+const reasons: Record<string, string> = {
+  category_name_taken: 'Такое название уже занято. Выберите другое.',
+  category_not_empty:
+    'В разделе есть посты. Удалять можно только пустые разделы.',
+  default_category_protected: 'Общее обсуждение защищено от изменений.',
+  admin_state_changed:
+    'Данные уже изменились. Проверьте обновлённый список и повторите действие.',
+  invalid_admin_input: 'Проверьте заполнение полей и повторите попытку.',
+  admin_forbidden: 'Недостаточно прав для управления форумом.',
+};
+
+function errorCode(error: unknown) {
+  return error &&
+    typeof error === 'object' &&
+    'message' in error &&
+    typeof error.message === 'string'
+    ? error.message
+    : '';
+}
+
+export function saveError(error: unknown) {
+  const code = errorCode(error);
+  return Object.hasOwn(reasons, code)
+    ? reasons[code]
+    : 'Не удалось сохранить изменения. Проверьте соединение и повторите попытку.';
+}
+
+async function apply(command: Command) {
+  const throwOnError = true;
+  switch (command.kind) {
+    case 'create':
+      await adminCategoryCreate({ body: command.body, throwOnError });
+      break;
+    case 'order':
+      await adminCategoryOrder({ body: command.body, throwOnError });
+      break;
+    case 'edit':
+    case 'delete': {
+      const options = {
+        path: { categoryId: command.category.id },
+        query: { revision: command.category.revision },
+        throwOnError,
+      };
+      if (command.kind === 'edit')
+        await adminCategoryUpdate({ ...options, body: command.body });
+      else await adminCategoryDelete(options);
+      break;
+    }
+    case 'hide':
+    case 'dismiss':
+      await adminReportDecide({
+        path: { reportId: command.reportId },
+        body: { action: command.kind, note: command.note },
+        throwOnError,
+      });
+      break;
+    case 'restore':
+      await adminReportRestore({
+        path: { reportId: command.reportId },
+        body: { note: command.note },
+        throwOnError,
+      });
+  }
+}
+
+// Include both the public lists and viewer-specific caches. Inactive post
+// details must not flash the old article after it has been hidden.
+const forumReads = new Set([
+  'categoriesList',
+  'postsList',
+  'postGet',
+  'forumOverview',
+  'tagsList',
+  'myPostStats',
+  'myComments',
+  'myNotifications',
+  'unreadNotifications',
+  'memberGet',
+  'membersList',
+]);
+
+export function useAdmin(tab: Tab, page: number) {
+  const viewerId = useViewerId();
+  const client = useQueryClient();
+  const key = ['admin', viewerId] as const;
+  const privateQuery = {
+    meta: { viewerId },
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: 'always',
+    refetchInterval: 60000,
+  } as const;
+  const overview = useQuery({
+    ...privateQuery,
+    queryKey: [...key, 'overview'],
+    queryFn: async ({ signal }) =>
+      (
+        await adminOverviewGet({
+          signal,
+          cache: 'no-store',
+          throwOnError: true,
+        })
+      ).data,
+    enabled: !!viewerId,
+  });
+  const reports = useQuery({
+    ...privateQuery,
+    queryKey: [...key, tab, page],
+    enabled: !!viewerId && tab !== 'categories' && overview.isSuccess,
+    queryFn: async ({ signal }) => {
+      if (tab === 'categories') throw new Error('Invalid queue');
+      return (
+        await adminReportsList({
+          signal,
+          cache: 'no-store',
+          query: { queue: tab, page, limit: pageSize },
+          throwOnError: true,
+        })
+      ).data;
+    },
+  });
+  const refresh = () => client.invalidateQueries({ queryKey: key });
+  const save = useMutation({
+    mutationFn: apply,
+    retry: false,
+    networkMode: 'always',
+    gcTime: 0,
+    onSuccess: async (_, action) => {
+      if (action.kind !== 'dismiss') {
+        const affected = {
+          predicate: ({ queryKey }: { queryKey: readonly unknown[] }) => {
+            const first = queryKey[0];
+            return (
+              !!first &&
+              typeof first === 'object' &&
+              '_id' in first &&
+              forumReads.has(String(first._id))
+            );
+          },
+        };
+        client.removeQueries({ ...affected, type: 'inactive' });
+        void client.invalidateQueries(affected);
+      }
+      await refresh();
+    },
+    onError: (error) => {
+      const code = errorCode(error);
+      if (code === 'admin_forbidden')
+        void client.invalidateQueries({ queryKey: userMeQueryKey() });
+      if (
+        [
+          'admin_state_changed',
+          'category_not_empty',
+          'category_name_taken',
+        ].includes(code)
+      )
+        void refresh();
+    },
+  });
+  const denied = [overview.error, reports.error, save.error].some(
+    (e) => errorCode(e) === 'admin_forbidden',
+  );
+  return { overview, reports, refresh, save, denied };
+}

@@ -36,6 +36,9 @@ export function PostsHeader({
     refetch,
   } = useCategories();
   const currentCategory = searchParams.get(CATEGORY_QUERY_KEY) || '';
+  const description = categories.find(
+    ({ name }) => name === currentCategory,
+  )?.description;
   const options = [
     { name: '', label: 'Все разделы', icon: BsGrid3X2GapFill },
     ...categories.map(({ name }) => ({
@@ -133,6 +136,11 @@ export function PostsHeader({
             </li>
           )}
         </ul>
+      )}
+      {description && (
+        <p className='text-sm leading-6 wrap-anywhere whitespace-pre-line text-slate-300'>
+          {description}
+        </p>
       )}
       <SelectedTags />
     </header>

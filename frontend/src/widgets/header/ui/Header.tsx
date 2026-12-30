@@ -67,12 +67,12 @@ export function Header(props: HeaderProps) {
             height={44}
             loading='eager'
             fetchPriority='high'
-            className='min-w-18'
+            className='min-w-18 xl:max-2xl:w-48'
           />
         </Link>
 
         <ScrollX className='py-2'>
-          <nav className='[&_a:hover]:text-purple-67 hidden shrink gap-x-5 text-[18px] font-medium xl:flex [&_a]:transition-colors'>
+          <nav className='[&_a:hover]:text-purple-67 hidden shrink gap-x-4 font-medium xl:flex 2xl:gap-x-5 2xl:text-[18px] [&_a]:transition-colors'>
             {navLinks.map(({ label, href }) => {
               const isActive = isNavLinkActive(pathname, href);
 
@@ -96,7 +96,7 @@ export function Header(props: HeaderProps) {
           </nav>
         </ScrollX>
 
-        <div className='flex shrink-0 items-center gap-x-6.25'>
+        <div className='flex shrink-0 items-center gap-x-6.25 xl:max-2xl:gap-x-4'>
           <Link
             href={`${AppRouter.posts.root}#post-search`}
             title='Поиск по форуму'

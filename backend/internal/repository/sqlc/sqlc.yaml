@@ -1,8 +1,8 @@
 version: "2"
 sql:
   - engine:  "postgresql"
-    queries: "query.sql"
-    schema:  "01_schema.sql"
+    queries: ["query.sql", "admin.sql"]
+    schema: ["01_schema.sql", "../migrations/admin"]
     gen:
       go:
         package: "db"

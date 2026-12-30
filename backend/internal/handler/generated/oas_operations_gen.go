@@ -6,6 +6,14 @@ package api
 type OperationName = string
 
 const (
+	AdminCategoryCreateOperation       OperationName = "AdminCategoryCreate"
+	AdminCategoryDeleteOperation       OperationName = "AdminCategoryDelete"
+	AdminCategoryOrderOperation        OperationName = "AdminCategoryOrder"
+	AdminCategoryUpdateOperation       OperationName = "AdminCategoryUpdate"
+	AdminOverviewGetOperation          OperationName = "AdminOverviewGet"
+	AdminReportDecideOperation         OperationName = "AdminReportDecide"
+	AdminReportRestoreOperation        OperationName = "AdminReportRestore"
+	AdminReportsListOperation          OperationName = "AdminReportsList"
 	AnalyticsMetricsGetOperation       OperationName = "AnalyticsMetricsGet"
 	AnalyticsVisitBatchSubmitOperation OperationName = "AnalyticsVisitBatchSubmit"
 	AuthChangePasswordOperation        OperationName = "AuthChangePassword"

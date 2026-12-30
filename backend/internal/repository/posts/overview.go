@@ -29,7 +29,7 @@ func (r *PostsRepo) Overview(ctx context.Context) (model.ForumOverview, error) {
 		}
 		for _, category := range categories {
 			overview.Categories = append(overview.Categories, model.ForumCategory{
-				ID: int(category.ID), Name: category.Name,
+				ID: int(category.ID), Name: category.Name, Description: category.Description,
 				PostCount: int(category.PostCount), CommentCount: int(category.CommentCount),
 			})
 		}

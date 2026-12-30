@@ -2,6 +2,8 @@
 
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 
+import { AdminAccess } from '@/features/admin-access';
+
 import type { AnalyticsMetricsResponse } from '@/shared/api/generated';
 import { apiBaseUrl } from '@/shared/api/setup';
 
@@ -394,6 +396,14 @@ function PageSkeleton() {
 }
 
 export default function DataPage() {
+  return (
+    <AdminAccess>
+      <MetricsPage />
+    </AdminAccess>
+  );
+}
+
+function MetricsPage() {
   const [error, setError] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);

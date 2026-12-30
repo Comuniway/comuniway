@@ -61,6 +61,9 @@ func (r *PostsRepo) Create(ctx context.Context, post model.PostCreateRepo) (mode
 		Content:  post.Content,
 		UserID:   int32(post.UserID),
 	}
+	if id, ok := post.CategoryID.Get(); ok {
+		params.ExpectedCategoryID = pgtype.Int4{Int32: int32(id), Valid: true}
+	}
 	jsonArray, err := optionUrlsToJsonbArray(post.Files)
 	if err != nil {
 		return model.PostRepoInfo{}, err

@@ -13,9 +13,81 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// AdminCategoryCreate implements adminCategoryCreate operation.
+//
+// Create a section at the end of the list.
+//
+// POST /api/admin/categories
+func (UnimplementedHandler) AdminCategoryCreate(ctx context.Context, req *AdminCategoryInput) (r AdminCategoryCreateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminCategoryDelete implements adminCategoryDelete operation.
+//
+// Remove an empty non-default section including a check for hidden posts.
+//
+// DELETE /api/admin/categories/{categoryId}
+func (UnimplementedHandler) AdminCategoryDelete(ctx context.Context, params AdminCategoryDeleteParams) (r AdminCategoryDeleteRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminCategoryOrder implements adminCategoryOrder operation.
+//
+// Reorder sections with the default section pinned first.
+//
+// PUT /api/admin/categories/order
+func (UnimplementedHandler) AdminCategoryOrder(ctx context.Context, req *AdminOrder) (r AdminCategoryOrderRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminCategoryUpdate implements adminCategoryUpdate operation.
+//
+// Update a non-default section.
+//
+// PUT /api/admin/categories/{categoryId}
+func (UnimplementedHandler) AdminCategoryUpdate(ctx context.Context, req *AdminCategoryInput, params AdminCategoryUpdateParams) (r AdminCategoryUpdateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminOverviewGet implements adminOverviewGet operation.
+//
+// Section list and moderation counters.
+//
+// GET /api/admin/overview
+func (UnimplementedHandler) AdminOverviewGet(ctx context.Context) (r AdminOverviewGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminReportDecide implements adminReportDecide operation.
+//
+// Dismiss this report or hide the post and close all its pending reports.
+//
+// PUT /api/admin/reports/{reportId}/decision
+func (UnimplementedHandler) AdminReportDecide(ctx context.Context, req *AdminDecisionInput, params AdminReportDecideParams) (r AdminReportDecideRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminReportRestore implements adminReportRestore operation.
+//
+// Restore a post if it is still hidden by this decision.
+//
+// PUT /api/admin/reports/{reportId}/restore
+func (UnimplementedHandler) AdminReportRestore(ctx context.Context, req *AdminRestoreInput, params AdminReportRestoreParams) (r AdminReportRestoreRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminReportsList implements adminReportsList operation.
+//
+// List pending reports, hidden posts or report history.
+//
+// GET /api/admin/reports
+func (UnimplementedHandler) AdminReportsList(ctx context.Context, params AdminReportsListParams) (r AdminReportsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AnalyticsMetricsGet implements analyticsMetricsGet operation.
 //
-// Aggregated analytics (requires login).
+// Aggregated analytics for superAdmin.
 //
 // GET /api/analytics/metrics
 func (UnimplementedHandler) AnalyticsMetricsGet(ctx context.Context, params AnalyticsMetricsGetParams) (r AnalyticsMetricsGetRes, _ error) {

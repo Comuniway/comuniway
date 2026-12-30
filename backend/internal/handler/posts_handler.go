@@ -94,6 +94,9 @@ func (h *PostsHandler) PostCreate(
 		UserID:   globalCtx.UserID,
 		Tags:     req.Tags,
 	}
+	if id, ok := req.CategoryId.Get(); ok {
+		modelPostCreate.CategoryID = mo.Some(id)
+	}
 	if len(req.Files) > 0 {
 		modelPostCreate.Files = mo.Some(req.Files)
 	}
