@@ -32,27 +32,45 @@ type Handler interface {
 	//
 	// PUT /api/admin/categories/{categoryId}
 	AdminCategoryUpdate(ctx context.Context, req *AdminCategoryInput, params AdminCategoryUpdateParams) (AdminCategoryUpdateRes, error)
+	// AdminJournalList implements adminJournalList operation.
+	//
+	// Read the unified history of administrator decisions.
+	//
+	// GET /api/admin/journal
+	AdminJournalList(ctx context.Context, params AdminJournalListParams) (AdminJournalListRes, error)
 	// AdminOverviewGet implements adminOverviewGet operation.
 	//
 	// Section list and moderation counters.
 	//
 	// GET /api/admin/overview
 	AdminOverviewGet(ctx context.Context) (AdminOverviewGetRes, error)
+	// AdminPostEdit implements adminPostEdit operation.
+	//
+	// Move, pin or lock a post, or undo pinning or locking.
+	//
+	// PUT /api/admin/posts/{postId}
+	AdminPostEdit(ctx context.Context, req *AdminPostEdit, params AdminPostEditParams) (AdminPostEditRes, error)
+	// AdminPostsList implements adminPostsList operation.
+	//
+	// List visible forum posts for moderation.
+	//
+	// GET /api/admin/posts
+	AdminPostsList(ctx context.Context, params AdminPostsListParams) (AdminPostsListRes, error)
 	// AdminReportDecide implements adminReportDecide operation.
 	//
-	// Dismiss this report or hide the post and close all its pending reports.
+	// Review a report with an optional sanction in a single transaction.
 	//
 	// PUT /api/admin/reports/{reportId}/decision
 	AdminReportDecide(ctx context.Context, req *AdminDecisionInput, params AdminReportDecideParams) (AdminReportDecideRes, error)
 	// AdminReportRestore implements adminReportRestore operation.
 	//
-	// Restore a post if it is still hidden by this decision.
+	// Restore the post or comment still hidden by this decision.
 	//
 	// PUT /api/admin/reports/{reportId}/restore
 	AdminReportRestore(ctx context.Context, req *AdminRestoreInput, params AdminReportRestoreParams) (AdminReportRestoreRes, error)
 	// AdminReportsList implements adminReportsList operation.
 	//
-	// List pending reports, hidden posts or report history.
+	// List pending reports, hidden content or report history.
 	//
 	// GET /api/admin/reports
 	AdminReportsList(ctx context.Context, params AdminReportsListParams) (AdminReportsListRes, error)
@@ -117,6 +135,12 @@ type Handler interface {
 	//
 	// GET /api/categories
 	CategoriesList(ctx context.Context) (CategoriesListRes, error)
+	// CommentReport implements commentReport operation.
+	//
+	// Submit or update my report for a comment.
+	//
+	// PUT /api/comments/{commentId}/report
+	CommentReport(ctx context.Context, req *PostReportRequest, params CommentReportParams) (CommentReportRes, error)
 	// ForumOverview implements forumOverview operation.
 	//
 	// Public forum totals, popular categories and members.
@@ -247,6 +271,12 @@ type Handler interface {
 	//
 	// GET /api/posts
 	PostsList(ctx context.Context, params PostsListParams) (PostsListRes, error)
+	// ProfileReport implements profileReport operation.
+	//
+	// Submit or update my report for a profile.
+	//
+	// PUT /api/members/{userId}/report
+	ProfileReport(ctx context.Context, req *PostReportRequest, params ProfileReportParams) (ProfileReportRes, error)
 	// ProfileUpdate implements profileUpdate operation.
 	//
 	// Save my public profile and optionally set or clear my private birth date.

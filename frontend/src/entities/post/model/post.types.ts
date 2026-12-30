@@ -2,6 +2,8 @@ import type { PostStats } from '@/shared/api/generated';
 
 export interface Post {
   id: number;
+  pinned?: boolean;
+  locked?: boolean;
   tags: string[];
   stats?: PostStats;
   avatarUrl: string;

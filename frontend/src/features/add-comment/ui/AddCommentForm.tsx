@@ -32,7 +32,7 @@ export function AddCommentForm({
   const currentUser = user?.user ?? null;
   const author = currentUser ? mapUserToMessageAuthor(currentUser) : null;
 
-  const { mutate, isPending } = useAddComment(postId, author);
+  const { mutateAsync, isPending } = useAddComment(postId, author);
   const [errorText, setErrorText] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -47,7 +47,7 @@ export function AddCommentForm({
     );
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const contentMd = text.trim();
@@ -60,18 +60,24 @@ export function AddCommentForm({
     onTextChange('');
     setErrorText('');
 
-    mutate(
-      { path: { postId }, body: { contentMd, parentCommentId } },
-      {
-        onError: (error) => {
-          onTextChange(contentMd);
-          setErrorText(
-            restrictionMessage(error) ??
-              'Не удалось отправить комментарий. Попробуйте ещё раз.',
-          );
-        },
-      },
-    );
+    try {
+      await mutateAsync({
+        path: { postId },
+        body: { contentMd, parentCommentId },
+      });
+    } catch (error) {
+      // A refetch can replace the editor with a closed thread before the error arrives.
+      onTextChange(text);
+      setErrorText(
+        error &&
+          typeof error === 'object' &&
+          'message' in error &&
+          error.message === 'discussion_closed'
+          ? 'Обсуждение закрыто. Новые комментарии недоступны.'
+          : (restrictionMessage(error) ??
+              'Не удалось отправить комментарий. Попробуйте ещё раз.'),
+      );
+    }
   };
 
   return (

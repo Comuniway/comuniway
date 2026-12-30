@@ -152,76 +152,92 @@ func (s *Store) Act(ctx context.Context, session Session, in AccountAction, pass
 				return ErrPassword
 			}
 		}
-		// Keep the lock order shared by login and credential changes. A
-		// concurrent login either finishes first and is revoked, or sees the ban.
-		if _, err := q.AuthLockCredentials(ctx, in.UserID); err != nil {
-			if errors.Is(err, pgx.ErrNoRows) {
-				return ErrNoAccount
-			}
-			return err
-		}
-		role, err := q.AdminLockTarget(ctx, in.UserID)
-		// The SQL predicate checks the actual role, even for a forged or
-		// stale expected role. Never lock a second administrator for update.
-		if errors.Is(err, pgx.ErrNoRows) {
-			return ErrProtectedAccount
-		}
-		if err != nil {
-			return err
-		}
-		if in.ExpectedRole != role {
-			return ErrConflict
-		}
-		account, err := q.AdminAccount(ctx, in.UserID)
-		if err != nil {
-			return err
-		}
-		if account.Revision != in.Revision {
-			return ErrConflict
-		}
-
-		action := db.AdminActionCreateParams{
-			UserID: in.UserID, ActorID: int32(session.UserID), Action: in.Action, Reason: in.Reason,
-			DurationMinutes: pgtype.Int4{Int32: in.DurationMinutes, Valid: in.DurationMinutes > 0},
-		}
-		switch in.Action {
-		case "mute":
-			if account.MuteID.Valid || account.BanID.Valid {
-				return ErrConflict
-			}
-		case "ban":
-			if account.BanID.Valid {
-				return ErrConflict
-			}
-		case "unmute", "unban":
-			target := account.MuteID
-			if in.Action == "unban" {
-				target = account.BanID
-			}
-			if !target.Valid || target.Int32 != in.RestrictionID {
-				return ErrConflict
-			}
-			action.LiftedID = target
-		case "role":
-			if in.NewRole == "moderator" && (account.BanID.Valid || account.MuteID.Valid) {
-				return ErrRestrictedRole
-			}
-			action.PreviousRole = pgtype.Text{String: role, Valid: true}
-			action.NewRole = pgtype.Text{String: in.NewRole, Valid: true}
-			if err := q.AdminChangeRole(ctx, db.AdminChangeRoleParams{ID: in.UserID, Role: in.NewRole}); err != nil {
-				return err
-			}
-		}
-		if in.Action == "ban" || in.Action == "logout" || in.Action == "role" {
-			n, err := q.AdminRevokeSessions(ctx, in.UserID)
-			if err != nil {
-				return err
-			}
-			if n == 0 && in.Action == "logout" {
-				return ErrConflict
-			}
-			action.EndedSessions = int32(n)
-		}
-		return q.AdminActionCreate(ctx, action)
+		_, err := applyAccountAction(ctx, q, session, in)
+		return err
 	})
+}
+
+// Account changes and report decisions can be committed together. The
+// caller has already checked the administrator in this transaction.
+func applyAccountAction(ctx context.Context, q *db.Queries, session Session, in AccountAction) (int32, error) {
+	if int(in.UserID) == session.UserID {
+		return 0, ErrSelf
+	}
+	if in.ExpectedRole == "superAdmin" || in.NewRole == "superAdmin" {
+		return 0, ErrProtectedAccount
+	}
+	if !in.valid() {
+		return 0, ErrInvalid
+	}
+	// Keep the lock order shared by login and credential changes. A
+	// concurrent login either finishes first and is revoked, or sees the ban.
+	if _, err := q.AuthLockCredentials(ctx, in.UserID); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return 0, ErrNoAccount
+		}
+		return 0, err
+	}
+	role, err := q.AdminLockTarget(ctx, in.UserID)
+	// The SQL predicate checks the actual role, even for a forged or
+	// stale expected role. Never lock a second administrator for update.
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, ErrProtectedAccount
+	}
+	if err != nil {
+		return 0, err
+	}
+	if in.ExpectedRole != role {
+		return 0, ErrConflict
+	}
+	account, err := q.AdminAccount(ctx, in.UserID)
+	if err != nil {
+		return 0, err
+	}
+	if account.Revision != in.Revision {
+		return 0, ErrConflict
+	}
+
+	action := db.AdminActionCreateParams{
+		UserID: in.UserID, ActorID: int32(session.UserID), Action: in.Action, Reason: in.Reason,
+		DurationMinutes: pgtype.Int4{Int32: in.DurationMinutes, Valid: in.DurationMinutes > 0},
+	}
+	switch in.Action {
+	case "mute":
+		if account.MuteID.Valid || account.BanID.Valid {
+			return 0, ErrConflict
+		}
+	case "ban":
+		if account.BanID.Valid {
+			return 0, ErrConflict
+		}
+	case "unmute", "unban":
+		target := account.MuteID
+		if in.Action == "unban" {
+			target = account.BanID
+		}
+		if !target.Valid || target.Int32 != in.RestrictionID {
+			return 0, ErrConflict
+		}
+		action.LiftedID = target
+	case "role":
+		if in.NewRole == "moderator" && (account.BanID.Valid || account.MuteID.Valid) {
+			return 0, ErrRestrictedRole
+		}
+		action.PreviousRole = pgtype.Text{String: role, Valid: true}
+		action.NewRole = pgtype.Text{String: in.NewRole, Valid: true}
+		if err := q.AdminChangeRole(ctx, db.AdminChangeRoleParams{ID: in.UserID, Role: in.NewRole}); err != nil {
+			return 0, err
+		}
+	}
+	if in.Action == "ban" || in.Action == "logout" || in.Action == "role" {
+		n, err := q.AdminRevokeSessions(ctx, in.UserID)
+		if err != nil {
+			return 0, err
+		}
+		if n == 0 && in.Action == "logout" {
+			return 0, ErrConflict
+		}
+		action.EndedSessions = int32(n)
+	}
+	return q.AdminActionCreate(ctx, action)
 }

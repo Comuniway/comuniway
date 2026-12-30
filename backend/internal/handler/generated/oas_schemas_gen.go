@@ -351,13 +351,19 @@ func (*AdminCategoryUpdateUnauthorized) adminCategoryUpdateRes() {}
 
 // Ref: #/components/schemas/AdminDecisionInput
 type AdminDecisionInput struct {
-	Action AdminDecisionInputAction `json:"action"`
-	Note   string                   `json:"note"`
+	Action   AdminDecisionInputAction `json:"action"`
+	Sanction OptAdminSanction         `json:"sanction"`
+	Note     string                   `json:"note"`
 }
 
 // GetAction returns the value of Action.
 func (s *AdminDecisionInput) GetAction() AdminDecisionInputAction {
 	return s.Action
+}
+
+// GetSanction returns the value of Sanction.
+func (s *AdminDecisionInput) GetSanction() OptAdminSanction {
+	return s.Sanction
 }
 
 // GetNote returns the value of Note.
@@ -370,6 +376,11 @@ func (s *AdminDecisionInput) SetAction(val AdminDecisionInputAction) {
 	s.Action = val
 }
 
+// SetSanction sets the value of Sanction.
+func (s *AdminDecisionInput) SetSanction(val OptAdminSanction) {
+	s.Sanction = val
+}
+
 // SetNote sets the value of Note.
 func (s *AdminDecisionInput) SetNote(val string) {
 	s.Note = val
@@ -380,6 +391,7 @@ type AdminDecisionInputAction string
 const (
 	AdminDecisionInputActionDismiss AdminDecisionInputAction = "dismiss"
 	AdminDecisionInputActionHide    AdminDecisionInputAction = "hide"
+	AdminDecisionInputActionResolve AdminDecisionInputAction = "resolve"
 )
 
 // AllValues returns all AdminDecisionInputAction values.
@@ -387,6 +399,7 @@ func (AdminDecisionInputAction) AllValues() []AdminDecisionInputAction {
 	return []AdminDecisionInputAction{
 		AdminDecisionInputActionDismiss,
 		AdminDecisionInputActionHide,
+		AdminDecisionInputActionResolve,
 	}
 }
 
@@ -396,6 +409,8 @@ func (s AdminDecisionInputAction) MarshalText() ([]byte, error) {
 	case AdminDecisionInputActionDismiss:
 		return []byte(s), nil
 	case AdminDecisionInputActionHide:
+		return []byte(s), nil
+	case AdminDecisionInputActionResolve:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -411,10 +426,543 @@ func (s *AdminDecisionInputAction) UnmarshalText(data []byte) error {
 	case AdminDecisionInputActionHide:
 		*s = AdminDecisionInputActionHide
 		return nil
+	case AdminDecisionInputActionResolve:
+		*s = AdminDecisionInputActionResolve
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+// Ref: #/components/schemas/AdminJournalEntry
+type AdminJournalEntry struct {
+	ID           string                   `json:"id"`
+	ActorId      int                      `json:"actorId"`
+	Actor        string                   `json:"actor"`
+	Scope        AdminJournalEntryScope   `json:"scope"`
+	Subject      AdminJournalEntrySubject `json:"subject"`
+	TargetId     OptInt                   `json:"targetId"`
+	ReportId     OptInt                   `json:"reportId"`
+	Label        string                   `json:"label"`
+	Action       AdminJournalEntryAction  `json:"action"`
+	Note         string                   `json:"note"`
+	At           time.Time                `json:"at"`
+	ExpiresAt    OptDateTime              `json:"expiresAt"`
+	PreviousRole OptUserRole              `json:"previousRole"`
+	NewRole      OptUserRole              `json:"newRole"`
+}
+
+// GetID returns the value of ID.
+func (s *AdminJournalEntry) GetID() string {
+	return s.ID
+}
+
+// GetActorId returns the value of ActorId.
+func (s *AdminJournalEntry) GetActorId() int {
+	return s.ActorId
+}
+
+// GetActor returns the value of Actor.
+func (s *AdminJournalEntry) GetActor() string {
+	return s.Actor
+}
+
+// GetScope returns the value of Scope.
+func (s *AdminJournalEntry) GetScope() AdminJournalEntryScope {
+	return s.Scope
+}
+
+// GetSubject returns the value of Subject.
+func (s *AdminJournalEntry) GetSubject() AdminJournalEntrySubject {
+	return s.Subject
+}
+
+// GetTargetId returns the value of TargetId.
+func (s *AdminJournalEntry) GetTargetId() OptInt {
+	return s.TargetId
+}
+
+// GetReportId returns the value of ReportId.
+func (s *AdminJournalEntry) GetReportId() OptInt {
+	return s.ReportId
+}
+
+// GetLabel returns the value of Label.
+func (s *AdminJournalEntry) GetLabel() string {
+	return s.Label
+}
+
+// GetAction returns the value of Action.
+func (s *AdminJournalEntry) GetAction() AdminJournalEntryAction {
+	return s.Action
+}
+
+// GetNote returns the value of Note.
+func (s *AdminJournalEntry) GetNote() string {
+	return s.Note
+}
+
+// GetAt returns the value of At.
+func (s *AdminJournalEntry) GetAt() time.Time {
+	return s.At
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *AdminJournalEntry) GetExpiresAt() OptDateTime {
+	return s.ExpiresAt
+}
+
+// GetPreviousRole returns the value of PreviousRole.
+func (s *AdminJournalEntry) GetPreviousRole() OptUserRole {
+	return s.PreviousRole
+}
+
+// GetNewRole returns the value of NewRole.
+func (s *AdminJournalEntry) GetNewRole() OptUserRole {
+	return s.NewRole
+}
+
+// SetID sets the value of ID.
+func (s *AdminJournalEntry) SetID(val string) {
+	s.ID = val
+}
+
+// SetActorId sets the value of ActorId.
+func (s *AdminJournalEntry) SetActorId(val int) {
+	s.ActorId = val
+}
+
+// SetActor sets the value of Actor.
+func (s *AdminJournalEntry) SetActor(val string) {
+	s.Actor = val
+}
+
+// SetScope sets the value of Scope.
+func (s *AdminJournalEntry) SetScope(val AdminJournalEntryScope) {
+	s.Scope = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *AdminJournalEntry) SetSubject(val AdminJournalEntrySubject) {
+	s.Subject = val
+}
+
+// SetTargetId sets the value of TargetId.
+func (s *AdminJournalEntry) SetTargetId(val OptInt) {
+	s.TargetId = val
+}
+
+// SetReportId sets the value of ReportId.
+func (s *AdminJournalEntry) SetReportId(val OptInt) {
+	s.ReportId = val
+}
+
+// SetLabel sets the value of Label.
+func (s *AdminJournalEntry) SetLabel(val string) {
+	s.Label = val
+}
+
+// SetAction sets the value of Action.
+func (s *AdminJournalEntry) SetAction(val AdminJournalEntryAction) {
+	s.Action = val
+}
+
+// SetNote sets the value of Note.
+func (s *AdminJournalEntry) SetNote(val string) {
+	s.Note = val
+}
+
+// SetAt sets the value of At.
+func (s *AdminJournalEntry) SetAt(val time.Time) {
+	s.At = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *AdminJournalEntry) SetExpiresAt(val OptDateTime) {
+	s.ExpiresAt = val
+}
+
+// SetPreviousRole sets the value of PreviousRole.
+func (s *AdminJournalEntry) SetPreviousRole(val OptUserRole) {
+	s.PreviousRole = val
+}
+
+// SetNewRole sets the value of NewRole.
+func (s *AdminJournalEntry) SetNewRole(val OptUserRole) {
+	s.NewRole = val
+}
+
+type AdminJournalEntryAction string
+
+const (
+	AdminJournalEntryActionWarn    AdminJournalEntryAction = "warn"
+	AdminJournalEntryActionMute    AdminJournalEntryAction = "mute"
+	AdminJournalEntryActionBan     AdminJournalEntryAction = "ban"
+	AdminJournalEntryActionUnmute  AdminJournalEntryAction = "unmute"
+	AdminJournalEntryActionUnban   AdminJournalEntryAction = "unban"
+	AdminJournalEntryActionRole    AdminJournalEntryAction = "role"
+	AdminJournalEntryActionLogout  AdminJournalEntryAction = "logout"
+	AdminJournalEntryActionDismiss AdminJournalEntryAction = "dismiss"
+	AdminJournalEntryActionHide    AdminJournalEntryAction = "hide"
+	AdminJournalEntryActionResolve AdminJournalEntryAction = "resolve"
+	AdminJournalEntryActionRestore AdminJournalEntryAction = "restore"
+	AdminJournalEntryActionCreate  AdminJournalEntryAction = "create"
+	AdminJournalEntryActionEdit    AdminJournalEntryAction = "edit"
+	AdminJournalEntryActionDelete  AdminJournalEntryAction = "delete"
+	AdminJournalEntryActionOrder   AdminJournalEntryAction = "order"
+	AdminJournalEntryActionPin     AdminJournalEntryAction = "pin"
+	AdminJournalEntryActionUnpin   AdminJournalEntryAction = "unpin"
+	AdminJournalEntryActionLock    AdminJournalEntryAction = "lock"
+	AdminJournalEntryActionUnlock  AdminJournalEntryAction = "unlock"
+	AdminJournalEntryActionMove    AdminJournalEntryAction = "move"
+)
+
+// AllValues returns all AdminJournalEntryAction values.
+func (AdminJournalEntryAction) AllValues() []AdminJournalEntryAction {
+	return []AdminJournalEntryAction{
+		AdminJournalEntryActionWarn,
+		AdminJournalEntryActionMute,
+		AdminJournalEntryActionBan,
+		AdminJournalEntryActionUnmute,
+		AdminJournalEntryActionUnban,
+		AdminJournalEntryActionRole,
+		AdminJournalEntryActionLogout,
+		AdminJournalEntryActionDismiss,
+		AdminJournalEntryActionHide,
+		AdminJournalEntryActionResolve,
+		AdminJournalEntryActionRestore,
+		AdminJournalEntryActionCreate,
+		AdminJournalEntryActionEdit,
+		AdminJournalEntryActionDelete,
+		AdminJournalEntryActionOrder,
+		AdminJournalEntryActionPin,
+		AdminJournalEntryActionUnpin,
+		AdminJournalEntryActionLock,
+		AdminJournalEntryActionUnlock,
+		AdminJournalEntryActionMove,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminJournalEntryAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminJournalEntryActionWarn:
+		return []byte(s), nil
+	case AdminJournalEntryActionMute:
+		return []byte(s), nil
+	case AdminJournalEntryActionBan:
+		return []byte(s), nil
+	case AdminJournalEntryActionUnmute:
+		return []byte(s), nil
+	case AdminJournalEntryActionUnban:
+		return []byte(s), nil
+	case AdminJournalEntryActionRole:
+		return []byte(s), nil
+	case AdminJournalEntryActionLogout:
+		return []byte(s), nil
+	case AdminJournalEntryActionDismiss:
+		return []byte(s), nil
+	case AdminJournalEntryActionHide:
+		return []byte(s), nil
+	case AdminJournalEntryActionResolve:
+		return []byte(s), nil
+	case AdminJournalEntryActionRestore:
+		return []byte(s), nil
+	case AdminJournalEntryActionCreate:
+		return []byte(s), nil
+	case AdminJournalEntryActionEdit:
+		return []byte(s), nil
+	case AdminJournalEntryActionDelete:
+		return []byte(s), nil
+	case AdminJournalEntryActionOrder:
+		return []byte(s), nil
+	case AdminJournalEntryActionPin:
+		return []byte(s), nil
+	case AdminJournalEntryActionUnpin:
+		return []byte(s), nil
+	case AdminJournalEntryActionLock:
+		return []byte(s), nil
+	case AdminJournalEntryActionUnlock:
+		return []byte(s), nil
+	case AdminJournalEntryActionMove:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminJournalEntryAction) UnmarshalText(data []byte) error {
+	switch AdminJournalEntryAction(data) {
+	case AdminJournalEntryActionWarn:
+		*s = AdminJournalEntryActionWarn
+		return nil
+	case AdminJournalEntryActionMute:
+		*s = AdminJournalEntryActionMute
+		return nil
+	case AdminJournalEntryActionBan:
+		*s = AdminJournalEntryActionBan
+		return nil
+	case AdminJournalEntryActionUnmute:
+		*s = AdminJournalEntryActionUnmute
+		return nil
+	case AdminJournalEntryActionUnban:
+		*s = AdminJournalEntryActionUnban
+		return nil
+	case AdminJournalEntryActionRole:
+		*s = AdminJournalEntryActionRole
+		return nil
+	case AdminJournalEntryActionLogout:
+		*s = AdminJournalEntryActionLogout
+		return nil
+	case AdminJournalEntryActionDismiss:
+		*s = AdminJournalEntryActionDismiss
+		return nil
+	case AdminJournalEntryActionHide:
+		*s = AdminJournalEntryActionHide
+		return nil
+	case AdminJournalEntryActionResolve:
+		*s = AdminJournalEntryActionResolve
+		return nil
+	case AdminJournalEntryActionRestore:
+		*s = AdminJournalEntryActionRestore
+		return nil
+	case AdminJournalEntryActionCreate:
+		*s = AdminJournalEntryActionCreate
+		return nil
+	case AdminJournalEntryActionEdit:
+		*s = AdminJournalEntryActionEdit
+		return nil
+	case AdminJournalEntryActionDelete:
+		*s = AdminJournalEntryActionDelete
+		return nil
+	case AdminJournalEntryActionOrder:
+		*s = AdminJournalEntryActionOrder
+		return nil
+	case AdminJournalEntryActionPin:
+		*s = AdminJournalEntryActionPin
+		return nil
+	case AdminJournalEntryActionUnpin:
+		*s = AdminJournalEntryActionUnpin
+		return nil
+	case AdminJournalEntryActionLock:
+		*s = AdminJournalEntryActionLock
+		return nil
+	case AdminJournalEntryActionUnlock:
+		*s = AdminJournalEntryActionUnlock
+		return nil
+	case AdminJournalEntryActionMove:
+		*s = AdminJournalEntryActionMove
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminJournalEntryScope string
+
+const (
+	AdminJournalEntryScopeCategories AdminJournalEntryScope = "categories"
+	AdminJournalEntryScopePosts      AdminJournalEntryScope = "posts"
+	AdminJournalEntryScopeAccounts   AdminJournalEntryScope = "accounts"
+	AdminJournalEntryScopeReports    AdminJournalEntryScope = "reports"
+)
+
+// AllValues returns all AdminJournalEntryScope values.
+func (AdminJournalEntryScope) AllValues() []AdminJournalEntryScope {
+	return []AdminJournalEntryScope{
+		AdminJournalEntryScopeCategories,
+		AdminJournalEntryScopePosts,
+		AdminJournalEntryScopeAccounts,
+		AdminJournalEntryScopeReports,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminJournalEntryScope) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminJournalEntryScopeCategories:
+		return []byte(s), nil
+	case AdminJournalEntryScopePosts:
+		return []byte(s), nil
+	case AdminJournalEntryScopeAccounts:
+		return []byte(s), nil
+	case AdminJournalEntryScopeReports:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminJournalEntryScope) UnmarshalText(data []byte) error {
+	switch AdminJournalEntryScope(data) {
+	case AdminJournalEntryScopeCategories:
+		*s = AdminJournalEntryScopeCategories
+		return nil
+	case AdminJournalEntryScopePosts:
+		*s = AdminJournalEntryScopePosts
+		return nil
+	case AdminJournalEntryScopeAccounts:
+		*s = AdminJournalEntryScopeAccounts
+		return nil
+	case AdminJournalEntryScopeReports:
+		*s = AdminJournalEntryScopeReports
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminJournalEntrySubject string
+
+const (
+	AdminJournalEntrySubjectCategory AdminJournalEntrySubject = "category"
+	AdminJournalEntrySubjectPost     AdminJournalEntrySubject = "post"
+	AdminJournalEntrySubjectComment  AdminJournalEntrySubject = "comment"
+	AdminJournalEntrySubjectProfile  AdminJournalEntrySubject = "profile"
+)
+
+// AllValues returns all AdminJournalEntrySubject values.
+func (AdminJournalEntrySubject) AllValues() []AdminJournalEntrySubject {
+	return []AdminJournalEntrySubject{
+		AdminJournalEntrySubjectCategory,
+		AdminJournalEntrySubjectPost,
+		AdminJournalEntrySubjectComment,
+		AdminJournalEntrySubjectProfile,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminJournalEntrySubject) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminJournalEntrySubjectCategory:
+		return []byte(s), nil
+	case AdminJournalEntrySubjectPost:
+		return []byte(s), nil
+	case AdminJournalEntrySubjectComment:
+		return []byte(s), nil
+	case AdminJournalEntrySubjectProfile:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminJournalEntrySubject) UnmarshalText(data []byte) error {
+	switch AdminJournalEntrySubject(data) {
+	case AdminJournalEntrySubjectCategory:
+		*s = AdminJournalEntrySubjectCategory
+		return nil
+	case AdminJournalEntrySubjectPost:
+		*s = AdminJournalEntrySubjectPost
+		return nil
+	case AdminJournalEntrySubjectComment:
+		*s = AdminJournalEntrySubjectComment
+		return nil
+	case AdminJournalEntrySubjectProfile:
+		*s = AdminJournalEntrySubjectProfile
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminJournalListBadRequest ErrorStringMessage
+
+func (*AdminJournalListBadRequest) adminJournalListRes() {}
+
+type AdminJournalListForbidden ErrorStringMessage
+
+func (*AdminJournalListForbidden) adminJournalListRes() {}
+
+type AdminJournalListScope string
+
+const (
+	AdminJournalListScopeCategories AdminJournalListScope = "categories"
+	AdminJournalListScopePosts      AdminJournalListScope = "posts"
+	AdminJournalListScopeAccounts   AdminJournalListScope = "accounts"
+	AdminJournalListScopeReports    AdminJournalListScope = "reports"
+)
+
+// AllValues returns all AdminJournalListScope values.
+func (AdminJournalListScope) AllValues() []AdminJournalListScope {
+	return []AdminJournalListScope{
+		AdminJournalListScopeCategories,
+		AdminJournalListScopePosts,
+		AdminJournalListScopeAccounts,
+		AdminJournalListScopeReports,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminJournalListScope) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminJournalListScopeCategories:
+		return []byte(s), nil
+	case AdminJournalListScopePosts:
+		return []byte(s), nil
+	case AdminJournalListScopeAccounts:
+		return []byte(s), nil
+	case AdminJournalListScopeReports:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminJournalListScope) UnmarshalText(data []byte) error {
+	switch AdminJournalListScope(data) {
+	case AdminJournalListScopeCategories:
+		*s = AdminJournalListScopeCategories
+		return nil
+	case AdminJournalListScopePosts:
+		*s = AdminJournalListScopePosts
+		return nil
+	case AdminJournalListScopeAccounts:
+		*s = AdminJournalListScopeAccounts
+		return nil
+	case AdminJournalListScopeReports:
+		*s = AdminJournalListScopeReports
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminJournalListUnauthorized ErrorStringMessage
+
+func (*AdminJournalListUnauthorized) adminJournalListRes() {}
+
+// Ref: #/components/schemas/AdminJournalPage
+type AdminJournalPage struct {
+	Total int                 `json:"total"`
+	Items []AdminJournalEntry `json:"items"`
+}
+
+// GetTotal returns the value of Total.
+func (s *AdminJournalPage) GetTotal() int {
+	return s.Total
+}
+
+// GetItems returns the value of Items.
+func (s *AdminJournalPage) GetItems() []AdminJournalEntry {
+	return s.Items
+}
+
+// SetTotal sets the value of Total.
+func (s *AdminJournalPage) SetTotal(val int) {
+	s.Total = val
+}
+
+// SetItems sets the value of Items.
+func (s *AdminJournalPage) SetItems(val []AdminJournalEntry) {
+	s.Items = val
+}
+
+func (*AdminJournalPage) adminJournalListRes() {}
 
 // Ref: #/components/schemas/AdminOrder
 type AdminOrder struct {
@@ -516,6 +1064,321 @@ type AdminOverviewGetUnauthorized ErrorStringMessage
 
 func (*AdminOverviewGetUnauthorized) adminOverviewGetRes() {}
 
+// Ref: #/components/schemas/AdminPost
+type AdminPost struct {
+	ID         int       `json:"id"`
+	Author     string    `json:"author"`
+	AuthorId   int       `json:"authorId"`
+	CategoryId int       `json:"categoryId"`
+	Title      string    `json:"title"`
+	CreatedAt  time.Time `json:"createdAt"`
+	Pinned     bool      `json:"pinned"`
+	Locked     bool      `json:"locked"`
+	Revision   int       `json:"revision"`
+}
+
+// GetID returns the value of ID.
+func (s *AdminPost) GetID() int {
+	return s.ID
+}
+
+// GetAuthor returns the value of Author.
+func (s *AdminPost) GetAuthor() string {
+	return s.Author
+}
+
+// GetAuthorId returns the value of AuthorId.
+func (s *AdminPost) GetAuthorId() int {
+	return s.AuthorId
+}
+
+// GetCategoryId returns the value of CategoryId.
+func (s *AdminPost) GetCategoryId() int {
+	return s.CategoryId
+}
+
+// GetTitle returns the value of Title.
+func (s *AdminPost) GetTitle() string {
+	return s.Title
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *AdminPost) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetPinned returns the value of Pinned.
+func (s *AdminPost) GetPinned() bool {
+	return s.Pinned
+}
+
+// GetLocked returns the value of Locked.
+func (s *AdminPost) GetLocked() bool {
+	return s.Locked
+}
+
+// GetRevision returns the value of Revision.
+func (s *AdminPost) GetRevision() int {
+	return s.Revision
+}
+
+// SetID sets the value of ID.
+func (s *AdminPost) SetID(val int) {
+	s.ID = val
+}
+
+// SetAuthor sets the value of Author.
+func (s *AdminPost) SetAuthor(val string) {
+	s.Author = val
+}
+
+// SetAuthorId sets the value of AuthorId.
+func (s *AdminPost) SetAuthorId(val int) {
+	s.AuthorId = val
+}
+
+// SetCategoryId sets the value of CategoryId.
+func (s *AdminPost) SetCategoryId(val int) {
+	s.CategoryId = val
+}
+
+// SetTitle sets the value of Title.
+func (s *AdminPost) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *AdminPost) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetPinned sets the value of Pinned.
+func (s *AdminPost) SetPinned(val bool) {
+	s.Pinned = val
+}
+
+// SetLocked sets the value of Locked.
+func (s *AdminPost) SetLocked(val bool) {
+	s.Locked = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *AdminPost) SetRevision(val int) {
+	s.Revision = val
+}
+
+// Ref: #/components/schemas/AdminPostEdit
+type AdminPostEdit struct {
+	Action     AdminPostEditAction `json:"action"`
+	Revision   int                 `json:"revision"`
+	Note       string              `json:"note"`
+	CategoryId OptInt              `json:"categoryId"`
+}
+
+// GetAction returns the value of Action.
+func (s *AdminPostEdit) GetAction() AdminPostEditAction {
+	return s.Action
+}
+
+// GetRevision returns the value of Revision.
+func (s *AdminPostEdit) GetRevision() int {
+	return s.Revision
+}
+
+// GetNote returns the value of Note.
+func (s *AdminPostEdit) GetNote() string {
+	return s.Note
+}
+
+// GetCategoryId returns the value of CategoryId.
+func (s *AdminPostEdit) GetCategoryId() OptInt {
+	return s.CategoryId
+}
+
+// SetAction sets the value of Action.
+func (s *AdminPostEdit) SetAction(val AdminPostEditAction) {
+	s.Action = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *AdminPostEdit) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetNote sets the value of Note.
+func (s *AdminPostEdit) SetNote(val string) {
+	s.Note = val
+}
+
+// SetCategoryId sets the value of CategoryId.
+func (s *AdminPostEdit) SetCategoryId(val OptInt) {
+	s.CategoryId = val
+}
+
+type AdminPostEditAction string
+
+const (
+	AdminPostEditActionPin    AdminPostEditAction = "pin"
+	AdminPostEditActionUnpin  AdminPostEditAction = "unpin"
+	AdminPostEditActionLock   AdminPostEditAction = "lock"
+	AdminPostEditActionUnlock AdminPostEditAction = "unlock"
+	AdminPostEditActionMove   AdminPostEditAction = "move"
+)
+
+// AllValues returns all AdminPostEditAction values.
+func (AdminPostEditAction) AllValues() []AdminPostEditAction {
+	return []AdminPostEditAction{
+		AdminPostEditActionPin,
+		AdminPostEditActionUnpin,
+		AdminPostEditActionLock,
+		AdminPostEditActionUnlock,
+		AdminPostEditActionMove,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminPostEditAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminPostEditActionPin:
+		return []byte(s), nil
+	case AdminPostEditActionUnpin:
+		return []byte(s), nil
+	case AdminPostEditActionLock:
+		return []byte(s), nil
+	case AdminPostEditActionUnlock:
+		return []byte(s), nil
+	case AdminPostEditActionMove:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminPostEditAction) UnmarshalText(data []byte) error {
+	switch AdminPostEditAction(data) {
+	case AdminPostEditActionPin:
+		*s = AdminPostEditActionPin
+		return nil
+	case AdminPostEditActionUnpin:
+		*s = AdminPostEditActionUnpin
+		return nil
+	case AdminPostEditActionLock:
+		*s = AdminPostEditActionLock
+		return nil
+	case AdminPostEditActionUnlock:
+		*s = AdminPostEditActionUnlock
+		return nil
+	case AdminPostEditActionMove:
+		*s = AdminPostEditActionMove
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminPostEditBadRequest ErrorStringMessage
+
+func (*AdminPostEditBadRequest) adminPostEditRes() {}
+
+type AdminPostEditConflict ErrorStringMessage
+
+func (*AdminPostEditConflict) adminPostEditRes() {}
+
+type AdminPostEditForbidden ErrorStringMessage
+
+func (*AdminPostEditForbidden) adminPostEditRes() {}
+
+// AdminPostEditNoContent is response for AdminPostEdit operation.
+type AdminPostEditNoContent struct{}
+
+func (*AdminPostEditNoContent) adminPostEditRes() {}
+
+type AdminPostEditUnauthorized ErrorStringMessage
+
+func (*AdminPostEditUnauthorized) adminPostEditRes() {}
+
+// Ref: #/components/schemas/AdminPostPage
+type AdminPostPage struct {
+	Total int         `json:"total"`
+	Items []AdminPost `json:"items"`
+}
+
+// GetTotal returns the value of Total.
+func (s *AdminPostPage) GetTotal() int {
+	return s.Total
+}
+
+// GetItems returns the value of Items.
+func (s *AdminPostPage) GetItems() []AdminPost {
+	return s.Items
+}
+
+// SetTotal sets the value of Total.
+func (s *AdminPostPage) SetTotal(val int) {
+	s.Total = val
+}
+
+// SetItems sets the value of Items.
+func (s *AdminPostPage) SetItems(val []AdminPost) {
+	s.Items = val
+}
+
+func (*AdminPostPage) adminPostsListRes() {}
+
+type AdminPostsListBadRequest ErrorStringMessage
+
+func (*AdminPostsListBadRequest) adminPostsListRes() {}
+
+type AdminPostsListForbidden ErrorStringMessage
+
+func (*AdminPostsListForbidden) adminPostsListRes() {}
+
+type AdminPostsListState string
+
+const (
+	AdminPostsListStatePinned AdminPostsListState = "pinned"
+	AdminPostsListStateLocked AdminPostsListState = "locked"
+)
+
+// AllValues returns all AdminPostsListState values.
+func (AdminPostsListState) AllValues() []AdminPostsListState {
+	return []AdminPostsListState{
+		AdminPostsListStatePinned,
+		AdminPostsListStateLocked,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminPostsListState) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminPostsListStatePinned:
+		return []byte(s), nil
+	case AdminPostsListStateLocked:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminPostsListState) UnmarshalText(data []byte) error {
+	switch AdminPostsListState(data) {
+	case AdminPostsListStatePinned:
+		*s = AdminPostsListStatePinned
+		return nil
+	case AdminPostsListStateLocked:
+		*s = AdminPostsListStateLocked
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminPostsListUnauthorized ErrorStringMessage
+
+func (*AdminPostsListUnauthorized) adminPostsListRes() {}
+
 type AdminQueue string
 
 const (
@@ -566,20 +1429,50 @@ func (s *AdminQueue) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/AdminReport
 type AdminReport struct {
-	ID         int                  `json:"id"`
-	PostId     int                  `json:"postId"`
-	Title      string               `json:"title"`
-	Author     string               `json:"author"`
-	AuthorId   int                  `json:"authorId"`
-	ContentMd  string               `json:"contentMd"`
-	Hidden     bool                 `json:"hidden"`
-	Reporter   string               `json:"reporter"`
-	Reason     string               `json:"reason"`
-	CreatedAt  time.Time            `json:"createdAt"`
-	DecisionId OptInt               `json:"decisionId"`
-	Action     OptAdminReportAction `json:"action"`
-	Decision   OptAdminAudit        `json:"decision"`
-	Restore    OptAdminAudit        `json:"restore"`
+	Kind          AdminReportKind        `json:"kind"`
+	CommentId     OptInt                 `json:"commentId"`
+	ParentContent OptString              `json:"parentContent"`
+	PostHidden    OptBool                `json:"postHidden"`
+	Sanction      OptAdminReportSanction `json:"sanction"`
+	ID            int                    `json:"id"`
+	PostId        OptInt                 `json:"postId"`
+	Title         string                 `json:"title"`
+	Author        string                 `json:"author"`
+	AuthorId      int                    `json:"authorId"`
+	ContentMd     string                 `json:"contentMd"`
+	Hidden        bool                   `json:"hidden"`
+	Reporter      string                 `json:"reporter"`
+	Reason        string                 `json:"reason"`
+	CreatedAt     time.Time              `json:"createdAt"`
+	DecisionId    OptInt                 `json:"decisionId"`
+	Action        OptAdminReportAction   `json:"action"`
+	Decision      OptAdminAudit          `json:"decision"`
+	Restore       OptAdminAudit          `json:"restore"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AdminReport) GetKind() AdminReportKind {
+	return s.Kind
+}
+
+// GetCommentId returns the value of CommentId.
+func (s *AdminReport) GetCommentId() OptInt {
+	return s.CommentId
+}
+
+// GetParentContent returns the value of ParentContent.
+func (s *AdminReport) GetParentContent() OptString {
+	return s.ParentContent
+}
+
+// GetPostHidden returns the value of PostHidden.
+func (s *AdminReport) GetPostHidden() OptBool {
+	return s.PostHidden
+}
+
+// GetSanction returns the value of Sanction.
+func (s *AdminReport) GetSanction() OptAdminReportSanction {
+	return s.Sanction
 }
 
 // GetID returns the value of ID.
@@ -588,7 +1481,7 @@ func (s *AdminReport) GetID() int {
 }
 
 // GetPostId returns the value of PostId.
-func (s *AdminReport) GetPostId() int {
+func (s *AdminReport) GetPostId() OptInt {
 	return s.PostId
 }
 
@@ -652,13 +1545,38 @@ func (s *AdminReport) GetRestore() OptAdminAudit {
 	return s.Restore
 }
 
+// SetKind sets the value of Kind.
+func (s *AdminReport) SetKind(val AdminReportKind) {
+	s.Kind = val
+}
+
+// SetCommentId sets the value of CommentId.
+func (s *AdminReport) SetCommentId(val OptInt) {
+	s.CommentId = val
+}
+
+// SetParentContent sets the value of ParentContent.
+func (s *AdminReport) SetParentContent(val OptString) {
+	s.ParentContent = val
+}
+
+// SetPostHidden sets the value of PostHidden.
+func (s *AdminReport) SetPostHidden(val OptBool) {
+	s.PostHidden = val
+}
+
+// SetSanction sets the value of Sanction.
+func (s *AdminReport) SetSanction(val OptAdminReportSanction) {
+	s.Sanction = val
+}
+
 // SetID sets the value of ID.
 func (s *AdminReport) SetID(val int) {
 	s.ID = val
 }
 
 // SetPostId sets the value of PostId.
-func (s *AdminReport) SetPostId(val int) {
+func (s *AdminReport) SetPostId(val OptInt) {
 	s.PostId = val
 }
 
@@ -727,6 +1645,7 @@ type AdminReportAction string
 const (
 	AdminReportActionDismiss AdminReportAction = "dismiss"
 	AdminReportActionHide    AdminReportAction = "hide"
+	AdminReportActionResolve AdminReportAction = "resolve"
 )
 
 // AllValues returns all AdminReportAction values.
@@ -734,6 +1653,7 @@ func (AdminReportAction) AllValues() []AdminReportAction {
 	return []AdminReportAction{
 		AdminReportActionDismiss,
 		AdminReportActionHide,
+		AdminReportActionResolve,
 	}
 }
 
@@ -743,6 +1663,8 @@ func (s AdminReportAction) MarshalText() ([]byte, error) {
 	case AdminReportActionDismiss:
 		return []byte(s), nil
 	case AdminReportActionHide:
+		return []byte(s), nil
+	case AdminReportActionResolve:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -757,6 +1679,9 @@ func (s *AdminReportAction) UnmarshalText(data []byte) error {
 		return nil
 	case AdminReportActionHide:
 		*s = AdminReportActionHide
+		return nil
+	case AdminReportActionResolve:
+		*s = AdminReportActionResolve
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -783,6 +1708,54 @@ func (*AdminReportDecideNoContent) adminReportDecideRes() {}
 type AdminReportDecideUnauthorized ErrorStringMessage
 
 func (*AdminReportDecideUnauthorized) adminReportDecideRes() {}
+
+type AdminReportKind string
+
+const (
+	AdminReportKindPost    AdminReportKind = "post"
+	AdminReportKindComment AdminReportKind = "comment"
+	AdminReportKindProfile AdminReportKind = "profile"
+)
+
+// AllValues returns all AdminReportKind values.
+func (AdminReportKind) AllValues() []AdminReportKind {
+	return []AdminReportKind{
+		AdminReportKindPost,
+		AdminReportKindComment,
+		AdminReportKindProfile,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminReportKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminReportKindPost:
+		return []byte(s), nil
+	case AdminReportKindComment:
+		return []byte(s), nil
+	case AdminReportKindProfile:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminReportKind) UnmarshalText(data []byte) error {
+	switch AdminReportKind(data) {
+	case AdminReportKindPost:
+		*s = AdminReportKindPost
+		return nil
+	case AdminReportKindComment:
+		*s = AdminReportKindComment
+		return nil
+	case AdminReportKindProfile:
+		*s = AdminReportKindProfile
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // Ref: #/components/schemas/AdminReportPage
 type AdminReportPage struct {
@@ -832,6 +1805,54 @@ func (*AdminReportRestoreNoContent) adminReportRestoreRes() {}
 type AdminReportRestoreUnauthorized ErrorStringMessage
 
 func (*AdminReportRestoreUnauthorized) adminReportRestoreRes() {}
+
+type AdminReportSanction string
+
+const (
+	AdminReportSanctionWarn AdminReportSanction = "warn"
+	AdminReportSanctionMute AdminReportSanction = "mute"
+	AdminReportSanctionBan  AdminReportSanction = "ban"
+)
+
+// AllValues returns all AdminReportSanction values.
+func (AdminReportSanction) AllValues() []AdminReportSanction {
+	return []AdminReportSanction{
+		AdminReportSanctionWarn,
+		AdminReportSanctionMute,
+		AdminReportSanctionBan,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminReportSanction) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminReportSanctionWarn:
+		return []byte(s), nil
+	case AdminReportSanctionMute:
+		return []byte(s), nil
+	case AdminReportSanctionBan:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminReportSanction) UnmarshalText(data []byte) error {
+	switch AdminReportSanction(data) {
+	case AdminReportSanctionWarn:
+		*s = AdminReportSanctionWarn
+		return nil
+	case AdminReportSanctionMute:
+		*s = AdminReportSanctionMute
+		return nil
+	case AdminReportSanctionBan:
+		*s = AdminReportSanctionBan
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 type AdminReportsListBadRequest ErrorStringMessage
 
@@ -895,6 +1916,136 @@ func (s *AdminRestriction) SetReason(val string) {
 // SetExpiresAt sets the value of ExpiresAt.
 func (s *AdminRestriction) SetExpiresAt(val OptDateTime) {
 	s.ExpiresAt = val
+}
+
+// Ref: #/components/schemas/AdminSanction
+type AdminSanction struct {
+	Action AdminSanctionAction `json:"action"`
+	// Private notification to the subject of the report.
+	Reason          string   `json:"reason"`
+	Revision        int      `json:"revision"`
+	ExpectedRole    UserRole `json:"expectedRole"`
+	AuthorId        int      `json:"authorId"`
+	DurationMinutes OptInt   `json:"durationMinutes"`
+	Permanent       OptBool  `json:"permanent"`
+}
+
+// GetAction returns the value of Action.
+func (s *AdminSanction) GetAction() AdminSanctionAction {
+	return s.Action
+}
+
+// GetReason returns the value of Reason.
+func (s *AdminSanction) GetReason() string {
+	return s.Reason
+}
+
+// GetRevision returns the value of Revision.
+func (s *AdminSanction) GetRevision() int {
+	return s.Revision
+}
+
+// GetExpectedRole returns the value of ExpectedRole.
+func (s *AdminSanction) GetExpectedRole() UserRole {
+	return s.ExpectedRole
+}
+
+// GetAuthorId returns the value of AuthorId.
+func (s *AdminSanction) GetAuthorId() int {
+	return s.AuthorId
+}
+
+// GetDurationMinutes returns the value of DurationMinutes.
+func (s *AdminSanction) GetDurationMinutes() OptInt {
+	return s.DurationMinutes
+}
+
+// GetPermanent returns the value of Permanent.
+func (s *AdminSanction) GetPermanent() OptBool {
+	return s.Permanent
+}
+
+// SetAction sets the value of Action.
+func (s *AdminSanction) SetAction(val AdminSanctionAction) {
+	s.Action = val
+}
+
+// SetReason sets the value of Reason.
+func (s *AdminSanction) SetReason(val string) {
+	s.Reason = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *AdminSanction) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetExpectedRole sets the value of ExpectedRole.
+func (s *AdminSanction) SetExpectedRole(val UserRole) {
+	s.ExpectedRole = val
+}
+
+// SetAuthorId sets the value of AuthorId.
+func (s *AdminSanction) SetAuthorId(val int) {
+	s.AuthorId = val
+}
+
+// SetDurationMinutes sets the value of DurationMinutes.
+func (s *AdminSanction) SetDurationMinutes(val OptInt) {
+	s.DurationMinutes = val
+}
+
+// SetPermanent sets the value of Permanent.
+func (s *AdminSanction) SetPermanent(val OptBool) {
+	s.Permanent = val
+}
+
+type AdminSanctionAction string
+
+const (
+	AdminSanctionActionWarn AdminSanctionAction = "warn"
+	AdminSanctionActionMute AdminSanctionAction = "mute"
+	AdminSanctionActionBan  AdminSanctionAction = "ban"
+)
+
+// AllValues returns all AdminSanctionAction values.
+func (AdminSanctionAction) AllValues() []AdminSanctionAction {
+	return []AdminSanctionAction{
+		AdminSanctionActionWarn,
+		AdminSanctionActionMute,
+		AdminSanctionActionBan,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminSanctionAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminSanctionActionWarn:
+		return []byte(s), nil
+	case AdminSanctionActionMute:
+		return []byte(s), nil
+	case AdminSanctionActionBan:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminSanctionAction) UnmarshalText(data []byte) error {
+	switch AdminSanctionAction(data) {
+	case AdminSanctionActionWarn:
+		*s = AdminSanctionActionWarn
+		return nil
+	case AdminSanctionActionMute:
+		*s = AdminSanctionActionMute
+		return nil
+	case AdminSanctionActionBan:
+		*s = AdminSanctionActionBan
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/AdminUser
@@ -2313,6 +3464,23 @@ func (s *ChangePasswordRequest) SetNewPassword(val string) {
 	s.NewPassword = val
 }
 
+type CommentReportBadRequest ErrorStringMessage
+
+func (*CommentReportBadRequest) commentReportRes() {}
+
+// CommentReportNoContent is response for CommentReport operation.
+type CommentReportNoContent struct{}
+
+func (*CommentReportNoContent) commentReportRes() {}
+
+type CommentReportNotFound ErrorStringMessage
+
+func (*CommentReportNotFound) commentReportRes() {}
+
+type CommentReportUnauthorized ErrorStringMessage
+
+func (*CommentReportUnauthorized) commentReportRes() {}
+
 type CookieAuth struct {
 	APIKey string
 	Roles  []string
@@ -2434,7 +3602,6 @@ func (*ErrorStringMessage) myCommentsRes()                {}
 func (*ErrorStringMessage) myNotificationsRes()           {}
 func (*ErrorStringMessage) myPostDraftRes()               {}
 func (*ErrorStringMessage) myPostStatsRes()               {}
-func (*ErrorStringMessage) postAddCommentRes()            {}
 func (*ErrorStringMessage) postCreateRes()                {}
 func (*ErrorStringMessage) postGetRes()                   {}
 func (*ErrorStringMessage) postViewRes()                  {}
@@ -3507,6 +4674,98 @@ func (o OptAdminAudit) Or(d AdminAudit) AdminAudit {
 	return d
 }
 
+// NewOptAdminJournalListScope returns new OptAdminJournalListScope with value set to v.
+func NewOptAdminJournalListScope(v AdminJournalListScope) OptAdminJournalListScope {
+	return OptAdminJournalListScope{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminJournalListScope is optional AdminJournalListScope.
+type OptAdminJournalListScope struct {
+	Value AdminJournalListScope
+	Set   bool
+}
+
+// IsSet returns true if OptAdminJournalListScope was set.
+func (o OptAdminJournalListScope) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminJournalListScope) Reset() {
+	var v AdminJournalListScope
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminJournalListScope) SetTo(v AdminJournalListScope) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminJournalListScope) Get() (v AdminJournalListScope, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminJournalListScope) Or(d AdminJournalListScope) AdminJournalListScope {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminPostsListState returns new OptAdminPostsListState with value set to v.
+func NewOptAdminPostsListState(v AdminPostsListState) OptAdminPostsListState {
+	return OptAdminPostsListState{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminPostsListState is optional AdminPostsListState.
+type OptAdminPostsListState struct {
+	Value AdminPostsListState
+	Set   bool
+}
+
+// IsSet returns true if OptAdminPostsListState was set.
+func (o OptAdminPostsListState) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminPostsListState) Reset() {
+	var v AdminPostsListState
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminPostsListState) SetTo(v AdminPostsListState) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminPostsListState) Get() (v AdminPostsListState, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminPostsListState) Or(d AdminPostsListState) AdminPostsListState {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptAdminReportAction returns new OptAdminReportAction with value set to v.
 func NewOptAdminReportAction(v AdminReportAction) OptAdminReportAction {
 	return OptAdminReportAction{
@@ -3553,6 +4812,52 @@ func (o OptAdminReportAction) Or(d AdminReportAction) AdminReportAction {
 	return d
 }
 
+// NewOptAdminReportSanction returns new OptAdminReportSanction with value set to v.
+func NewOptAdminReportSanction(v AdminReportSanction) OptAdminReportSanction {
+	return OptAdminReportSanction{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminReportSanction is optional AdminReportSanction.
+type OptAdminReportSanction struct {
+	Value AdminReportSanction
+	Set   bool
+}
+
+// IsSet returns true if OptAdminReportSanction was set.
+func (o OptAdminReportSanction) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminReportSanction) Reset() {
+	var v AdminReportSanction
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminReportSanction) SetTo(v AdminReportSanction) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminReportSanction) Get() (v AdminReportSanction, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminReportSanction) Or(d AdminReportSanction) AdminReportSanction {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptAdminRestriction returns new OptAdminRestriction with value set to v.
 func NewOptAdminRestriction(v AdminRestriction) OptAdminRestriction {
 	return OptAdminRestriction{
@@ -3593,6 +4898,52 @@ func (o OptAdminRestriction) Get() (v AdminRestriction, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptAdminRestriction) Or(d AdminRestriction) AdminRestriction {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminSanction returns new OptAdminSanction with value set to v.
+func NewOptAdminSanction(v AdminSanction) OptAdminSanction {
+	return OptAdminSanction{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminSanction is optional AdminSanction.
+type OptAdminSanction struct {
+	Value AdminSanction
+	Set   bool
+}
+
+// IsSet returns true if OptAdminSanction was set.
+func (o OptAdminSanction) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminSanction) Reset() {
+	var v AdminSanction
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminSanction) SetTo(v AdminSanction) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminSanction) Get() (v AdminSanction, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminSanction) Or(d AdminSanction) AdminSanction {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -4385,9 +5736,17 @@ type PostAddCommentBadRequest AnalyticsMetricsGetInternalServerErrorApplicationJ
 
 func (*PostAddCommentBadRequest) postAddCommentRes() {}
 
+type PostAddCommentConflict ErrorStringMessage
+
+func (*PostAddCommentConflict) postAddCommentRes() {}
+
 type PostAddCommentInternalServerError AnalyticsMetricsGetInternalServerErrorApplicationJSON
 
 func (*PostAddCommentInternalServerError) postAddCommentRes() {}
+
+type PostAddCommentNotFound ErrorStringMessage
+
+func (*PostAddCommentNotFound) postAddCommentRes() {}
 
 // Ref: #/components/schemas/PostCommentItem
 type PostCommentItem struct {
@@ -4986,6 +6345,8 @@ func (*PostItem) postCreateRes() {}
 
 // Ref: #/components/schemas/PostListItem
 type PostListItem struct {
+	Pinned   OptBool       `json:"pinned"`
+	Locked   OptBool       `json:"locked"`
 	ID       int           `json:"id"`
 	UUID     uuid.UUID     `json:"uuid"`
 	Author   MessageAuthor `json:"author"`
@@ -4999,6 +6360,16 @@ type PostListItem struct {
 	SeoMeta   OptSeoMeta  `json:"seoMeta"`
 	CreatedAt time.Time   `json:"createdAt"`
 	UpdatedAt OptDateTime `json:"updatedAt"`
+}
+
+// GetPinned returns the value of Pinned.
+func (s *PostListItem) GetPinned() OptBool {
+	return s.Pinned
+}
+
+// GetLocked returns the value of Locked.
+func (s *PostListItem) GetLocked() OptBool {
+	return s.Locked
 }
 
 // GetID returns the value of ID.
@@ -5059,6 +6430,16 @@ func (s *PostListItem) GetCreatedAt() time.Time {
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *PostListItem) GetUpdatedAt() OptDateTime {
 	return s.UpdatedAt
+}
+
+// SetPinned sets the value of Pinned.
+func (s *PostListItem) SetPinned(val OptBool) {
+	s.Pinned = val
+}
+
+// SetLocked sets the value of Locked.
+func (s *PostListItem) SetLocked(val OptBool) {
+	s.Locked = val
 }
 
 // SetID sets the value of ID.
@@ -5366,6 +6747,8 @@ func (s *PostTagCount) SetPostCount(val int) {
 
 // Ref: #/components/schemas/PostWithCommentsListResponse
 type PostWithCommentsListResponse struct {
+	Pinned   OptBool       `json:"pinned"`
+	Locked   OptBool       `json:"locked"`
 	ID       int           `json:"id"`
 	UUID     uuid.UUID     `json:"uuid"`
 	Category string        `json:"category"`
@@ -5382,6 +6765,16 @@ type PostWithCommentsListResponse struct {
 	CreatedAt time.Time         `json:"createdAt"`
 	UpdatedAt OptDateTime       `json:"updatedAt"`
 	Comments  []PostCommentItem `json:"comments"`
+}
+
+// GetPinned returns the value of Pinned.
+func (s *PostWithCommentsListResponse) GetPinned() OptBool {
+	return s.Pinned
+}
+
+// GetLocked returns the value of Locked.
+func (s *PostWithCommentsListResponse) GetLocked() OptBool {
+	return s.Locked
 }
 
 // GetID returns the value of ID.
@@ -5452,6 +6845,16 @@ func (s *PostWithCommentsListResponse) GetUpdatedAt() OptDateTime {
 // GetComments returns the value of Comments.
 func (s *PostWithCommentsListResponse) GetComments() []PostCommentItem {
 	return s.Comments
+}
+
+// SetPinned sets the value of Pinned.
+func (s *PostWithCommentsListResponse) SetPinned(val OptBool) {
+	s.Pinned = val
+}
+
+// SetLocked sets the value of Locked.
+func (s *PostWithCommentsListResponse) SetLocked(val OptBool) {
+	s.Locked = val
 }
 
 // SetID sets the value of ID.
@@ -5705,6 +7108,23 @@ func (s *PostsListType) UnmarshalText(data []byte) error {
 type PostsListUnauthorized ErrorStringMessage
 
 func (*PostsListUnauthorized) postsListRes() {}
+
+type ProfileReportBadRequest ErrorStringMessage
+
+func (*ProfileReportBadRequest) profileReportRes() {}
+
+// ProfileReportNoContent is response for ProfileReport operation.
+type ProfileReportNoContent struct{}
+
+func (*ProfileReportNoContent) profileReportRes() {}
+
+type ProfileReportNotFound ErrorStringMessage
+
+func (*ProfileReportNotFound) profileReportRes() {}
+
+type ProfileReportUnauthorized ErrorStringMessage
+
+func (*ProfileReportUnauthorized) profileReportRes() {}
 
 type ProfileUpdateBadRequest ErrorStringMessage
 

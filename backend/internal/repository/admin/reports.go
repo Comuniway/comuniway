@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
 )
@@ -39,38 +40,96 @@ func validNote(note string) bool {
 	return note != "" && utf8.RuneCountInString(note) <= 1000 && !strings.ContainsRune(note, 0)
 }
 
-func (s *Store) Decide(ctx context.Context, session Session, reportID int, action, note string) error {
+// SubmitSubjectReport is available to signed-in members of this preview.
+// No admin data is returned and the reporter is taken from the session.
+func (s *Store) SubmitSubjectReport(ctx context.Context, userID, subjectID int, profile bool, reason string) error {
+	if s == nil {
+		return ErrForbidden
+	}
+	reason = strings.TrimSpace(reason)
+	if !validNote(reason) || (profile && userID == subjectID) {
+		return ErrInvalid
+	}
+	q := db.New(s.pool)
+	var err error
+	if profile {
+		_, err = q.ReportProfile(ctx, db.ReportProfileParams{ProfileID: int32(subjectID), UserID: int32(userID), Reason: reason})
+	} else {
+		_, err = q.ReportComment(ctx, db.ReportCommentParams{CommentID: int32(subjectID), UserID: int32(userID), Reason: reason})
+	}
+	return err
+}
+
+type Decision struct {
+	ReportID     int32
+	Action, Note string
+	Sanction     *AccountAction
+}
+
+func (s *Store) Decide(ctx context.Context, session Session, in Decision) error {
 	return s.authorized(ctx, session, writeReport, func(q *db.Queries) error {
-		note = strings.TrimSpace(note)
-		if (action != "hide" && action != "dismiss") || !validNote(note) {
+		in.Note = strings.TrimSpace(in.Note)
+		if !validNote(in.Note) || (in.Action != "hide" && in.Action != "dismiss" && in.Action != "resolve") {
 			return ErrInvalid
 		}
-		id := int32(reportID)
-		postID, err := q.AdminLockReportedPost(ctx, id)
+		id := in.ReportID
+		subject, err := q.AdminReportTarget(ctx, pgtype.Int4{Int32: id, Valid: true})
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrConflict
 		}
 		if err != nil {
 			return err
 		}
-
-		// A report may have been updated or resolved while we waited for the
-		// post lock. Insert only if this exact pending revision still exists.
-		if err := changed(q.AdminDecideReport(ctx, db.AdminDecideReportParams{
-			ReportID: id, PostID: postID, Action: action, ActorID: int32(session.UserID), Note: note,
-		})); err != nil {
+		if in.Action == "hide" && subject.PostID == 0 {
+			return ErrInvalid
+		}
+		decision := db.AdminDecideReportParams{ReportID: id, Action: in.Action, ActorID: int32(session.UserID), Note: in.Note}
+		if sanction := in.Sanction; sanction != nil {
+			// A report may only affect its own author. Role changes and session
+			// management are never available through the report endpoint.
+			if in.Action == "dismiss" || (sanction.Action != "warn" && sanction.Action != "mute" && sanction.Action != "ban") {
+				return ErrInvalid
+			}
+			if sanction.UserID != subject.AuthorID {
+				return ErrConflict
+			}
+			sanction.Reason = strings.TrimSpace(sanction.Reason)
+			actionID, err := applyAccountAction(ctx, q, session, *sanction)
+			if err != nil {
+				return err
+			}
+			decision.AccountActionID = pgtype.Int4{Int32: actionID, Valid: true}
+		}
+		if subject.PostID != 0 {
+			post, err := q.AdminLockPost(ctx, subject.PostID)
+			if errors.Is(err, pgx.ErrNoRows) {
+				return ErrConflict
+			}
+			if err != nil {
+				return err
+			}
+			if post.Hidden && subject.CommentID == 0 {
+				return ErrConflict
+			}
+		}
+		// Re-check the exact pending revision after locking the author and
+		// post. A stale report rolls back the sanction and session revocation.
+		if err := changed(q.AdminDecideReport(ctx, decision)); err != nil {
 			return err
 		}
-		hide := action == "hide"
-		if err := changed(q.AdminArchiveReports(ctx, db.AdminArchiveReportsParams{
-			ReportID: id, PostID: postID, Hide: hide,
-		})); err != nil {
+		if err := changed(q.AdminArchiveReports(ctx, id)); err != nil {
 			return err
 		}
-		if hide {
-			return changed(q.AdminHidePost(ctx, db.AdminHidePostParams{PostID: postID, ReportID: id}))
+		if in.Action != "hide" {
+			return nil
 		}
-		return nil
+		if subject.CommentID != 0 {
+			if err := changed(q.AdminHideComment(ctx, db.AdminHideCommentParams{CommentID: subject.CommentID, ReportID: id})); err != nil {
+				return err
+			}
+			return q.AdminRefreshCommentCount(ctx, subject.PostID)
+		}
+		return changed(q.AdminHidePost(ctx, db.AdminHidePostParams{PostID: subject.PostID, ReportID: id}))
 	})
 }
 
@@ -80,11 +139,30 @@ func (s *Store) Restore(ctx context.Context, session Session, reportID int, note
 		if !validNote(note) {
 			return ErrInvalid
 		}
-		if err := changed(q.AdminRestorePost(ctx, int32(reportID))); err != nil {
+		id := int32(reportID)
+		target, err := q.AdminRestoreTarget(ctx, id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrConflict
+		}
+		if err != nil {
+			return err
+		}
+		if _, err = q.AdminLockPost(ctx, target.PostID); err != nil {
+			return err
+		}
+		ref := pgtype.Int4{Int32: id, Valid: true}
+		if target.IsComment {
+			if err := changed(q.AdminRestoreComment(ctx, ref)); err != nil {
+				return err
+			}
+			if err := q.AdminRefreshCommentCount(ctx, target.PostID); err != nil {
+				return err
+			}
+		} else if err := changed(q.AdminRestorePost(ctx, ref)); err != nil {
 			return err
 		}
 		return changed(q.AdminRecordRestore(ctx, db.AdminRecordRestoreParams{
-			ID: int32(reportID), RestoredBy: int32(session.UserID), RestoreNote: note,
+			ID: id, RestoredBy: int32(session.UserID), RestoreNote: note,
 		}))
 	})
 }

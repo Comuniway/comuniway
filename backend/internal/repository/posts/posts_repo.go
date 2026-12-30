@@ -136,7 +136,9 @@ func (r *PostsRepo) List(ctx context.Context, params model.PostListParams) (mode
 		return result, apperror.IncorrectParametersError
 	}
 	tags := normalizeTags(params.Tags)
+	pins := !params.Favorites && params.AuthorID == 0 && (params.SortBy == "" || params.SortBy == "newest")
 	totals, err := r.queries.PostPageTotals(ctx, postdDb.PostPageTotalsParams{
+		Pins:       pins,
 		PeriodDays: int32(params.PeriodDays), WithoutComments: params.WithoutComments,
 		Category: params.Category, PostType: params.Type, Tags: tags,
 		AuthorID: int32(params.AuthorID), Search: strings.TrimSpace(params.Search),
@@ -158,6 +160,7 @@ func (r *PostsRepo) List(ctx context.Context, params model.PostListParams) (mode
 		offset = int32((params.Page - 1) * params.Limit)
 	}
 	rows, err := r.queries.PostPage(ctx, postdDb.PostPageParams{
+		Pins:       pins,
 		PeriodDays: int32(params.PeriodDays), WithoutComments: params.WithoutComments, SortBy: params.SortBy,
 		Category: params.Category, PostType: params.Type, Tags: tags,
 		AuthorID: int32(params.AuthorID), Search: strings.TrimSpace(params.Search),
@@ -173,6 +176,7 @@ func (r *PostsRepo) List(ctx context.Context, params model.PostListParams) (mode
 	}
 	for _, row := range rows {
 		post := model.PostInfoResponse{
+			Pinned: row.Pinned, Locked: row.Locked,
 			ID: int(row.ID), UUID: uuid.UUID(row.Uuid.Bytes),
 			Category: row.Category, Type: row.Type, Title: row.Title,
 			SeoMeta: extractSeoMeta(row.SeoMeta), Tags: row.Tags,
@@ -193,8 +197,8 @@ func (r *PostsRepo) List(ctx context.Context, params model.PostListParams) (mode
 		result.HavePrev = offset > 0
 		result.HaveNext = int(offset)+len(rows) < result.TotalCountEstimated
 	} else if len(rows) > 0 {
-		result.HaveNext = rows[len(rows)-1].ID > totals.Oldest
-		result.HavePrev = rows[0].ID < totals.Newest
+		result.HaveNext = rows[len(rows)-1].ID != totals.Oldest
+		result.HavePrev = rows[0].ID != totals.Newest
 	} else {
 		result.HavePrev = params.Before > 0
 		result.HaveNext = params.After > 0
@@ -217,6 +221,7 @@ func (r *PostsRepo) Get(ctx context.Context, postId, viewerID int) (model.PostRe
 	}
 
 	post := model.PostRepoInfo{
+		Pinned: postRow.Pinned, Locked: postRow.Locked,
 		ID:        int(postRow.ID),
 		UUID:      uuid.UUID(postRow.Uuid.Bytes),
 		UserID:    int(postRow.UserID),

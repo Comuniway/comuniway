@@ -116,8 +116,24 @@ func (h *OgenHandler) AdminReportsList(ctx context.Context, p api.AdminReportsLi
 	for i, r := range rows {
 		item := api.AdminReport{
 			AuthorId: int(r.AuthorID),
-			ID:       int(r.ID), PostId: int(r.PostID), Author: r.Author, Title: r.Title, ContentMd: r.Content, Hidden: r.Hidden,
+			ID:       int(r.ID), Author: r.Author, Title: r.Title, ContentMd: r.Content, Hidden: r.Hidden,
 			Reporter: r.Reporter, Reason: r.Reason, CreatedAt: r.CreatedAt.Time,
+		}
+		item.Kind = "profile"
+		if r.PostID > 0 {
+			item.PostId.SetTo(int(r.PostID))
+			item.PostHidden.SetTo(r.PostHidden)
+			item.Kind = "post"
+		}
+		if r.CommentID > 0 {
+			item.Kind = "comment"
+			item.CommentId.SetTo(int(r.CommentID))
+		}
+		if r.ParentContent != "" {
+			item.ParentContent.SetTo(r.ParentContent)
+		}
+		if r.Sanction.Valid {
+			item.Sanction.SetTo(api.AdminReportSanction(r.Sanction.String))
 		}
 		if r.DecisionID.Valid {
 			item.DecisionId.SetTo(int(r.DecisionID.Int32))
@@ -133,7 +149,15 @@ func (h *OgenHandler) AdminReportsList(ctx context.Context, p api.AdminReportsLi
 }
 
 func (h *OgenHandler) AdminReportDecide(ctx context.Context, req *api.AdminDecisionInput, p api.AdminReportDecideParams) (api.AdminReportDecideRes, error) {
-	if err := h.admin.Decide(ctx, adminSession(ctx), p.ReportId, string(req.Action), req.Note); err != nil {
+	in := admin.Decision{ReportID: int32(p.ReportId), Action: string(req.Action), Note: req.Note}
+	if v, ok := req.Sanction.Get(); ok {
+		in.Sanction = &admin.AccountAction{
+			UserID: int32(v.AuthorId), Action: string(v.Action), Reason: v.Reason,
+			Revision: int32(v.Revision), ExpectedRole: string(v.ExpectedRole),
+			DurationMinutes: int32(v.DurationMinutes.Value), Permanent: v.Permanent.Value,
+		}
+	}
+	if err := h.admin.Decide(ctx, adminSession(ctx), in); err != nil {
 		return nil, err
 	}
 	return &api.AdminReportDecideNoContent{}, nil

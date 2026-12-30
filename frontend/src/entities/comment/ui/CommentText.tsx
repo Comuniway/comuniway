@@ -36,10 +36,21 @@ function CommentReferenceLink({
   );
 }
 
-function renderParts(parts: CommentTextPart[]) {
+function renderParts(
+  parts: CommentTextPart[],
+  visibleIds?: ReadonlySet<string>,
+) {
   return parts.map((part, index) =>
     part.type === 'text' ? (
       part.value
+    ) : visibleIds && !visibleIds.has(String(part.commentId)) ? (
+      <span
+        key={index}
+        className='text-slate-400'
+        title='Исходный комментарий недоступен'
+      >
+        @{part.authorName}
+      </span>
     ) : (
       <CommentReferenceLink key={index} part={part} />
     ),
@@ -48,9 +59,10 @@ function renderParts(parts: CommentTextPart[]) {
 
 interface CommentTextProps {
   text: string;
+  visibleIds?: ReadonlySet<string>;
 }
 
-export function CommentText({ text }: CommentTextProps) {
+export function CommentText({ text, visibleIds }: CommentTextProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const textRef = useRef<HTMLParagraphElement>(null);
   const startHeightRef = useRef<number | null>(null);
@@ -86,9 +98,15 @@ export function CommentText({ text }: CommentTextProps) {
   return (
     <p ref={textRef} className='leading-normal whitespace-pre-line'>
       {isCollapsed ? (
-        <>{renderParts(getPreviewParts(parts, COMMENT_PREVIEW_LENGTH))}…</>
+        <>
+          {renderParts(
+            getPreviewParts(parts, COMMENT_PREVIEW_LENGTH),
+            visibleIds,
+          )}
+          …
+        </>
       ) : (
-        renderParts(parts)
+        renderParts(parts, visibleIds)
       )}
       {isLong && (
         <>

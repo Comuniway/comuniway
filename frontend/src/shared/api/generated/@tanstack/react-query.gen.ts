@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { adminCategoryCreate, adminCategoryDelete, adminCategoryOrder, adminCategoryUpdate, adminOverviewGet, adminReportDecide, adminReportRestore, adminReportsList, adminUserAct, adminUserGet, adminUsersSearch, analyticsMetricsGet, analyticsVisitBatchSubmit, authChangePassword, authLogin, authLogout, authLogoutAll, categoriesList, forumOverview, mediaGet, mediaUpload, memberGet, membersList, myComments, myNotifications, myPostDraft, myPostStats, type Options, postAddComment, postCreate, postGet, postReport, postSetReaction, postsList, postView, profileUpdate, readNotifications, savePostDraft, tagsList, unreadNotifications, userCreate, userDelete, userGet, userMe, userUpdate, versionGet } from '../sdk.gen';
-import type { AdminCategoryCreateData, AdminCategoryCreateError, AdminCategoryCreateResponse, AdminCategoryDeleteData, AdminCategoryDeleteError, AdminCategoryDeleteResponse, AdminCategoryOrderData, AdminCategoryOrderError, AdminCategoryOrderResponse, AdminCategoryUpdateData, AdminCategoryUpdateError, AdminCategoryUpdateResponse, AdminOverviewGetData, AdminOverviewGetError, AdminOverviewGetResponse, AdminReportDecideData, AdminReportDecideError, AdminReportDecideResponse, AdminReportRestoreData, AdminReportRestoreError, AdminReportRestoreResponse, AdminReportsListData, AdminReportsListError, AdminReportsListResponse, AdminUserActData, AdminUserActError, AdminUserActResponse, AdminUserGetData, AdminUserGetError, AdminUserGetResponse, AdminUsersSearchData, AdminUsersSearchError, AdminUsersSearchResponse, AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthChangePasswordData, AuthChangePasswordError, AuthChangePasswordResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutAllData, AuthLogoutAllError, AuthLogoutAllResponse, AuthLogoutData, AuthLogoutResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, ForumOverviewData, ForumOverviewError, ForumOverviewResponse, MediaGetData, MediaGetError, MediaGetResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, MemberGetData, MemberGetError, MemberGetResponse, MembersListData, MembersListResponse, MyCommentsData, MyCommentsError, MyCommentsResponse, MyNotificationsData, MyNotificationsError, MyNotificationsResponse, MyPostDraftData, MyPostDraftError, MyPostDraftResponse, MyPostStatsData, MyPostStatsError, MyPostStatsResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostReportData, PostReportError, PostReportResponse, PostSetReactionData, PostSetReactionError, PostSetReactionResponse, PostsListData, PostsListError, PostsListResponse, PostViewData, PostViewError, PostViewResponse, ProfileUpdateData, ProfileUpdateError, ProfileUpdateResponse, ReadNotificationsData, ReadNotificationsError, ReadNotificationsResponse, SavePostDraftData, SavePostDraftError, SavePostDraftResponse, TagsListData, TagsListError, TagsListResponse, UnreadNotificationsData, UnreadNotificationsError, UnreadNotificationsResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateError, UserUpdateResponse, VersionGetData, VersionGetError, VersionGetResponse } from '../types.gen';
+import { adminCategoryCreate, adminCategoryDelete, adminCategoryOrder, adminCategoryUpdate, adminJournalList, adminOverviewGet, adminPostEdit, adminPostsList, adminReportDecide, adminReportRestore, adminReportsList, adminUserAct, adminUserGet, adminUsersSearch, analyticsMetricsGet, analyticsVisitBatchSubmit, authChangePassword, authLogin, authLogout, authLogoutAll, categoriesList, commentReport, forumOverview, mediaGet, mediaUpload, memberGet, membersList, myComments, myNotifications, myPostDraft, myPostStats, type Options, postAddComment, postCreate, postGet, postReport, postSetReaction, postsList, postView, profileReport, profileUpdate, readNotifications, savePostDraft, tagsList, unreadNotifications, userCreate, userDelete, userGet, userMe, userUpdate, versionGet } from '../sdk.gen';
+import type { AdminCategoryCreateData, AdminCategoryCreateError, AdminCategoryCreateResponse, AdminCategoryDeleteData, AdminCategoryDeleteError, AdminCategoryDeleteResponse, AdminCategoryOrderData, AdminCategoryOrderError, AdminCategoryOrderResponse, AdminCategoryUpdateData, AdminCategoryUpdateError, AdminCategoryUpdateResponse, AdminJournalListData, AdminJournalListError, AdminJournalListResponse, AdminOverviewGetData, AdminOverviewGetError, AdminOverviewGetResponse, AdminPostEditData, AdminPostEditError, AdminPostEditResponse, AdminPostsListData, AdminPostsListError, AdminPostsListResponse, AdminReportDecideData, AdminReportDecideError, AdminReportDecideResponse, AdminReportRestoreData, AdminReportRestoreError, AdminReportRestoreResponse, AdminReportsListData, AdminReportsListError, AdminReportsListResponse, AdminUserActData, AdminUserActError, AdminUserActResponse, AdminUserGetData, AdminUserGetError, AdminUserGetResponse, AdminUsersSearchData, AdminUsersSearchError, AdminUsersSearchResponse, AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthChangePasswordData, AuthChangePasswordError, AuthChangePasswordResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutAllData, AuthLogoutAllError, AuthLogoutAllResponse, AuthLogoutData, AuthLogoutResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, CommentReportData, CommentReportError, CommentReportResponse, ForumOverviewData, ForumOverviewError, ForumOverviewResponse, MediaGetData, MediaGetError, MediaGetResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, MemberGetData, MemberGetError, MemberGetResponse, MembersListData, MembersListResponse, MyCommentsData, MyCommentsError, MyCommentsResponse, MyNotificationsData, MyNotificationsError, MyNotificationsResponse, MyPostDraftData, MyPostDraftError, MyPostDraftResponse, MyPostStatsData, MyPostStatsError, MyPostStatsResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostReportData, PostReportError, PostReportResponse, PostSetReactionData, PostSetReactionError, PostSetReactionResponse, PostsListData, PostsListError, PostsListResponse, PostViewData, PostViewError, PostViewResponse, ProfileReportData, ProfileReportError, ProfileReportResponse, ProfileUpdateData, ProfileUpdateError, ProfileUpdateResponse, ReadNotificationsData, ReadNotificationsError, ReadNotificationsResponse, SavePostDraftData, SavePostDraftError, SavePostDraftResponse, TagsListData, TagsListError, TagsListResponse, UnreadNotificationsData, UnreadNotificationsError, UnreadNotificationsResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateError, UserUpdateResponse, VersionGetData, VersionGetError, VersionGetResponse } from '../types.gen';
 
 /**
  * Create a new user
@@ -650,10 +650,117 @@ export const adminCategoryOrderMutation = (options?: Partial<Options<AdminCatego
     return mutationOptions;
 };
 
+export const adminPostsListQueryKey = (options?: Options<AdminPostsListData>) => createQueryKey('adminPostsList', options);
+
+/**
+ * List visible forum posts for moderation
+ */
+export const adminPostsListOptions = (options?: Options<AdminPostsListData>) => queryOptions<AdminPostsListResponse, AdminPostsListError, AdminPostsListResponse, ReturnType<typeof adminPostsListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminPostsList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminPostsListQueryKey(options)
+});
+
+export const adminPostsListInfiniteQueryKey = (options?: Options<AdminPostsListData>): QueryKey<Options<AdminPostsListData>> => createQueryKey('adminPostsList', options, true);
+
+/**
+ * List visible forum posts for moderation
+ */
+export const adminPostsListInfiniteOptions = (options?: Options<AdminPostsListData>) => infiniteQueryOptions<AdminPostsListResponse, AdminPostsListError, InfiniteData<AdminPostsListResponse>, QueryKey<Options<AdminPostsListData>>, number | Pick<QueryKey<Options<AdminPostsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminPostsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminPostsList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminPostsListInfiniteQueryKey(options)
+});
+
+/**
+ * Move, pin or lock a post, or undo pinning or locking
+ */
+export const adminPostEditMutation = (options?: Partial<Options<AdminPostEditData>>): UseMutationOptions<AdminPostEditResponse, AdminPostEditError, Options<AdminPostEditData>> => {
+    const mutationOptions: UseMutationOptions<AdminPostEditResponse, AdminPostEditError, Options<AdminPostEditData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminPostEdit({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminJournalListQueryKey = (options?: Options<AdminJournalListData>) => createQueryKey('adminJournalList', options);
+
+/**
+ * Read the unified history of administrator decisions
+ */
+export const adminJournalListOptions = (options?: Options<AdminJournalListData>) => queryOptions<AdminJournalListResponse, AdminJournalListError, AdminJournalListResponse, ReturnType<typeof adminJournalListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminJournalList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminJournalListQueryKey(options)
+});
+
+export const adminJournalListInfiniteQueryKey = (options?: Options<AdminJournalListData>): QueryKey<Options<AdminJournalListData>> => createQueryKey('adminJournalList', options, true);
+
+/**
+ * Read the unified history of administrator decisions
+ */
+export const adminJournalListInfiniteOptions = (options?: Options<AdminJournalListData>) => infiniteQueryOptions<AdminJournalListResponse, AdminJournalListError, InfiniteData<AdminJournalListResponse>, QueryKey<Options<AdminJournalListData>>, number | Pick<QueryKey<Options<AdminJournalListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminJournalListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminJournalList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminJournalListInfiniteQueryKey(options)
+});
+
 export const adminReportsListQueryKey = (options: Options<AdminReportsListData>) => createQueryKey('adminReportsList', options);
 
 /**
- * List pending reports, hidden posts or report history
+ * List pending reports, hidden content or report history
  */
 export const adminReportsListOptions = (options: Options<AdminReportsListData>) => queryOptions<AdminReportsListResponse, AdminReportsListError, AdminReportsListResponse, ReturnType<typeof adminReportsListQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -671,7 +778,7 @@ export const adminReportsListOptions = (options: Options<AdminReportsListData>) 
 export const adminReportsListInfiniteQueryKey = (options: Options<AdminReportsListData>): QueryKey<Options<AdminReportsListData>> => createQueryKey('adminReportsList', options, true);
 
 /**
- * List pending reports, hidden posts or report history
+ * List pending reports, hidden content or report history
  */
 export const adminReportsListInfiniteOptions = (options: Options<AdminReportsListData>) => infiniteQueryOptions<AdminReportsListResponse, AdminReportsListError, InfiniteData<AdminReportsListResponse>, QueryKey<Options<AdminReportsListData>>, number | Pick<QueryKey<Options<AdminReportsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
 // @ts-ignore
@@ -696,7 +803,7 @@ export const adminReportsListInfiniteOptions = (options: Options<AdminReportsLis
 });
 
 /**
- * Dismiss this report or hide the post and close all its pending reports
+ * Review a report with an optional sanction in a single transaction
  */
 export const adminReportDecideMutation = (options?: Partial<Options<AdminReportDecideData>>): UseMutationOptions<AdminReportDecideResponse, AdminReportDecideError, Options<AdminReportDecideData>> => {
     const mutationOptions: UseMutationOptions<AdminReportDecideResponse, AdminReportDecideError, Options<AdminReportDecideData>> = {
@@ -713,7 +820,7 @@ export const adminReportDecideMutation = (options?: Partial<Options<AdminReportD
 };
 
 /**
- * Restore a post if it is still hidden by this decision
+ * Restore the post or comment still hidden by this decision
  */
 export const adminReportRestoreMutation = (options?: Partial<Options<AdminReportRestoreData>>): UseMutationOptions<AdminReportRestoreResponse, AdminReportRestoreError, Options<AdminReportRestoreData>> => {
     const mutationOptions: UseMutationOptions<AdminReportRestoreResponse, AdminReportRestoreError, Options<AdminReportRestoreData>> = {
@@ -933,6 +1040,40 @@ export const postViewMutation = (options?: Partial<Options<PostViewData>>): UseM
     const mutationOptions: UseMutationOptions<PostViewResponse, PostViewError, Options<PostViewData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await postView({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Submit or update my report for a comment
+ */
+export const commentReportMutation = (options?: Partial<Options<CommentReportData>>): UseMutationOptions<CommentReportResponse, CommentReportError, Options<CommentReportData>> => {
+    const mutationOptions: UseMutationOptions<CommentReportResponse, CommentReportError, Options<CommentReportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await commentReport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Submit or update my report for a profile
+ */
+export const profileReportMutation = (options?: Partial<Options<ProfileReportData>>): UseMutationOptions<ProfileReportResponse, ProfileReportError, Options<ProfileReportData>> => {
+    const mutationOptions: UseMutationOptions<ProfileReportResponse, ProfileReportError, Options<ProfileReportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await profileReport({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

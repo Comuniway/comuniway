@@ -273,7 +273,7 @@ it('shows history and restores only the active hide decision', async () => {
   expect(
     screen.queryByRole('button', { name: 'Восстановить пост' }),
   ).not.toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: /Скрытые посты/ }));
+  await user.click(screen.getByRole('button', { name: /Скрытые/ }));
   await user.click(
     await screen.findByRole('button', { name: 'Восстановить пост' }),
   );

@@ -3,26 +3,32 @@
 import { useEffect, useState } from 'react';
 import {
   LuEyeOff,
+  LuFiles,
   LuFlag,
   LuHistory,
   LuLayers,
   LuPlus,
   LuRefreshCw,
+  LuScrollText,
   LuShieldCheck,
   LuUsers,
 } from 'react-icons/lu';
 
 import AdminDialog from './AdminDialog';
 import Categories from './Categories';
+import Journal from './Journal';
 import {
   type Command,
   type DialogAction,
+  errorCode,
+  isReportQueue,
   pageSize,
   saveError,
   successText,
   type Tab,
   useAdmin,
 } from './model';
+import PostManager from './PostManager';
 import Reports from './Reports';
 import Users from './Users';
 
@@ -33,9 +39,11 @@ import { Bone, Button, Container } from '@/shared/ui';
 const tabs = [
   { id: 'categories', label: 'Разделы', Icon: LuLayers },
   { id: 'users', label: 'Пользователи', Icon: LuUsers },
+  { id: 'posts', label: 'Посты', Icon: LuFiles },
   { id: 'pending', label: 'Жалобы', Icon: LuFlag },
-  { id: 'hidden', label: 'Скрытые посты', Icon: LuEyeOff },
-  { id: 'history', label: 'История', Icon: LuHistory },
+  { id: 'hidden', label: 'Скрытые', Icon: LuEyeOff },
+  { id: 'history', label: 'История жалоб', Icon: LuHistory },
+  { id: 'journal', label: 'Журнал', Icon: LuScrollText },
 ] as const;
 
 function Loading() {
@@ -74,9 +82,7 @@ export default function AdminPanel() {
   const busy = save.isPending;
   const refreshing = overview.isFetching || reports.isFetching;
   const current = reports.data;
-  const showError =
-    overview.isError ||
-    (tab !== 'categories' && tab !== 'users' && reports.isError);
+  const showError = overview.isError || (isReportQueue(tab) && reports.isError);
   useEffect(() => {
     if (!notice) return;
     const id = window.setTimeout(() => setNotice(''), 4000);
@@ -94,7 +100,12 @@ export default function AdminPanel() {
     save.mutate(command, {
       onSuccess: () => {
         setDialog(null);
-        setNotice(successText[command.kind]);
+        setNotice(
+          successText[command.kind] +
+            ('sanction' in command && command.sanction
+              ? ' Решение по аккаунту сохранено.'
+              : ''),
+        );
         if (tab !== 'categories' && page > 1 && current?.items.length === 1)
           setPage(page - 1);
       },
@@ -153,11 +164,15 @@ export default function AdminPanel() {
       </div>
       <nav
         aria-label='Управление форумом'
-        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 sm:mb-7 md:flex md:gap-1.5 lg:gap-5 xl:gap-9'
+        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 sm:mb-7 sm:grid-cols-3 lg:flex lg:flex-wrap lg:justify-between lg:gap-x-2'
       >
         {tabs.map(({ id, Icon, label }) => {
           const count =
-            id === 'categories' ? data?.categories.length : data?.[id];
+            id === 'categories'
+              ? data?.categories.length
+              : id === 'posts' || id === 'journal'
+                ? undefined
+                : data?.[id];
           const active = tab === id;
           return (
             <button
@@ -172,7 +187,7 @@ export default function AdminPanel() {
                 setPage(1);
               }}
               className={cn(
-                'flex min-h-12 items-center justify-center gap-1.5 border-b-2 px-1 text-[13px] font-medium transition-colors last:col-span-2 sm:pb-2 sm:text-sm lg:gap-2 lg:text-base',
+                'flex min-h-12 items-center justify-center gap-1.5 border-b-2 px-1 text-[13px] font-medium transition-colors last:col-span-2 sm:pb-2 sm:text-sm sm:last:col-span-3 2xl:gap-2 2xl:text-base',
                 active
                   ? 'text-pink-d5 border-violet-500'
                   : 'border-transparent text-slate-400 hover:text-white',
@@ -181,7 +196,7 @@ export default function AdminPanel() {
               <Icon
                 size={18}
                 aria-hidden
-                className='hidden shrink-0 min-[430px]:block md:hidden lg:block'
+                className='hidden shrink-0 min-[430px]:block md:hidden xl:block'
               />
               {label}
               {count !== undefined && (
@@ -226,6 +241,10 @@ export default function AdminPanel() {
               : undefined
           }
         />
+      ) : tab === 'posts' ? (
+        <PostManager categories={data.categories} />
+      ) : tab === 'journal' ? (
+        <Journal />
       ) : !current ? (
         <Loading />
       ) : (
@@ -247,6 +266,7 @@ export default function AdminPanel() {
         <AdminDialog
           action={dialog}
           busy={busy}
+          stale={errorCode(save.error) === 'admin_state_changed'}
           error={save.error ? saveError(save.error) : null}
           close={() => open(null)}
           submit={submit}

@@ -3,6 +3,8 @@ import Link from 'next/link';
 
 import { Post } from '../model/post.types';
 
+import { PostBadges } from './PostBadges';
+
 import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
 import { formatCount } from '@/shared/lib/helpers/formatCount';
@@ -18,6 +20,8 @@ export const PostCard = ({
   className,
   children,
   post: {
+    pinned,
+    locked,
     avatarUrl,
     id,
     authorId,
@@ -41,6 +45,7 @@ export const PostCard = ({
         className='mt-2 size-12.5 lg:mt-0'
       />
       <div className='grid min-w-0 grid-cols-1 gap-y-2.25'>
+        <PostBadges pinned={pinned} locked={locked} />
         <h2 className='line-clamp-2 max-w-65 text-start text-lg leading-5.5 wrap-anywhere 2xl:max-w-80'>
           <Link
             href={AppRouter.posts.getRoute(String(id))}

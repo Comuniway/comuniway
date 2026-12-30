@@ -197,7 +197,7 @@ export function UserDetails({
   const stats = [
     ['Посты', user.postCount],
     ['Комментарии', user.commentCount],
-    ['Жалобы на посты', user.pendingReports + user.reviewedReports],
+    ['Жалобы на автора', user.pendingReports + user.reviewedReports],
     ['Активные сеансы', user.sessionCount],
   ] as const;
   return (
@@ -263,7 +263,7 @@ export function UserDetails({
               </dt>
               <dd className='mt-1 flex flex-wrap items-baseline gap-1.5 text-2xl font-semibold tabular-nums'>
                 {count}
-                {label === 'Жалобы на посты' && user.pendingReports > 0 && (
+                {label === 'Жалобы на автора' && user.pendingReports > 0 && (
                   <span className='text-xs font-medium text-amber-200'>
                     Открыто {user.pendingReports}
                   </span>

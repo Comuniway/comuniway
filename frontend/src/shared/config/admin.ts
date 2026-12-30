@@ -5,7 +5,11 @@ export function canOpenAdmin(
   role?: UserRole,
   apiUrl = process.env.NEXT_PUBLIC_API_URL,
 ) {
-  if (role !== 'superAdmin' || !apiUrl || !URL.canParse(apiUrl)) return false;
+  return role === 'superAdmin' && moderationAvailable(apiUrl);
+}
+
+export function moderationAvailable(apiUrl = process.env.NEXT_PUBLIC_API_URL) {
+  if (!apiUrl || !URL.canParse(apiUrl)) return false;
   const { hostname, protocol } = new URL(apiUrl);
   return (
     (protocol === 'https:' && hostname === 'dev.comuniway.com') ||

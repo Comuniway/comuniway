@@ -46,27 +46,45 @@ type Invoker interface {
 	//
 	// PUT /api/admin/categories/{categoryId}
 	AdminCategoryUpdate(ctx context.Context, request *AdminCategoryInput, params AdminCategoryUpdateParams) (AdminCategoryUpdateRes, error)
+	// AdminJournalList invokes adminJournalList operation.
+	//
+	// Read the unified history of administrator decisions.
+	//
+	// GET /api/admin/journal
+	AdminJournalList(ctx context.Context, params AdminJournalListParams) (AdminJournalListRes, error)
 	// AdminOverviewGet invokes adminOverviewGet operation.
 	//
 	// Section list and moderation counters.
 	//
 	// GET /api/admin/overview
 	AdminOverviewGet(ctx context.Context) (AdminOverviewGetRes, error)
+	// AdminPostEdit invokes adminPostEdit operation.
+	//
+	// Move, pin or lock a post, or undo pinning or locking.
+	//
+	// PUT /api/admin/posts/{postId}
+	AdminPostEdit(ctx context.Context, request *AdminPostEdit, params AdminPostEditParams) (AdminPostEditRes, error)
+	// AdminPostsList invokes adminPostsList operation.
+	//
+	// List visible forum posts for moderation.
+	//
+	// GET /api/admin/posts
+	AdminPostsList(ctx context.Context, params AdminPostsListParams) (AdminPostsListRes, error)
 	// AdminReportDecide invokes adminReportDecide operation.
 	//
-	// Dismiss this report or hide the post and close all its pending reports.
+	// Review a report with an optional sanction in a single transaction.
 	//
 	// PUT /api/admin/reports/{reportId}/decision
 	AdminReportDecide(ctx context.Context, request *AdminDecisionInput, params AdminReportDecideParams) (AdminReportDecideRes, error)
 	// AdminReportRestore invokes adminReportRestore operation.
 	//
-	// Restore a post if it is still hidden by this decision.
+	// Restore the post or comment still hidden by this decision.
 	//
 	// PUT /api/admin/reports/{reportId}/restore
 	AdminReportRestore(ctx context.Context, request *AdminRestoreInput, params AdminReportRestoreParams) (AdminReportRestoreRes, error)
 	// AdminReportsList invokes adminReportsList operation.
 	//
-	// List pending reports, hidden posts or report history.
+	// List pending reports, hidden content or report history.
 	//
 	// GET /api/admin/reports
 	AdminReportsList(ctx context.Context, params AdminReportsListParams) (AdminReportsListRes, error)
@@ -131,6 +149,12 @@ type Invoker interface {
 	//
 	// GET /api/categories
 	CategoriesList(ctx context.Context) (CategoriesListRes, error)
+	// CommentReport invokes commentReport operation.
+	//
+	// Submit or update my report for a comment.
+	//
+	// PUT /api/comments/{commentId}/report
+	CommentReport(ctx context.Context, request *PostReportRequest, params CommentReportParams) (CommentReportRes, error)
 	// ForumOverview invokes forumOverview operation.
 	//
 	// Public forum totals, popular categories and members.
@@ -261,6 +285,12 @@ type Invoker interface {
 	//
 	// GET /api/posts
 	PostsList(ctx context.Context, params PostsListParams) (PostsListRes, error)
+	// ProfileReport invokes profileReport operation.
+	//
+	// Submit or update my report for a profile.
+	//
+	// PUT /api/members/{userId}/report
+	ProfileReport(ctx context.Context, request *PostReportRequest, params ProfileReportParams) (ProfileReportRes, error)
 	// ProfileUpdate invokes profileUpdate operation.
 	//
 	// Save my public profile and optionally set or clear my private birth date.
@@ -754,6 +784,153 @@ func (c *Client) sendAdminCategoryUpdate(ctx context.Context, request *AdminCate
 	return result, nil
 }
 
+// AdminJournalList invokes adminJournalList operation.
+//
+// Read the unified history of administrator decisions.
+//
+// GET /api/admin/journal
+func (c *Client) AdminJournalList(ctx context.Context, params AdminJournalListParams) (AdminJournalListRes, error) {
+	res, err := c.sendAdminJournalList(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendAdminJournalList(ctx context.Context, params AdminJournalListParams) (res AdminJournalListRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/journal"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "q" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "q",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Q.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "scope" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "scope",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Scope.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminJournalListOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminJournalListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // AdminOverviewGet invokes adminOverviewGet operation.
 //
 // Section list and moderation counters.
@@ -830,9 +1007,270 @@ func (c *Client) sendAdminOverviewGet(ctx context.Context) (res AdminOverviewGet
 	return result, nil
 }
 
+// AdminPostEdit invokes adminPostEdit operation.
+//
+// Move, pin or lock a post, or undo pinning or locking.
+//
+// PUT /api/admin/posts/{postId}
+func (c *Client) AdminPostEdit(ctx context.Context, request *AdminPostEdit, params AdminPostEditParams) (AdminPostEditRes, error) {
+	res, err := c.sendAdminPostEdit(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendAdminPostEdit(ctx context.Context, request *AdminPostEdit, params AdminPostEditParams) (res AdminPostEditRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/admin/posts/"
+	{
+		// Encode "postId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "postId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.IntToString(params.PostId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAdminPostEditRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminPostEditOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminPostEditResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminPostsList invokes adminPostsList operation.
+//
+// List visible forum posts for moderation.
+//
+// GET /api/admin/posts
+func (c *Client) AdminPostsList(ctx context.Context, params AdminPostsListParams) (AdminPostsListRes, error) {
+	res, err := c.sendAdminPostsList(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendAdminPostsList(ctx context.Context, params AdminPostsListParams) (res AdminPostsListRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/posts"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "q" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "q",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Q.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "state" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "state",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.State.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "categoryId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "categoryId",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.CategoryId.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminPostsListOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminPostsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // AdminReportDecide invokes adminReportDecide operation.
 //
-// Dismiss this report or hide the post and close all its pending reports.
+// Review a report with an optional sanction in a single transaction.
 //
 // PUT /api/admin/reports/{reportId}/decision
 func (c *Client) AdminReportDecide(ctx context.Context, request *AdminDecisionInput, params AdminReportDecideParams) (AdminReportDecideRes, error) {
@@ -930,7 +1368,7 @@ func (c *Client) sendAdminReportDecide(ctx context.Context, request *AdminDecisi
 
 // AdminReportRestore invokes adminReportRestore operation.
 //
-// Restore a post if it is still hidden by this decision.
+// Restore the post or comment still hidden by this decision.
 //
 // PUT /api/admin/reports/{reportId}/restore
 func (c *Client) AdminReportRestore(ctx context.Context, request *AdminRestoreInput, params AdminReportRestoreParams) (AdminReportRestoreRes, error) {
@@ -1028,7 +1466,7 @@ func (c *Client) sendAdminReportRestore(ctx context.Context, request *AdminResto
 
 // AdminReportsList invokes adminReportsList operation.
 //
-// List pending reports, hidden posts or report history.
+// List pending reports, hidden content or report history.
 //
 // GET /api/admin/reports
 func (c *Client) AdminReportsList(ctx context.Context, params AdminReportsListParams) (AdminReportsListRes, error) {
@@ -1971,6 +2409,104 @@ func (c *Client) sendCategoriesList(ctx context.Context) (res CategoriesListRes,
 	}()
 
 	result, err := decodeCategoriesListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// CommentReport invokes commentReport operation.
+//
+// Submit or update my report for a comment.
+//
+// PUT /api/comments/{commentId}/report
+func (c *Client) CommentReport(ctx context.Context, request *PostReportRequest, params CommentReportParams) (CommentReportRes, error) {
+	res, err := c.sendCommentReport(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendCommentReport(ctx context.Context, request *PostReportRequest, params CommentReportParams) (res CommentReportRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/comments/"
+	{
+		// Encode "commentId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "commentId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.IntToString(params.CommentId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/report"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCommentReportRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, CommentReportOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeCommentReportResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -3531,6 +4067,104 @@ func (c *Client) sendPostsList(ctx context.Context, params PostsListParams) (res
 	}()
 
 	result, err := decodePostsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ProfileReport invokes profileReport operation.
+//
+// Submit or update my report for a profile.
+//
+// PUT /api/members/{userId}/report
+func (c *Client) ProfileReport(ctx context.Context, request *PostReportRequest, params ProfileReportParams) (ProfileReportRes, error) {
+	res, err := c.sendProfileReport(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendProfileReport(ctx context.Context, request *PostReportRequest, params ProfileReportParams) (res ProfileReportRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/members/"
+	{
+		// Encode "userId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "userId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.IntToString(params.UserId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/report"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeProfileReportRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, ProfileReportOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeProfileReportResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

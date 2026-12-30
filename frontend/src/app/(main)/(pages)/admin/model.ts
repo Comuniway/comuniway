@@ -21,23 +21,35 @@ import {
   adminReportRestore,
   adminReportsList,
   type AdminReportsListData,
+  type AdminSanction,
 } from '@/shared/api/generated';
 import { userMeQueryKey } from '@/shared/api/generated/@tanstack/react-query.gen';
 
 export type Tab =
   | 'categories'
   | 'users'
+  | 'posts'
+  | 'journal'
   | AdminReportsListData['query']['queue'];
+export type ReportQueue = AdminReportsListData['query']['queue'];
+export function isReportQueue(tab: Tab): tab is ReportQueue {
+  return tab === 'pending' || tab === 'hidden' || tab === 'history';
+}
 export type DialogAction =
   | { kind: 'create' }
   | { kind: 'edit' | 'delete'; category: AdminCategory }
-  | { kind: 'hide' | 'dismiss' | 'restore'; report: AdminReport };
+  | { kind: 'hide' | 'dismiss' | 'restore' | 'resolve'; report: AdminReport };
 export type Command =
   | { kind: 'create'; body: AdminCategoryInput }
   | { kind: 'edit'; category: AdminCategory; body: AdminCategoryInput }
   | { kind: 'delete'; category: AdminCategory }
   | { kind: 'order'; body: AdminOrder }
-  | { kind: 'hide' | 'dismiss' | 'restore'; reportId: number; note: string };
+  | {
+      kind: 'hide' | 'dismiss' | 'restore' | 'resolve';
+      reportId: number;
+      note: string;
+      sanction?: AdminSanction;
+    };
 
 export const pageSize = 10;
 
@@ -46,9 +58,10 @@ export const successText: Record<Command['kind'], string> = {
   edit: 'Изменения сохранены',
   delete: 'Раздел удалён',
   order: 'Порядок разделов сохранён',
-  hide: 'Пост скрыт. Все открытые жалобы на него перенесены в историю.',
+  hide: 'Материал скрыт. Связанные жалобы закрыты.',
+  resolve: 'Жалоба подтверждена',
   dismiss: 'Жалоба отклонена',
-  restore: 'Пост снова виден на форуме',
+  restore: 'Решение о скрытии отменено',
 };
 
 const reasons: Record<string, string> = {
@@ -114,10 +127,15 @@ async function apply(command: Command) {
       break;
     }
     case 'hide':
+    case 'resolve':
     case 'dismiss':
       await adminReportDecide({
         path: { reportId: command.reportId },
-        body: { action: command.kind, note: command.note },
+        body: {
+          action: command.kind,
+          note: command.note,
+          sanction: command.sanction,
+        },
         throwOnError,
       });
       break;
@@ -194,14 +212,9 @@ export function useAdmin(tab: Tab, page: number) {
   const reports = useQuery({
     ...privateQuery,
     queryKey: [...key, tab, page],
-    enabled:
-      !!viewerId &&
-      tab !== 'categories' &&
-      tab !== 'users' &&
-      overview.isSuccess,
+    enabled: !!viewerId && isReportQueue(tab) && overview.isSuccess,
     queryFn: async ({ signal }) => {
-      if (tab === 'categories' || tab === 'users')
-        throw new Error('Invalid queue');
+      if (!isReportQueue(tab)) throw new Error('Invalid queue');
       return (
         await adminReportsList({
           signal,

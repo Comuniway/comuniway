@@ -9,7 +9,10 @@ import {
 import Link from 'next/link';
 
 import AdminPager from './AdminPager';
-import { type DialogAction, type Tab } from './model';
+import { type DialogAction, type ReportQueue } from './model';
+import { actionTitles } from './userModel';
+
+import { getCommentElementId } from '@/entities/comment';
 
 import type { AdminAudit, AdminReport } from '@/shared/api/generated';
 import { AppRouter } from '@/shared/config/app-router';
@@ -19,11 +22,11 @@ const empty = {
   pending: {
     Icon: LuFlag,
     title: 'Новых жалоб нет',
-    text: 'Здесь появятся обращения участников о публикациях на форуме.',
+    text: 'Здесь появятся жалобы на посты, комментарии и профили.',
   },
   hidden: {
     Icon: LuEyeOff,
-    title: 'Скрытых постов нет',
+    title: 'Скрытых материалов нет',
     text: 'Здесь можно будет просмотреть и восстановить скрытые публикации.',
   },
   history: {
@@ -59,7 +62,7 @@ function Audit({ data, label }: { data: AdminAudit; label: string }) {
 }
 
 type Props = {
-  tab: Exclude<Tab, 'categories' | 'users'>;
+  tab: ReportQueue;
   rows: AdminReport[];
   page: number;
   pages: number;
@@ -106,7 +109,7 @@ export default function Reports({
         tab === 'pending'
           ? 'Открытые жалобы'
           : tab === 'hidden'
-            ? 'Скрытые посты'
+            ? 'Скрытые материалы'
             : 'История решений'
       }
       className='grid min-w-0 gap-4'
@@ -125,20 +128,32 @@ export default function Reports({
                   : 'bg-white/5 text-slate-300',
               )}
             >
-              <LuFlag aria-hidden size={14} /> Жалоба №{report.id}
+              <LuFlag aria-hidden size={14} /> Жалоба №{report.id} ·{' '}
+              {report.kind === 'comment'
+                ? 'Комментарий'
+                : report.kind === 'profile'
+                  ? 'Профиль'
+                  : 'Пост'}
             </span>
             <Timestamp value={report.createdAt} />
           </div>
           <div className='grid gap-1.5'>
             <h2 className='text-lg leading-7 font-semibold sm:text-xl'>
-              {report.hidden ? (
+              {report.hidden || report.postHidden ? (
                 report.title
               ) : (
                 <Link
                   className='hover:text-pink-d5'
                   target='_blank'
                   rel='noopener noreferrer'
-                  href={AppRouter.posts.getRoute(String(report.postId))}
+                  href={
+                    report.kind === 'profile'
+                      ? AppRouter.user.getRoute(String(report.authorId))
+                      : AppRouter.posts.getRoute(String(report.postId)) +
+                        (report.commentId
+                          ? '#' + getCommentElementId(String(report.commentId))
+                          : '')
+                  }
                 >
                   {report.title}{' '}
                   <LuExternalLink
@@ -146,15 +161,20 @@ export default function Reports({
                     size={16}
                     aria-hidden
                   />
-                  <span className='sr-only'>
-                    {' '}
-                    (открыть пост в новой вкладке)
-                  </span>
+                  <span className='sr-only'> (открыть в новой вкладке)</span>
                 </Link>
               )}
             </h2>
             <p className='text-sm text-slate-400'>
-              Пост №{report.postId} ·{' '}
+              {report.kind === 'profile'
+                ? 'Профиль №' + report.authorId
+                : report.kind === 'comment'
+                  ? 'Комментарий №' +
+                    report.commentId +
+                    ' · Пост №' +
+                    report.postId
+                  : 'Пост №' + report.postId}{' '}
+              ·{' '}
               <button
                 type='button'
                 className='text-violet-300 hover:underline'
@@ -164,11 +184,29 @@ export default function Reports({
                 @{report.author}
               </button>
               {report.hidden && ' · Скрыт'}
+              {report.kind === 'comment' &&
+                report.postHidden &&
+                ' · Пост скрыт'}
             </p>
-            <details className='mt-1 text-sm leading-6'>
+            <details
+              open={report.kind !== 'post'}
+              className='mt-1 text-sm leading-6'
+            >
               <summary className='w-fit cursor-pointer text-violet-300 hover:text-violet-200'>
-                Текст поста
+                {report.kind === 'profile'
+                  ? 'Профиль на момент жалобы'
+                  : report.kind === 'comment'
+                    ? 'Текст комментария'
+                    : 'Текст поста'}
               </summary>
+              {report.parentContent && (
+                <blockquote className='mt-3 max-h-28 overflow-y-auto border-l-2 border-violet-400/40 pl-3 text-slate-400'>
+                  <strong className='block text-xs'>
+                    В ответ на комментарий
+                  </strong>
+                  {report.parentContent}
+                </blockquote>
+              )}
               <p className='mt-2 max-h-60 overflow-y-auto whitespace-pre-wrap text-slate-300'>
                 {report.contentMd}
               </p>
@@ -184,12 +222,26 @@ export default function Reports({
             <Audit
               data={report.decision}
               label={
-                report.action === 'hide' ? 'Пост скрыт' : 'Жалоба отклонена'
+                (report.action === 'hide'
+                  ? report.kind === 'comment'
+                    ? 'Комментарий скрыт'
+                    : 'Пост скрыт'
+                  : report.action === 'resolve'
+                    ? 'Жалоба подтверждена'
+                    : 'Жалоба отклонена') +
+                (report.sanction ? ' · ' + actionTitles[report.sanction] : '')
               }
             />
           )}
           {report.restore && (
-            <Audit data={report.restore} label='Пост восстановлен' />
+            <Audit
+              data={report.restore}
+              label={
+                report.kind === 'comment'
+                  ? 'Комментарий восстановлен'
+                  : 'Пост восстановлен'
+              }
+            />
           )}
           {tab === 'pending' && (
             <div className='flex flex-wrap justify-end gap-3'>
@@ -203,15 +255,26 @@ export default function Reports({
               </button>
               <button
                 type='button'
-                className={cn(
-                  control,
-                  'border-rose-300/15 bg-rose-400/10 text-rose-200 enabled:hover:bg-rose-400/20',
-                )}
-                onClick={() => open({ kind: 'hide', report })}
+                className={cn(control, 'text-violet-200')}
+                onClick={() => open({ kind: 'resolve', report })}
               >
-                <LuEyeOff aria-hidden size={17} />
-                Скрыть пост
+                Принять меры
               </button>
+              {report.kind !== 'profile' && (
+                <button
+                  type='button'
+                  className={cn(
+                    control,
+                    'border-rose-300/15 bg-rose-400/10 text-rose-200 enabled:hover:bg-rose-400/20',
+                  )}
+                  onClick={() => open({ kind: 'hide', report })}
+                >
+                  <LuEyeOff aria-hidden size={17} />
+                  {report.kind === 'comment'
+                    ? 'Скрыть комментарий'
+                    : 'Скрыть пост'}
+                </button>
+              )}
             </div>
           )}
           {tab === 'hidden' && (
@@ -224,7 +287,9 @@ export default function Reports({
               onClick={() => open({ kind: 'restore', report })}
             >
               <LuEye aria-hidden size={17} />
-              Восстановить пост
+              {report.kind === 'comment'
+                ? 'Восстановить комментарий'
+                : 'Восстановить пост'}
             </button>
           )}
         </article>

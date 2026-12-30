@@ -128,14 +128,14 @@ func (q *Queries) AdminAccountsSearch(ctx context.Context, arg AdminAccountsSear
 	return items, nil
 }
 
-const adminActionCreate = `-- name: AdminActionCreate :exec
+const adminActionCreate = `-- name: AdminActionCreate :one
 INSERT INTO account_actions
 (user_id, actor_id, action, reason, expires_at, previous_role, new_role, lifted_id, ended_sessions, notice_id)
 VALUES ($1, $2, $3::text, $4,
         statement_timestamp() + $5::integer * interval '1 minute',
         $6, $7, $8, $9,
         CASE WHEN $3 IN ('warn','mute','ban','unmute','unban')
-             THEN nextval('forum_notifications_id_seq')::integer END)
+             THEN nextval('forum_notifications_id_seq')::integer END) RETURNING id
 `
 
 type AdminActionCreateParams struct {
@@ -150,8 +150,8 @@ type AdminActionCreateParams struct {
 	EndedSessions   int32
 }
 
-func (q *Queries) AdminActionCreate(ctx context.Context, arg AdminActionCreateParams) error {
-	_, err := q.db.Exec(ctx, adminActionCreate,
+func (q *Queries) AdminActionCreate(ctx context.Context, arg AdminActionCreateParams) (int32, error) {
+	row := q.db.QueryRow(ctx, adminActionCreate,
 		arg.UserID,
 		arg.ActorID,
 		arg.Action,
@@ -162,7 +162,9 @@ func (q *Queries) AdminActionCreate(ctx context.Context, arg AdminActionCreatePa
 		arg.LiftedID,
 		arg.EndedSessions,
 	)
-	return err
+	var id int32
+	err := row.Scan(&id)
+	return id, err
 }
 
 const adminActionPage = `-- name: AdminActionPage :many
@@ -230,22 +232,17 @@ func (q *Queries) AdminActionPage(ctx context.Context, arg AdminActionPageParams
 
 const adminArchiveReports = `-- name: AdminArchiveReports :execrows
 WITH moved AS (
-    DELETE FROM post_reports r
-    WHERE r.post_id = $2::int AND (r.id = $1::int OR $3::boolean)
-    RETURNING r.id, r.user_id, r.reason, r.created_at
+    DELETE FROM post_reports r USING report_decisions d
+    WHERE d.id = $1::int AND (r.id = d.id OR
+        (d.action = 'hide' AND (r.post_id = d.post_id OR r.comment_id = d.comment_id)))
+    RETURNING r.id, r.user_id, r.reason, r.created_at, r.profile_snapshot
 )
-INSERT INTO reviewed_reports (id, decision_id, user_id, reason, created_at)
-SELECT id, $1::int, user_id, reason, created_at FROM moved
+INSERT INTO reviewed_reports (id, decision_id, user_id, reason, created_at, profile_snapshot)
+SELECT id, $1::int, user_id, reason, created_at, profile_snapshot FROM moved
 `
 
-type AdminArchiveReportsParams struct {
-	ReportID int32
-	PostID   int32
-	Hide     bool
-}
-
-func (q *Queries) AdminArchiveReports(ctx context.Context, arg AdminArchiveReportsParams) (int64, error) {
-	result, err := q.db.Exec(ctx, adminArchiveReports, arg.ReportID, arg.PostID, arg.Hide)
+func (q *Queries) AdminArchiveReports(ctx context.Context, reportID int32) (int64, error) {
+	result, err := q.db.Exec(ctx, adminArchiveReports, reportID)
 	if err != nil {
 		return 0, err
 	}
@@ -313,9 +310,9 @@ func (q *Queries) AdminCategories(ctx context.Context) ([]AdminCategoriesRow, er
 	return items, nil
 }
 
-const adminCategoryCreate = `-- name: AdminCategoryCreate :exec
+const adminCategoryCreate = `-- name: AdminCategoryCreate :one
 INSERT INTO categories (name, description, sort_order)
-VALUES ($1, $2, (SELECT COALESCE(max(sort_order), 0) + 1 FROM categories))
+VALUES ($1, $2, (SELECT COALESCE(max(sort_order), 0) + 1 FROM categories)) RETURNING id
 `
 
 type AdminCategoryCreateParams struct {
@@ -323,9 +320,11 @@ type AdminCategoryCreateParams struct {
 	Description string
 }
 
-func (q *Queries) AdminCategoryCreate(ctx context.Context, arg AdminCategoryCreateParams) error {
-	_, err := q.db.Exec(ctx, adminCategoryCreate, arg.Name, arg.Description)
-	return err
+func (q *Queries) AdminCategoryCreate(ctx context.Context, arg AdminCategoryCreateParams) (int32, error) {
+	row := q.db.QueryRow(ctx, adminCategoryCreate, arg.Name, arg.Description)
+	var id int32
+	err := row.Scan(&id)
+	return id, err
 }
 
 const adminCategoryDelete = `-- name: AdminCategoryDelete :execrows
@@ -399,7 +398,7 @@ func (q *Queries) AdminChangeRole(ctx context.Context, arg AdminChangeRoleParams
 
 const adminCounts = `-- name: AdminCounts :one
 SELECT (SELECT count(*) FROM post_reports) AS pending,
-       (SELECT count(*) FROM posts WHERE hidden_by_report_id IS NOT NULL) AS hidden,
+       (SELECT count(*) FROM report_decisions WHERE action = 'hide' AND restored_at IS NULL) AS hidden,
        (SELECT count(*) FROM reviewed_reports) AS history,
        (SELECT count(*) FROM users) AS users
 `
@@ -424,17 +423,18 @@ func (q *Queries) AdminCounts(ctx context.Context) (AdminCountsRow, error) {
 }
 
 const adminDecideReport = `-- name: AdminDecideReport :execrows
-INSERT INTO report_decisions (id, post_id, action, actor_id, note)
-SELECT r.id, r.post_id, $1::text, $2::int, $3::text
-FROM post_reports r WHERE r.id = $4::int AND r.post_id = $5::int
+INSERT INTO report_decisions (id, post_id, comment_id, profile_id, action, actor_id, note, account_action_id)
+SELECT r.id, r.post_id, r.comment_id, r.profile_id, $1::text, $2::int,
+       $3::text, $4::int
+FROM post_reports r WHERE r.id = $5::int FOR UPDATE OF r
 `
 
 type AdminDecideReportParams struct {
-	Action   string
-	ActorID  int32
-	Note     string
-	ReportID int32
-	PostID   int32
+	Action          string
+	ActorID         int32
+	Note            string
+	AccountActionID pgtype.Int4
+	ReportID        int32
 }
 
 func (q *Queries) AdminDecideReport(ctx context.Context, arg AdminDecideReportParams) (int64, error) {
@@ -442,8 +442,8 @@ func (q *Queries) AdminDecideReport(ctx context.Context, arg AdminDecideReportPa
 		arg.Action,
 		arg.ActorID,
 		arg.Note,
+		arg.AccountActionID,
 		arg.ReportID,
-		arg.PostID,
 	)
 	if err != nil {
 		return 0, err
@@ -451,8 +451,26 @@ func (q *Queries) AdminDecideReport(ctx context.Context, arg AdminDecideReportPa
 	return result.RowsAffected(), nil
 }
 
+const adminHideComment = `-- name: AdminHideComment :execrows
+UPDATE comments SET hidden_by_report_id = $1::int
+WHERE id = $2::int AND hidden_by_report_id IS NULL
+`
+
+type AdminHideCommentParams struct {
+	ReportID  int32
+	CommentID int32
+}
+
+func (q *Queries) AdminHideComment(ctx context.Context, arg AdminHideCommentParams) (int64, error) {
+	result, err := q.db.Exec(ctx, adminHideComment, arg.ReportID, arg.CommentID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const adminHidePost = `-- name: AdminHidePost :execrows
-UPDATE posts SET hidden_by_report_id = $1::int
+UPDATE posts SET hidden_by_report_id = $1::int, moderation_revision = moderation_revision + 1
 WHERE id = $2::int AND hidden_by_report_id IS NULL
 `
 
@@ -469,18 +487,129 @@ func (q *Queries) AdminHidePost(ctx context.Context, arg AdminHidePostParams) (i
 	return result.RowsAffected(), nil
 }
 
-const adminLockReportedPost = `-- name: AdminLockReportedPost :one
-SELECT p.id FROM posts p WHERE p.id = (SELECT r.post_id FROM post_reports r WHERE r.id = $1::int)
-AND p.hidden_by_report_id IS NULL FOR UPDATE OF p
+const adminJournalPage = `-- name: AdminJournalPage :many
+SELECT e.event_id::text AS event_id, e.happened_at, u.id AS actor_id, u.name AS actor,
+       e.scope::text AS scope, e.action::text AS action, e.subject::text AS subject,
+       COALESCE(e.target_id,-1)::int AS target_id, e.label::text AS label, e.note::text AS note,
+       COALESCE(e.report_id,0)::int AS report_id, a.expires_at, a.previous_role, a.new_role,
+       count(*) OVER () AS total
+FROM admin_journal e JOIN users u ON u.id = e.actor_id
+LEFT JOIN account_actions a ON e.scope='accounts' AND e.event_id='account-' || a.id AND a.user_id=e.target_id
+WHERE ($1::text = '' OR e.scope = $1)
+  AND ($2::text = '' OR e.target_id::text = ltrim($2,'#') OR e.report_id::text = ltrim($2,'#')
+       OR strpos(lower(e.label COLLATE pg_unicode_fast), lower($2::text COLLATE pg_unicode_fast)) > 0
+       OR strpos(lower(u.name COLLATE pg_unicode_fast), lower($2::text COLLATE pg_unicode_fast)) > 0)
+ORDER BY e.happened_at DESC, e.event_id DESC LIMIT $4 OFFSET $3
 `
 
-// Lock the post before moving any reports. Comment, reaction, view and
-// report writers take a shared lock on this same row, then check visibility.
-func (q *Queries) AdminLockReportedPost(ctx context.Context, reportID int32) (int32, error) {
-	row := q.db.QueryRow(ctx, adminLockReportedPost, reportID)
-	var id int32
-	err := row.Scan(&id)
-	return id, err
+type AdminJournalPageParams struct {
+	ScopeFilter string
+	Search      string
+	PageOffset  int32
+	PageSize    int32
+}
+
+type AdminJournalPageRow struct {
+	EventID      string
+	HappenedAt   pgtype.Timestamptz
+	ActorID      int32
+	Actor        string
+	Scope        string
+	Action       string
+	Subject      string
+	TargetID     int32
+	Label        string
+	Note         string
+	ReportID     int32
+	ExpiresAt    pgtype.Timestamptz
+	PreviousRole pgtype.Text
+	NewRole      pgtype.Text
+	Total        int64
+}
+
+func (q *Queries) AdminJournalPage(ctx context.Context, arg AdminJournalPageParams) ([]AdminJournalPageRow, error) {
+	rows, err := q.db.Query(ctx, adminJournalPage,
+		arg.ScopeFilter,
+		arg.Search,
+		arg.PageOffset,
+		arg.PageSize,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AdminJournalPageRow
+	for rows.Next() {
+		var i AdminJournalPageRow
+		if err := rows.Scan(
+			&i.EventID,
+			&i.HappenedAt,
+			&i.ActorID,
+			&i.Actor,
+			&i.Scope,
+			&i.Action,
+			&i.Subject,
+			&i.TargetID,
+			&i.Label,
+			&i.Note,
+			&i.ReportID,
+			&i.ExpiresAt,
+			&i.PreviousRole,
+			&i.NewRole,
+			&i.Total,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const adminLockCategory = `-- name: AdminLockCategory :one
+SELECT name FROM categories WHERE id = $1 FOR SHARE
+`
+
+func (q *Queries) AdminLockCategory(ctx context.Context, id int32) (string, error) {
+	row := q.db.QueryRow(ctx, adminLockCategory, id)
+	var name string
+	err := row.Scan(&name)
+	return name, err
+}
+
+const adminLockPost = `-- name: AdminLockPost :one
+SELECT id, title, pinned, locked, category_id, moderation_revision,
+       (hidden_by_report_id IS NOT NULL)::boolean AS hidden
+FROM posts WHERE id = $1 FOR UPDATE
+`
+
+type AdminLockPostRow struct {
+	ID                 int32
+	Title              string
+	Pinned             bool
+	Locked             bool
+	CategoryID         int32
+	ModerationRevision int32
+	Hidden             bool
+}
+
+// Serialize changes on a post before locking its individual reports. Writers
+// of comments and reports lock this same post for share.
+func (q *Queries) AdminLockPost(ctx context.Context, id int32) (AdminLockPostRow, error) {
+	row := q.db.QueryRow(ctx, adminLockPost, id)
+	var i AdminLockPostRow
+	err := row.Scan(
+		&i.ID,
+		&i.Title,
+		&i.Pinned,
+		&i.Locked,
+		&i.CategoryID,
+		&i.ModerationRevision,
+		&i.Hidden,
+	)
+	return i, err
 }
 
 const adminLockTarget = `-- name: AdminLockTarget :one
@@ -492,6 +621,130 @@ func (q *Queries) AdminLockTarget(ctx context.Context, id int32) (string, error)
 	var role string
 	err := row.Scan(&role)
 	return role, err
+}
+
+const adminPostEdit = `-- name: AdminPostEdit :execrows
+UPDATE posts SET category_id = $1, pinned = $2, locked = $3,
+    moderation_revision = moderation_revision + 1
+WHERE id = $4 AND hidden_by_report_id IS NULL AND moderation_revision = $5
+`
+
+type AdminPostEditParams struct {
+	CategoryID int32
+	Pinned     bool
+	Locked     bool
+	PostID     int32
+	Revision   int32
+}
+
+func (q *Queries) AdminPostEdit(ctx context.Context, arg AdminPostEditParams) (int64, error) {
+	result, err := q.db.Exec(ctx, adminPostEdit,
+		arg.CategoryID,
+		arg.Pinned,
+		arg.Locked,
+		arg.PostID,
+		arg.Revision,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const adminPosts = `-- name: AdminPosts :many
+SELECT p.id, p.title, p.category_id, p.pinned, p.locked, p.moderation_revision, p.created_at,
+       u.name AS author, u.id AS author_id, count(*) OVER () AS total
+FROM posts p JOIN users u ON u.id = p.user_id
+WHERE p.hidden_by_report_id IS NULL
+  AND ($1::int IS NULL OR p.category_id = $1)
+  AND ($2::text = '' OR ($2 = 'pinned' AND p.pinned) OR ($2 = 'locked' AND p.locked))
+  AND ($3::text = '' OR p.id::text = ltrim($3,'#')
+       OR strpos(lower(p.title COLLATE pg_unicode_fast), lower($3::text COLLATE pg_unicode_fast)) > 0
+       OR strpos(lower(u.name COLLATE pg_unicode_fast), lower($3::text COLLATE pg_unicode_fast)) > 0)
+ORDER BY p.id DESC LIMIT $5 OFFSET $4
+`
+
+type AdminPostsParams struct {
+	CategoryID pgtype.Int4
+	State      string
+	Search     string
+	PageOffset int32
+	PageSize   int32
+}
+
+type AdminPostsRow struct {
+	ID                 int32
+	Title              string
+	CategoryID         int32
+	Pinned             bool
+	Locked             bool
+	ModerationRevision int32
+	CreatedAt          pgtype.Timestamptz
+	Author             string
+	AuthorID           int32
+	Total              int64
+}
+
+func (q *Queries) AdminPosts(ctx context.Context, arg AdminPostsParams) ([]AdminPostsRow, error) {
+	rows, err := q.db.Query(ctx, adminPosts,
+		arg.CategoryID,
+		arg.State,
+		arg.Search,
+		arg.PageOffset,
+		arg.PageSize,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AdminPostsRow
+	for rows.Next() {
+		var i AdminPostsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Title,
+			&i.CategoryID,
+			&i.Pinned,
+			&i.Locked,
+			&i.ModerationRevision,
+			&i.CreatedAt,
+			&i.Author,
+			&i.AuthorID,
+			&i.Total,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const adminRecordChange = `-- name: AdminRecordChange :exec
+INSERT INTO forum_changes(actor_id, scope, action, target_id, label, note) VALUES ($1,$2,$3,$4,$5,$6)
+`
+
+type AdminRecordChangeParams struct {
+	ActorID  int32
+	Scope    string
+	Action   string
+	TargetID pgtype.Int4
+	Label    string
+	Note     string
+}
+
+func (q *Queries) AdminRecordChange(ctx context.Context, arg AdminRecordChangeParams) error {
+	_, err := q.db.Exec(ctx, adminRecordChange,
+		arg.ActorID,
+		arg.Scope,
+		arg.Action,
+		arg.TargetID,
+		arg.Label,
+		arg.Note,
+	)
+	return err
 }
 
 const adminRecordRestore = `-- name: AdminRecordRestore :execrows
@@ -514,31 +767,45 @@ func (q *Queries) AdminRecordRestore(ctx context.Context, arg AdminRecordRestore
 	return result.RowsAffected(), nil
 }
 
+const adminRefreshCommentCount = `-- name: AdminRefreshCommentCount :exec
+INSERT INTO posts_extras (post_id, comments_count)
+SELECT $1::int, count(*)::int FROM comments
+WHERE post_id = $1::int AND hidden_by_report_id IS NULL
+ON CONFLICT (post_id) DO UPDATE SET comments_count = EXCLUDED.comments_count
+`
+
+func (q *Queries) AdminRefreshCommentCount(ctx context.Context, postID int32) error {
+	_, err := q.db.Exec(ctx, adminRefreshCommentCount, postID)
+	return err
+}
+
 const adminReportPage = `-- name: AdminReportPage :many
-WITH reports AS (
-    SELECT r.id, r.post_id, r.user_id, r.reason, r.created_at, NULL::int AS decision_id,
-           r.created_at AS sort_at
-    FROM post_reports r WHERE $1::text = 'pending'
-    UNION ALL
-    SELECT r.id, d.post_id, r.user_id, r.reason, r.created_at, d.id AS decision_id,
-           d.decided_at AS sort_at
-    FROM reviewed_reports r JOIN report_decisions d ON d.id = r.decision_id
-    WHERE $1::text = 'history' OR ($1::text = 'hidden'
-        AND r.id = d.id AND d.action = 'hide' AND d.restored_at IS NULL)
-), page AS (
-    SELECT id, post_id, user_id, reason, created_at, decision_id, sort_at FROM reports
-    ORDER BY CASE WHEN $1::text = 'pending' THEN sort_at END ASC,
-             sort_at DESC, id ASC
+WITH page AS (
+    SELECT r.id, r.reporter_id, r.created_at, r.reason, r.profile_snapshot, r.post_id, r.comment_id, r.profile_id, r.author_id, r.decision_id, r.sort_at FROM admin_report_items r
+    WHERE ($1::text = 'pending' AND r.decision_id IS NULL)
+       OR ($1::text = 'history' AND r.decision_id IS NOT NULL)
+       OR ($1::text = 'hidden' AND r.id = r.decision_id AND EXISTS (
+           SELECT 1 FROM report_decisions h WHERE h.id = r.id AND h.action = 'hide' AND h.restored_at IS NULL))
+    ORDER BY CASE WHEN $1::text = 'pending' THEN r.sort_at END ASC,
+             r.sort_at DESC, r.id ASC
     LIMIT $3 OFFSET $2
 )
-SELECT r.id::int AS id, r.post_id, p.title, p.content,
-       (p.hidden_by_report_id IS NOT NULL)::boolean AS hidden,
+SELECT r.id::int AS id, COALESCE(r.post_id,0)::int AS post_id, COALESCE(r.comment_id,0)::int AS comment_id,
+       COALESCE(p.title, author.display_name)::text AS title,
+       COALESCE(r.profile_snapshot, c.content, p.content, '')::text AS content,
+       COALESCE(parent.content, '')::text AS parent_content,
+       (CASE WHEN r.comment_id IS NOT NULL THEN c.hidden_by_report_id IS NOT NULL
+             ELSE p.hidden_by_report_id IS NOT NULL END)::boolean AS hidden,
+       (p.hidden_by_report_id IS NOT NULL)::boolean AS post_hidden,
        author.name AS author, author.id AS author_id, reporter.name AS reporter, r.reason, r.created_at,
        d.id AS decision_id, d.action, d.note, d.decided_at, actor.name AS decided_by,
-       d.restored_at, d.restore_note, restorer.name AS restored_by
-FROM page r JOIN posts p ON p.id = r.post_id
-JOIN users author ON author.id = p.user_id JOIN users reporter ON reporter.id = r.user_id
+       d.restored_at, d.restore_note, restorer.name AS restored_by, sanction.action AS sanction
+FROM page r LEFT JOIN posts p ON p.id = r.post_id
+LEFT JOIN comments c ON c.id = r.comment_id
+LEFT JOIN comments parent ON parent.id = c.parent_id AND parent.post_id = c.post_id
+JOIN users author ON author.id = r.author_id JOIN users reporter ON reporter.id = r.reporter_id
 LEFT JOIN report_decisions d ON d.id = r.decision_id
+LEFT JOIN account_actions sanction ON sanction.id = d.account_action_id
 LEFT JOIN users actor ON actor.id = d.actor_id
 LEFT JOIN users restorer ON restorer.id = d.restored_by
 ORDER BY CASE WHEN $1::text = 'pending' THEN r.sort_at END ASC,
@@ -552,24 +819,28 @@ type AdminReportPageParams struct {
 }
 
 type AdminReportPageRow struct {
-	ID          int32
-	PostID      int32
-	Title       string
-	Content     string
-	Hidden      bool
-	Author      string
-	AuthorID    int32
-	Reporter    string
-	Reason      string
-	CreatedAt   pgtype.Timestamptz
-	DecisionID  pgtype.Int4
-	Action      pgtype.Text
-	Note        pgtype.Text
-	DecidedAt   pgtype.Timestamptz
-	DecidedBy   pgtype.Text
-	RestoredAt  pgtype.Timestamptz
-	RestoreNote pgtype.Text
-	RestoredBy  pgtype.Text
+	ID            int32
+	PostID        int32
+	CommentID     int32
+	Title         string
+	Content       string
+	ParentContent string
+	Hidden        bool
+	PostHidden    bool
+	Author        string
+	AuthorID      int32
+	Reporter      string
+	Reason        string
+	CreatedAt     pgtype.Timestamptz
+	DecisionID    pgtype.Int4
+	Action        pgtype.Text
+	Note          pgtype.Text
+	DecidedAt     pgtype.Timestamptz
+	DecidedBy     pgtype.Text
+	RestoredAt    pgtype.Timestamptz
+	RestoreNote   pgtype.Text
+	RestoredBy    pgtype.Text
+	Sanction      pgtype.Text
 }
 
 func (q *Queries) AdminReportPage(ctx context.Context, arg AdminReportPageParams) ([]AdminReportPageRow, error) {
@@ -584,9 +855,12 @@ func (q *Queries) AdminReportPage(ctx context.Context, arg AdminReportPageParams
 		if err := rows.Scan(
 			&i.ID,
 			&i.PostID,
+			&i.CommentID,
 			&i.Title,
 			&i.Content,
+			&i.ParentContent,
 			&i.Hidden,
+			&i.PostHidden,
 			&i.Author,
 			&i.AuthorID,
 			&i.Reporter,
@@ -600,6 +874,7 @@ func (q *Queries) AdminReportPage(ctx context.Context, arg AdminReportPageParams
 			&i.RestoredAt,
 			&i.RestoreNote,
 			&i.RestoredBy,
+			&i.Sanction,
 		); err != nil {
 			return nil, err
 		}
@@ -611,16 +886,65 @@ func (q *Queries) AdminReportPage(ctx context.Context, arg AdminReportPageParams
 	return items, nil
 }
 
-const adminRestorePost = `-- name: AdminRestorePost :execrows
-UPDATE posts SET hidden_by_report_id = NULL WHERE hidden_by_report_id = $1::int
+const adminReportTarget = `-- name: AdminReportTarget :one
+SELECT COALESCE(post_id,0)::int AS post_id, COALESCE(comment_id,0)::int AS comment_id,
+       author_id::int AS author_id
+FROM admin_report_items WHERE id = $1 AND decision_id IS NULL
 `
 
-func (q *Queries) AdminRestorePost(ctx context.Context, reportID int32) (int64, error) {
-	result, err := q.db.Exec(ctx, adminRestorePost, reportID)
+type AdminReportTargetRow struct {
+	PostID    int32
+	CommentID int32
+	AuthorID  int32
+}
+
+func (q *Queries) AdminReportTarget(ctx context.Context, id pgtype.Int4) (AdminReportTargetRow, error) {
+	row := q.db.QueryRow(ctx, adminReportTarget, id)
+	var i AdminReportTargetRow
+	err := row.Scan(&i.PostID, &i.CommentID, &i.AuthorID)
+	return i, err
+}
+
+const adminRestoreComment = `-- name: AdminRestoreComment :execrows
+UPDATE comments SET hidden_by_report_id = NULL WHERE hidden_by_report_id = $1
+`
+
+func (q *Queries) AdminRestoreComment(ctx context.Context, hiddenByReportID pgtype.Int4) (int64, error) {
+	result, err := q.db.Exec(ctx, adminRestoreComment, hiddenByReportID)
 	if err != nil {
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const adminRestorePost = `-- name: AdminRestorePost :execrows
+UPDATE posts SET hidden_by_report_id = NULL, moderation_revision = moderation_revision + 1 WHERE hidden_by_report_id = $1
+`
+
+func (q *Queries) AdminRestorePost(ctx context.Context, hiddenByReportID pgtype.Int4) (int64, error) {
+	result, err := q.db.Exec(ctx, adminRestorePost, hiddenByReportID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const adminRestoreTarget = `-- name: AdminRestoreTarget :one
+SELECT COALESCE(d.post_id,c.post_id,0)::int AS post_id, (d.comment_id IS NOT NULL)::boolean AS is_comment
+FROM report_decisions d LEFT JOIN comments c ON c.id = d.comment_id
+WHERE d.id = $1 AND d.action = 'hide' AND d.restored_at IS NULL
+`
+
+type AdminRestoreTargetRow struct {
+	PostID    int32
+	IsComment bool
+}
+
+func (q *Queries) AdminRestoreTarget(ctx context.Context, id int32) (AdminRestoreTargetRow, error) {
+	row := q.db.QueryRow(ctx, adminRestoreTarget, id)
+	var i AdminRestoreTargetRow
+	err := row.Scan(&i.PostID, &i.IsComment)
+	return i, err
 }
 
 const adminRevokeSessions = `-- name: AdminRevokeSessions :execrows

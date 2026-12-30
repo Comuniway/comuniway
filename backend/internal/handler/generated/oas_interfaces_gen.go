@@ -17,8 +17,20 @@ type AdminCategoryUpdateRes interface {
 	adminCategoryUpdateRes()
 }
 
+type AdminJournalListRes interface {
+	adminJournalListRes()
+}
+
 type AdminOverviewGetRes interface {
 	adminOverviewGetRes()
+}
+
+type AdminPostEditRes interface {
+	adminPostEditRes()
+}
+
+type AdminPostsListRes interface {
+	adminPostsListRes()
 }
 
 type AdminReportDecideRes interface {
@@ -67,6 +79,10 @@ type AuthLogoutAllRes interface {
 
 type CategoriesListRes interface {
 	categoriesListRes()
+}
+
+type CommentReportRes interface {
+	commentReportRes()
 }
 
 type ForumOverviewRes interface {
@@ -127,6 +143,10 @@ type PostViewRes interface {
 
 type PostsListRes interface {
 	postsListRes()
+}
+
+type ProfileReportRes interface {
+	profileReportRes()
 }
 
 type ProfileUpdateRes interface {

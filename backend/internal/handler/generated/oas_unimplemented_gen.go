@@ -49,6 +49,15 @@ func (UnimplementedHandler) AdminCategoryUpdate(ctx context.Context, req *AdminC
 	return r, ht.ErrNotImplemented
 }
 
+// AdminJournalList implements adminJournalList operation.
+//
+// Read the unified history of administrator decisions.
+//
+// GET /api/admin/journal
+func (UnimplementedHandler) AdminJournalList(ctx context.Context, params AdminJournalListParams) (r AdminJournalListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminOverviewGet implements adminOverviewGet operation.
 //
 // Section list and moderation counters.
@@ -58,9 +67,27 @@ func (UnimplementedHandler) AdminOverviewGet(ctx context.Context) (r AdminOvervi
 	return r, ht.ErrNotImplemented
 }
 
+// AdminPostEdit implements adminPostEdit operation.
+//
+// Move, pin or lock a post, or undo pinning or locking.
+//
+// PUT /api/admin/posts/{postId}
+func (UnimplementedHandler) AdminPostEdit(ctx context.Context, req *AdminPostEdit, params AdminPostEditParams) (r AdminPostEditRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminPostsList implements adminPostsList operation.
+//
+// List visible forum posts for moderation.
+//
+// GET /api/admin/posts
+func (UnimplementedHandler) AdminPostsList(ctx context.Context, params AdminPostsListParams) (r AdminPostsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminReportDecide implements adminReportDecide operation.
 //
-// Dismiss this report or hide the post and close all its pending reports.
+// Review a report with an optional sanction in a single transaction.
 //
 // PUT /api/admin/reports/{reportId}/decision
 func (UnimplementedHandler) AdminReportDecide(ctx context.Context, req *AdminDecisionInput, params AdminReportDecideParams) (r AdminReportDecideRes, _ error) {
@@ -69,7 +96,7 @@ func (UnimplementedHandler) AdminReportDecide(ctx context.Context, req *AdminDec
 
 // AdminReportRestore implements adminReportRestore operation.
 //
-// Restore a post if it is still hidden by this decision.
+// Restore the post or comment still hidden by this decision.
 //
 // PUT /api/admin/reports/{reportId}/restore
 func (UnimplementedHandler) AdminReportRestore(ctx context.Context, req *AdminRestoreInput, params AdminReportRestoreParams) (r AdminReportRestoreRes, _ error) {
@@ -78,7 +105,7 @@ func (UnimplementedHandler) AdminReportRestore(ctx context.Context, req *AdminRe
 
 // AdminReportsList implements adminReportsList operation.
 //
-// List pending reports, hidden posts or report history.
+// List pending reports, hidden content or report history.
 //
 // GET /api/admin/reports
 func (UnimplementedHandler) AdminReportsList(ctx context.Context, params AdminReportsListParams) (r AdminReportsListRes, _ error) {
@@ -173,6 +200,15 @@ func (UnimplementedHandler) AuthLogoutAll(ctx context.Context) (r AuthLogoutAllR
 //
 // GET /api/categories
 func (UnimplementedHandler) CategoriesList(ctx context.Context) (r CategoriesListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CommentReport implements commentReport operation.
+//
+// Submit or update my report for a comment.
+//
+// PUT /api/comments/{commentId}/report
+func (UnimplementedHandler) CommentReport(ctx context.Context, req *PostReportRequest, params CommentReportParams) (r CommentReportRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -351,6 +387,15 @@ func (UnimplementedHandler) PostView(ctx context.Context, params PostViewParams)
 //
 // GET /api/posts
 func (UnimplementedHandler) PostsList(ctx context.Context, params PostsListParams) (r PostsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ProfileReport implements profileReport operation.
+//
+// Submit or update my report for a profile.
+//
+// PUT /api/members/{userId}/report
+func (UnimplementedHandler) ProfileReport(ctx context.Context, req *PostReportRequest, params ProfileReportParams) (r ProfileReportRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

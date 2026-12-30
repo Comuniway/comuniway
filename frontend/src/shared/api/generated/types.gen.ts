@@ -116,8 +116,68 @@ export type AdminOrder = {
     ids: Array<number>;
 };
 
+export type AdminSanction = {
+    action: 'warn' | 'mute' | 'ban';
+    /**
+     * Private notification to the subject of the report
+     */
+    reason: string;
+    revision: number;
+    expectedRole: UserRole;
+    authorId: number;
+    durationMinutes?: number;
+    permanent?: boolean;
+};
+
+export type AdminPost = {
+    id: number;
+    author: string;
+    authorId: number;
+    categoryId: number;
+    title: string;
+    createdAt: string;
+    pinned: boolean;
+    locked: boolean;
+    revision: number;
+};
+
+export type AdminPostPage = {
+    total: number;
+    items: Array<AdminPost>;
+};
+
+export type AdminPostEdit = {
+    action: 'pin' | 'unpin' | 'lock' | 'unlock' | 'move';
+    revision: number;
+    note: string;
+    categoryId?: number;
+};
+
+export type AdminJournalEntry = {
+    id: string;
+    actorId: number;
+    actor: string;
+    scope: 'categories' | 'posts' | 'accounts' | 'reports';
+    subject: 'category' | 'post' | 'comment' | 'profile';
+    targetId?: number;
+    reportId?: number;
+    label: string;
+    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move';
+    note: string;
+    at: string;
+    expiresAt?: string;
+    previousRole?: UserRole;
+    newRole?: UserRole;
+};
+
+export type AdminJournalPage = {
+    total: number;
+    items: Array<AdminJournalEntry>;
+};
+
 export type AdminDecisionInput = {
-    action: 'dismiss' | 'hide';
+    action: 'dismiss' | 'hide' | 'resolve';
+    sanction?: AdminSanction;
     note: string;
 };
 
@@ -132,8 +192,13 @@ export type AdminAudit = {
 };
 
 export type AdminReport = {
+    kind: 'post' | 'comment' | 'profile';
+    commentId?: number;
+    parentContent?: string;
+    postHidden?: boolean;
+    sanction?: 'warn' | 'mute' | 'ban';
     id: number;
-    postId: number;
+    postId?: number;
     title: string;
     author: string;
     authorId: number;
@@ -143,7 +208,7 @@ export type AdminReport = {
     reason: string;
     createdAt: string;
     decisionId?: number;
-    action?: 'dismiss' | 'hide';
+    action?: 'dismiss' | 'hide' | 'resolve';
     decision?: AdminAudit;
     restore?: AdminAudit;
 };
@@ -471,6 +536,8 @@ export type ForumMember = {
 };
 
 export type PostListItem = {
+    pinned?: boolean;
+    locked?: boolean;
     id: number;
     uuid: string;
     author: MessageAuthor;
@@ -489,6 +556,8 @@ export type PostListItem = {
 };
 
 export type PostWithCommentsListResponse = {
+    pinned?: boolean;
+    locked?: boolean;
     id: number;
     uuid: string;
     category: string;
@@ -1651,6 +1720,128 @@ export type AdminCategoryOrderResponses = {
 
 export type AdminCategoryOrderResponse = AdminCategoryOrderResponses[keyof AdminCategoryOrderResponses];
 
+export type AdminPostsListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        state?: 'pinned' | 'locked';
+        categoryId?: number;
+    };
+    url: '/api/admin/posts';
+};
+
+export type AdminPostsListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminPostsListError = AdminPostsListErrors[keyof AdminPostsListErrors];
+
+export type AdminPostsListResponses = {
+    /**
+     * OK
+     */
+    200: AdminPostPage;
+};
+
+export type AdminPostsListResponse = AdminPostsListResponses[keyof AdminPostsListResponses];
+
+export type AdminPostEditData = {
+    body: AdminPostEdit;
+    path: {
+        postId: number;
+    };
+    query?: never;
+    url: '/api/admin/posts/{postId}';
+};
+
+export type AdminPostEditErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminPostEditError = AdminPostEditErrors[keyof AdminPostEditErrors];
+
+export type AdminPostEditResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminPostEditResponse = AdminPostEditResponses[keyof AdminPostEditResponses];
+
+export type AdminJournalListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        scope?: 'categories' | 'posts' | 'accounts' | 'reports';
+    };
+    url: '/api/admin/journal';
+};
+
+export type AdminJournalListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminJournalListError = AdminJournalListErrors[keyof AdminJournalListErrors];
+
+export type AdminJournalListResponses = {
+    /**
+     * OK
+     */
+    200: AdminJournalPage;
+};
+
+export type AdminJournalListResponse = AdminJournalListResponses[keyof AdminJournalListResponses];
+
 export type AdminReportsListData = {
     body?: never;
     path?: never;
@@ -2083,6 +2274,76 @@ export type PostViewResponses = {
 
 export type PostViewResponse = PostViewResponses[keyof PostViewResponses];
 
+export type CommentReportData = {
+    body: PostReportRequest;
+    path: {
+        commentId: number;
+    };
+    query?: never;
+    url: '/api/comments/{commentId}/report';
+};
+
+export type CommentReportErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Post does not exist
+     */
+    404: ErrorStringMessage;
+};
+
+export type CommentReportError = CommentReportErrors[keyof CommentReportErrors];
+
+export type CommentReportResponses = {
+    /**
+     * Report saved
+     */
+    204: void;
+};
+
+export type CommentReportResponse = CommentReportResponses[keyof CommentReportResponses];
+
+export type ProfileReportData = {
+    body: PostReportRequest;
+    path: {
+        userId: number;
+    };
+    query?: never;
+    url: '/api/members/{userId}/report';
+};
+
+export type ProfileReportErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Post does not exist
+     */
+    404: ErrorStringMessage;
+};
+
+export type ProfileReportError = ProfileReportErrors[keyof ProfileReportErrors];
+
+export type ProfileReportResponses = {
+    /**
+     * Report saved
+     */
+    204: void;
+};
+
+export type ProfileReportResponse = ProfileReportResponses[keyof ProfileReportResponses];
+
 export type PostReportData = {
     body: PostReportRequest;
     path: {
@@ -2140,6 +2401,10 @@ export type PostAddCommentErrors = {
      * Post does not exist
      */
     404: ErrorStringMessage;
+    /**
+     * The discussion has been closed
+     */
+    409: ErrorStringMessage;
     /**
      * Error in request with string description (for log, not for user).
      */

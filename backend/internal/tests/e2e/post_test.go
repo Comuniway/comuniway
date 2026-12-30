@@ -156,7 +156,9 @@ func testPostGet(t *testing.T, baseURL string,
 			Status(http.StatusOK).JSON().Object()
 
 		res.Keys().ContainsOnly(
-			"id", "uuid", "category", "type", "author", "title", "contentMd", "postStats", "createdAt", "comments")
+			"id", "uuid", "category", "type", "author", "title", "contentMd", "postStats", "createdAt", "comments", "pinned", "locked")
+		res.Value("pinned").Boolean().IsFalse()
+		res.Value("locked").Boolean().IsFalse()
 		res.Value("id").Number().IsEqual(expectedPost.ID)
 		res.Value("uuid").String().IsEqual(expectedPost.UUID)
 		res.Value("category").String().IsEqual(expectedPost.Category)

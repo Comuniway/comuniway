@@ -562,10 +562,84 @@ paths:
           $ref: '#/components/responses/AdminForbidden'
         '409':
           $ref: '#/components/responses/AdminConflict'
+  /api/admin/posts:
+    get:
+      operationId: adminPostsList
+      summary: List visible forum posts for moderation
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: state
+          in: query
+          schema: { type: string, enum: [pinned, locked] }
+        - name: categoryId
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPostPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/posts/{postId}:
+    put:
+      operationId: adminPostEdit
+      summary: Move, pin or lock a post, or undo pinning or locking
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminPostEdit'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/journal:
+    get:
+      operationId: adminJournalList
+      summary: Read the unified history of administrator decisions
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: scope
+          in: query
+          schema: { type: string, enum: [categories, posts, accounts, reports] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminJournalPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
   /api/admin/reports:
     get:
       operationId: adminReportsList
-      summary: List pending reports, hidden posts or report history
+      summary: List pending reports, hidden content or report history
       parameters:
         - $ref: '#/components/parameters/AdminQueue'
         - $ref: '#/components/parameters/PageNumber'
@@ -586,7 +660,7 @@ paths:
   /api/admin/reports/{reportId}/decision:
     put:
       operationId: adminReportDecide
-      summary: Dismiss this report or hide the post and close all its pending reports
+      summary: Review a report with an optional sanction in a single transaction
       parameters:
         - $ref: '#/components/parameters/AdminReportId'
       requestBody:
@@ -609,7 +683,7 @@ paths:
   /api/admin/reports/{reportId}/restore:
     put:
       operationId: adminReportRestore
-      summary: Restore a post if it is still hidden by this decision
+      summary: Restore the post or comment still hidden by this decision
       parameters:
         - $ref: '#/components/parameters/AdminReportId'
       requestBody:
@@ -904,6 +978,54 @@ paths:
                 $ref: '#/components/schemas/ViewCount'
         '404':
           $ref: '#/components/responses/PostNotFound'
+  /api/comments/{commentId}/report:
+    put:
+      operationId: commentReport
+      summary: Submit or update my report for a comment
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostReportRequest'
+      responses:
+        '204':
+          description: Report saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/PostNotFound'
+  /api/members/{userId}/report:
+    put:
+      operationId: profileReport
+      summary: Submit or update my report for a profile
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostReportRequest'
+      responses:
+        '204':
+          description: Report saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/PostNotFound'
   /api/posts/{postId}/report:
     put:
       operationId: postReport
@@ -938,6 +1060,12 @@ paths:
             schema:
               $ref: '#/components/schemas/PostCreateCommentRequest'
       responses:
+        '409':
+          description: The discussion has been closed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
         '403':
           $ref: '#/components/responses/AccountRestricted'
         '201':
@@ -1385,11 +1513,85 @@ components:
           type: array
           minItems: 1
           items: { type: integer, minimum: 0, maximum: 2147483647 }
+    AdminSanction:
+      type: object
+      required: [action, reason, revision, expectedRole, authorId]
+      additionalProperties: false
+      properties:
+        action: { type: string, enum: [warn, mute, ban] }
+        reason: { type: string, minLength: 1, maxLength: 1000, description: Private notification to the subject of the report }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        expectedRole:
+          $ref: '#/components/schemas/UserRole'
+        authorId: { type: integer, minimum: 1, maximum: 2147483647 }
+        durationMinutes: { type: integer, minimum: 1, maximum: 5256000 }
+        permanent: { type: boolean }
+    AdminPost:
+      type: object
+      required: [id, author, authorId, categoryId, title, createdAt, pinned, locked, revision]
+      properties:
+        id: { type: integer }
+        author: { type: string }
+        authorId: { type: integer }
+        categoryId: { type: integer }
+        title: { type: string }
+        createdAt: { type: string, format: date-time }
+        pinned: { type: boolean }
+        locked: { type: boolean }
+        revision: { type: integer }
+    AdminPostPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminPost'
+    AdminPostEdit:
+      type: object
+      required: [action, revision, note]
+      properties:
+        action: { type: string, enum: [pin, unpin, lock, unlock, move] }
+        revision: { type: integer, minimum: 1, maximum: 2147483647 }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+        categoryId: { type: integer, minimum: 0, maximum: 2147483647 }
+    AdminJournalEntry:
+      type: object
+      required: [id, actorId, actor, scope, subject, label, action, note, at]
+      properties:
+        id: { type: string }
+        actorId: { type: integer }
+        actor: { type: string }
+        scope: { type: string, enum: [categories, posts, accounts, reports] }
+        subject: { type: string, enum: [category, post, comment, profile] }
+        targetId: { type: integer }
+        reportId: { type: integer }
+        label: { type: string }
+        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move] }
+        note: { type: string }
+        at: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        previousRole:
+          $ref: '#/components/schemas/UserRole'
+        newRole:
+          $ref: '#/components/schemas/UserRole'
+    AdminJournalPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminJournalEntry'
     AdminDecisionInput:
       type: object
       required: [action, note]
       properties:
-        action: { type: string, enum: [dismiss, hide] }
+        action: { type: string, enum: [dismiss, hide, resolve] }
+        sanction:
+          $ref: '#/components/schemas/AdminSanction'
         note: { type: string, minLength: 1, maxLength: 1000 }
     AdminRestoreInput:
       type: object
@@ -1405,8 +1607,13 @@ components:
         at: { type: string, format: date-time }
     AdminReport:
       type: object
-      required: [id, postId, title, author, authorId, contentMd, hidden, reporter, reason, createdAt]
+      required: [id, kind, title, author, authorId, contentMd, hidden, reporter, reason, createdAt]
       properties:
+        kind: { type: string, enum: [post, comment, profile] }
+        commentId: { type: integer }
+        parentContent: { type: string }
+        postHidden: { type: boolean }
+        sanction: { type: string, enum: [warn, mute, ban] }
         id: { type: integer }
         postId: { type: integer }
         title: { type: string }
@@ -1418,7 +1625,7 @@ components:
         reason: { type: string }
         createdAt: { type: string, format: date-time }
         decisionId: { type: integer }
-        action: { type: string, enum: [dismiss, hide] }
+        action: { type: string, enum: [dismiss, hide, resolve] }
         decision:
           $ref: '#/components/schemas/AdminAudit'
         restore:
@@ -1979,6 +2186,8 @@ components:
     PostListItem:
       type: object
       properties:
+        pinned: { type: boolean }
+        locked: { type: boolean }
         id:
           type: integer
         uuid:
@@ -2051,6 +2260,8 @@ components:
     PostWithCommentsListResponse:
       type: object
       properties:
+        pinned: { type: boolean }
+        locked: { type: boolean }
         id:
           type: integer
         uuid:

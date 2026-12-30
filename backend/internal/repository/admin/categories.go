@@ -9,6 +9,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"golang.org/x/text/unicode/norm"
 
@@ -50,7 +51,11 @@ func (s *Store) Create(ctx context.Context, session Session, in CategoryInput) e
 		if err := in.validate(categories, -1); err != nil {
 			return err
 		}
-		return q.AdminCategoryCreate(ctx, db.AdminCategoryCreateParams{Name: in.Name, Description: in.Description})
+		id, err := q.AdminCategoryCreate(ctx, db.AdminCategoryCreateParams{Name: in.Name, Description: in.Description})
+		if err != nil {
+			return err
+		}
+		return recordChange(ctx, q, session, "categories", "create", id, in.Name, in.Description)
 	})
 }
 
@@ -66,9 +71,18 @@ func (s *Store) Update(ctx context.Context, session Session, id, revision int, i
 		if err := in.validate(categories, id); err != nil {
 			return err
 		}
-		return changed(q.AdminCategoryUpdate(ctx, db.AdminCategoryUpdateParams{
+		if err := changed(q.AdminCategoryUpdate(ctx, db.AdminCategoryUpdateParams{
 			ID: int32(id), Revision: int32(revision), Name: in.Name, Description: in.Description,
-		}))
+		})); err != nil {
+			return err
+		}
+		label := in.Name
+		for _, c := range categories {
+			if c.ID == int32(id) && c.Name != in.Name {
+				label = c.Name + " → " + in.Name
+			}
+		}
+		return recordChange(ctx, q, session, "categories", "edit", int32(id), label, in.Description)
 	})
 }
 
@@ -77,14 +91,24 @@ func (s *Store) Delete(ctx context.Context, session Session, id, revision int) e
 		if id == 0 {
 			return ErrProtected
 		}
+		previous, err := q.AdminLockCategory(ctx, int32(id))
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrConflict
+		}
+		if err != nil {
+			return err
+		}
 		n, err := q.AdminCategoryDelete(ctx, db.AdminCategoryDeleteParams{ID: int32(id), Revision: int32(revision)})
 		// A publish can win the race after the NOT EXISTS snapshot. Both
 		// RESTRICT and a foreign-key violation mean the section is occupied.
 		if e, ok := errors.AsType[*pgconn.PgError](err); ok && e.ConstraintName == "posts_category_fk" && (e.Code == "23001" || e.Code == "23503") {
 			return ErrNotEmpty
 		}
-		if err != nil || n > 0 {
+		if err != nil {
 			return err
+		}
+		if n > 0 {
+			return recordChange(ctx, q, session, "categories", "delete", int32(id), previous, "")
 		}
 		categories, err := q.AdminCategories(ctx)
 		if err != nil {
@@ -129,6 +153,17 @@ func (s *Store) Order(ctx context.Context, session Session, previous, ids []int)
 			delete(remaining, id)
 			order[i] = int32(id)
 		}
-		return q.AdminCategoryOrder(ctx, order)
+		if err := q.AdminCategoryOrder(ctx, order); err != nil {
+			return err
+		}
+		names := make(map[int]string, len(categories))
+		for _, c := range categories {
+			names[int(c.ID)] = c.Name
+		}
+		labels := make([]string, 0, len(ids)-1)
+		for _, id := range ids[1:] {
+			labels = append(labels, names[id])
+		}
+		return recordChange(ctx, q, session, "categories", "order", -1, strings.Join(labels, " · "), "")
 	})
 }

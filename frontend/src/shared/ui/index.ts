@@ -4,6 +4,7 @@ export { Checkbox } from './Checkbox';
 export { Container, containerClassName } from './Container';
 export { ErrorMessage } from './ErrorMessage';
 export { FilePlaceholder } from './FilePlaceholder';
+export { FormDialog } from './FormDialog';
 export { FormField } from './FormField';
 export { ImageModal } from './ImageModal';
 export { Input } from './Input';

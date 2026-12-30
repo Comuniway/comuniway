@@ -80,11 +80,16 @@ ORDER BY (action = 'ban') DESC LIMIT 1;
 -- name: LockPublisher :one
 SELECT id FROM users WHERE id = $1 FOR SHARE;
 
+-- Acquire this lock before checking the parent in a fresh snapshot. Closing
+-- a discussion and hiding/restoring individual comments use the same lock.
+-- name: CommentThread :one
+SELECT locked FROM posts WHERE id = $1 AND hidden_by_report_id IS NULL FOR SHARE;
+
 -- name: CommentCreate :one
 INSERT INTO comments (post_id, user_id, content, parent_id)
 SELECT p.id, sqlc.arg(user_id)::int, sqlc.arg(content)::text, sqlc.narg(parent_id)::int
-FROM visible_posts p WHERE p.id = sqlc.arg(post_id)::int AND (sqlc.narg(parent_id)::int IS NULL
-    OR EXISTS (SELECT 1 FROM comments c WHERE c.id = sqlc.narg(parent_id) AND c.post_id = p.id)) FOR SHARE OF p
+FROM visible_posts p WHERE p.id = sqlc.arg(post_id)::int AND NOT p.locked AND (sqlc.narg(parent_id)::int IS NULL
+    OR EXISTS (SELECT 1 FROM visible_comments c WHERE c.id = sqlc.narg(parent_id) AND c.post_id = p.id)) FOR SHARE OF p
 RETURNING id, parent_id, post_id, user_id, content, created_at, updated_at;
 -- name: CommentListByPostId :many
 SELECT c.id, c.parent_id, c.post_id, c.user_id, c.content, c.created_at, c.updated_at,
@@ -102,13 +107,13 @@ WHERE c.name = sqlc.arg(category)
 FOR KEY SHARE
 RETURNING id, uuid, category_id, type, title, content, user_id, seo_meta, files, created_at, updated_at;
 -- name: PostGetById :one
-SELECT p.id, p.uuid, COALESCE(c.name, 'default')::text AS category, p.type, p.title,
+SELECT p.id, p.uuid, p.pinned, p.locked, COALESCE(c.name, 'default')::text AS category, p.type, p.title,
        p.content, p.user_id, p.seo_meta, p.files, p.created_at, p.updated_at
 FROM visible_posts p
 LEFT JOIN categories c ON c.id = p.category_id
 WHERE p.id = $1;
 -- name: PostPage :many
-SELECT p.id, p.uuid, p.type, p.title, p.seo_meta, p.files, p.created_at, p.updated_at,
+SELECT p.id, p.uuid, p.pinned, p.locked, p.type, p.title, p.seo_meta, p.files, p.created_at, p.updated_at,
        COALESCE(c.name, 'default')::text AS category, u.id AS user_id, u.name AS username, u.display_name, u.avatar_url, u.rank, u.role,
        COALESCE(e.comments_count, 0)::int AS comments_count,
        COALESCE(e.likes_count, 0)::int AS likes_count,
@@ -136,23 +141,29 @@ WHERE (sqlc.arg(category)::text = '' OR COALESCE(c.name, 'default') = sqlc.arg(c
       WHERE t.tag = ANY(sqlc.arg(tags)::text[])
       GROUP BY t.post_id HAVING COUNT(*) = cardinality(sqlc.arg(tags)::text[])
   ))
-  AND (sqlc.arg(before_id)::int = 0 OR p.id < sqlc.arg(before_id))
-  AND (sqlc.arg(after_id)::int = 0 OR p.id > sqlc.arg(after_id))
+  AND (sqlc.arg(before_id)::int = 0 OR (sqlc.arg(pins)::boolean AND p.pinned, p.id) <
+      (sqlc.arg(pins)::boolean AND COALESCE((SELECT v.pinned FROM visible_posts v WHERE v.id = sqlc.arg(before_id)),false), sqlc.arg(before_id)::int))
+  AND (sqlc.arg(after_id)::int = 0 OR (sqlc.arg(pins)::boolean AND p.pinned, p.id) >
+      (sqlc.arg(pins)::boolean AND COALESCE((SELECT v.pinned FROM visible_posts v WHERE v.id = sqlc.arg(after_id)),false), sqlc.arg(after_id)::int))
 -- For an after cursor, select the closest newer posts, not the newest overall.
-ORDER BY CASE WHEN sqlc.arg(favorites)::boolean AND sqlc.arg(sort_by)::text = '' THEN f.created_at END DESC,
+ORDER BY CASE WHEN sqlc.arg(pins)::boolean AND sqlc.arg(after_id)::int > 0 THEN p.pinned END ASC,
+         CASE WHEN sqlc.arg(pins)::boolean AND sqlc.arg(after_id)::int = 0 THEN p.pinned END DESC,
+         CASE WHEN sqlc.arg(favorites)::boolean AND sqlc.arg(sort_by)::text = '' THEN f.created_at END DESC,
          CASE WHEN sqlc.arg(sort_by)::text = 'likes' THEN COALESCE(e.likes_count, 0) END DESC,
          CASE WHEN sqlc.arg(sort_by)::text = 'views' THEN COALESCE(e.views_count, 0) END DESC,
          CASE WHEN sqlc.arg(sort_by)::text = 'popular'
               THEN COALESCE(e.likes_count, 0)::bigint + COALESCE(e.comments_count, 0) END DESC,
          CASE WHEN sqlc.arg(sort_by)::text = 'last_activity'
               THEN GREATEST(p.created_at, p.updated_at,
-                   (SELECT MAX(cm.created_at) FROM comments cm WHERE cm.post_id = p.id)) END DESC,
+                   (SELECT MAX(cm.created_at) FROM visible_comments cm WHERE cm.post_id = p.id)) END DESC,
          CASE WHEN sqlc.arg(sort_by)::text = 'oldest' THEN p.id END ASC,
          CASE WHEN sqlc.arg(after_id)::int > 0 THEN p.id END ASC, p.id DESC
 LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
 
 -- name: PostPageTotals :one
-SELECT COUNT(*) AS total, COALESCE(MIN(p.id), 0)::int AS oldest, COALESCE(MAX(p.id), 0)::int AS newest
+SELECT COUNT(*) AS total,
+       COALESCE(MIN(p.id) FILTER (WHERE NOT (sqlc.arg(pins)::boolean AND p.pinned)), MIN(p.id), 0)::int AS oldest,
+       COALESCE(MAX(p.id) FILTER (WHERE sqlc.arg(pins)::boolean AND p.pinned), MAX(p.id), 0)::int AS newest
 FROM visible_posts p
 LEFT JOIN categories c ON c.id = p.category_id
 JOIN users u ON u.id = p.user_id
@@ -316,14 +327,14 @@ WHERE post_drafts.revision = sqlc.arg(expected_revision)
 RETURNING revision;
 
 -- name: MyCommentCount :one
-SELECT COUNT(*) FROM comments c JOIN visible_posts p ON p.id = c.post_id WHERE c.user_id = $1;
+SELECT COUNT(*) FROM visible_comments c JOIN visible_posts p ON p.id = c.post_id WHERE c.user_id = $1;
 
 -- name: MyCommentPage :many
 SELECT c.id, c.post_id, c.content, c.created_at, p.title,
        COALESCE(cat.name, 'default')::text AS category,
        COALESCE(e.views_count, 0)::int AS views_count,
        COALESCE(e.comments_count, 0)::int AS comments_count
-FROM comments c JOIN visible_posts p ON p.id = c.post_id
+FROM visible_comments c JOIN visible_posts p ON p.id = c.post_id
 LEFT JOIN categories cat ON cat.id = p.category_id
 LEFT JOIN posts_extras e ON e.post_id = p.id
 WHERE c.user_id = sqlc.arg(user_id)::int
@@ -344,7 +355,7 @@ SELECT n.id, n.kind, n.created_at, (n.read_at IS NOT NULL)::boolean AS is_read,
        u.id AS actor_id, u.name AS username, u.display_name, u.avatar_url, u.rank, u.role
 FROM user_inbox n
 JOIN users u ON u.id = n.actor_id LEFT JOIN visible_posts p ON p.id = n.post_id
-LEFT JOIN comments c ON c.id = n.comment_id
+LEFT JOIN visible_comments c ON c.id = n.comment_id
 WHERE n.recipient_id = sqlc.arg(user_id)::int
 ORDER BY n.id DESC
 LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
@@ -357,7 +368,7 @@ WITH notices AS (
 )
 UPDATE forum_notifications SET read_at = CURRENT_TIMESTAMP
 WHERE recipient_id = sqlc.arg(user_id)::int AND read_at IS NULL
-  AND post_id IN (SELECT id FROM visible_posts)
+  AND id IN (SELECT id FROM visible_notifications)
   AND (id = sqlc.arg(notification_id)::int OR (sqlc.arg(through)::boolean AND id < sqlc.arg(notification_id)));
 
 -- name: ViewPost :one
@@ -472,7 +483,7 @@ LIMIT 1;
 -- name: AnalyticsTopPostInRange :one
 SELECT t.id, t.title, COUNT(c.id)::bigint AS reply_count_in_range
 FROM visible_posts t
-LEFT JOIN comments c ON c.post_id = t.id
+LEFT JOIN visible_comments c ON c.post_id = t.id
     AND c.created_at >= sqlc.arg(start_at)
     AND c.created_at < sqlc.arg(end_at)
 GROUP BY t.id, t.title
@@ -514,3 +525,30 @@ LEFT JOIN visible_posts t ON u.id = t.user_id
 WHERE t.id IS NULL
 GROUP BY u.id, u.name
 ORDER BY comment_count DESC, u.id ASC;
+
+-- name: ReportComment :one
+INSERT INTO post_reports (comment_id, user_id, reason)
+SELECT c.id, sqlc.arg(user_id)::int, sqlc.arg(reason)::text FROM comments c JOIN posts p ON p.id = c.post_id
+WHERE c.id = sqlc.arg(comment_id)::int AND c.hidden_by_report_id IS NULL AND p.hidden_by_report_id IS NULL
+    AND c.user_id <> sqlc.arg(user_id)::int FOR SHARE OF p,c
+ON CONFLICT (comment_id, user_id) DO UPDATE
+SET reason = EXCLUDED.reason,
+    id = CASE WHEN post_reports.reason = EXCLUDED.reason THEN post_reports.id ELSE EXCLUDED.id END,
+    created_at = CASE WHEN post_reports.reason = EXCLUDED.reason THEN post_reports.created_at ELSE CURRENT_TIMESTAMP END
+RETURNING id;
+
+-- Capture only public profile fields at submission. Do not copy contact or
+-- authentication details. A changed snapshot invalidates an older decision.
+-- name: ReportProfile :one
+INSERT INTO post_reports (profile_id, user_id, reason, profile_snapshot)
+SELECT u.id, sqlc.arg(user_id)::int, sqlc.arg(reason)::text,
+       concat_ws(E'\n', u.display_name, nullif(u.description,''), nullif(u.website,''),
+                 nullif(u.country,''), nullif(u.city,''), nullif(u.avatar_url,''), nullif(u.banner_url,''))
+FROM users u WHERE u.id = sqlc.arg(profile_id)::int AND u.id <> sqlc.arg(user_id)::int FOR SHARE
+ON CONFLICT (profile_id, user_id) DO UPDATE
+SET reason = EXCLUDED.reason, profile_snapshot = EXCLUDED.profile_snapshot,
+    id = CASE WHEN (post_reports.reason, post_reports.profile_snapshot) = (EXCLUDED.reason, EXCLUDED.profile_snapshot)
+              THEN post_reports.id ELSE EXCLUDED.id END,
+    created_at = CASE WHEN (post_reports.reason, post_reports.profile_snapshot) = (EXCLUDED.reason, EXCLUDED.profile_snapshot)
+              THEN post_reports.created_at ELSE CURRENT_TIMESTAMP END
+RETURNING id;

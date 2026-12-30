@@ -4,6 +4,8 @@ import type { PostListItem } from '@/shared/api/generated';
 
 export const mapPostListItem = (post: PostListItem): Post => ({
   id: post.id,
+  pinned: post.pinned,
+  locked: post.locked,
   tags: post.tags ?? [],
   stats: post.postStats,
   avatarUrl: post.author?.avatarUrl ?? '',

@@ -5,6 +5,7 @@ package comments
 
 import (
 	"context"
+	"github.com/comuniway/comuniway/backend/internal/apperror"
 
 	"github.com/comuniway/comuniway/backend/internal/repository"
 	commentsDb "github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
@@ -36,7 +37,14 @@ func (r *CommentsRepo) Create(ctx context.Context, comment model.CommentCreate) 
 	if comment.ParentCommentID != 0 {
 		params.ParentID = pgtype.Int4{Int32: int32(comment.ParentCommentID), Valid: true}
 	}
-	row, err := repository.Publish(ctx, r.pool, params.UserID, func(q *commentsDb.Queries) (commentsDb.Comment, error) {
+	row, err := repository.Publish(ctx, r.pool, params.UserID, func(q *commentsDb.Queries) (commentsDb.CommentCreateRow, error) {
+		locked, err := q.CommentThread(ctx, params.PostID)
+		if err != nil {
+			return commentsDb.CommentCreateRow{}, err
+		}
+		if locked {
+			return commentsDb.CommentCreateRow{}, apperror.ErrDiscussionClosed
+		}
 		return q.CommentCreate(ctx, params)
 	})
 	if err != nil {

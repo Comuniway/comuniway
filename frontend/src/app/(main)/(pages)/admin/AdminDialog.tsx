@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react';
 
 import { AdminModal, inputStyle } from './AdminModal';
 import { type Command, type DialogAction } from './model';
+import useReportSanction from './useReportSanction';
 
 import { cn } from '@/shared/lib/classNames';
 
@@ -9,20 +10,24 @@ const labels = {
   create: ['Новый раздел', 'Создать раздел'],
   edit: ['Редактирование раздела', 'Сохранить'],
   delete: ['Удалить раздел?', 'Удалить раздел'],
+  resolve: ['Подтвердить жалобу?', 'Подтвердить жалобу'],
   dismiss: ['Отклонить жалобу?', 'Отклонить жалобу'],
   hide: ['Скрыть пост?', 'Скрыть пост'],
   restore: ['Восстановить пост?', 'Восстановить пост'],
 };
 const details = {
-  dismiss: 'Пост останется на форуме. Решение сохранится в истории жалоб.',
+  resolve:
+    'Жалоба будет закрыта без скрытия материала. Можно сразу вынести решение по аккаунту.',
+  dismiss: 'Жалоба будет закрыта. Решение сохранится в истории жалоб.',
   hide: 'Пост и комментарии станут недоступны на форуме. Все открытые жалобы на этот пост закроются. Пост можно будет восстановить.',
   restore:
-    'Пост и комментарии снова появятся на форуме. Решение о скрытии останется в истории.',
+    'Пост и его открытые комментарии снова появятся на форуме. Решение о скрытии останется в истории.',
 };
 interface Props {
   action: DialogAction;
   busy: boolean;
   error: string | null;
+  stale: boolean;
   close: () => void;
   submit: (cmd: Command) => void;
 }
@@ -31,16 +36,40 @@ export default function AdminDialog({
   action,
   busy,
   error,
+  stale,
   close,
   submit,
 }: Props) {
   const [validation, setValidation] = useState('');
-  const [title, confirm] = labels[action.kind];
+
+  const report = 'report' in action ? action.report : undefined;
+  const sanction = useReportSanction(
+    action.kind === 'hide' || action.kind === 'resolve' ? report : undefined,
+    busy,
+  );
+  const comment = report?.kind === 'comment';
+  const [title, confirm] =
+    comment && action.kind === 'hide'
+      ? ['Скрыть комментарий?', 'Скрыть комментарий']
+      : comment && action.kind === 'restore'
+        ? ['Восстановить комментарий?', 'Восстановить комментарий']
+        : labels[action.kind];
+  const description =
+    comment && action.kind === 'hide'
+      ? 'Комментарий будет скрыт, связанные жалобы закроются. Ответы других участников сохранятся.'
+      : comment && action.kind === 'restore'
+        ? report?.postHidden
+          ? 'Комментарий станет виден после восстановления поста.'
+          : 'Комментарий снова появится в обсуждении.'
+        : 'report' in action
+          ? details[action.kind]
+          : '';
+
   const danger = action.kind === 'delete' || action.kind === 'hide';
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || stale) return;
     const form = new FormData(event.currentTarget);
     const value = (key: string) => String(form.get(key) ?? '').trim();
     if (action.kind === 'delete')
@@ -48,7 +77,14 @@ export default function AdminDialog({
     if ('report' in action) {
       const note = value('note');
       if (!note) return setValidation('Укажите причину решения.');
-      submit({ kind: action.kind, reportId: action.report.id, note });
+      const penalty = sanction.parse(form);
+      if (typeof penalty === 'string') return setValidation(penalty);
+      submit({
+        kind: action.kind,
+        reportId: action.report.id,
+        note,
+        sanction: penalty,
+      });
       return;
     }
     const name = value('name');
@@ -63,7 +99,7 @@ export default function AdminDialog({
     <AdminModal title={title} busy={busy} close={close}>
       <form
         onSubmit={save}
-        onInput={() => setValidation('')}
+        onChange={() => setValidation('')}
         className='grid gap-5 text-sm'
       >
         {action.kind === 'delete' ? (
@@ -75,9 +111,10 @@ export default function AdminDialog({
           <>
             <div className='grid gap-2'>
               <p className='font-semibold wrap-anywhere'>
-                «{action.report.title}»
+                Жалоба №{action.report.id} · @{action.report.author}
+                <br />«{action.report.title}»
               </p>
-              <p className='leading-6 text-slate-300'>{details[action.kind]}</p>
+              <p className='leading-6 text-slate-300'>{description}</p>
             </div>
             <div className='font-medium'>
               <label htmlFor='admin-note'>Причина решения</label>
@@ -95,9 +132,10 @@ export default function AdminDialog({
                 id='note-help'
                 className='mt-1 block text-xs leading-5 font-normal text-slate-400'
               >
-                До 1 000 символов. Запись видна только главному администратору.
+                До 1 000 символов. Запись видна только суперадминам.
               </span>
             </div>
+            {sanction.fields}
           </>
         ) : (
           <>
@@ -158,7 +196,7 @@ export default function AdminDialog({
           </button>
           <button
             type='submit'
-            disabled={busy}
+            disabled={busy || stale || sanction.blocked}
             className={cn(
               'min-h-11 flex-auto rounded-xl px-4 font-semibold transition-colors disabled:opacity-50 sm:flex-none',
               danger
@@ -166,7 +204,11 @@ export default function AdminDialog({
                 : 'bg-purple-67 hover:bg-violet-600',
             )}
           >
-            {busy ? 'Сохранение…' : confirm}
+            {busy
+              ? 'Сохранение…'
+              : sanction.selected
+                ? 'Подтвердить оба действия'
+                : confirm}
           </button>
         </div>
       </form>

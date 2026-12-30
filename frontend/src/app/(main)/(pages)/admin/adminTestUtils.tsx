@@ -28,6 +28,7 @@ export const categories = [
   { id: 1, name: 'Разработка', description: '', postCount: 1, revision: 1 },
 ];
 export const report: AdminReport = {
+  kind: 'post',
   id: 34,
   postId: 12,
   title: 'Пост на проверке',

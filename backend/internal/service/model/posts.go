@@ -12,20 +12,21 @@ import (
 )
 
 type PostWithComments struct {
-	ID        int
-	UUID      uuid.UUID
-	Category  string
-	Type      string
-	Author    MessageAuthor
-	Title     string
-	Content   string
-	Files     mo.Option[[]url.URL]
-	Tags      []string
-	PostStats PostStats
-	SeoMeta   SeoMeta
-	CreatedAt time.Time
-	UpdatedAt time.Time
-	Comments  []CommentListItem
+	Pinned, Locked bool
+	ID             int
+	UUID           uuid.UUID
+	Category       string
+	Type           string
+	Author         MessageAuthor
+	Title          string
+	Content        string
+	Files          mo.Option[[]url.URL]
+	Tags           []string
+	PostStats      PostStats
+	SeoMeta        SeoMeta
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
+	Comments       []CommentListItem
 }
 type PostCreateService struct {
 	CategoryID mo.Option[int]
@@ -49,19 +50,20 @@ type PostCreateRepo struct {
 	Tags       []string
 }
 type PostRepoInfo struct {
-	ID        int
-	UUID      uuid.UUID
-	Category  string
-	Type      string
-	Title     string
-	Content   string
-	Files     mo.Option[[]url.URL]
-	UserID    int
-	Tags      []string
-	PostStats PostStats
-	SeoMeta   SeoMeta
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	Pinned, Locked bool
+	ID             int
+	UUID           uuid.UUID
+	Category       string
+	Type           string
+	Title          string
+	Content        string
+	Files          mo.Option[[]url.URL]
+	UserID         int
+	Tags           []string
+	PostStats      PostStats
+	SeoMeta        SeoMeta
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
 }
 type PostListParams struct {
 	AuthorID        int
@@ -80,18 +82,19 @@ type PostListParams struct {
 	After           int
 }
 type PostInfoResponse struct {
-	ID        int
-	UUID      uuid.UUID
-	Category  string
-	Type      string
-	Title     string
-	Files     mo.Option[[]url.URL]
-	Author    MessageAuthor
-	Tags      []string
-	PostStats PostStats
-	SeoMeta   SeoMeta
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	Pinned, Locked bool
+	ID             int
+	UUID           uuid.UUID
+	Category       string
+	Type           string
+	Title          string
+	Files          mo.Option[[]url.URL]
+	Author         MessageAuthor
+	Tags           []string
+	PostStats      PostStats
+	SeoMeta        SeoMeta
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
 }
 
 type PostListResponse struct {

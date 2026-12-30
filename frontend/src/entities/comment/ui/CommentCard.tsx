@@ -11,6 +11,7 @@ interface CommentCardProps {
   avatar: ReactNode;
   author: ReactNode;
   text: string;
+  visibleIds?: ReadonlySet<string>;
   actions?: ReactNode;
   className?: string;
 }
@@ -20,6 +21,7 @@ export function CommentCard({
   avatar,
   author,
   text,
+  visibleIds,
   actions,
   className,
 }: CommentCardProps) {
@@ -34,7 +36,7 @@ export function CommentCard({
       {avatar}
       <div className='flex min-w-0 flex-1 flex-col gap-y-2.5'>
         <div className='flex flex-wrap items-start gap-1.5'>{author}</div>
-        <CommentText text={text} />
+        <CommentText text={text} visibleIds={visibleIds} />
         {actions}
       </div>
     </article>

@@ -6,6 +6,8 @@ import type { PostStats } from '@/shared/api/generated';
 
 export interface PostDetailsData {
   id: number;
+  pinned?: boolean;
+  locked?: boolean;
   type: string;
   title: string;
   content: string;

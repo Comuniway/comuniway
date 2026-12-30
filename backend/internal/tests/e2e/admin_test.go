@@ -180,7 +180,7 @@ func TestAdminModeration(t *testing.T) {
 	pending := func(page int) api.AdminReport {
 		r := queuePage(a, "pending", page+initial.Pending, 1)
 		require.Len(t, r.Items, 1)
-		require.Equal(t, post, r.Items[0].PostId)
+		require.Equal(t, post, r.Items[0].PostId.Value)
 		return r.Items[0]
 	}
 	submit(reader, "Спам")

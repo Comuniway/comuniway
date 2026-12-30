@@ -60,6 +60,33 @@ type AdminAccount struct {
 	LastActivity    pgtype.Timestamptz
 }
 
+type AdminJournal struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
+}
+
+type AdminReportItem struct {
+	ID              pgtype.Int4
+	ReporterID      int32
+	CreatedAt       pgtype.Timestamptz
+	Reason          string
+	ProfileSnapshot pgtype.Text
+	PostID          int32
+	CommentID       pgtype.Int4
+	ProfileID       pgtype.Int4
+	AuthorID        int32
+	DecisionID      pgtype.Int4
+	SortAt          pgtype.Timestamptz
+}
+
 type AnalyticsVisitBatch struct {
 	ID                 int64
 	UserID             pgtype.Int4
@@ -89,13 +116,25 @@ type Category struct {
 }
 
 type Comment struct {
-	ID        int32
-	ParentID  pgtype.Int4
-	PostID    int32
-	UserID    int32
-	Content   string
-	CreatedAt pgtype.Timestamptz
-	UpdatedAt pgtype.Timestamptz
+	ID               int32
+	ParentID         pgtype.Int4
+	PostID           int32
+	UserID           int32
+	Content          string
+	CreatedAt        pgtype.Timestamptz
+	UpdatedAt        pgtype.Timestamptz
+	HiddenByReportID pgtype.Int4
+}
+
+type ForumChange struct {
+	ID         int32
+	ActorID    int32
+	HappenedAt pgtype.Timestamptz
+	Scope      string
+	Action     string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
 }
 
 type ForumMember struct {
@@ -131,18 +170,21 @@ type ForumNotification struct {
 }
 
 type Post struct {
-	ID               int32
-	Uuid             pgtype.UUID
-	CategoryID       int32
-	Type             string
-	Title            string
-	Content          string
-	UserID           int32
-	SeoMeta          []byte
-	Files            []byte
-	CreatedAt        pgtype.Timestamptz
-	UpdatedAt        pgtype.Timestamptz
-	HiddenByReportID pgtype.Int4
+	ID                 int32
+	Uuid               pgtype.UUID
+	CategoryID         int32
+	Type               string
+	Title              string
+	Content            string
+	UserID             int32
+	SeoMeta            []byte
+	Files              []byte
+	CreatedAt          pgtype.Timestamptz
+	UpdatedAt          pgtype.Timestamptz
+	HiddenByReportID   pgtype.Int4
+	Pinned             bool
+	Locked             bool
+	ModerationRevision int32
 }
 
 type PostDraft struct {
@@ -164,11 +206,14 @@ type PostLike struct {
 }
 
 type PostReport struct {
-	PostID    int32
-	UserID    int32
-	Reason    string
-	CreatedAt pgtype.Timestamptz
-	ID        pgtype.Int4
+	PostID          pgtype.Int4
+	UserID          int32
+	Reason          string
+	CreatedAt       pgtype.Timestamptz
+	ID              pgtype.Int4
+	CommentID       pgtype.Int4
+	ProfileID       pgtype.Int4
+	ProfileSnapshot pgtype.Text
 }
 
 type PostTag struct {
@@ -184,23 +229,27 @@ type PostsExtra struct {
 }
 
 type ReportDecision struct {
-	ID          int32
-	PostID      int32
-	Action      string
-	Note        string
-	ActorID     int32
-	DecidedAt   pgtype.Timestamptz
-	RestoredBy  pgtype.Int4
-	RestoredAt  pgtype.Timestamptz
-	RestoreNote pgtype.Text
+	ID              int32
+	PostID          pgtype.Int4
+	Action          string
+	Note            string
+	ActorID         int32
+	DecidedAt       pgtype.Timestamptz
+	RestoredBy      pgtype.Int4
+	RestoredAt      pgtype.Timestamptz
+	RestoreNote     pgtype.Text
+	CommentID       pgtype.Int4
+	ProfileID       pgtype.Int4
+	AccountActionID pgtype.Int4
 }
 
 type ReviewedReport struct {
-	ID         int32
-	DecisionID int32
-	UserID     int32
-	Reason     string
-	CreatedAt  pgtype.Timestamptz
+	ID              int32
+	DecisionID      int32
+	UserID          int32
+	Reason          string
+	CreatedAt       pgtype.Timestamptz
+	ProfileSnapshot pgtype.Text
 }
 
 type Session struct {
@@ -244,13 +293,14 @@ type UserInbox struct {
 }
 
 type VisibleComment struct {
-	ID        int32
-	ParentID  pgtype.Int4
-	PostID    int32
-	UserID    int32
-	Content   string
-	CreatedAt pgtype.Timestamptz
-	UpdatedAt pgtype.Timestamptz
+	ID               int32
+	ParentID         pgtype.Int4
+	PostID           int32
+	UserID           int32
+	Content          string
+	CreatedAt        pgtype.Timestamptz
+	UpdatedAt        pgtype.Timestamptz
+	HiddenByReportID pgtype.Int4
 }
 
 type VisibleNotification struct {
@@ -276,6 +326,8 @@ type VisiblePost struct {
 	Files      []byte
 	CreatedAt  pgtype.Timestamptz
 	UpdatedAt  pgtype.Timestamptz
+	Pinned     bool
+	Locked     bool
 }
 
 type VisibleTag struct {

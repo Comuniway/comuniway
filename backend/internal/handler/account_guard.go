@@ -66,13 +66,14 @@ func protectAccounts(cfg config.ServerConfig, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := strings.TrimSuffix(r.URL.Path, "/")
 		adminRoute := strings.HasPrefix(path, "/api/admin/") || path == "/api/analytics/metrics"
-		if adminRoute || strings.HasPrefix(path, "/api/auth/") || path == "/api/user" || strings.HasPrefix(path, "/api/user/") {
+		reportRoute := strings.HasSuffix(path, "/report")
+		if adminRoute || reportRoute || strings.HasPrefix(path, "/api/auth/") || path == "/api/user" || strings.HasPrefix(path, "/api/user/") {
 			w.Header().Set("Cache-Control", "private, no-store")
 			if err := origins.Check(r); err != nil {
 				sendErrorStringMessage(w, http.StatusForbidden, "Untrusted request origin")
 				return
 			}
-			if adminRoute {
+			if adminRoute || reportRoute {
 				r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
 			} else if r.Method == http.MethodPost {
 				r.Body = http.MaxBytesReader(w, r.Body, 16<<10)

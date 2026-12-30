@@ -56,6 +56,20 @@ func encodeAdminCategoryUpdateRequest(
 	return nil
 }
 
+func encodeAdminPostEditRequest(
+	req *AdminPostEdit,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeAdminReportDecideRequest(
 	req *AdminDecisionInput,
 	r *http.Request,
@@ -154,6 +168,20 @@ func encodeAuthLoginRequest(
 	return nil
 }
 
+func encodeCommentReportRequest(
+	req *PostReportRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeMediaUploadRequest(
 	req *MediaUploadRequestMultipart,
 	r *http.Request,
@@ -219,6 +247,20 @@ func encodePostReportRequest(
 
 func encodePostSetReactionRequest(
 	req *PostReactionRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeProfileReportRequest(
+	req *PostReportRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

@@ -7,6 +7,7 @@ import (
 	"errors"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/comuniway/comuniway/backend/internal/apperror"
@@ -38,10 +39,12 @@ func Publish[T any](ctx context.Context, pool *pgxpool.Pool, author int32, inser
 		}
 		var err error
 		row, err = insert(q)
-		if err != nil {
+		// Only translate database errors. Publication rules also return domain errors.
+		var pgErr *pgconn.PgError
+		if errors.Is(err, pgx.ErrNoRows) || errors.As(err, &pgErr) {
 			return apperror.AppErrorFromPgError(err)
 		}
-		return nil
+		return err
 	})
 	return row, err
 }

@@ -118,6 +118,7 @@ func (s *PostsService) GetPostWithComments(ctx context.Context, postId, viewerID
 		return model.PostWithComments{}, err
 	}
 	postWithComments := model.PostWithComments{
+		Pinned: postInfo.Pinned, Locked: postInfo.Locked,
 		ID:        postInfo.ID,
 		UUID:      postInfo.UUID,
 		Category:  postInfo.Category,
