@@ -83,8 +83,10 @@ export function FileInput({
           <ErrorMessage error={errors.fileUrl.message} />
         )}
         {upload.error && (
-          <div>
-            <ErrorMessage error={upload.error} />{' '}
+          <div className='grid justify-items-start gap-y-1'>
+            <div className='whitespace-pre-line'>
+              <ErrorMessage error={upload.error} />{' '}
+            </div>
             <button
               type='button'
               className='underline'

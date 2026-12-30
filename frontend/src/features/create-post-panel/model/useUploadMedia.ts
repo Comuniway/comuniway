@@ -27,6 +27,17 @@ export const useUploadMedia = () => {
   const [failed, setFailed] = useState<FailedUpload[]>([]);
   const [inputError, setInputError] = useState<string | null>(null);
 
+  const shortName = (name: string) =>
+    name.length > 30 ? `${name.slice(0, 20)}…${name.slice(-8)}` : name;
+
+  const listNames = (files: File[]) => {
+    const shown = files
+      .slice(0, 2)
+      .map((f) => shortName(f.name))
+      .join(', ');
+    return files.length > 2 ? `${shown} и ещё ${files.length - 2}` : shown;
+  };
+
   const uploadOne = async (file: File) => {
     setPending((n) => n + 1);
     try {
@@ -58,15 +69,20 @@ export const useUploadMedia = () => {
       return;
     }
 
-    const rejected: string[] = [];
+    const tooBig: File[] = [];
+    const wrongType: File[] = [];
     files.forEach((file) => {
-      if (file.size > MAX_FILE_SIZE)
-        rejected.push(`«${file.name}» больше 5 МБ`);
-      else if (!ALLOWED_TYPE.test(file.type))
-        rejected.push(`«${file.name}»: неподдерживаемый тип`);
+      if (file.size > MAX_FILE_SIZE) tooBig.push(file);
+      else if (!ALLOWED_TYPE.test(file.type)) wrongType.push(file);
       else void uploadOne(file);
     });
-    setInputError(rejected.length ? rejected.join('; ') : null);
+
+    const messages: string[] = [];
+    if (tooBig.length) messages.push(`Больше 5 МБ: ${listNames(tooBig)}`);
+    if (wrongType.length)
+      messages.push(`Неподдерживаемый тип: ${listNames(wrongType)}`);
+
+    setInputError(messages.length ? messages.join('. ') : null);
   };
 
   const retry = (id: string) => {
@@ -104,7 +120,7 @@ export const useUploadMedia = () => {
 
   return {
     isUploading: pending > 0,
-    error: [inputError, failedMessage].filter(Boolean).join('. ') || null,
+    error: [inputError, failedMessage].filter(Boolean).join('\n') || null,
     failed,
     retry,
     clearError: () => {
