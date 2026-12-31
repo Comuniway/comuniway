@@ -21,6 +21,7 @@ import {
 import { restrictionTime } from '@/shared/lib/helpers/accountRestriction';
 
 const scopes = {
+  desk: ['Единая очередь', LuLayers],
   media: ['Медиафайлы', LuImages],
   appeals: ['Апелляции и шаблоны', LuScale],
   automod: ['Автомодерация', LuRadar],
@@ -29,8 +30,12 @@ const scopes = {
   posts: ['Посты', LuFileText],
   categories: ['Разделы', LuLayers],
 } as const;
-const titles: Record<AdminJournalEntry['action'], string> = {
+export const titles: Record<AdminJournalEntry['action'], string> = {
   ...actionTitles,
+  desk_assign: 'Изменён ответственный',
+  desk_note: 'Добавлен внутренний комментарий',
+  desk_priority: 'Изменён приоритет',
+  desk_deadlines: 'Изменены сроки рассмотрения',
   submit: 'Апелляция подана',
   review: 'Апелляция на рассмотрении',
   note: 'Сохранена внутренняя заметка',
@@ -65,6 +70,7 @@ const titles: Record<AdminJournalEntry['action'], string> = {
   unlock: 'Обсуждение открыто',
 };
 const subjects = {
+  desk: 'Очередь',
   media: 'Файл',
   appeal: 'Апелляция',
   template: 'Шаблон',

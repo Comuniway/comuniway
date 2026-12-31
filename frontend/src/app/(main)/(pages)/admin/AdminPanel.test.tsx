@@ -50,6 +50,7 @@ it('preserves server order and guards the default and populated sections', async
     }),
   );
   const user = mount();
+  await user.click(await screen.findByRole('button', { name: /^Разделы/ }));
   await screen.findByText('Дизайн');
   expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual([
     'Общее обсуждение',
@@ -83,6 +84,7 @@ it('keeps form data on conflict and sends the version on retry', async () => {
     }),
   );
   const user = mount();
+  await user.click(await screen.findByRole('button', { name: /^Разделы/ }));
   await user.click(
     await screen.findByRole('button', { name: 'Изменить раздел — Дизайн' }),
   );
@@ -129,6 +131,7 @@ it('requires a reason and retries a failed decision without losing the complaint
     }),
   );
   const user = mount();
+  await user.click(await screen.findByRole('button', { name: /^Разделы/ }));
   await screen.findByText('Дизайн');
   await user.click(screen.getByRole('button', { name: /Жалобы/ }));
   expect(
@@ -184,6 +187,7 @@ it('switches pages and returns to the previous page after dismissing its last re
     }),
   );
   const user = mount();
+  await user.click(await screen.findByRole('button', { name: /^Разделы/ }));
   await screen.findByText('Дизайн');
   await user.click(screen.getByRole('button', { name: /Жалобы/ }));
   await user.click(
@@ -234,6 +238,7 @@ it('creates an empty section, requires confirmation and only deletes the current
     }),
   );
   const user = mount();
+  await user.click(await screen.findByRole('button', { name: /^Разделы/ }));
   await screen.findByText('Дизайн');
   await user.click(screen.getByRole('button', { name: 'Создать раздел' }));
   await user.type(dialog().getByLabelText('Название раздела'), 'Музыка');
@@ -278,6 +283,7 @@ it('shows history and restores only the active hide decision', async () => {
     }),
   );
   const user = mount();
+  await user.click(await screen.findByRole('button', { name: /^Разделы/ }));
   await screen.findByText('Дизайн');
   await user.click(screen.getByRole('button', { name: /История/ }));
   expect(await screen.findByText('@admin')).toBeInTheDocument();
@@ -300,6 +306,7 @@ it('shows history and restores only the active hide decision', async () => {
 
 it('removes private content if the API refuses a refresh', async () => {
   const user = mount();
+  await user.click(await screen.findByRole('button', { name: /^Разделы/ }));
   await screen.findByText('Дизайн');
   server.use(
     http.get(admin + '/overview', () =>

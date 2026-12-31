@@ -6,6 +6,9 @@ package api
 type OperationName = string
 
 const (
+	AdminAlertReadOperation            OperationName = "AdminAlertRead"
+	AdminAlertsConfigureOperation      OperationName = "AdminAlertsConfigure"
+	AdminAlertsListOperation           OperationName = "AdminAlertsList"
 	AdminAppealReviewOperation         OperationName = "AdminAppealReview"
 	AdminAppealsListOperation          OperationName = "AdminAppealsList"
 	AdminBatchApplyOperation           OperationName = "AdminBatchApply"
@@ -14,6 +17,11 @@ const (
 	AdminCategoryDeleteOperation       OperationName = "AdminCategoryDelete"
 	AdminCategoryOrderOperation        OperationName = "AdminCategoryOrder"
 	AdminCategoryUpdateOperation       OperationName = "AdminCategoryUpdate"
+	AdminDashboardDetailsOperation     OperationName = "AdminDashboardDetails"
+	AdminDashboardGetOperation         OperationName = "AdminDashboardGet"
+	AdminDeskActionOperation           OperationName = "AdminDeskAction"
+	AdminDeskDeadlinesOperation        OperationName = "AdminDeskDeadlines"
+	AdminDeskGetOperation              OperationName = "AdminDeskGet"
 	AdminItemsListOperation            OperationName = "AdminItemsList"
 	AdminJournalListOperation          OperationName = "AdminJournalList"
 	AdminMediaApplyOperation           OperationName = "AdminMediaApply"

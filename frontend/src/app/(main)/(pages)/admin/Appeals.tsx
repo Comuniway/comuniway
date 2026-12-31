@@ -41,7 +41,11 @@ import {
 import { cn } from '@/shared/lib/classNames';
 
 type Filters = NonNullable<AdminAppealsListData['query']>;
-type Props = { notify: Notify; showAuthor: (id: number) => void };
+type Props = {
+  notify: Notify;
+  showAuthor: (id: number) => void;
+  sourceId?: number;
+};
 type Edit = { item: AdminAppeal; mode: 'note' | 'resolve' };
 const sections = [
   ['queue', 'Обращения', LuInbox],
@@ -404,6 +408,7 @@ function Queue(props: Props) {
   const [kind, setKind] = useState<Filters['kind']>();
   const query = {
     q: search.query || undefined,
+    sourceId: props.sourceId,
     status,
     kind,
     limit: pageSize,
@@ -425,48 +430,50 @@ function Queue(props: Props) {
   });
   return (
     <section aria-label='Очередь апелляций' className='grid min-w-0 gap-4'>
-      <div className='grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto]'>
-        <div className='min-w-0 sm:col-span-2 lg:col-span-1'>
-          <SearchBox
-            search={search}
-            label='Логин, ID участника, № решения или апелляции'
-            placeholder='Логин, ID или номер'
-          />
+      {!props.sourceId && (
+        <div className='grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto]'>
+          <div className='min-w-0 sm:col-span-2 lg:col-span-1'>
+            <SearchBox
+              search={search}
+              label='Логин, ID участника, № решения или апелляции'
+              placeholder='Логин, ID или номер'
+            />
+          </div>
+          <select
+            aria-label='Статус апелляции'
+            className={selectStyle + ' min-w-0'}
+            value={status ?? ''}
+            onChange={(e) => {
+              setStatus((e.target.value || undefined) as Filters['status']);
+              search.setPage(1);
+            }}
+          >
+            <option value='open'>Все открытые</option>
+            <option value=''>Все статусы</option>
+            {Object.entries(appealStatuses).map(([v, label]) => (
+              <option key={v} value={v}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label='Вид решения'
+            className={selectStyle + ' min-w-0'}
+            value={kind ?? ''}
+            onChange={(e) => {
+              setKind((e.target.value || undefined) as Filters['kind']);
+              search.setPage(1);
+            }}
+          >
+            <option value=''>Все решения</option>
+            {Object.entries(decisionNames).map(([v, label]) => (
+              <option key={v} value={v}>
+                {label}
+              </option>
+            ))}
+          </select>
         </div>
-        <select
-          aria-label='Статус апелляции'
-          className={selectStyle + ' min-w-0'}
-          value={status ?? ''}
-          onChange={(e) => {
-            setStatus((e.target.value || undefined) as Filters['status']);
-            search.setPage(1);
-          }}
-        >
-          <option value='open'>Все открытые</option>
-          <option value=''>Все статусы</option>
-          {Object.entries(appealStatuses).map(([v, label]) => (
-            <option key={v} value={v}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label='Вид решения'
-          className={selectStyle + ' min-w-0'}
-          value={kind ?? ''}
-          onChange={(e) => {
-            setKind((e.target.value || undefined) as Filters['kind']);
-            search.setPage(1);
-          }}
-        >
-          <option value=''>Все решения</option>
-          {Object.entries(decisionNames).map(([v, label]) => (
-            <option key={v} value={v}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </div>
+      )}
       <ListResults
         search={search}
         total={list.data?.total}

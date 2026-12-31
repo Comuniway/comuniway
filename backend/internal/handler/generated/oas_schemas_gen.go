@@ -164,6 +164,367 @@ func (s *Achievement) SetEarned(val bool) {
 	s.Earned = val
 }
 
+// Ref: #/components/schemas/AdminAlert
+type AdminAlert struct {
+	Kind    AdminAlertKind    `json:"kind"`
+	Receipt AdminAlertReceipt `json:"receipt"`
+	Title   string            `json:"title"`
+	CaseKey OptString         `json:"caseKey"`
+	At      time.Time         `json:"at"`
+	Count   int               `json:"count"`
+	Read    bool              `json:"read"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AdminAlert) GetKind() AdminAlertKind {
+	return s.Kind
+}
+
+// GetReceipt returns the value of Receipt.
+func (s *AdminAlert) GetReceipt() AdminAlertReceipt {
+	return s.Receipt
+}
+
+// GetTitle returns the value of Title.
+func (s *AdminAlert) GetTitle() string {
+	return s.Title
+}
+
+// GetCaseKey returns the value of CaseKey.
+func (s *AdminAlert) GetCaseKey() OptString {
+	return s.CaseKey
+}
+
+// GetAt returns the value of At.
+func (s *AdminAlert) GetAt() time.Time {
+	return s.At
+}
+
+// GetCount returns the value of Count.
+func (s *AdminAlert) GetCount() int {
+	return s.Count
+}
+
+// GetRead returns the value of Read.
+func (s *AdminAlert) GetRead() bool {
+	return s.Read
+}
+
+// SetKind sets the value of Kind.
+func (s *AdminAlert) SetKind(val AdminAlertKind) {
+	s.Kind = val
+}
+
+// SetReceipt sets the value of Receipt.
+func (s *AdminAlert) SetReceipt(val AdminAlertReceipt) {
+	s.Receipt = val
+}
+
+// SetTitle sets the value of Title.
+func (s *AdminAlert) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetCaseKey sets the value of CaseKey.
+func (s *AdminAlert) SetCaseKey(val OptString) {
+	s.CaseKey = val
+}
+
+// SetAt sets the value of At.
+func (s *AdminAlert) SetAt(val time.Time) {
+	s.At = val
+}
+
+// SetCount sets the value of Count.
+func (s *AdminAlert) SetCount(val int) {
+	s.Count = val
+}
+
+// SetRead sets the value of Read.
+func (s *AdminAlert) SetRead(val bool) {
+	s.Read = val
+}
+
+type AdminAlertKind string
+
+const (
+	AdminAlertKindUrgent     AdminAlertKind = "urgent"
+	AdminAlertKindAppeal     AdminAlertKind = "appeal"
+	AdminAlertKindAssignment AdminAlertKind = "assignment"
+	AdminAlertKindOverdue    AdminAlertKind = "overdue"
+	AdminAlertKindSpike      AdminAlertKind = "spike"
+	AdminAlertKindDisk       AdminAlertKind = "disk"
+)
+
+// AllValues returns all AdminAlertKind values.
+func (AdminAlertKind) AllValues() []AdminAlertKind {
+	return []AdminAlertKind{
+		AdminAlertKindUrgent,
+		AdminAlertKindAppeal,
+		AdminAlertKindAssignment,
+		AdminAlertKindOverdue,
+		AdminAlertKindSpike,
+		AdminAlertKindDisk,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminAlertKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminAlertKindUrgent:
+		return []byte(s), nil
+	case AdminAlertKindAppeal:
+		return []byte(s), nil
+	case AdminAlertKindAssignment:
+		return []byte(s), nil
+	case AdminAlertKindOverdue:
+		return []byte(s), nil
+	case AdminAlertKindSpike:
+		return []byte(s), nil
+	case AdminAlertKindDisk:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminAlertKind) UnmarshalText(data []byte) error {
+	switch AdminAlertKind(data) {
+	case AdminAlertKindUrgent:
+		*s = AdminAlertKindUrgent
+		return nil
+	case AdminAlertKindAppeal:
+		*s = AdminAlertKindAppeal
+		return nil
+	case AdminAlertKindAssignment:
+		*s = AdminAlertKindAssignment
+		return nil
+	case AdminAlertKindOverdue:
+		*s = AdminAlertKindOverdue
+		return nil
+	case AdminAlertKindSpike:
+		*s = AdminAlertKindSpike
+		return nil
+	case AdminAlertKindDisk:
+		*s = AdminAlertKindDisk
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AdminAlertPage
+type AdminAlertPage struct {
+	Unread   int                `json:"unread"`
+	Total    int                `json:"total"`
+	Settings AdminAlertSettings `json:"settings"`
+	Items    []AdminAlert       `json:"items"`
+}
+
+// GetUnread returns the value of Unread.
+func (s *AdminAlertPage) GetUnread() int {
+	return s.Unread
+}
+
+// GetTotal returns the value of Total.
+func (s *AdminAlertPage) GetTotal() int {
+	return s.Total
+}
+
+// GetSettings returns the value of Settings.
+func (s *AdminAlertPage) GetSettings() AdminAlertSettings {
+	return s.Settings
+}
+
+// GetItems returns the value of Items.
+func (s *AdminAlertPage) GetItems() []AdminAlert {
+	return s.Items
+}
+
+// SetUnread sets the value of Unread.
+func (s *AdminAlertPage) SetUnread(val int) {
+	s.Unread = val
+}
+
+// SetTotal sets the value of Total.
+func (s *AdminAlertPage) SetTotal(val int) {
+	s.Total = val
+}
+
+// SetSettings sets the value of Settings.
+func (s *AdminAlertPage) SetSettings(val AdminAlertSettings) {
+	s.Settings = val
+}
+
+// SetItems sets the value of Items.
+func (s *AdminAlertPage) SetItems(val []AdminAlert) {
+	s.Items = val
+}
+
+func (*AdminAlertPage) adminAlertsListRes() {}
+
+type AdminAlertReadBadRequest ErrorStringMessage
+
+func (*AdminAlertReadBadRequest) adminAlertReadRes() {}
+
+type AdminAlertReadConflict ErrorStringMessage
+
+func (*AdminAlertReadConflict) adminAlertReadRes() {}
+
+type AdminAlertReadForbidden ErrorStringMessage
+
+func (*AdminAlertReadForbidden) adminAlertReadRes() {}
+
+// AdminAlertReadNoContent is response for AdminAlertRead operation.
+type AdminAlertReadNoContent struct{}
+
+func (*AdminAlertReadNoContent) adminAlertReadRes() {}
+
+type AdminAlertReadUnauthorized ErrorStringMessage
+
+func (*AdminAlertReadUnauthorized) adminAlertReadRes() {}
+
+// Ref: #/components/schemas/AdminAlertReceipt
+type AdminAlertReceipt struct {
+	Key     string `json:"key"`
+	Version string `json:"version"`
+}
+
+// GetKey returns the value of Key.
+func (s *AdminAlertReceipt) GetKey() string {
+	return s.Key
+}
+
+// GetVersion returns the value of Version.
+func (s *AdminAlertReceipt) GetVersion() string {
+	return s.Version
+}
+
+// SetKey sets the value of Key.
+func (s *AdminAlertReceipt) SetKey(val string) {
+	s.Key = val
+}
+
+// SetVersion sets the value of Version.
+func (s *AdminAlertReceipt) SetVersion(val string) {
+	s.Version = val
+}
+
+// Ref: #/components/schemas/AdminAlertSettings
+type AdminAlertSettings struct {
+	Revision   int  `json:"revision"`
+	Urgent     bool `json:"urgent"`
+	Appeal     bool `json:"appeal"`
+	Assignment bool `json:"assignment"`
+	Overdue    bool `json:"overdue"`
+	Spike      bool `json:"spike"`
+	Disk       bool `json:"disk"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *AdminAlertSettings) GetRevision() int {
+	return s.Revision
+}
+
+// GetUrgent returns the value of Urgent.
+func (s *AdminAlertSettings) GetUrgent() bool {
+	return s.Urgent
+}
+
+// GetAppeal returns the value of Appeal.
+func (s *AdminAlertSettings) GetAppeal() bool {
+	return s.Appeal
+}
+
+// GetAssignment returns the value of Assignment.
+func (s *AdminAlertSettings) GetAssignment() bool {
+	return s.Assignment
+}
+
+// GetOverdue returns the value of Overdue.
+func (s *AdminAlertSettings) GetOverdue() bool {
+	return s.Overdue
+}
+
+// GetSpike returns the value of Spike.
+func (s *AdminAlertSettings) GetSpike() bool {
+	return s.Spike
+}
+
+// GetDisk returns the value of Disk.
+func (s *AdminAlertSettings) GetDisk() bool {
+	return s.Disk
+}
+
+// SetRevision sets the value of Revision.
+func (s *AdminAlertSettings) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetUrgent sets the value of Urgent.
+func (s *AdminAlertSettings) SetUrgent(val bool) {
+	s.Urgent = val
+}
+
+// SetAppeal sets the value of Appeal.
+func (s *AdminAlertSettings) SetAppeal(val bool) {
+	s.Appeal = val
+}
+
+// SetAssignment sets the value of Assignment.
+func (s *AdminAlertSettings) SetAssignment(val bool) {
+	s.Assignment = val
+}
+
+// SetOverdue sets the value of Overdue.
+func (s *AdminAlertSettings) SetOverdue(val bool) {
+	s.Overdue = val
+}
+
+// SetSpike sets the value of Spike.
+func (s *AdminAlertSettings) SetSpike(val bool) {
+	s.Spike = val
+}
+
+// SetDisk sets the value of Disk.
+func (s *AdminAlertSettings) SetDisk(val bool) {
+	s.Disk = val
+}
+
+type AdminAlertsConfigureBadRequest ErrorStringMessage
+
+func (*AdminAlertsConfigureBadRequest) adminAlertsConfigureRes() {}
+
+type AdminAlertsConfigureConflict ErrorStringMessage
+
+func (*AdminAlertsConfigureConflict) adminAlertsConfigureRes() {}
+
+type AdminAlertsConfigureForbidden ErrorStringMessage
+
+func (*AdminAlertsConfigureForbidden) adminAlertsConfigureRes() {}
+
+// AdminAlertsConfigureNoContent is response for AdminAlertsConfigure operation.
+type AdminAlertsConfigureNoContent struct{}
+
+func (*AdminAlertsConfigureNoContent) adminAlertsConfigureRes() {}
+
+type AdminAlertsConfigureUnauthorized ErrorStringMessage
+
+func (*AdminAlertsConfigureUnauthorized) adminAlertsConfigureRes() {}
+
+type AdminAlertsListBadRequest ErrorStringMessage
+
+func (*AdminAlertsListBadRequest) adminAlertsListRes() {}
+
+type AdminAlertsListForbidden ErrorStringMessage
+
+func (*AdminAlertsListForbidden) adminAlertsListRes() {}
+
+type AdminAlertsListUnauthorized ErrorStringMessage
+
+func (*AdminAlertsListUnauthorized) adminAlertsListRes() {}
+
 // Ref: #/components/schemas/AdminAppeal
 type AdminAppeal struct {
 	// Private preview for an image decision.
@@ -717,6 +1078,533 @@ func (s *AdminConfirmation) SetSanction(val OptAdminSanction) {
 	s.Sanction = val
 }
 
+// Ref: #/components/schemas/AdminDashboard
+type AdminDashboard struct {
+	Since         time.Time            `json:"since"`
+	Until         time.Time            `json:"until"`
+	PreviousSince time.Time            `json:"previousSince"`
+	PreviousUntil time.Time            `json:"previousUntil"`
+	Current       AdminDashboardCounts `json:"current"`
+	Previous      AdminDashboardCounts `json:"previous"`
+	// Consecutive UTC buckets from since, hourly for today and daily otherwise.
+	Series         []AdminDashboardCounts `json:"series"`
+	Comparison     []AdminDashboardCounts `json:"comparison"`
+	PendingReports int                    `json:"pendingReports"`
+	PendingAppeals int                    `json:"pendingAppeals"`
+	DiskTotal      OptInt64               `json:"diskTotal"`
+	DiskAvailable  OptInt64               `json:"diskAvailable"`
+	Latest         []AdminDashboardEvent  `json:"latest"`
+}
+
+// GetSince returns the value of Since.
+func (s *AdminDashboard) GetSince() time.Time {
+	return s.Since
+}
+
+// GetUntil returns the value of Until.
+func (s *AdminDashboard) GetUntil() time.Time {
+	return s.Until
+}
+
+// GetPreviousSince returns the value of PreviousSince.
+func (s *AdminDashboard) GetPreviousSince() time.Time {
+	return s.PreviousSince
+}
+
+// GetPreviousUntil returns the value of PreviousUntil.
+func (s *AdminDashboard) GetPreviousUntil() time.Time {
+	return s.PreviousUntil
+}
+
+// GetCurrent returns the value of Current.
+func (s *AdminDashboard) GetCurrent() AdminDashboardCounts {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *AdminDashboard) GetPrevious() AdminDashboardCounts {
+	return s.Previous
+}
+
+// GetSeries returns the value of Series.
+func (s *AdminDashboard) GetSeries() []AdminDashboardCounts {
+	return s.Series
+}
+
+// GetComparison returns the value of Comparison.
+func (s *AdminDashboard) GetComparison() []AdminDashboardCounts {
+	return s.Comparison
+}
+
+// GetPendingReports returns the value of PendingReports.
+func (s *AdminDashboard) GetPendingReports() int {
+	return s.PendingReports
+}
+
+// GetPendingAppeals returns the value of PendingAppeals.
+func (s *AdminDashboard) GetPendingAppeals() int {
+	return s.PendingAppeals
+}
+
+// GetDiskTotal returns the value of DiskTotal.
+func (s *AdminDashboard) GetDiskTotal() OptInt64 {
+	return s.DiskTotal
+}
+
+// GetDiskAvailable returns the value of DiskAvailable.
+func (s *AdminDashboard) GetDiskAvailable() OptInt64 {
+	return s.DiskAvailable
+}
+
+// GetLatest returns the value of Latest.
+func (s *AdminDashboard) GetLatest() []AdminDashboardEvent {
+	return s.Latest
+}
+
+// SetSince sets the value of Since.
+func (s *AdminDashboard) SetSince(val time.Time) {
+	s.Since = val
+}
+
+// SetUntil sets the value of Until.
+func (s *AdminDashboard) SetUntil(val time.Time) {
+	s.Until = val
+}
+
+// SetPreviousSince sets the value of PreviousSince.
+func (s *AdminDashboard) SetPreviousSince(val time.Time) {
+	s.PreviousSince = val
+}
+
+// SetPreviousUntil sets the value of PreviousUntil.
+func (s *AdminDashboard) SetPreviousUntil(val time.Time) {
+	s.PreviousUntil = val
+}
+
+// SetCurrent sets the value of Current.
+func (s *AdminDashboard) SetCurrent(val AdminDashboardCounts) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *AdminDashboard) SetPrevious(val AdminDashboardCounts) {
+	s.Previous = val
+}
+
+// SetSeries sets the value of Series.
+func (s *AdminDashboard) SetSeries(val []AdminDashboardCounts) {
+	s.Series = val
+}
+
+// SetComparison sets the value of Comparison.
+func (s *AdminDashboard) SetComparison(val []AdminDashboardCounts) {
+	s.Comparison = val
+}
+
+// SetPendingReports sets the value of PendingReports.
+func (s *AdminDashboard) SetPendingReports(val int) {
+	s.PendingReports = val
+}
+
+// SetPendingAppeals sets the value of PendingAppeals.
+func (s *AdminDashboard) SetPendingAppeals(val int) {
+	s.PendingAppeals = val
+}
+
+// SetDiskTotal sets the value of DiskTotal.
+func (s *AdminDashboard) SetDiskTotal(val OptInt64) {
+	s.DiskTotal = val
+}
+
+// SetDiskAvailable sets the value of DiskAvailable.
+func (s *AdminDashboard) SetDiskAvailable(val OptInt64) {
+	s.DiskAvailable = val
+}
+
+// SetLatest sets the value of Latest.
+func (s *AdminDashboard) SetLatest(val []AdminDashboardEvent) {
+	s.Latest = val
+}
+
+func (*AdminDashboard) adminDashboardGetRes() {}
+
+// Ref: #/components/schemas/AdminDashboardCounts
+type AdminDashboardCounts struct {
+	Registrations int `json:"registrations"`
+	// Distinct members with an active visit, post or comment during this interval.
+	Active   int `json:"active"`
+	Posts    int `json:"posts"`
+	Comments int `json:"comments"`
+	Signals  int `json:"signals"`
+}
+
+// GetRegistrations returns the value of Registrations.
+func (s *AdminDashboardCounts) GetRegistrations() int {
+	return s.Registrations
+}
+
+// GetActive returns the value of Active.
+func (s *AdminDashboardCounts) GetActive() int {
+	return s.Active
+}
+
+// GetPosts returns the value of Posts.
+func (s *AdminDashboardCounts) GetPosts() int {
+	return s.Posts
+}
+
+// GetComments returns the value of Comments.
+func (s *AdminDashboardCounts) GetComments() int {
+	return s.Comments
+}
+
+// GetSignals returns the value of Signals.
+func (s *AdminDashboardCounts) GetSignals() int {
+	return s.Signals
+}
+
+// SetRegistrations sets the value of Registrations.
+func (s *AdminDashboardCounts) SetRegistrations(val int) {
+	s.Registrations = val
+}
+
+// SetActive sets the value of Active.
+func (s *AdminDashboardCounts) SetActive(val int) {
+	s.Active = val
+}
+
+// SetPosts sets the value of Posts.
+func (s *AdminDashboardCounts) SetPosts(val int) {
+	s.Posts = val
+}
+
+// SetComments sets the value of Comments.
+func (s *AdminDashboardCounts) SetComments(val int) {
+	s.Comments = val
+}
+
+// SetSignals sets the value of Signals.
+func (s *AdminDashboardCounts) SetSignals(val int) {
+	s.Signals = val
+}
+
+// Ref: #/components/schemas/AdminDashboardDetail
+type AdminDashboardDetail struct {
+	ID     int       `json:"id"`
+	Author string    `json:"author"`
+	Label  string    `json:"label"`
+	At     time.Time `json:"at"`
+}
+
+// GetID returns the value of ID.
+func (s *AdminDashboardDetail) GetID() int {
+	return s.ID
+}
+
+// GetAuthor returns the value of Author.
+func (s *AdminDashboardDetail) GetAuthor() string {
+	return s.Author
+}
+
+// GetLabel returns the value of Label.
+func (s *AdminDashboardDetail) GetLabel() string {
+	return s.Label
+}
+
+// GetAt returns the value of At.
+func (s *AdminDashboardDetail) GetAt() time.Time {
+	return s.At
+}
+
+// SetID sets the value of ID.
+func (s *AdminDashboardDetail) SetID(val int) {
+	s.ID = val
+}
+
+// SetAuthor sets the value of Author.
+func (s *AdminDashboardDetail) SetAuthor(val string) {
+	s.Author = val
+}
+
+// SetLabel sets the value of Label.
+func (s *AdminDashboardDetail) SetLabel(val string) {
+	s.Label = val
+}
+
+// SetAt sets the value of At.
+func (s *AdminDashboardDetail) SetAt(val time.Time) {
+	s.At = val
+}
+
+type AdminDashboardDetailsBadRequest ErrorStringMessage
+
+func (*AdminDashboardDetailsBadRequest) adminDashboardDetailsRes() {}
+
+type AdminDashboardDetailsForbidden ErrorStringMessage
+
+func (*AdminDashboardDetailsForbidden) adminDashboardDetailsRes() {}
+
+type AdminDashboardDetailsMetric string
+
+const (
+	AdminDashboardDetailsMetricRegistrations AdminDashboardDetailsMetric = "registrations"
+	AdminDashboardDetailsMetricActive        AdminDashboardDetailsMetric = "active"
+	AdminDashboardDetailsMetricPosts         AdminDashboardDetailsMetric = "posts"
+	AdminDashboardDetailsMetricComments      AdminDashboardDetailsMetric = "comments"
+	AdminDashboardDetailsMetricSignals       AdminDashboardDetailsMetric = "signals"
+)
+
+// AllValues returns all AdminDashboardDetailsMetric values.
+func (AdminDashboardDetailsMetric) AllValues() []AdminDashboardDetailsMetric {
+	return []AdminDashboardDetailsMetric{
+		AdminDashboardDetailsMetricRegistrations,
+		AdminDashboardDetailsMetricActive,
+		AdminDashboardDetailsMetricPosts,
+		AdminDashboardDetailsMetricComments,
+		AdminDashboardDetailsMetricSignals,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminDashboardDetailsMetric) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminDashboardDetailsMetricRegistrations:
+		return []byte(s), nil
+	case AdminDashboardDetailsMetricActive:
+		return []byte(s), nil
+	case AdminDashboardDetailsMetricPosts:
+		return []byte(s), nil
+	case AdminDashboardDetailsMetricComments:
+		return []byte(s), nil
+	case AdminDashboardDetailsMetricSignals:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminDashboardDetailsMetric) UnmarshalText(data []byte) error {
+	switch AdminDashboardDetailsMetric(data) {
+	case AdminDashboardDetailsMetricRegistrations:
+		*s = AdminDashboardDetailsMetricRegistrations
+		return nil
+	case AdminDashboardDetailsMetricActive:
+		*s = AdminDashboardDetailsMetricActive
+		return nil
+	case AdminDashboardDetailsMetricPosts:
+		*s = AdminDashboardDetailsMetricPosts
+		return nil
+	case AdminDashboardDetailsMetricComments:
+		*s = AdminDashboardDetailsMetricComments
+		return nil
+	case AdminDashboardDetailsMetricSignals:
+		*s = AdminDashboardDetailsMetricSignals
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AdminDashboardDetailsPage
+type AdminDashboardDetailsPage struct {
+	Total int                    `json:"total"`
+	Items []AdminDashboardDetail `json:"items"`
+}
+
+// GetTotal returns the value of Total.
+func (s *AdminDashboardDetailsPage) GetTotal() int {
+	return s.Total
+}
+
+// GetItems returns the value of Items.
+func (s *AdminDashboardDetailsPage) GetItems() []AdminDashboardDetail {
+	return s.Items
+}
+
+// SetTotal sets the value of Total.
+func (s *AdminDashboardDetailsPage) SetTotal(val int) {
+	s.Total = val
+}
+
+// SetItems sets the value of Items.
+func (s *AdminDashboardDetailsPage) SetItems(val []AdminDashboardDetail) {
+	s.Items = val
+}
+
+func (*AdminDashboardDetailsPage) adminDashboardDetailsRes() {}
+
+type AdminDashboardDetailsPeriod string
+
+const (
+	AdminDashboardDetailsPeriodToday AdminDashboardDetailsPeriod = "today"
+	AdminDashboardDetailsPeriodWeek  AdminDashboardDetailsPeriod = "week"
+	AdminDashboardDetailsPeriodMonth AdminDashboardDetailsPeriod = "month"
+)
+
+// AllValues returns all AdminDashboardDetailsPeriod values.
+func (AdminDashboardDetailsPeriod) AllValues() []AdminDashboardDetailsPeriod {
+	return []AdminDashboardDetailsPeriod{
+		AdminDashboardDetailsPeriodToday,
+		AdminDashboardDetailsPeriodWeek,
+		AdminDashboardDetailsPeriodMonth,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminDashboardDetailsPeriod) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminDashboardDetailsPeriodToday:
+		return []byte(s), nil
+	case AdminDashboardDetailsPeriodWeek:
+		return []byte(s), nil
+	case AdminDashboardDetailsPeriodMonth:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminDashboardDetailsPeriod) UnmarshalText(data []byte) error {
+	switch AdminDashboardDetailsPeriod(data) {
+	case AdminDashboardDetailsPeriodToday:
+		*s = AdminDashboardDetailsPeriodToday
+		return nil
+	case AdminDashboardDetailsPeriodWeek:
+		*s = AdminDashboardDetailsPeriodWeek
+		return nil
+	case AdminDashboardDetailsPeriodMonth:
+		*s = AdminDashboardDetailsPeriodMonth
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminDashboardDetailsUnauthorized ErrorStringMessage
+
+func (*AdminDashboardDetailsUnauthorized) adminDashboardDetailsRes() {}
+
+// Ref: #/components/schemas/AdminDashboardEvent
+type AdminDashboardEvent struct {
+	ID     string    `json:"id"`
+	At     time.Time `json:"at"`
+	Actor  string    `json:"actor"`
+	Action string    `json:"action"`
+	Label  string    `json:"label"`
+}
+
+// GetID returns the value of ID.
+func (s *AdminDashboardEvent) GetID() string {
+	return s.ID
+}
+
+// GetAt returns the value of At.
+func (s *AdminDashboardEvent) GetAt() time.Time {
+	return s.At
+}
+
+// GetActor returns the value of Actor.
+func (s *AdminDashboardEvent) GetActor() string {
+	return s.Actor
+}
+
+// GetAction returns the value of Action.
+func (s *AdminDashboardEvent) GetAction() string {
+	return s.Action
+}
+
+// GetLabel returns the value of Label.
+func (s *AdminDashboardEvent) GetLabel() string {
+	return s.Label
+}
+
+// SetID sets the value of ID.
+func (s *AdminDashboardEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetAt sets the value of At.
+func (s *AdminDashboardEvent) SetAt(val time.Time) {
+	s.At = val
+}
+
+// SetActor sets the value of Actor.
+func (s *AdminDashboardEvent) SetActor(val string) {
+	s.Actor = val
+}
+
+// SetAction sets the value of Action.
+func (s *AdminDashboardEvent) SetAction(val string) {
+	s.Action = val
+}
+
+// SetLabel sets the value of Label.
+func (s *AdminDashboardEvent) SetLabel(val string) {
+	s.Label = val
+}
+
+type AdminDashboardGetBadRequest ErrorStringMessage
+
+func (*AdminDashboardGetBadRequest) adminDashboardGetRes() {}
+
+type AdminDashboardGetForbidden ErrorStringMessage
+
+func (*AdminDashboardGetForbidden) adminDashboardGetRes() {}
+
+type AdminDashboardGetPeriod string
+
+const (
+	AdminDashboardGetPeriodToday AdminDashboardGetPeriod = "today"
+	AdminDashboardGetPeriodWeek  AdminDashboardGetPeriod = "week"
+	AdminDashboardGetPeriodMonth AdminDashboardGetPeriod = "month"
+)
+
+// AllValues returns all AdminDashboardGetPeriod values.
+func (AdminDashboardGetPeriod) AllValues() []AdminDashboardGetPeriod {
+	return []AdminDashboardGetPeriod{
+		AdminDashboardGetPeriodToday,
+		AdminDashboardGetPeriodWeek,
+		AdminDashboardGetPeriodMonth,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminDashboardGetPeriod) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminDashboardGetPeriodToday:
+		return []byte(s), nil
+	case AdminDashboardGetPeriodWeek:
+		return []byte(s), nil
+	case AdminDashboardGetPeriodMonth:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminDashboardGetPeriod) UnmarshalText(data []byte) error {
+	switch AdminDashboardGetPeriod(data) {
+	case AdminDashboardGetPeriodToday:
+		*s = AdminDashboardGetPeriodToday
+		return nil
+	case AdminDashboardGetPeriodWeek:
+		*s = AdminDashboardGetPeriodWeek
+		return nil
+	case AdminDashboardGetPeriodMonth:
+		*s = AdminDashboardGetPeriodMonth
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminDashboardGetUnauthorized ErrorStringMessage
+
+func (*AdminDashboardGetUnauthorized) adminDashboardGetRes() {}
+
 // Ref: #/components/schemas/AdminDecisionInput
 type AdminDecisionInput struct {
 	Action       AdminDecisionInputAction `json:"action"`
@@ -812,6 +1700,224 @@ func (s *AdminDecisionInputAction) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type AdminDeskActionBadRequest ErrorStringMessage
+
+func (*AdminDeskActionBadRequest) adminDeskActionRes() {}
+
+type AdminDeskActionConflict ErrorStringMessage
+
+func (*AdminDeskActionConflict) adminDeskActionRes() {}
+
+type AdminDeskActionForbidden ErrorStringMessage
+
+func (*AdminDeskActionForbidden) adminDeskActionRes() {}
+
+// AdminDeskActionNoContent is response for AdminDeskAction operation.
+type AdminDeskActionNoContent struct{}
+
+func (*AdminDeskActionNoContent) adminDeskActionRes() {}
+
+type AdminDeskActionUnauthorized ErrorStringMessage
+
+func (*AdminDeskActionUnauthorized) adminDeskActionRes() {}
+
+type AdminDeskDeadlinesBadRequest ErrorStringMessage
+
+func (*AdminDeskDeadlinesBadRequest) adminDeskDeadlinesRes() {}
+
+type AdminDeskDeadlinesConflict ErrorStringMessage
+
+func (*AdminDeskDeadlinesConflict) adminDeskDeadlinesRes() {}
+
+type AdminDeskDeadlinesForbidden ErrorStringMessage
+
+func (*AdminDeskDeadlinesForbidden) adminDeskDeadlinesRes() {}
+
+// AdminDeskDeadlinesNoContent is response for AdminDeskDeadlines operation.
+type AdminDeskDeadlinesNoContent struct{}
+
+func (*AdminDeskDeadlinesNoContent) adminDeskDeadlinesRes() {}
+
+type AdminDeskDeadlinesUnauthorized ErrorStringMessage
+
+func (*AdminDeskDeadlinesUnauthorized) adminDeskDeadlinesRes() {}
+
+type AdminDeskGetBadRequest ErrorStringMessage
+
+func (*AdminDeskGetBadRequest) adminDeskGetRes() {}
+
+type AdminDeskGetForbidden ErrorStringMessage
+
+func (*AdminDeskGetForbidden) adminDeskGetRes() {}
+
+type AdminDeskGetSource string
+
+const (
+	AdminDeskGetSourceReport AdminDeskGetSource = "report"
+	AdminDeskGetSourceSignal AdminDeskGetSource = "signal"
+	AdminDeskGetSourceAppeal AdminDeskGetSource = "appeal"
+	AdminDeskGetSourceMedia  AdminDeskGetSource = "media"
+)
+
+// AllValues returns all AdminDeskGetSource values.
+func (AdminDeskGetSource) AllValues() []AdminDeskGetSource {
+	return []AdminDeskGetSource{
+		AdminDeskGetSourceReport,
+		AdminDeskGetSourceSignal,
+		AdminDeskGetSourceAppeal,
+		AdminDeskGetSourceMedia,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminDeskGetSource) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminDeskGetSourceReport:
+		return []byte(s), nil
+	case AdminDeskGetSourceSignal:
+		return []byte(s), nil
+	case AdminDeskGetSourceAppeal:
+		return []byte(s), nil
+	case AdminDeskGetSourceMedia:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminDeskGetSource) UnmarshalText(data []byte) error {
+	switch AdminDeskGetSource(data) {
+	case AdminDeskGetSourceReport:
+		*s = AdminDeskGetSourceReport
+		return nil
+	case AdminDeskGetSourceSignal:
+		*s = AdminDeskGetSourceSignal
+		return nil
+	case AdminDeskGetSourceAppeal:
+		*s = AdminDeskGetSourceAppeal
+		return nil
+	case AdminDeskGetSourceMedia:
+		*s = AdminDeskGetSourceMedia
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminDeskGetStatus string
+
+const (
+	AdminDeskGetStatusNew       AdminDeskGetStatus = "new"
+	AdminDeskGetStatusReviewing AdminDeskGetStatus = "reviewing"
+	AdminDeskGetStatusOverdue   AdminDeskGetStatus = "overdue"
+)
+
+// AllValues returns all AdminDeskGetStatus values.
+func (AdminDeskGetStatus) AllValues() []AdminDeskGetStatus {
+	return []AdminDeskGetStatus{
+		AdminDeskGetStatusNew,
+		AdminDeskGetStatusReviewing,
+		AdminDeskGetStatusOverdue,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminDeskGetStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminDeskGetStatusNew:
+		return []byte(s), nil
+	case AdminDeskGetStatusReviewing:
+		return []byte(s), nil
+	case AdminDeskGetStatusOverdue:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminDeskGetStatus) UnmarshalText(data []byte) error {
+	switch AdminDeskGetStatus(data) {
+	case AdminDeskGetStatusNew:
+		*s = AdminDeskGetStatusNew
+		return nil
+	case AdminDeskGetStatusReviewing:
+		*s = AdminDeskGetStatusReviewing
+		return nil
+	case AdminDeskGetStatusOverdue:
+		*s = AdminDeskGetStatusOverdue
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminDeskGetUnauthorized ErrorStringMessage
+
+func (*AdminDeskGetUnauthorized) adminDeskGetRes() {}
+
+// Ref: #/components/schemas/AdminDeskPage
+type AdminDeskPage struct {
+	Total     int           `json:"total"`
+	ViewerId  int           `json:"viewerId"`
+	Deadlines DeskDeadlines `json:"deadlines"`
+	Admins    []DeskAdmin   `json:"admins"`
+	Items     []DeskCase    `json:"items"`
+}
+
+// GetTotal returns the value of Total.
+func (s *AdminDeskPage) GetTotal() int {
+	return s.Total
+}
+
+// GetViewerId returns the value of ViewerId.
+func (s *AdminDeskPage) GetViewerId() int {
+	return s.ViewerId
+}
+
+// GetDeadlines returns the value of Deadlines.
+func (s *AdminDeskPage) GetDeadlines() DeskDeadlines {
+	return s.Deadlines
+}
+
+// GetAdmins returns the value of Admins.
+func (s *AdminDeskPage) GetAdmins() []DeskAdmin {
+	return s.Admins
+}
+
+// GetItems returns the value of Items.
+func (s *AdminDeskPage) GetItems() []DeskCase {
+	return s.Items
+}
+
+// SetTotal sets the value of Total.
+func (s *AdminDeskPage) SetTotal(val int) {
+	s.Total = val
+}
+
+// SetViewerId sets the value of ViewerId.
+func (s *AdminDeskPage) SetViewerId(val int) {
+	s.ViewerId = val
+}
+
+// SetDeadlines sets the value of Deadlines.
+func (s *AdminDeskPage) SetDeadlines(val DeskDeadlines) {
+	s.Deadlines = val
+}
+
+// SetAdmins sets the value of Admins.
+func (s *AdminDeskPage) SetAdmins(val []DeskAdmin) {
+	s.Admins = val
+}
+
+// SetItems sets the value of Items.
+func (s *AdminDeskPage) SetItems(val []DeskCase) {
+	s.Items = val
+}
+
+func (*AdminDeskPage) adminDeskGetRes() {}
 
 // Ref: #/components/schemas/AdminForecast
 type AdminForecast string
@@ -1415,6 +2521,10 @@ const (
 	AdminJournalEntryActionQuarantine     AdminJournalEntryAction = "quarantine"
 	AdminJournalEntryActionRelease        AdminJournalEntryAction = "release"
 	AdminJournalEntryActionPurge          AdminJournalEntryAction = "purge"
+	AdminJournalEntryActionDeskAssign     AdminJournalEntryAction = "desk_assign"
+	AdminJournalEntryActionDeskPriority   AdminJournalEntryAction = "desk_priority"
+	AdminJournalEntryActionDeskNote       AdminJournalEntryAction = "desk_note"
+	AdminJournalEntryActionDeskDeadlines  AdminJournalEntryAction = "desk_deadlines"
 )
 
 // AllValues returns all AdminJournalEntryAction values.
@@ -1459,6 +2569,10 @@ func (AdminJournalEntryAction) AllValues() []AdminJournalEntryAction {
 		AdminJournalEntryActionQuarantine,
 		AdminJournalEntryActionRelease,
 		AdminJournalEntryActionPurge,
+		AdminJournalEntryActionDeskAssign,
+		AdminJournalEntryActionDeskPriority,
+		AdminJournalEntryActionDeskNote,
+		AdminJournalEntryActionDeskDeadlines,
 	}
 }
 
@@ -1542,6 +2656,14 @@ func (s AdminJournalEntryAction) MarshalText() ([]byte, error) {
 	case AdminJournalEntryActionRelease:
 		return []byte(s), nil
 	case AdminJournalEntryActionPurge:
+		return []byte(s), nil
+	case AdminJournalEntryActionDeskAssign:
+		return []byte(s), nil
+	case AdminJournalEntryActionDeskPriority:
+		return []byte(s), nil
+	case AdminJournalEntryActionDeskNote:
+		return []byte(s), nil
+	case AdminJournalEntryActionDeskDeadlines:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1668,6 +2790,18 @@ func (s *AdminJournalEntryAction) UnmarshalText(data []byte) error {
 	case AdminJournalEntryActionPurge:
 		*s = AdminJournalEntryActionPurge
 		return nil
+	case AdminJournalEntryActionDeskAssign:
+		*s = AdminJournalEntryActionDeskAssign
+		return nil
+	case AdminJournalEntryActionDeskPriority:
+		*s = AdminJournalEntryActionDeskPriority
+		return nil
+	case AdminJournalEntryActionDeskNote:
+		*s = AdminJournalEntryActionDeskNote
+		return nil
+	case AdminJournalEntryActionDeskDeadlines:
+		*s = AdminJournalEntryActionDeskDeadlines
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -1683,6 +2817,7 @@ const (
 	AdminJournalEntryScopeAutomod    AdminJournalEntryScope = "automod"
 	AdminJournalEntryScopeAppeals    AdminJournalEntryScope = "appeals"
 	AdminJournalEntryScopeMedia      AdminJournalEntryScope = "media"
+	AdminJournalEntryScopeDesk       AdminJournalEntryScope = "desk"
 )
 
 // AllValues returns all AdminJournalEntryScope values.
@@ -1695,6 +2830,7 @@ func (AdminJournalEntryScope) AllValues() []AdminJournalEntryScope {
 		AdminJournalEntryScopeAutomod,
 		AdminJournalEntryScopeAppeals,
 		AdminJournalEntryScopeMedia,
+		AdminJournalEntryScopeDesk,
 	}
 }
 
@@ -1714,6 +2850,8 @@ func (s AdminJournalEntryScope) MarshalText() ([]byte, error) {
 	case AdminJournalEntryScopeAppeals:
 		return []byte(s), nil
 	case AdminJournalEntryScopeMedia:
+		return []byte(s), nil
+	case AdminJournalEntryScopeDesk:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1744,6 +2882,9 @@ func (s *AdminJournalEntryScope) UnmarshalText(data []byte) error {
 	case AdminJournalEntryScopeMedia:
 		*s = AdminJournalEntryScopeMedia
 		return nil
+	case AdminJournalEntryScopeDesk:
+		*s = AdminJournalEntryScopeDesk
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -1762,6 +2903,7 @@ const (
 	AdminJournalEntrySubjectAppeal   AdminJournalEntrySubject = "appeal"
 	AdminJournalEntrySubjectTemplate AdminJournalEntrySubject = "template"
 	AdminJournalEntrySubjectMedia    AdminJournalEntrySubject = "media"
+	AdminJournalEntrySubjectDesk     AdminJournalEntrySubject = "desk"
 )
 
 // AllValues returns all AdminJournalEntrySubject values.
@@ -1777,6 +2919,7 @@ func (AdminJournalEntrySubject) AllValues() []AdminJournalEntrySubject {
 		AdminJournalEntrySubjectAppeal,
 		AdminJournalEntrySubjectTemplate,
 		AdminJournalEntrySubjectMedia,
+		AdminJournalEntrySubjectDesk,
 	}
 }
 
@@ -1802,6 +2945,8 @@ func (s AdminJournalEntrySubject) MarshalText() ([]byte, error) {
 	case AdminJournalEntrySubjectTemplate:
 		return []byte(s), nil
 	case AdminJournalEntrySubjectMedia:
+		return []byte(s), nil
+	case AdminJournalEntrySubjectDesk:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1841,6 +2986,9 @@ func (s *AdminJournalEntrySubject) UnmarshalText(data []byte) error {
 	case AdminJournalEntrySubjectMedia:
 		*s = AdminJournalEntrySubjectMedia
 		return nil
+	case AdminJournalEntrySubjectDesk:
+		*s = AdminJournalEntrySubjectDesk
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -1864,6 +3012,7 @@ const (
 	AdminJournalListScopeAutomod    AdminJournalListScope = "automod"
 	AdminJournalListScopeAppeals    AdminJournalListScope = "appeals"
 	AdminJournalListScopeMedia      AdminJournalListScope = "media"
+	AdminJournalListScopeDesk       AdminJournalListScope = "desk"
 )
 
 // AllValues returns all AdminJournalListScope values.
@@ -1876,6 +3025,7 @@ func (AdminJournalListScope) AllValues() []AdminJournalListScope {
 		AdminJournalListScopeAutomod,
 		AdminJournalListScopeAppeals,
 		AdminJournalListScopeMedia,
+		AdminJournalListScopeDesk,
 	}
 }
 
@@ -1895,6 +3045,8 @@ func (s AdminJournalListScope) MarshalText() ([]byte, error) {
 	case AdminJournalListScopeAppeals:
 		return []byte(s), nil
 	case AdminJournalListScopeMedia:
+		return []byte(s), nil
+	case AdminJournalListScopeDesk:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1924,6 +3076,9 @@ func (s *AdminJournalListScope) UnmarshalText(data []byte) error {
 		return nil
 	case AdminJournalListScopeMedia:
 		*s = AdminJournalListScopeMedia
+		return nil
+	case AdminJournalListScopeDesk:
+		*s = AdminJournalListScopeDesk
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -7735,6 +8890,669 @@ func (s *CookieAuth) SetRoles(val []string) {
 	s.Roles = val
 }
 
+// Ref: #/components/schemas/DeskAction
+type DeskAction struct {
+	CaseKey    string           `json:"caseKey"`
+	Revision   string           `json:"revision"`
+	Action     DeskActionAction `json:"action"`
+	AssigneeId OptInt           `json:"assigneeId"`
+	Priority   OptDeskPriority  `json:"priority"`
+	Note       OptString        `json:"note"`
+}
+
+// GetCaseKey returns the value of CaseKey.
+func (s *DeskAction) GetCaseKey() string {
+	return s.CaseKey
+}
+
+// GetRevision returns the value of Revision.
+func (s *DeskAction) GetRevision() string {
+	return s.Revision
+}
+
+// GetAction returns the value of Action.
+func (s *DeskAction) GetAction() DeskActionAction {
+	return s.Action
+}
+
+// GetAssigneeId returns the value of AssigneeId.
+func (s *DeskAction) GetAssigneeId() OptInt {
+	return s.AssigneeId
+}
+
+// GetPriority returns the value of Priority.
+func (s *DeskAction) GetPriority() OptDeskPriority {
+	return s.Priority
+}
+
+// GetNote returns the value of Note.
+func (s *DeskAction) GetNote() OptString {
+	return s.Note
+}
+
+// SetCaseKey sets the value of CaseKey.
+func (s *DeskAction) SetCaseKey(val string) {
+	s.CaseKey = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *DeskAction) SetRevision(val string) {
+	s.Revision = val
+}
+
+// SetAction sets the value of Action.
+func (s *DeskAction) SetAction(val DeskActionAction) {
+	s.Action = val
+}
+
+// SetAssigneeId sets the value of AssigneeId.
+func (s *DeskAction) SetAssigneeId(val OptInt) {
+	s.AssigneeId = val
+}
+
+// SetPriority sets the value of Priority.
+func (s *DeskAction) SetPriority(val OptDeskPriority) {
+	s.Priority = val
+}
+
+// SetNote sets the value of Note.
+func (s *DeskAction) SetNote(val OptString) {
+	s.Note = val
+}
+
+type DeskActionAction string
+
+const (
+	DeskActionActionAssign   DeskActionAction = "assign"
+	DeskActionActionPriority DeskActionAction = "priority"
+	DeskActionActionNote     DeskActionAction = "note"
+)
+
+// AllValues returns all DeskActionAction values.
+func (DeskActionAction) AllValues() []DeskActionAction {
+	return []DeskActionAction{
+		DeskActionActionAssign,
+		DeskActionActionPriority,
+		DeskActionActionNote,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s DeskActionAction) MarshalText() ([]byte, error) {
+	switch s {
+	case DeskActionActionAssign:
+		return []byte(s), nil
+	case DeskActionActionPriority:
+		return []byte(s), nil
+	case DeskActionActionNote:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *DeskActionAction) UnmarshalText(data []byte) error {
+	switch DeskActionAction(data) {
+	case DeskActionActionAssign:
+		*s = DeskActionActionAssign
+		return nil
+	case DeskActionActionPriority:
+		*s = DeskActionActionPriority
+		return nil
+	case DeskActionActionNote:
+		*s = DeskActionActionNote
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/DeskAdmin
+type DeskAdmin struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *DeskAdmin) GetID() int {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *DeskAdmin) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *DeskAdmin) SetID(val int) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *DeskAdmin) SetName(val string) {
+	s.Name = val
+}
+
+// Ref: #/components/schemas/DeskCase
+type DeskCase struct {
+	CaseKey     string       `json:"caseKey"`
+	Revision    string       `json:"revision"`
+	Kind        DeskCaseKind `json:"kind"`
+	TargetId    int          `json:"targetId"`
+	Title       string       `json:"title"`
+	Author      string       `json:"author"`
+	AuthorId    int          `json:"authorId"`
+	CategoryId  OptInt       `json:"categoryId"`
+	AssigneeId  OptInt       `json:"assigneeId"`
+	Assignee    OptString    `json:"assignee"`
+	Priority    DeskPriority `json:"priority"`
+	Recommended DeskPriority `json:"recommended"`
+	OpenedAt    time.Time    `json:"openedAt"`
+	DueAt       time.Time    `json:"dueAt"`
+	Overdue     bool         `json:"overdue"`
+	Sources     []DeskSource `json:"sources"`
+	History     []DeskEvent  `json:"history"`
+}
+
+// GetCaseKey returns the value of CaseKey.
+func (s *DeskCase) GetCaseKey() string {
+	return s.CaseKey
+}
+
+// GetRevision returns the value of Revision.
+func (s *DeskCase) GetRevision() string {
+	return s.Revision
+}
+
+// GetKind returns the value of Kind.
+func (s *DeskCase) GetKind() DeskCaseKind {
+	return s.Kind
+}
+
+// GetTargetId returns the value of TargetId.
+func (s *DeskCase) GetTargetId() int {
+	return s.TargetId
+}
+
+// GetTitle returns the value of Title.
+func (s *DeskCase) GetTitle() string {
+	return s.Title
+}
+
+// GetAuthor returns the value of Author.
+func (s *DeskCase) GetAuthor() string {
+	return s.Author
+}
+
+// GetAuthorId returns the value of AuthorId.
+func (s *DeskCase) GetAuthorId() int {
+	return s.AuthorId
+}
+
+// GetCategoryId returns the value of CategoryId.
+func (s *DeskCase) GetCategoryId() OptInt {
+	return s.CategoryId
+}
+
+// GetAssigneeId returns the value of AssigneeId.
+func (s *DeskCase) GetAssigneeId() OptInt {
+	return s.AssigneeId
+}
+
+// GetAssignee returns the value of Assignee.
+func (s *DeskCase) GetAssignee() OptString {
+	return s.Assignee
+}
+
+// GetPriority returns the value of Priority.
+func (s *DeskCase) GetPriority() DeskPriority {
+	return s.Priority
+}
+
+// GetRecommended returns the value of Recommended.
+func (s *DeskCase) GetRecommended() DeskPriority {
+	return s.Recommended
+}
+
+// GetOpenedAt returns the value of OpenedAt.
+func (s *DeskCase) GetOpenedAt() time.Time {
+	return s.OpenedAt
+}
+
+// GetDueAt returns the value of DueAt.
+func (s *DeskCase) GetDueAt() time.Time {
+	return s.DueAt
+}
+
+// GetOverdue returns the value of Overdue.
+func (s *DeskCase) GetOverdue() bool {
+	return s.Overdue
+}
+
+// GetSources returns the value of Sources.
+func (s *DeskCase) GetSources() []DeskSource {
+	return s.Sources
+}
+
+// GetHistory returns the value of History.
+func (s *DeskCase) GetHistory() []DeskEvent {
+	return s.History
+}
+
+// SetCaseKey sets the value of CaseKey.
+func (s *DeskCase) SetCaseKey(val string) {
+	s.CaseKey = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *DeskCase) SetRevision(val string) {
+	s.Revision = val
+}
+
+// SetKind sets the value of Kind.
+func (s *DeskCase) SetKind(val DeskCaseKind) {
+	s.Kind = val
+}
+
+// SetTargetId sets the value of TargetId.
+func (s *DeskCase) SetTargetId(val int) {
+	s.TargetId = val
+}
+
+// SetTitle sets the value of Title.
+func (s *DeskCase) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetAuthor sets the value of Author.
+func (s *DeskCase) SetAuthor(val string) {
+	s.Author = val
+}
+
+// SetAuthorId sets the value of AuthorId.
+func (s *DeskCase) SetAuthorId(val int) {
+	s.AuthorId = val
+}
+
+// SetCategoryId sets the value of CategoryId.
+func (s *DeskCase) SetCategoryId(val OptInt) {
+	s.CategoryId = val
+}
+
+// SetAssigneeId sets the value of AssigneeId.
+func (s *DeskCase) SetAssigneeId(val OptInt) {
+	s.AssigneeId = val
+}
+
+// SetAssignee sets the value of Assignee.
+func (s *DeskCase) SetAssignee(val OptString) {
+	s.Assignee = val
+}
+
+// SetPriority sets the value of Priority.
+func (s *DeskCase) SetPriority(val DeskPriority) {
+	s.Priority = val
+}
+
+// SetRecommended sets the value of Recommended.
+func (s *DeskCase) SetRecommended(val DeskPriority) {
+	s.Recommended = val
+}
+
+// SetOpenedAt sets the value of OpenedAt.
+func (s *DeskCase) SetOpenedAt(val time.Time) {
+	s.OpenedAt = val
+}
+
+// SetDueAt sets the value of DueAt.
+func (s *DeskCase) SetDueAt(val time.Time) {
+	s.DueAt = val
+}
+
+// SetOverdue sets the value of Overdue.
+func (s *DeskCase) SetOverdue(val bool) {
+	s.Overdue = val
+}
+
+// SetSources sets the value of Sources.
+func (s *DeskCase) SetSources(val []DeskSource) {
+	s.Sources = val
+}
+
+// SetHistory sets the value of History.
+func (s *DeskCase) SetHistory(val []DeskEvent) {
+	s.History = val
+}
+
+type DeskCaseKind string
+
+const (
+	DeskCaseKindPost    DeskCaseKind = "post"
+	DeskCaseKindComment DeskCaseKind = "comment"
+	DeskCaseKindProfile DeskCaseKind = "profile"
+	DeskCaseKindMedia   DeskCaseKind = "media"
+	DeskCaseKindReport  DeskCaseKind = "report"
+	DeskCaseKindAppeal  DeskCaseKind = "appeal"
+)
+
+// AllValues returns all DeskCaseKind values.
+func (DeskCaseKind) AllValues() []DeskCaseKind {
+	return []DeskCaseKind{
+		DeskCaseKindPost,
+		DeskCaseKindComment,
+		DeskCaseKindProfile,
+		DeskCaseKindMedia,
+		DeskCaseKindReport,
+		DeskCaseKindAppeal,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s DeskCaseKind) MarshalText() ([]byte, error) {
+	switch s {
+	case DeskCaseKindPost:
+		return []byte(s), nil
+	case DeskCaseKindComment:
+		return []byte(s), nil
+	case DeskCaseKindProfile:
+		return []byte(s), nil
+	case DeskCaseKindMedia:
+		return []byte(s), nil
+	case DeskCaseKindReport:
+		return []byte(s), nil
+	case DeskCaseKindAppeal:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *DeskCaseKind) UnmarshalText(data []byte) error {
+	switch DeskCaseKind(data) {
+	case DeskCaseKindPost:
+		*s = DeskCaseKindPost
+		return nil
+	case DeskCaseKindComment:
+		*s = DeskCaseKindComment
+		return nil
+	case DeskCaseKindProfile:
+		*s = DeskCaseKindProfile
+		return nil
+	case DeskCaseKindMedia:
+		*s = DeskCaseKindMedia
+		return nil
+	case DeskCaseKindReport:
+		*s = DeskCaseKindReport
+		return nil
+	case DeskCaseKindAppeal:
+		*s = DeskCaseKindAppeal
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/DeskDeadlines
+type DeskDeadlines struct {
+	Revision int `json:"revision"`
+	Critical int `json:"critical"`
+	High     int `json:"high"`
+	Medium   int `json:"medium"`
+	Low      int `json:"low"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *DeskDeadlines) GetRevision() int {
+	return s.Revision
+}
+
+// GetCritical returns the value of Critical.
+func (s *DeskDeadlines) GetCritical() int {
+	return s.Critical
+}
+
+// GetHigh returns the value of High.
+func (s *DeskDeadlines) GetHigh() int {
+	return s.High
+}
+
+// GetMedium returns the value of Medium.
+func (s *DeskDeadlines) GetMedium() int {
+	return s.Medium
+}
+
+// GetLow returns the value of Low.
+func (s *DeskDeadlines) GetLow() int {
+	return s.Low
+}
+
+// SetRevision sets the value of Revision.
+func (s *DeskDeadlines) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetCritical sets the value of Critical.
+func (s *DeskDeadlines) SetCritical(val int) {
+	s.Critical = val
+}
+
+// SetHigh sets the value of High.
+func (s *DeskDeadlines) SetHigh(val int) {
+	s.High = val
+}
+
+// SetMedium sets the value of Medium.
+func (s *DeskDeadlines) SetMedium(val int) {
+	s.Medium = val
+}
+
+// SetLow sets the value of Low.
+func (s *DeskDeadlines) SetLow(val int) {
+	s.Low = val
+}
+
+// Ref: #/components/schemas/DeskEvent
+type DeskEvent struct {
+	Actor  string    `json:"actor"`
+	Action string    `json:"action"`
+	At     time.Time `json:"at"`
+	Note   string    `json:"note"`
+}
+
+// GetActor returns the value of Actor.
+func (s *DeskEvent) GetActor() string {
+	return s.Actor
+}
+
+// GetAction returns the value of Action.
+func (s *DeskEvent) GetAction() string {
+	return s.Action
+}
+
+// GetAt returns the value of At.
+func (s *DeskEvent) GetAt() time.Time {
+	return s.At
+}
+
+// GetNote returns the value of Note.
+func (s *DeskEvent) GetNote() string {
+	return s.Note
+}
+
+// SetActor sets the value of Actor.
+func (s *DeskEvent) SetActor(val string) {
+	s.Actor = val
+}
+
+// SetAction sets the value of Action.
+func (s *DeskEvent) SetAction(val string) {
+	s.Action = val
+}
+
+// SetAt sets the value of At.
+func (s *DeskEvent) SetAt(val time.Time) {
+	s.At = val
+}
+
+// SetNote sets the value of Note.
+func (s *DeskEvent) SetNote(val string) {
+	s.Note = val
+}
+
+// Ref: #/components/schemas/DeskPriority
+type DeskPriority string
+
+const (
+	DeskPriorityCritical DeskPriority = "critical"
+	DeskPriorityHigh     DeskPriority = "high"
+	DeskPriorityMedium   DeskPriority = "medium"
+	DeskPriorityLow      DeskPriority = "low"
+)
+
+// AllValues returns all DeskPriority values.
+func (DeskPriority) AllValues() []DeskPriority {
+	return []DeskPriority{
+		DeskPriorityCritical,
+		DeskPriorityHigh,
+		DeskPriorityMedium,
+		DeskPriorityLow,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s DeskPriority) MarshalText() ([]byte, error) {
+	switch s {
+	case DeskPriorityCritical:
+		return []byte(s), nil
+	case DeskPriorityHigh:
+		return []byte(s), nil
+	case DeskPriorityMedium:
+		return []byte(s), nil
+	case DeskPriorityLow:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *DeskPriority) UnmarshalText(data []byte) error {
+	switch DeskPriority(data) {
+	case DeskPriorityCritical:
+		*s = DeskPriorityCritical
+		return nil
+	case DeskPriorityHigh:
+		*s = DeskPriorityHigh
+		return nil
+	case DeskPriorityMedium:
+		*s = DeskPriorityMedium
+		return nil
+	case DeskPriorityLow:
+		*s = DeskPriorityLow
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/DeskSource
+type DeskSource struct {
+	ID     int              `json:"id"`
+	Source DeskSourceSource `json:"source"`
+	At     time.Time        `json:"at"`
+	Detail string           `json:"detail"`
+}
+
+// GetID returns the value of ID.
+func (s *DeskSource) GetID() int {
+	return s.ID
+}
+
+// GetSource returns the value of Source.
+func (s *DeskSource) GetSource() DeskSourceSource {
+	return s.Source
+}
+
+// GetAt returns the value of At.
+func (s *DeskSource) GetAt() time.Time {
+	return s.At
+}
+
+// GetDetail returns the value of Detail.
+func (s *DeskSource) GetDetail() string {
+	return s.Detail
+}
+
+// SetID sets the value of ID.
+func (s *DeskSource) SetID(val int) {
+	s.ID = val
+}
+
+// SetSource sets the value of Source.
+func (s *DeskSource) SetSource(val DeskSourceSource) {
+	s.Source = val
+}
+
+// SetAt sets the value of At.
+func (s *DeskSource) SetAt(val time.Time) {
+	s.At = val
+}
+
+// SetDetail sets the value of Detail.
+func (s *DeskSource) SetDetail(val string) {
+	s.Detail = val
+}
+
+type DeskSourceSource string
+
+const (
+	DeskSourceSourceReport DeskSourceSource = "report"
+	DeskSourceSourceSignal DeskSourceSource = "signal"
+	DeskSourceSourceAppeal DeskSourceSource = "appeal"
+)
+
+// AllValues returns all DeskSourceSource values.
+func (DeskSourceSource) AllValues() []DeskSourceSource {
+	return []DeskSourceSource{
+		DeskSourceSourceReport,
+		DeskSourceSourceSignal,
+		DeskSourceSourceAppeal,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s DeskSourceSource) MarshalText() ([]byte, error) {
+	switch s {
+	case DeskSourceSourceReport:
+		return []byte(s), nil
+	case DeskSourceSourceSignal:
+		return []byte(s), nil
+	case DeskSourceSourceAppeal:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *DeskSourceSource) UnmarshalText(data []byte) error {
+	switch DeskSourceSource(data) {
+	case DeskSourceSourceReport:
+		*s = DeskSourceSourceReport
+		return nil
+	case DeskSourceSourceSignal:
+		*s = DeskSourceSourceSignal
+		return nil
+	case DeskSourceSourceAppeal:
+		*s = DeskSourceSourceAppeal
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Error in some of listed parameters, one or more is not unique.
 // Ref: #/components/schemas/ErrorNotUnique
 type ErrorNotUnique struct {
@@ -9704,6 +11522,98 @@ func (o OptAdminAudit) Or(d AdminAudit) AdminAudit {
 	return d
 }
 
+// NewOptAdminDeskGetSource returns new OptAdminDeskGetSource with value set to v.
+func NewOptAdminDeskGetSource(v AdminDeskGetSource) OptAdminDeskGetSource {
+	return OptAdminDeskGetSource{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminDeskGetSource is optional AdminDeskGetSource.
+type OptAdminDeskGetSource struct {
+	Value AdminDeskGetSource
+	Set   bool
+}
+
+// IsSet returns true if OptAdminDeskGetSource was set.
+func (o OptAdminDeskGetSource) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminDeskGetSource) Reset() {
+	var v AdminDeskGetSource
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminDeskGetSource) SetTo(v AdminDeskGetSource) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminDeskGetSource) Get() (v AdminDeskGetSource, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminDeskGetSource) Or(d AdminDeskGetSource) AdminDeskGetSource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminDeskGetStatus returns new OptAdminDeskGetStatus with value set to v.
+func NewOptAdminDeskGetStatus(v AdminDeskGetStatus) OptAdminDeskGetStatus {
+	return OptAdminDeskGetStatus{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminDeskGetStatus is optional AdminDeskGetStatus.
+type OptAdminDeskGetStatus struct {
+	Value AdminDeskGetStatus
+	Set   bool
+}
+
+// IsSet returns true if OptAdminDeskGetStatus was set.
+func (o OptAdminDeskGetStatus) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminDeskGetStatus) Reset() {
+	var v AdminDeskGetStatus
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminDeskGetStatus) SetTo(v AdminDeskGetStatus) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminDeskGetStatus) Get() (v AdminDeskGetStatus, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminDeskGetStatus) Or(d AdminDeskGetStatus) AdminDeskGetStatus {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptAdminItemsListKind returns new OptAdminItemsListKind with value set to v.
 func NewOptAdminItemsListKind(v AdminItemsListKind) OptAdminItemsListKind {
 	return OptAdminItemsListKind{
@@ -10756,6 +12666,52 @@ func (o OptDateTime) Get() (v time.Time, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptDateTime) Or(d time.Time) time.Time {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptDeskPriority returns new OptDeskPriority with value set to v.
+func NewOptDeskPriority(v DeskPriority) OptDeskPriority {
+	return OptDeskPriority{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDeskPriority is optional DeskPriority.
+type OptDeskPriority struct {
+	Value DeskPriority
+	Set   bool
+}
+
+// IsSet returns true if OptDeskPriority was set.
+func (o OptDeskPriority) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDeskPriority) Reset() {
+	var v DeskPriority
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDeskPriority) SetTo(v DeskPriority) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDeskPriority) Get() (v DeskPriority, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDeskPriority) Or(d DeskPriority) DeskPriority {
 	if v, ok := o.Get(); ok {
 		return v
 	}

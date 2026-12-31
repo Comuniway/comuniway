@@ -115,7 +115,7 @@ func (h *OgenHandler) AdminCategoryOrder(ctx context.Context, req *api.AdminOrde
 }
 
 func (h *OgenHandler) AdminReportsList(ctx context.Context, p api.AdminReportsListParams) (api.AdminReportsListRes, error) {
-	rows, total, err := h.admin.Reports(ctx, adminSession(ctx), string(p.Queue), p.Page.Or(1), p.Limit.Or(20))
+	rows, total, err := h.admin.Reports(ctx, adminSession(ctx), string(p.Queue), p.Page.Or(1), p.Limit.Or(20), p.SourceId.Value)
 	if err != nil {
 		return nil, err
 	}

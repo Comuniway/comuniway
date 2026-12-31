@@ -65,7 +65,49 @@ beforeEach(() => {
       this.open = false;
     };
   }
-  server.use(http.get(admin + '/overview', () => HttpResponse.json(overview)));
+  const counts = {
+    registrations: 0,
+    active: 0,
+    posts: 0,
+    comments: 0,
+    signals: 0,
+  };
+  server.use(
+    http.get(admin + '/overview', () => HttpResponse.json(overview)),
+    http.get(admin + '/dashboard', () =>
+      HttpResponse.json({
+        since: '2026-01-03T00:00:00Z',
+        until: '2026-01-03T01:00:00Z',
+        previousSince: '2026-01-02T00:00:00Z',
+        previousUntil: '2026-01-02T01:00:00Z',
+        current: counts,
+        previous: counts,
+        series: [counts],
+        comparison: [counts],
+        latest: [],
+        pendingReports: 1,
+        pendingAppeals: 0,
+        diskTotal: 100,
+        diskAvailable: 90,
+      }),
+    ),
+    http.get(admin + '/alerts', () =>
+      HttpResponse.json({
+        total: 0,
+        unread: 0,
+        items: [],
+        settings: {
+          revision: 0,
+          urgent: true,
+          appeal: true,
+          assignment: true,
+          overdue: true,
+          spike: true,
+          disk: true,
+        },
+      }),
+    ),
+  );
 });
 afterEach(() => {
   server.resetHandlers();

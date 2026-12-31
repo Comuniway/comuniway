@@ -13,6 +13,33 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// AdminAlertRead implements adminAlertRead operation.
+//
+// Acknowledge this exact version of an active alert.
+//
+// POST /api/admin/alerts/read
+func (UnimplementedHandler) AdminAlertRead(ctx context.Context, req *AdminAlertReceipt) (r AdminAlertReadRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminAlertsConfigure implements adminAlertsConfigure operation.
+//
+// Configure personal service alerts.
+//
+// PUT /api/admin/alerts/preferences
+func (UnimplementedHandler) AdminAlertsConfigure(ctx context.Context, req *AdminAlertSettings) (r AdminAlertsConfigureRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminAlertsList implements adminAlertsList operation.
+//
+// Current grouped service notices for the signed-in administrator.
+//
+// GET /api/admin/alerts
+func (UnimplementedHandler) AdminAlertsList(ctx context.Context, params AdminAlertsListParams) (r AdminAlertsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminAppealReview implements adminAppealReview operation.
 //
 // Take an appeal, save a private note or resolve the decision.
@@ -82,6 +109,51 @@ func (UnimplementedHandler) AdminCategoryOrder(ctx context.Context, req *AdminOr
 //
 // PUT /api/admin/categories/{categoryId}
 func (UnimplementedHandler) AdminCategoryUpdate(ctx context.Context, req *AdminCategoryInput, params AdminCategoryUpdateParams) (r AdminCategoryUpdateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminDashboardDetails implements adminDashboardDetails operation.
+//
+// List contributions to a dashboard indicator in the current UTC period.
+//
+// GET /api/admin/dashboard/details
+func (UnimplementedHandler) AdminDashboardDetails(ctx context.Context, params AdminDashboardDetailsParams) (r AdminDashboardDetailsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminDashboardGet implements adminDashboardGet operation.
+//
+// Compare forum activity with the previous equivalent UTC period.
+//
+// GET /api/admin/dashboard
+func (UnimplementedHandler) AdminDashboardGet(ctx context.Context, params AdminDashboardGetParams) (r AdminDashboardGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminDeskAction implements adminDeskAction operation.
+//
+// Assign a reviewer, adjust urgency or add a private comment.
+//
+// POST /api/admin/desk/action
+func (UnimplementedHandler) AdminDeskAction(ctx context.Context, req *DeskAction) (r AdminDeskActionRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminDeskDeadlines implements adminDeskDeadlines operation.
+//
+// Set review targets in hours, from critical to low.
+//
+// PUT /api/admin/desk/deadlines
+func (UnimplementedHandler) AdminDeskDeadlines(ctx context.Context, req *DeskDeadlines) (r AdminDeskDeadlinesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminDeskGet implements adminDeskGet operation.
+//
+// Group outstanding reports, appeals and observation signals.
+//
+// GET /api/admin/desk
+func (UnimplementedHandler) AdminDeskGet(ctx context.Context, params AdminDeskGetParams) (r AdminDeskGetRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

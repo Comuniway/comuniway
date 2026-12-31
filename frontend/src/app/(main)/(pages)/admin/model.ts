@@ -26,6 +26,9 @@ import {
 import { userMeQueryKey } from '@/shared/api/generated/@tanstack/react-query.gen';
 
 export type Tab =
+  | 'dashboard'
+  | 'desk'
+  | 'alerts'
   | 'categories'
   | 'users'
   | 'posts'
@@ -212,7 +215,7 @@ export function useAdminQueries() {
   return { viewerId, key, privateQuery };
 }
 
-export function useAdmin(tab: Tab, page: number) {
+export function useAdmin(tab: Tab, page: number, sourceId?: number) {
   const { viewerId, key, privateQuery } = useAdminQueries();
   const client = useQueryClient();
   const overview = useQuery({
@@ -230,7 +233,7 @@ export function useAdmin(tab: Tab, page: number) {
   });
   const reports = useQuery({
     ...privateQuery,
-    queryKey: [...key, tab, page],
+    queryKey: [...key, tab, page, sourceId],
     enabled: !!viewerId && isReportQueue(tab) && overview.isSuccess,
     queryFn: async ({ signal }) => {
       if (!isReportQueue(tab)) throw new Error('Invalid queue');
@@ -238,7 +241,7 @@ export function useAdmin(tab: Tab, page: number) {
         await adminReportsList({
           signal,
           cache: 'no-store',
-          query: { queue: tab, page, limit: pageSize },
+          query: { queue: tab, page, limit: pageSize, sourceId },
           throwOnError: true,
         })
       ).data;

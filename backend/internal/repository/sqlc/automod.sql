@@ -52,6 +52,7 @@ VALUES ($1,$2,$3,$4,$5) ON CONFLICT (kind,subject_id) DO NOTHING;
 WITH page AS (
     SELECT s.*, count(*) OVER () AS total FROM moderation_signals s
     WHERE s.status=sqlc.arg(status)::text AND (sqlc.arg(kind)::text='' OR s.kind=sqlc.arg(kind))
+      AND (sqlc.arg(source_id)::int=0 OR s.id=sqlc.arg(source_id))
       AND (sqlc.arg(rule)::text='' OR s.matches @> jsonb_build_array(jsonb_build_object('code',sqlc.arg(rule)::text)))
     ORDER BY s.id DESC LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset)
 )

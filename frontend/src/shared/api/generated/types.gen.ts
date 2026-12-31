@@ -4,6 +4,154 @@ export type ClientOptions = {
     baseUrl: 'https://comuniway.com/' | (string & {});
 };
 
+export type AdminAlertSettings = {
+    revision: number;
+    urgent: boolean;
+    appeal: boolean;
+    assignment: boolean;
+    overdue: boolean;
+    spike: boolean;
+    disk: boolean;
+};
+
+export type AdminAlertReceipt = {
+    key: string;
+    version: string;
+};
+
+export type AdminAlert = {
+    kind: 'urgent' | 'appeal' | 'assignment' | 'overdue' | 'spike' | 'disk';
+    receipt: AdminAlertReceipt;
+    title: string;
+    caseKey?: string;
+    at: string;
+    count: number;
+    read: boolean;
+};
+
+export type AdminAlertPage = {
+    unread: number;
+    total: number;
+    settings: AdminAlertSettings;
+    items: Array<AdminAlert>;
+};
+
+export type AdminDashboardCounts = {
+    registrations: number;
+    /**
+     * Distinct members with an active visit, post or comment during this interval
+     */
+    active: number;
+    posts: number;
+    comments: number;
+    signals: number;
+};
+
+export type AdminDashboardEvent = {
+    id: string;
+    at: string;
+    actor: string;
+    action: string;
+    label: string;
+};
+
+export type AdminDashboard = {
+    since: string;
+    until: string;
+    previousSince: string;
+    previousUntil: string;
+    current: AdminDashboardCounts;
+    previous: AdminDashboardCounts;
+    /**
+     * Consecutive UTC buckets from since, hourly for today and daily otherwise
+     */
+    series: Array<AdminDashboardCounts>;
+    comparison: Array<AdminDashboardCounts>;
+    pendingReports: number;
+    pendingAppeals: number;
+    diskTotal?: number;
+    diskAvailable?: number;
+    latest: Array<AdminDashboardEvent>;
+};
+
+export type AdminDashboardDetail = {
+    id: number;
+    author: string;
+    label: string;
+    at: string;
+};
+
+export type AdminDashboardDetailsPage = {
+    total: number;
+    items: Array<AdminDashboardDetail>;
+};
+
+export type DeskPriority = 'critical' | 'high' | 'medium' | 'low';
+
+export type DeskDeadlines = {
+    revision: number;
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+};
+
+export type DeskAction = {
+    caseKey: string;
+    revision: string;
+    action: 'assign' | 'priority' | 'note';
+    assigneeId?: number;
+    priority?: DeskPriority;
+    note?: string;
+};
+
+export type DeskAdmin = {
+    id: number;
+    name: string;
+};
+
+export type DeskEvent = {
+    actor: string;
+    action: string;
+    at: string;
+    note: string;
+};
+
+export type DeskSource = {
+    id: number;
+    source: 'report' | 'signal' | 'appeal';
+    at: string;
+    detail: string;
+};
+
+export type DeskCase = {
+    caseKey: string;
+    revision: string;
+    kind: 'post' | 'comment' | 'profile' | 'media' | 'report' | 'appeal';
+    targetId: number;
+    title: string;
+    author: string;
+    authorId: number;
+    categoryId?: number;
+    assigneeId?: number;
+    assignee?: string;
+    priority: DeskPriority;
+    recommended: DeskPriority;
+    openedAt: string;
+    dueAt: string;
+    overdue: boolean;
+    sources: Array<DeskSource>;
+    history: Array<DeskEvent>;
+};
+
+export type AdminDeskPage = {
+    total: number;
+    viewerId: number;
+    deadlines: DeskDeadlines;
+    admins: Array<DeskAdmin>;
+    items: Array<DeskCase>;
+};
+
 export type MediaComplaint = {
     kind: 'avatar' | 'banner' | 'post';
     subjectId: number;
@@ -504,12 +652,12 @@ export type AdminJournalEntry = {
     id: string;
     actorId: number;
     actor: string;
-    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media';
-    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch' | 'appeal' | 'template' | 'media';
+    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk';
+    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch' | 'appeal' | 'template' | 'media' | 'desk';
     targetId?: number;
     reportId?: number;
     label: string;
-    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss' | 'submit' | 'review' | 'note' | 'reverse' | 'shorten' | 'uphold' | 'template_create' | 'template_edit' | 'template_delete' | 'block' | 'quarantine' | 'release' | 'purge';
+    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss' | 'submit' | 'review' | 'note' | 'reverse' | 'shorten' | 'uphold' | 'template_create' | 'template_edit' | 'template_delete' | 'block' | 'quarantine' | 'release' | 'purge' | 'desk_assign' | 'desk_priority' | 'desk_note' | 'desk_deadlines';
     note: string;
     at: string;
     expiresAt?: string;
@@ -1171,6 +1319,8 @@ export type AdminCategoryId = number;
 export type AdminRevision = number;
 
 export type AdminReportId = number;
+
+export type AdminSourceId = number;
 
 export type AdminQueue = 'pending' | 'hidden' | 'history';
 
@@ -1909,6 +2059,315 @@ export type MediaReportResponses = {
 
 export type MediaReportResponse = MediaReportResponses[keyof MediaReportResponses];
 
+export type AdminAlertsListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/alerts';
+};
+
+export type AdminAlertsListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminAlertsListError = AdminAlertsListErrors[keyof AdminAlertsListErrors];
+
+export type AdminAlertsListResponses = {
+    /**
+     * Active alerts and personal preferences
+     */
+    200: AdminAlertPage;
+};
+
+export type AdminAlertsListResponse = AdminAlertsListResponses[keyof AdminAlertsListResponses];
+
+export type AdminAlertReadData = {
+    body: AdminAlertReceipt;
+    path?: never;
+    query?: never;
+    url: '/api/admin/alerts/read';
+};
+
+export type AdminAlertReadErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminAlertReadError = AdminAlertReadErrors[keyof AdminAlertReadErrors];
+
+export type AdminAlertReadResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminAlertReadResponse = AdminAlertReadResponses[keyof AdminAlertReadResponses];
+
+export type AdminAlertsConfigureData = {
+    body: AdminAlertSettings;
+    path?: never;
+    query?: never;
+    url: '/api/admin/alerts/preferences';
+};
+
+export type AdminAlertsConfigureErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminAlertsConfigureError = AdminAlertsConfigureErrors[keyof AdminAlertsConfigureErrors];
+
+export type AdminAlertsConfigureResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminAlertsConfigureResponse = AdminAlertsConfigureResponses[keyof AdminAlertsConfigureResponses];
+
+export type AdminDashboardGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        period: 'today' | 'week' | 'month';
+    };
+    url: '/api/admin/dashboard';
+};
+
+export type AdminDashboardGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminDashboardGetError = AdminDashboardGetErrors[keyof AdminDashboardGetErrors];
+
+export type AdminDashboardGetResponses = {
+    /**
+     * Current activity, comparison and open cases
+     */
+    200: AdminDashboard;
+};
+
+export type AdminDashboardGetResponse = AdminDashboardGetResponses[keyof AdminDashboardGetResponses];
+
+export type AdminDashboardDetailsData = {
+    body?: never;
+    path?: never;
+    query: {
+        period: 'today' | 'week' | 'month';
+        metric: 'registrations' | 'active' | 'posts' | 'comments' | 'signals';
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/dashboard/details';
+};
+
+export type AdminDashboardDetailsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminDashboardDetailsError = AdminDashboardDetailsErrors[keyof AdminDashboardDetailsErrors];
+
+export type AdminDashboardDetailsResponses = {
+    /**
+     * Records contributing to the selected metric
+     */
+    200: AdminDashboardDetailsPage;
+};
+
+export type AdminDashboardDetailsResponse = AdminDashboardDetailsResponses[keyof AdminDashboardDetailsResponses];
+
+export type AdminDeskGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        /**
+         * The media filter selects reports about individual image placements
+         */
+        source?: 'report' | 'signal' | 'appeal' | 'media';
+        categoryId?: number;
+        /**
+         * A specific administrator, 0 for unassigned, -1 for mine
+         */
+        assigneeId?: number;
+        status?: 'new' | 'reviewing' | 'overdue';
+        priority?: DeskPriority;
+        caseKey?: string;
+    };
+    url: '/api/admin/desk';
+};
+
+export type AdminDeskGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminDeskGetError = AdminDeskGetErrors[keyof AdminDeskGetErrors];
+
+export type AdminDeskGetResponses = {
+    /**
+     * OK
+     */
+    200: AdminDeskPage;
+};
+
+export type AdminDeskGetResponse = AdminDeskGetResponses[keyof AdminDeskGetResponses];
+
+export type AdminDeskActionData = {
+    body: DeskAction;
+    path?: never;
+    query?: never;
+    url: '/api/admin/desk/action';
+};
+
+export type AdminDeskActionErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminDeskActionError = AdminDeskActionErrors[keyof AdminDeskActionErrors];
+
+export type AdminDeskActionResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminDeskActionResponse = AdminDeskActionResponses[keyof AdminDeskActionResponses];
+
+export type AdminDeskDeadlinesData = {
+    body: DeskDeadlines;
+    path?: never;
+    query?: never;
+    url: '/api/admin/desk/deadlines';
+};
+
+export type AdminDeskDeadlinesErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminDeskDeadlinesError = AdminDeskDeadlinesErrors[keyof AdminDeskDeadlinesErrors];
+
+export type AdminDeskDeadlinesResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminDeskDeadlinesResponse = AdminDeskDeadlinesResponses[keyof AdminDeskDeadlinesResponses];
+
 export type AdminMediaListData = {
     body?: never;
     path?: never;
@@ -2107,6 +2566,7 @@ export type AdminAppealsListData = {
     body?: never;
     path?: never;
     query?: {
+        sourceId?: number;
         page?: number;
         limit?: number;
         /**
@@ -2805,6 +3265,7 @@ export type AdminSignalsListData = {
     body?: never;
     path?: never;
     query: {
+        sourceId?: number;
         page?: number;
         limit?: number;
         status: 'pending' | 'confirmed' | 'falsePositive';
@@ -3043,7 +3504,7 @@ export type AdminJournalListData = {
          * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
          */
         q?: string;
-        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media';
+        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk';
     };
     url: '/api/admin/journal';
 };
@@ -3078,6 +3539,7 @@ export type AdminReportsListData = {
     body?: never;
     path?: never;
     query: {
+        sourceId?: number;
         queue: 'pending' | 'hidden' | 'history';
         page?: number;
         limit?: number;

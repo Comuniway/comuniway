@@ -34,9 +34,11 @@ const done = {
 export default function Automod({
   showAuthor,
   notify,
+  sourceId,
 }: {
   showAuthor: (id: number) => void;
   notify: Notify;
+  sourceId?: number;
 }) {
   const [section, setSection] = useState<(typeof sections)[number][0]>('queue');
   const [request, setRequest] = useState<AdminSelection | null>(null);
@@ -104,6 +106,7 @@ export default function Automod({
       )}
       {section === 'queue' ? (
         <SignalQueue
+          sourceId={sourceId}
           showAuthor={showAuthor}
           preview={setRequest}
           notify={notify}

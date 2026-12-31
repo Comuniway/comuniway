@@ -72,6 +72,68 @@ type AdminAccount struct {
 	LastActivity    pgtype.Timestamptz
 }
 
+type AdminAlertRead struct {
+	ActorID  int32
+	AlertKey string
+	Version  string
+}
+
+type AdminAlertSetting struct {
+	ActorID    int32
+	Revision   int32
+	Urgent     bool
+	Appeal     bool
+	Assignment bool
+	Overdue    bool
+	Spike      bool
+	Disk       bool
+}
+
+type AdminCaseAlert struct {
+	CaseKey   string
+	Title     string
+	Kind      string
+	Version   string
+	AtTime    pgtype.Timestamptz
+	ItemCount int32
+	Recipient pgtype.Int4
+}
+
+type AdminDeskCase struct {
+	DeskID         int32
+	CaseKey        string
+	Revision       string
+	OpenedAt       pgtype.Timestamptz
+	Kind           string
+	TargetID       int32
+	AssigneeID     pgtype.Int4
+	AssignedAt     pgtype.Timestamptz
+	AuthorID       int32
+	Title          string
+	CategoryID     int32
+	ReportCount    int32
+	SignalCount    int32
+	AppealCount    int32
+	LatestReportAt pgtype.Timestamptz
+	LatestReportID int32
+	Recommended    string
+	Priority       string
+	DueAt          pgtype.Timestamptz
+}
+
+type AdminDeskSource struct {
+	Source     string
+	SourceID   pgtype.Int4
+	ReceivedAt pgtype.Timestamptz
+	Kind       string
+	TargetID   int32
+	AuthorID   int32
+	CategoryID pgtype.Int4
+	Title      string
+	Detail     string
+	Urgency    int32
+}
+
 type AdminEvent struct {
 	EventID    string
 	HappenedAt pgtype.Timestamptz
@@ -195,6 +257,37 @@ type DecisionTemplate struct {
 	Name     string
 	Body     string
 	Revision int32
+}
+
+type DeskCase struct {
+	ID             int32
+	Kind           string
+	TargetID       int32
+	OpenedAt       pgtype.Timestamptz
+	Pending        int32
+	Revision       int32
+	AssigneeID     pgtype.Int4
+	AssignedAt     pgtype.Timestamptz
+	ManualPriority pgtype.Text
+}
+
+type DeskDeadline struct {
+	Singleton bool
+	Revision  int32
+	Critical  int32
+	High      int32
+	Medium    int32
+	Low       int32
+}
+
+type DeskEvent struct {
+	ID         int32
+	DeskID     pgtype.Int4
+	ActorID    int32
+	HappenedAt pgtype.Timestamptz
+	Action     string
+	Label      string
+	Note       string
 }
 
 type ForumChange struct {
@@ -458,6 +551,19 @@ type PostsExtra struct {
 	LikesCount    int32
 	ViewsCount    int32
 	CommentsCount int32
+}
+
+type PreDeskEvent struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
 }
 
 type ReportDecision struct {

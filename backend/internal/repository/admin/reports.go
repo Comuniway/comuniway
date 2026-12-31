@@ -14,7 +14,7 @@ import (
 	"github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
 )
 
-func (s *Store) Reports(ctx context.Context, session Session, queue string, page, limit int) (items []db.AdminReportPageRow, total int, err error) {
+func (s *Store) Reports(ctx context.Context, session Session, queue string, page, limit, sourceID int) (items []db.AdminReportPageRow, total int, err error) {
 	err = s.authorized(ctx, session, read, func(q *db.Queries) error {
 		counts, e := q.AdminCounts(ctx)
 		if e != nil {
@@ -30,7 +30,13 @@ func (s *Store) Reports(ctx context.Context, session Session, queue string, page
 		default:
 			return ErrInvalid
 		}
-		items, e = q.AdminReportPage(ctx, db.AdminReportPageParams{Queue: queue, PageSize: int32(limit), PageOffset: int32((page - 1) * limit)})
+		if sourceID != 0 {
+			page = 1
+		}
+		items, e = q.AdminReportPage(ctx, db.AdminReportPageParams{Queue: queue, PageSize: int32(limit), PageOffset: int32((page - 1) * limit), SourceID: int32(sourceID)})
+		if sourceID != 0 {
+			total = len(items)
+		}
 		return e
 	})
 	return

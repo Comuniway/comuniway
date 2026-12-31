@@ -13,7 +13,11 @@ import { cn } from '@/shared/lib/classNames';
 
 type Stats = { data: AdminMediaStatsResult };
 
-function Disk({ data: { diskTotal, diskAvailable } }: Stats) {
+export function Disk({
+  data: { diskTotal, diskAvailable },
+}: {
+  data: Pick<AdminMediaStatsResult, 'diskTotal' | 'diskAvailable'>;
+}) {
   if (!diskTotal || diskAvailable === undefined)
     return (
       <p className='text-sm text-slate-400'>

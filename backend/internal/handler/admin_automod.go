@@ -53,7 +53,8 @@ func itemRefs(item *api.AdminItem, postID, batchID int32) {
 func (h *OgenHandler) AdminSignalsList(ctx context.Context, p api.AdminSignalsListParams) (api.AdminSignalsListRes, error) {
 	size := p.Limit.Or(20)
 	rows, total, err := h.admin.Signals(ctx, adminSession(ctx), db.AdminSignalsParams{
-		Status: string(p.Status), Kind: string(p.Kind.Value), Rule: string(p.Rule.Value), PageSize: int32(size), PageOffset: int32((p.Page.Or(1) - 1) * size),
+		SourceID: int32(p.SourceId.Value),
+		Status:   string(p.Status), Kind: string(p.Kind.Value), Rule: string(p.Rule.Value), PageSize: int32(size), PageOffset: int32((p.Page.Or(1) - 1) * size),
 	})
 	if err != nil {
 		return nil, err

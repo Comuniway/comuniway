@@ -47,7 +47,8 @@ LEFT JOIN users reviewer ON reviewer.id=a.reviewer_id
 LEFT JOIN report_decisions h ON h.id=d.hide_id
 LEFT JOIN media_links ml ON ml.id=h.media_link_id
 LEFT JOIN media_assets ma ON ma.file_name=ml.file_name AND ma.removed_at IS NULL
-WHERE (sqlc.arg(status_filter)::text='' OR (sqlc.arg(status_filter)='open' AND a.resolved_at IS NULL)
+WHERE (sqlc.arg(source_id)::int=0 OR a.id=sqlc.arg(source_id))
+  AND (sqlc.arg(status_filter)::text='' OR (sqlc.arg(status_filter)='open' AND a.resolved_at IS NULL)
     OR a.status=sqlc.arg(status_filter))
   AND (sqlc.arg(kind_filter)::text='' OR d.kind=sqlc.arg(kind_filter))
   AND (sqlc.arg(search)::text='' OR a.id::text=ltrim(sqlc.arg(search),'#')
@@ -60,7 +61,7 @@ LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
 SELECT * FROM appeals WHERE id=$1 AND revision=$2 AND resolved_at IS NULL FOR UPDATE;
 
 -- name: UpdateAppeal :execrows
-UPDATE appeals SET status='reviewing', revision=revision+1, reviewer_id=sqlc.arg(actor_id)::int,
+UPDATE appeals SET status='reviewing', revision=revision+1, reviewer_id=COALESCE(reviewer_id,sqlc.arg(actor_id)::int),
     internal_note=COALESCE(sqlc.narg(note)::text,internal_note)
 WHERE id=sqlc.arg(id)::int AND resolved_at IS NULL;
 

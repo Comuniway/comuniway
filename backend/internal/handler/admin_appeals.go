@@ -85,6 +85,7 @@ func (h *OgenHandler) SubmitBanAppeal(ctx context.Context, req *api.BanAppealInp
 func (h *OgenHandler) AdminAppealsList(ctx context.Context, p api.AdminAppealsListParams) (api.AdminAppealsListRes, error) {
 	size := p.Limit.Or(20)
 	rows, total, err := h.admin.Appeals(ctx, adminSession(ctx), db.AdminAppealsParams{
+		SourceID: int32(p.SourceId.Value),
 		PageSize: int32(size), PageOffset: int32((p.Page.Or(1) - 1) * size),
 		StatusFilter: string(p.Status.Value), KindFilter: string(p.Kind.Value), Search: p.Q.Value})
 	if err != nil {

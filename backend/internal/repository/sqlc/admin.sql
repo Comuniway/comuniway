@@ -39,10 +39,11 @@ WHERE c.id = sorted.category_id AND c.id <> 0;
 -- name: AdminReportPage :many
 WITH page AS (
     SELECT r.* FROM admin_queue_items r
-    WHERE (sqlc.arg(queue)::text = 'pending' AND r.decision_id IS NULL)
+    WHERE (sqlc.arg(source_id)::int=0 OR r.id=sqlc.arg(source_id)) AND (
+       (sqlc.arg(queue)::text = 'pending' AND r.decision_id IS NULL)
        OR (sqlc.arg(queue)::text = 'history' AND r.decision_id IS NOT NULL AND r.reporter_id IS NOT NULL)
        OR (sqlc.arg(queue)::text = 'hidden' AND r.id = r.decision_id AND EXISTS (
-           SELECT 1 FROM report_decisions h WHERE h.id = r.id AND h.action = 'hide' AND h.restored_at IS NULL))
+           SELECT 1 FROM report_decisions h WHERE h.id = r.id AND h.action = 'hide' AND h.restored_at IS NULL)))
     ORDER BY CASE WHEN sqlc.arg(queue)::text = 'pending' THEN r.sort_at END ASC,
              r.sort_at DESC, r.id ASC
     LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset)

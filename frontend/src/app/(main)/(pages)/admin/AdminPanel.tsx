@@ -1,13 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Activity, useEffect, useState } from 'react';
 import {
+  LuBell,
   LuEyeOff,
   LuFiles,
   LuFlag,
   LuHistory,
   LuImages,
   LuLayers,
+  LuLayoutDashboard,
+  LuListChecks,
   LuPlus,
   LuRadar,
   LuRefreshCw,
@@ -18,9 +21,12 @@ import {
 } from 'react-icons/lu';
 
 import AdminDialog from './AdminDialog';
+import Alerts, { useAlerts } from './Alerts';
 import Appeals from './Appeals';
 import Automod from './Automod';
 import Categories from './Categories';
+import Dashboard from './Dashboard';
+import Desk, { type DeskFilter } from './Desk';
 import Journal from './Journal';
 import MediaLibrary from './MediaLibrary';
 import {
@@ -43,6 +49,8 @@ import { cn } from '@/shared/lib/classNames';
 import { Bone, Button, Container } from '@/shared/ui';
 
 const tabs = [
+  { id: 'dashboard', label: 'Обзор', Icon: LuLayoutDashboard },
+  { id: 'desk', label: 'Очередь', Icon: LuListChecks },
   { id: 'categories', label: 'Разделы', Icon: LuLayers },
   { id: 'users', label: 'Пользователи', Icon: LuUsers },
   { id: 'posts', label: 'Посты', Icon: LuFiles },
@@ -78,7 +86,12 @@ function LoadError({ retry }: { retry: () => void }) {
 }
 
 export default function AdminPanel() {
-  const [tab, setTab] = useState<Tab>('categories');
+  const [tab, setTab] = useState<Tab>('dashboard');
+  const [deskFilter, setDeskFilter] = useState<DeskFilter>();
+  const [focus, setFocus] = useState<{
+    tab: 'pending' | 'automod' | 'appeals';
+    id: number;
+  }>();
   const [reportAuthor, setReportAuthor] = useState<{
     id: number;
     from: Tab;
@@ -86,8 +99,17 @@ export default function AdminPanel() {
   const [page, setPage] = useState(1);
   const [dialog, setDialog] = useState<DialogAction | null>(null);
   const [notice, setNotice] = useState('');
-  const { overview, reports, save, refresh, denied } = useAdmin(tab, page);
+  const sourceId = focus?.tab === tab ? focus.id : undefined;
+  const { overview, reports, save, refresh, denied } = useAdmin(
+    tab,
+    page,
+    sourceId,
+  );
   const data = overview.data;
+  const alerts = useAlerts(
+    overview.isSuccess && !denied,
+    tab === 'alerts' ? page : 1,
+  );
   const busy = save.isPending;
   const refreshing = overview.isFetching || reports.isFetching;
   const current = reports.data;
@@ -102,6 +124,14 @@ export default function AdminPanel() {
     save.reset();
     setNotice('');
     setDialog(action);
+  }
+  function navigate(next: Tab, initial?: DeskFilter) {
+    open(null);
+    setReportAuthor(null);
+    setDeskFilter(initial);
+    setFocus(undefined);
+    setTab(next);
+    setPage(1);
   }
   function submit(command: Command) {
     if (busy) return;
@@ -131,16 +161,41 @@ export default function AdminPanel() {
 
   return (
     <Container className='mx-auto w-full max-w-[1440px] py-7 sm:py-11 lg:py-14'>
-      <div className='mb-7 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:mb-9 md:flex'>
+      <div className='mb-7 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:mb-9 sm:gap-3 md:flex'>
         <div className='flex min-w-0 flex-1 items-center gap-3 sm:gap-4'>
-          <div className='bg-purple-67/20 text-pink-d5 grid size-11 shrink-0 place-items-center rounded-2xl sm:size-14'>
+          <div className='bg-purple-67/20 text-pink-d5 hidden size-11 shrink-0 place-items-center rounded-2xl min-[460px]:grid sm:size-14'>
             <LuShieldCheck aria-hidden className='size-6 sm:size-8' />
           </div>
-          <h1 className='text-[24px] leading-tight font-bold sm:text-3xl lg:text-4xl'>
+          <h1 className='text-xl leading-tight font-bold min-[390px]:text-2xl sm:text-3xl lg:text-4xl'>
             Управление форумом
           </h1>
         </div>
         <div className='contents'>
+          <button
+            type='button'
+            aria-pressed={tab === 'alerts'}
+            disabled={busy || !data}
+            aria-label={
+              'Уведомления администрации' +
+              (alerts.data?.unread ? ' · новых ' + alerts.data.unread : '')
+            }
+            title='Уведомления администрации'
+            onClick={() => navigate('alerts')}
+            className={cn(
+              'relative inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm transition hover:text-white',
+              tab === 'alerts'
+                ? 'border-violet-400 bg-violet-500/15 text-violet-100'
+                : 'bg-dark-1b border-white/10 text-slate-300',
+            )}
+          >
+            <LuBell size={18} aria-hidden />
+            <span className='hidden lg:inline'>Уведомления</span>
+            {!!alerts.data?.unread && (
+              <span className='absolute -top-2 -right-1 rounded-md bg-amber-200 px-1.5 py-0.5 text-xs font-semibold text-amber-950 sm:static sm:bg-amber-400/15 sm:text-amber-200'>
+                {alerts.data.unread > 99 ? '99+' : alerts.data.unread}
+              </span>
+            )}
+          </button>
           <button
             type='button'
             title='Обновить данные'
@@ -162,7 +217,7 @@ export default function AdminPanel() {
             <button
               type='button'
               onClick={() => open({ kind: 'create' })}
-              className='bg-purple-67 col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white transition-colors hover:bg-violet-600 disabled:opacity-50'
+              className='bg-purple-67 col-span-full flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white transition-colors hover:bg-violet-600 disabled:opacity-50'
               disabled={busy || !data || overview.isError}
             >
               <LuPlus size={19} aria-hidden />
@@ -173,7 +228,7 @@ export default function AdminPanel() {
       </div>
       <nav
         aria-label='Управление форумом'
-        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 sm:mb-7 md:grid-cols-5 xl:gap-x-2'
+        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 min-[1150px]:grid-cols-6 sm:mb-7 sm:grid-cols-3 md:grid-cols-4 xl:gap-x-2'
       >
         {tabs.map(({ id, Icon, label }) => {
           const count =
@@ -183,7 +238,11 @@ export default function AdminPanel() {
                 ? data?.automodPending
                 : id === 'appeals'
                   ? data?.appealsPending
-                  : id === 'posts' || id === 'journal' || id === 'media'
+                  : id === 'posts' ||
+                      id === 'journal' ||
+                      id === 'media' ||
+                      id === 'dashboard' ||
+                      id === 'desk'
                     ? undefined
                     : data?.[id];
           const active = tab === id;
@@ -193,14 +252,9 @@ export default function AdminPanel() {
               type='button'
               aria-pressed={active}
               disabled={busy}
-              onClick={() => {
-                open(null);
-                setReportAuthor(null);
-                setTab(id);
-                setPage(1);
-              }}
+              onClick={() => navigate(id)}
               className={cn(
-                'flex min-h-12 items-center justify-center gap-1.5 border-b-2 px-1 text-[13px] font-medium transition-colors min-[1440px]:gap-2 min-[1440px]:text-base sm:text-sm',
+                'flex min-h-12 items-center justify-center gap-1 border-b-2 px-1 text-xs font-medium transition-colors min-[370px]:text-[13px] min-[1440px]:gap-2 min-[1440px]:text-base sm:gap-1.5 sm:text-sm',
                 active
                   ? 'text-pink-d5 border-violet-500'
                   : 'border-transparent text-slate-400 hover:text-white',
@@ -209,11 +263,12 @@ export default function AdminPanel() {
               <Icon
                 size={18}
                 aria-hidden
-                className='hidden shrink-0 min-[430px]:block md:hidden lg:block'
+                className='hidden shrink-0 min-[450px]:block min-[1150px]:hidden min-[1340px]:block'
               />
               {label}
               {count !== undefined && (
                 <span
+                  title={String(count)}
                   className={cn(
                     'min-w-5 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums',
                     active
@@ -226,18 +281,69 @@ export default function AdminPanel() {
                         : 'bg-white/[0.07] text-slate-300',
                   )}
                 >
-                  {count}
+                  {count > 999 ? '999+' : count}
                 </span>
               )}
             </button>
           );
         })}
       </nav>
+      {data && !overview.isError && (tab === 'desk' || focus) && (
+        <Activity mode={tab === 'desk' ? 'visible' : 'hidden'}>
+          <Desk
+            key={deskFilter?.caseKey ?? 'queue'}
+            initial={deskFilter}
+            categories={data.categories}
+            notify={setNotice}
+            openSource={(kind, id) => {
+              const next =
+                kind === 'report'
+                  ? 'pending'
+                  : kind === 'signal'
+                    ? 'automod'
+                    : 'appeals';
+              setFocus({ tab: next, id });
+              setTab(next);
+              setPage(1);
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            }}
+          />
+        </Activity>
+      )}
+      {sourceId && data && !overview.isError && (
+        <div className='mb-5 flex flex-wrap items-center gap-3 text-sm text-slate-300'>
+          <button
+            type='button'
+            className='min-h-11 rounded-xl border border-violet-400/40 px-4 text-violet-200 hover:bg-violet-500/10'
+            onClick={() => navigate('desk', deskFilter)}
+          >
+            ← К очереди
+          </button>
+          <span>
+            {tab === 'pending'
+              ? 'Жалоба'
+              : tab === 'appeals'
+                ? 'Апелляция'
+                : 'Сигнал'}{' '}
+            №{sourceId}
+          </span>
+        </div>
+      )}
       {showError ? (
         <LoadError retry={() => void refresh()} />
       ) : !data ? (
         <Loading />
-      ) : tab === 'categories' ? (
+      ) : tab === 'dashboard' ? (
+        <Dashboard navigate={navigate} />
+      ) : tab === 'alerts' ? (
+        <Alerts
+          feed={alerts}
+          page={page}
+          navigate={navigate}
+          setPage={setPage}
+          notify={setNotice}
+        />
+      ) : tab === 'desk' ? null : tab === 'categories' ? (
         <Categories
           rows={data.categories}
           busy={busy}
@@ -270,6 +376,8 @@ export default function AdminPanel() {
         <MediaLibrary notify={setNotice} />
       ) : tab === 'appeals' ? (
         <Appeals
+          key={sourceId}
+          sourceId={sourceId}
           notify={setNotice}
           showAuthor={(id) => {
             setReportAuthor({ id, from: 'appeals' });
@@ -279,6 +387,8 @@ export default function AdminPanel() {
         />
       ) : tab === 'automod' ? (
         <Automod
+          key={sourceId}
+          sourceId={sourceId}
           showAuthor={(id) => {
             setReportAuthor({ id, from: 'automod' });
             setTab('users');
@@ -290,6 +400,10 @@ export default function AdminPanel() {
         <Journal />
       ) : !current ? (
         <Loading />
+      ) : sourceId && !current.total ? (
+        <p role='status' className='p-5 text-center text-slate-300'>
+          Жалоба уже рассмотрена или недоступна.
+        </p>
       ) : (
         <Reports
           tab={tab}

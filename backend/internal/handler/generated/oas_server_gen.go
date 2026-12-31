@@ -8,6 +8,24 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// AdminAlertRead implements adminAlertRead operation.
+	//
+	// Acknowledge this exact version of an active alert.
+	//
+	// POST /api/admin/alerts/read
+	AdminAlertRead(ctx context.Context, req *AdminAlertReceipt) (AdminAlertReadRes, error)
+	// AdminAlertsConfigure implements adminAlertsConfigure operation.
+	//
+	// Configure personal service alerts.
+	//
+	// PUT /api/admin/alerts/preferences
+	AdminAlertsConfigure(ctx context.Context, req *AdminAlertSettings) (AdminAlertsConfigureRes, error)
+	// AdminAlertsList implements adminAlertsList operation.
+	//
+	// Current grouped service notices for the signed-in administrator.
+	//
+	// GET /api/admin/alerts
+	AdminAlertsList(ctx context.Context, params AdminAlertsListParams) (AdminAlertsListRes, error)
 	// AdminAppealReview implements adminAppealReview operation.
 	//
 	// Take an appeal, save a private note or resolve the decision.
@@ -56,6 +74,36 @@ type Handler interface {
 	//
 	// PUT /api/admin/categories/{categoryId}
 	AdminCategoryUpdate(ctx context.Context, req *AdminCategoryInput, params AdminCategoryUpdateParams) (AdminCategoryUpdateRes, error)
+	// AdminDashboardDetails implements adminDashboardDetails operation.
+	//
+	// List contributions to a dashboard indicator in the current UTC period.
+	//
+	// GET /api/admin/dashboard/details
+	AdminDashboardDetails(ctx context.Context, params AdminDashboardDetailsParams) (AdminDashboardDetailsRes, error)
+	// AdminDashboardGet implements adminDashboardGet operation.
+	//
+	// Compare forum activity with the previous equivalent UTC period.
+	//
+	// GET /api/admin/dashboard
+	AdminDashboardGet(ctx context.Context, params AdminDashboardGetParams) (AdminDashboardGetRes, error)
+	// AdminDeskAction implements adminDeskAction operation.
+	//
+	// Assign a reviewer, adjust urgency or add a private comment.
+	//
+	// POST /api/admin/desk/action
+	AdminDeskAction(ctx context.Context, req *DeskAction) (AdminDeskActionRes, error)
+	// AdminDeskDeadlines implements adminDeskDeadlines operation.
+	//
+	// Set review targets in hours, from critical to low.
+	//
+	// PUT /api/admin/desk/deadlines
+	AdminDeskDeadlines(ctx context.Context, req *DeskDeadlines) (AdminDeskDeadlinesRes, error)
+	// AdminDeskGet implements adminDeskGet operation.
+	//
+	// Group outstanding reports, appeals and observation signals.
+	//
+	// GET /api/admin/desk
+	AdminDeskGet(ctx context.Context, params AdminDeskGetParams) (AdminDeskGetRes, error)
 	// AdminItemsList implements adminItemsList operation.
 	//
 	// Find material or open complaints for a manual action.

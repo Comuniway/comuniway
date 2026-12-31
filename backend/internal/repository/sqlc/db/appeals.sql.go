@@ -23,17 +23,19 @@ LEFT JOIN users reviewer ON reviewer.id=a.reviewer_id
 LEFT JOIN report_decisions h ON h.id=d.hide_id
 LEFT JOIN media_links ml ON ml.id=h.media_link_id
 LEFT JOIN media_assets ma ON ma.file_name=ml.file_name AND ma.removed_at IS NULL
-WHERE ($1::text='' OR ($1='open' AND a.resolved_at IS NULL)
-    OR a.status=$1)
-  AND ($2::text='' OR d.kind=$2)
-  AND ($3::text='' OR a.id::text=ltrim($3,'#')
-    OR u.id::text=ltrim($3,'#') OR d.id::text=ltrim($3,'#')
-    OR strpos(lower(u.name COLLATE pg_unicode_fast), lower($3::text COLLATE pg_unicode_fast))>0)
+WHERE ($1::int=0 OR a.id=$1)
+  AND ($2::text='' OR ($2='open' AND a.resolved_at IS NULL)
+    OR a.status=$2)
+  AND ($3::text='' OR d.kind=$3)
+  AND ($4::text='' OR a.id::text=ltrim($4,'#')
+    OR u.id::text=ltrim($4,'#') OR d.id::text=ltrim($4,'#')
+    OR strpos(lower(u.name COLLATE pg_unicode_fast), lower($4::text COLLATE pg_unicode_fast))>0)
 ORDER BY (a.resolved_at IS NULL) DESC, a.resolved_at DESC, a.id
-LIMIT $5 OFFSET $4
+LIMIT $6 OFFSET $5
 `
 
 type AdminAppealsParams struct {
+	SourceID     int32
 	StatusFilter string
 	KindFilter   string
 	Search       string
@@ -54,6 +56,7 @@ type AdminAppealsRow struct {
 
 func (q *Queries) AdminAppeals(ctx context.Context, arg AdminAppealsParams) ([]AdminAppealsRow, error) {
 	rows, err := q.db.Query(ctx, adminAppeals,
+		arg.SourceID,
 		arg.StatusFilter,
 		arg.KindFilter,
 		arg.Search,
@@ -526,7 +529,7 @@ func (q *Queries) ResolveAppeal(ctx context.Context, arg ResolveAppealParams) (i
 }
 
 const updateAppeal = `-- name: UpdateAppeal :execrows
-UPDATE appeals SET status='reviewing', revision=revision+1, reviewer_id=$1::int,
+UPDATE appeals SET status='reviewing', revision=revision+1, reviewer_id=COALESCE(reviewer_id,$1::int),
     internal_note=COALESCE($2::text,internal_note)
 WHERE id=$3::int AND resolved_at IS NULL
 `

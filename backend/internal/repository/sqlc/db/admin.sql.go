@@ -808,13 +808,14 @@ func (q *Queries) AdminRefreshCommentCount(ctx context.Context, postID int32) er
 const adminReportPage = `-- name: AdminReportPage :many
 WITH page AS (
     SELECT r.id, r.reporter_id, r.created_at, r.reason, r.profile_snapshot, r.post_id, r.comment_id, r.profile_id, r.author_id, r.decision_id, r.sort_at, r.media_link_id FROM admin_queue_items r
-    WHERE ($1::text = 'pending' AND r.decision_id IS NULL)
+    WHERE ($2::int=0 OR r.id=$2) AND (
+       ($1::text = 'pending' AND r.decision_id IS NULL)
        OR ($1::text = 'history' AND r.decision_id IS NOT NULL AND r.reporter_id IS NOT NULL)
        OR ($1::text = 'hidden' AND r.id = r.decision_id AND EXISTS (
-           SELECT 1 FROM report_decisions h WHERE h.id = r.id AND h.action = 'hide' AND h.restored_at IS NULL))
+           SELECT 1 FROM report_decisions h WHERE h.id = r.id AND h.action = 'hide' AND h.restored_at IS NULL)))
     ORDER BY CASE WHEN $1::text = 'pending' THEN r.sort_at END ASC,
              r.sort_at DESC, r.id ASC
-    LIMIT $3 OFFSET $2
+    LIMIT $4 OFFSET $3
 )
 SELECT r.id::int AS id, COALESCE(r.post_id,0)::int AS post_id, COALESCE(r.comment_id,0)::int AS comment_id,
        CASE WHEN ml.id IS NOT NULL THEN media_label(ml.kind,ml.subject_id)::text ELSE COALESCE(p.title,author.display_name)::text END AS title,
@@ -847,6 +848,7 @@ ORDER BY CASE WHEN $1::text = 'pending' THEN r.sort_at END ASC,
 
 type AdminReportPageParams struct {
 	Queue      string
+	SourceID   int32
 	PageOffset int32
 	PageSize   int32
 }
@@ -881,7 +883,12 @@ type AdminReportPageRow struct {
 }
 
 func (q *Queries) AdminReportPage(ctx context.Context, arg AdminReportPageParams) ([]AdminReportPageRow, error) {
-	rows, err := q.db.Query(ctx, adminReportPage, arg.Queue, arg.PageOffset, arg.PageSize)
+	rows, err := q.db.Query(ctx, adminReportPage,
+		arg.Queue,
+		arg.SourceID,
+		arg.PageOffset,
+		arg.PageSize,
+	)
 	if err != nil {
 		return nil, err
 	}

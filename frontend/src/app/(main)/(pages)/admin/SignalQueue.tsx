@@ -187,7 +187,9 @@ export default function SignalQueue({
   showAuthor,
   preview,
   notify,
+  sourceId,
 }: {
+  sourceId?: number;
   showAuthor: (id: number) => void;
   preview: PreviewAction;
   notify: Notify;
@@ -199,6 +201,7 @@ export default function SignalQueue({
   const { key, privateQuery } = useAdminQueries();
   const search = useListSearch();
   const query = {
+    sourceId,
     status,
     kind: kind || undefined,
     rule: rule || undefined,
@@ -220,55 +223,57 @@ export default function SignalQueue({
   });
   return (
     <section aria-label='Очередь сигналов' className='grid min-w-0 gap-4'>
-      <div className='grid min-w-0 gap-3 md:grid-cols-3'>
-        <select
-          aria-label='Статус сигнала'
-          className={selectStyle + ' min-w-0'}
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as typeof status);
-            search.setPage(1);
-          }}
-        >
-          {Object.entries(statuses).map(([v, name]) => (
-            <option key={v} value={v}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label='Тип записи'
-          className={selectStyle + ' min-w-0'}
-          value={kind}
-          onChange={(e) => {
-            setKind(e.target.value as typeof kind);
-            search.setPage(1);
-          }}
-        >
-          <option value=''>Все типы записей</option>
-          {Object.entries(kinds).map(([v, name]) => (
-            <option key={v} value={v}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label='Правило'
-          className={selectStyle + ' min-w-0'}
-          value={rule}
-          onChange={(e) => {
-            setRule(e.target.value as typeof rule);
-            search.setPage(1);
-          }}
-        >
-          <option value=''>Все правила</option>
-          {Object.entries(ruleNames).map(([v, name]) => (
-            <option key={v} value={v}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
+      {!sourceId && (
+        <div className='grid min-w-0 gap-3 md:grid-cols-3'>
+          <select
+            aria-label='Статус сигнала'
+            className={selectStyle + ' min-w-0'}
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value as typeof status);
+              search.setPage(1);
+            }}
+          >
+            {Object.entries(statuses).map(([v, name]) => (
+              <option key={v} value={v}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label='Тип записи'
+            className={selectStyle + ' min-w-0'}
+            value={kind}
+            onChange={(e) => {
+              setKind(e.target.value as typeof kind);
+              search.setPage(1);
+            }}
+          >
+            <option value=''>Все типы записей</option>
+            {Object.entries(kinds).map(([v, name]) => (
+              <option key={v} value={v}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label='Правило'
+            className={selectStyle + ' min-w-0'}
+            value={rule}
+            onChange={(e) => {
+              setRule(e.target.value as typeof rule);
+              search.setPage(1);
+            }}
+          >
+            <option value=''>Все правила</option>
+            {Object.entries(ruleNames).map(([v, name]) => (
+              <option key={v} value={v}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       {!list.data && !list.error ? (
         <Bone className='h-52 rounded-2xl' />
       ) : list.data?.total === 0 && !list.error && search.page === 1 ? (

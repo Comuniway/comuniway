@@ -511,8 +511,9 @@ const adminSignals = `-- name: AdminSignals :many
 WITH page AS (
     SELECT s.id, s.kind, s.subject_id, s.author_id, s.policy_version, s.detected_at, s.matches, s.status, s.reviewed_by, s.reviewed_at, s.note, count(*) OVER () AS total FROM moderation_signals s
     WHERE s.status=$1::text AND ($2::text='' OR s.kind=$2)
-      AND ($3::text='' OR s.matches @> jsonb_build_array(jsonb_build_object('code',$3::text)))
-    ORDER BY s.id DESC LIMIT $5 OFFSET $4
+      AND ($3::int=0 OR s.id=$3)
+      AND ($4::text='' OR s.matches @> jsonb_build_array(jsonb_build_object('code',$4::text)))
+    ORDER BY s.id DESC LIMIT $6 OFFSET $5
 )
 SELECT s.id,s.kind,s.subject_id,s.author_id,s.policy_version,s.detected_at,s.matches,s.status,s.reviewed_at,s.note,
        u.name AS author, reviewer.name AS reviewer, COALESCE(m.title,'Материал недоступен')::text AS title,
@@ -528,6 +529,7 @@ ORDER BY s.id DESC
 type AdminSignalsParams struct {
 	Status     string
 	Kind       string
+	SourceID   int32
 	Rule       string
 	PageOffset int32
 	PageSize   int32
@@ -562,6 +564,7 @@ func (q *Queries) AdminSignals(ctx context.Context, arg AdminSignalsParams) ([]A
 	rows, err := q.db.Query(ctx, adminSignals,
 		arg.Status,
 		arg.Kind,
+		arg.SourceID,
 		arg.Rule,
 		arg.PageOffset,
 		arg.PageSize,

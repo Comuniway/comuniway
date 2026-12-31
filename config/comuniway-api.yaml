@@ -479,6 +479,198 @@ paths:
           $ref: '#/components/responses/AdminForbidden'
         '409':
           $ref: '#/components/responses/AdminConflict'
+  /api/admin/alerts:
+    get:
+      operationId: adminAlertsList
+      summary: Current grouped service notices for the signed-in administrator
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Active alerts and personal preferences
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminAlertPage' }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/alerts/read:
+    post:
+      operationId: adminAlertRead
+      summary: Acknowledge this exact version of an active alert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminAlertReceipt' }
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/alerts/preferences:
+    put:
+      operationId: adminAlertsConfigure
+      summary: Configure personal service alerts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminAlertSettings' }
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/dashboard:
+    get:
+      operationId: adminDashboardGet
+      summary: Compare forum activity with the previous equivalent UTC period
+      parameters:
+        - name: period
+          in: query
+          required: true
+          schema: { type: string, enum: [today, week, month] }
+      responses:
+        '200':
+          description: Current activity, comparison and open cases
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDashboard'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/dashboard/details:
+    get:
+      operationId: adminDashboardDetails
+      summary: List contributions to a dashboard indicator in the current UTC period
+      parameters:
+        - name: period
+          in: query
+          required: true
+          schema: { type: string, enum: [today, week, month] }
+        - name: metric
+          in: query
+          required: true
+          schema: { type: string, enum: [registrations, active, posts, comments, signals] }
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Records contributing to the selected metric
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDashboardDetailsPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/desk:
+    get:
+      operationId: adminDeskGet
+      summary: Group outstanding reports, appeals and observation signals
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: source
+          in: query
+          description: The media filter selects reports about individual image placements
+          schema: { type: string, enum: [report, signal, appeal, media] }
+        - name: categoryId
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 2147483647 }
+        - name: assigneeId
+          in: query
+          description: A specific administrator, 0 for unassigned, -1 for mine
+          schema: { type: integer, minimum: -1, maximum: 2147483647 }
+        - name: status
+          in: query
+          schema: { type: string, enum: [new, reviewing, overdue] }
+        - name: priority
+          in: query
+          schema: { $ref: '#/components/schemas/DeskPriority' }
+        - name: caseKey
+          in: query
+          schema: { type: string, minLength: 1, maxLength: 50 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDeskPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/desk/action:
+    post:
+      operationId: adminDeskAction
+      summary: Assign a reviewer, adjust urgency or add a private comment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeskAction'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/desk/deadlines:
+    put:
+      operationId: adminDeskDeadlines
+      summary: Set review targets in hours, from critical to low
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeskDeadlines'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
   /api/admin/media:
     get:
       operationId: adminMediaList
@@ -619,6 +811,7 @@ paths:
       operationId: adminAppealsList
       summary: Review and filter participant appeals
       parameters:
+        - $ref: '#/components/parameters/AdminSourceId'
         - $ref: '#/components/parameters/PageNumber'
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/Search'
@@ -1025,6 +1218,7 @@ paths:
       operationId: adminSignalsList
       summary: List observations with matched rules and manual decisions
       parameters:
+        - $ref: '#/components/parameters/AdminSourceId'
         - $ref: '#/components/parameters/PageNumber'
         - $ref: '#/components/parameters/PageSize'
         - name: status
@@ -1195,7 +1389,7 @@ paths:
         - $ref: '#/components/parameters/Search'
         - name: scope
           in: query
-          schema: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media] }
+          schema: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk] }
       responses:
         '200':
           description: OK
@@ -1214,6 +1408,7 @@ paths:
       operationId: adminReportsList
       summary: List pending reports, hidden content or report history
       parameters:
+        - $ref: '#/components/parameters/AdminSourceId'
         - $ref: '#/components/parameters/AdminQueue'
         - $ref: '#/components/parameters/PageNumber'
         - $ref: '#/components/parameters/PageSize'
@@ -1829,6 +2024,10 @@ components:
       in: path
       required: true
       schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    AdminSourceId:
+      name: sourceId
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
     AdminQueue:
       name: queue
       in: query
@@ -1941,6 +2140,186 @@ components:
           schema:
             type: string
   schemas:
+    AdminAlertSettings:
+      type: object
+      required: [revision, urgent, appeal, assignment, overdue, spike, disk]
+      properties:
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        urgent: { type: boolean }
+        appeal: { type: boolean }
+        assignment: { type: boolean }
+        overdue: { type: boolean }
+        spike: { type: boolean }
+        disk: { type: boolean }
+    AdminAlertReceipt:
+      type: object
+      required: [key, version]
+      properties:
+        key: { type: string, minLength: 1, maxLength: 90 }
+        version: { type: string, minLength: 1, maxLength: 100 }
+    AdminAlert:
+      type: object
+      required: [kind, receipt, title, at, count, read]
+      properties:
+        kind: { type: string, enum: [urgent, appeal, assignment, overdue, spike, disk] }
+        receipt: { $ref: '#/components/schemas/AdminAlertReceipt' }
+        title: { type: string }
+        caseKey: { type: string }
+        at: { type: string, format: date-time }
+        count: { type: integer }
+        read: { type: boolean }
+    AdminAlertPage:
+      type: object
+      required: [unread, total, settings, items]
+      properties:
+        unread: { type: integer }
+        total: { type: integer }
+        settings: { $ref: '#/components/schemas/AdminAlertSettings' }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AdminAlert' }
+    AdminDashboardCounts:
+      type: object
+      required: [registrations, active, posts, comments, signals]
+      properties:
+        registrations: { type: integer }
+        active:
+          type: integer
+          description: Distinct members with an active visit, post or comment during this interval
+        posts: { type: integer }
+        comments: { type: integer }
+        signals: { type: integer }
+    AdminDashboardEvent:
+      type: object
+      required: [id, at, actor, action, label]
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        actor: { type: string }
+        action: { type: string }
+        label: { type: string }
+    AdminDashboard:
+      type: object
+      required: [since, until, previousSince, previousUntil, current, previous, series, comparison, pendingReports, pendingAppeals, latest]
+      properties:
+        since: { type: string, format: date-time }
+        until: { type: string, format: date-time }
+        previousSince: { type: string, format: date-time }
+        previousUntil: { type: string, format: date-time }
+        current: { $ref: '#/components/schemas/AdminDashboardCounts' }
+        previous: { $ref: '#/components/schemas/AdminDashboardCounts' }
+        series:
+          description: Consecutive UTC buckets from since, hourly for today and daily otherwise
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardCounts' }
+        comparison:
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardCounts' }
+        pendingReports: { type: integer }
+        pendingAppeals: { type: integer }
+        diskTotal: { type: integer, format: int64 }
+        diskAvailable: { type: integer, format: int64 }
+        latest:
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardEvent' }
+    AdminDashboardDetail:
+      type: object
+      required: [id, author, label, at]
+      properties:
+        id: { type: integer }
+        author: { type: string }
+        label: { type: string }
+        at: { type: string, format: date-time }
+    AdminDashboardDetailsPage:
+      type: object
+      required: [total, items]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardDetail' }
+    DeskPriority:
+      type: string
+      enum: [critical, high, medium, low]
+    DeskDeadlines:
+      type: object
+      required: [revision, critical, high, medium, low]
+      properties:
+        revision: { type: integer, minimum: 1, maximum: 2147483647 }
+        critical: { type: integer, minimum: 1, maximum: 720 }
+        high: { type: integer, minimum: 1, maximum: 720 }
+        medium: { type: integer, minimum: 1, maximum: 720 }
+        low: { type: integer, minimum: 1, maximum: 720 }
+    DeskAction:
+      type: object
+      required: [caseKey, revision, action]
+      properties:
+        caseKey: { type: string, minLength: 1, maxLength: 50 }
+        revision: { type: string, minLength: 1, maxLength: 200 }
+        action: { type: string, enum: [assign, priority, note] }
+        assigneeId: { type: integer, minimum: 0, maximum: 2147483647 }
+        priority: { $ref: '#/components/schemas/DeskPriority' }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+    DeskAdmin:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    DeskEvent:
+      type: object
+      required: [actor, action, at, note]
+      properties:
+        actor: { type: string }
+        action: { type: string }
+        at: { type: string, format: date-time }
+        note: { type: string }
+    DeskSource:
+      type: object
+      required: [id, source, at, detail]
+      properties:
+        id: { type: integer }
+        source: { type: string, enum: [report, signal, appeal] }
+        at: { type: string, format: date-time }
+        detail: { type: string }
+    DeskCase:
+      type: object
+      required: [caseKey, revision, kind, targetId, title, author, authorId, priority, recommended, openedAt, dueAt, overdue, sources, history]
+      properties:
+        caseKey: { type: string }
+        revision: { type: string }
+        kind: { type: string, enum: [post, comment, profile, media, report, appeal] }
+        targetId: { type: integer }
+        title: { type: string }
+        author: { type: string }
+        authorId: { type: integer }
+        categoryId: { type: integer }
+        assigneeId: { type: integer }
+        assignee: { type: string }
+        priority: { $ref: '#/components/schemas/DeskPriority' }
+        recommended: { $ref: '#/components/schemas/DeskPriority' }
+        openedAt: { type: string, format: date-time }
+        dueAt: { type: string, format: date-time }
+        overdue: { type: boolean }
+        sources:
+          type: array
+          items: { $ref: '#/components/schemas/DeskSource' }
+        history:
+          type: array
+          items: { $ref: '#/components/schemas/DeskEvent' }
+    AdminDeskPage:
+      type: object
+      required: [total, items, admins, deadlines, viewerId]
+      properties:
+        total: { type: integer }
+        viewerId: { type: integer }
+        deadlines: { $ref: '#/components/schemas/DeskDeadlines' }
+        admins:
+          type: array
+          items: { $ref: '#/components/schemas/DeskAdmin' }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/DeskCase' }
     MediaComplaint:
       type: object
       additionalProperties: false
@@ -2573,12 +2952,12 @@ components:
         id: { type: string }
         actorId: { type: integer }
         actor: { type: string }
-        scope: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media] }
-        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch, appeal, template, media] }
+        scope: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk] }
+        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch, appeal, template, media, desk] }
         targetId: { type: integer }
         reportId: { type: integer }
         label: { type: string }
-        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss, submit, review, note, reverse, shorten, uphold, template_create, template_edit, template_delete, block, quarantine, release, purge] }
+        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss, submit, review, note, reverse, shorten, uphold, template_create, template_edit, template_delete, block, quarantine, release, purge, desk_assign, desk_priority, desk_note, desk_deadlines] }
         note: { type: string }
         at: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time }
