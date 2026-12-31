@@ -92,8 +92,24 @@ func (s *Store) Decide(ctx context.Context, session Session, in Decision) error 
 		if err != nil {
 			return err
 		}
-		if in.Action == "hide" && subject.PostID == 0 {
+		if in.Action == "hide" && subject.PostID == 0 && subject.MediaLinkID == 0 {
 			return ErrInvalid
+		}
+		var place db.MediaPlace
+		if subject.MediaLinkID != 0 {
+			if _, err = q.MediaLockLink(ctx, subject.MediaLinkID); err != nil {
+				return mediaConflict(err)
+			}
+			place, err = q.MediaLink(ctx, subject.MediaLinkID)
+			if err != nil {
+				return mediaConflict(err)
+			}
+			if in.Action == "hide" && !place.Visible {
+				return ErrConflict
+			}
+			if in.Action == "hide" && !validNote(strings.TrimSpace(in.PublicReason)) {
+				return ErrInvalid
+			}
 		}
 		decision := db.AdminDecideReportParams{ReportID: id, Action: in.Action, ActorID: int32(session.UserID), Note: in.Note}
 		decision.PublicReason, err = authorReason(in.Action, in.PublicReason)
@@ -139,6 +155,9 @@ func (s *Store) Decide(ctx context.Context, session Session, in Decision) error 
 		if in.Action != "hide" {
 			return nil
 		}
+		if subject.MediaLinkID != 0 {
+			return applyMediaHide(ctx, q, place)
+		}
 		return hideMaterial(ctx, q, id, subject.PostID, subject.CommentID)
 	})
 }
@@ -160,6 +179,9 @@ func restoreDecision(ctx context.Context, q *db.Queries, session Session, id int
 	}
 	if err != nil {
 		return err
+	}
+	if target.MediaLinkID > 0 {
+		return restoreMedia(ctx, q, target.MediaLinkID, db.AdminRecordRestoreParams{ID: id, RestoredBy: int32(session.UserID), RestoreNote: note})
 	}
 	if _, err = q.AdminLockPost(ctx, target.PostID); err != nil {
 		return err

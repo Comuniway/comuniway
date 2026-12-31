@@ -389,14 +389,16 @@ SELECT r.id, (SELECT count(*) FROM admin_report_items older
                 AND (older.created_at,older.id)<(r.created_at,r.id)) AS previous
 FROM post_reports r
 WHERE r.user_id=$1::int
-  AND (r.post_id=$2::int OR r.comment_id=$3::int OR r.profile_id=$4::int)
+  AND (r.post_id=$2::int OR r.comment_id=$3::int OR r.profile_id=$4::int
+     OR (r.media_link_id IS NOT NULL AND r.id=$5::int))
 `
 
 type AdminReportObservationParams struct {
-	Reporter  int32
-	PostID    int32
-	CommentID int32
-	ProfileID int32
+	Reporter      int32
+	PostID        int32
+	CommentID     int32
+	ProfileID     int32
+	MediaReportID int32
 }
 
 type AdminReportObservationRow struct {
@@ -410,6 +412,7 @@ func (q *Queries) AdminReportObservation(ctx context.Context, arg AdminReportObs
 		arg.PostID,
 		arg.CommentID,
 		arg.ProfileID,
+		arg.MediaReportID,
 	)
 	var i AdminReportObservationRow
 	err := row.Scan(&i.ID, &i.Previous)

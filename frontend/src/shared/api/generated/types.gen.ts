@@ -4,7 +4,110 @@ export type ClientOptions = {
     baseUrl: 'https://comuniway.com/' | (string & {});
 };
 
-export type ModerationKind = 'warn' | 'mute' | 'ban' | 'post' | 'comment';
+export type MediaComplaint = {
+    kind: 'avatar' | 'banner' | 'post';
+    subjectId: number;
+    fileName: string;
+    reason: string;
+};
+
+export type MediaPlacement = {
+    id: number;
+    kind: 'avatar' | 'banner' | 'post' | 'comment';
+    subjectId: number;
+    authorId: number;
+    author: string;
+    title: string;
+    visible: boolean;
+    detached: boolean;
+    parentHidden: boolean;
+    pending: boolean;
+    hideId?: number;
+};
+
+export type MediaUploader = {
+    userId: number;
+    name: string;
+    uploads: number;
+};
+
+export type AdminMediaItem = {
+    id: number;
+    fileName: string;
+    revision: number;
+    format: 'jpeg' | 'png' | 'gif' | 'webp' | 'other';
+    bytes: number;
+    storedAt: string;
+    state: 'active' | 'unused' | 'blocked' | 'quarantine';
+    uploads: number;
+    savedBytes: number;
+    uses: Array<MediaPlacement>;
+    uploaders: Array<MediaUploader>;
+    drafts: number;
+    canQuarantine: boolean;
+    canPurge: boolean;
+    quarantinedAt?: string;
+    purgeAfter?: string;
+};
+
+export type AdminMediaPage = {
+    items: Array<AdminMediaItem>;
+    total: number;
+};
+
+export type AdminMediaSelection = {
+    action: 'hide' | 'block' | 'quarantine' | 'release' | 'purge';
+    ids: Array<number>;
+    linkId?: number;
+};
+
+export type AdminMediaPlan = {
+    action: 'hide' | 'block' | 'quarantine' | 'release' | 'purge';
+    token: string;
+    expiresAt: string;
+    items: Array<AdminMediaItem>;
+    linkId?: number;
+};
+
+export type AdminMediaConfirmation = {
+    token: string;
+    note: string;
+    publicReason?: string;
+    password?: string;
+};
+
+export type MediaDay = {
+    day: string;
+    uploads: number;
+    bytes: number;
+    savedBytes: number;
+};
+
+export type MediaUserTotal = {
+    id: number;
+    name: string;
+    files: number;
+    bytes: number;
+};
+
+export type AdminMediaStatsResult = {
+    files: number;
+    bytes: number;
+    images: number;
+    quarantined: number;
+    quarantineBytes: number;
+    unused: number;
+    unusedBytes: number;
+    duplicates: number;
+    savedBytes: number;
+    uploads: number;
+    diskTotal?: number;
+    diskAvailable?: number;
+    trend: Array<MediaDay>;
+    top: Array<MediaUserTotal>;
+};
+
+export type ModerationKind = 'warn' | 'mute' | 'ban' | 'post' | 'comment' | 'media';
 
 export type Appeal = {
     id: number;
@@ -48,6 +151,10 @@ export type ModerationPage = {
 };
 
 export type AdminAppeal = {
+    /**
+     * Private preview for an image decision
+     */
+    mediaId?: number;
     appeal: Appeal;
     decision: ModerationDecision;
     authorId: number;
@@ -397,12 +504,12 @@ export type AdminJournalEntry = {
     id: string;
     actorId: number;
     actor: string;
-    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals';
-    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch' | 'appeal' | 'template';
+    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media';
+    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch' | 'appeal' | 'template' | 'media';
     targetId?: number;
     reportId?: number;
     label: string;
-    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss' | 'submit' | 'review' | 'note' | 'reverse' | 'shorten' | 'uphold' | 'template_create' | 'template_edit' | 'template_delete';
+    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss' | 'submit' | 'review' | 'note' | 'reverse' | 'shorten' | 'uphold' | 'template_create' | 'template_edit' | 'template_delete' | 'block' | 'quarantine' | 'release' | 'purge';
     note: string;
     at: string;
     expiresAt?: string;
@@ -433,7 +540,10 @@ export type AdminAudit = {
 };
 
 export type AdminReport = {
-    kind: 'post' | 'comment' | 'profile';
+    kind: 'post' | 'comment' | 'profile' | 'media';
+    mediaId?: number;
+    mediaChanged?: boolean;
+    mediaLinkId?: number;
     commentId?: number;
     batchId?: number;
     parentContent?: string;
@@ -1762,6 +1872,237 @@ export type SubmitBanAppealResponses = {
 
 export type SubmitBanAppealResponse = SubmitBanAppealResponses[keyof SubmitBanAppealResponses];
 
+export type MediaReportData = {
+    body: MediaComplaint;
+    path?: never;
+    query?: never;
+    url: '/api/media/report';
+};
+
+export type MediaReportErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type MediaReportError = MediaReportErrors[keyof MediaReportErrors];
+
+export type MediaReportResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type MediaReportResponse = MediaReportResponses[keyof MediaReportResponses];
+
+export type AdminMediaListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        state?: 'active' | 'blocked' | 'unused' | 'hidden' | 'duplicates' | 'quarantine' | 'cleanup';
+        kind?: 'avatar' | 'banner' | 'post' | 'comment' | 'draft';
+        format?: 'jpeg' | 'png' | 'gif' | 'webp' | 'other';
+        since?: string;
+        until?: string;
+        minBytes?: number;
+        maxBytes?: number;
+        largest?: boolean;
+    };
+    url: '/api/admin/media';
+};
+
+export type AdminMediaListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminMediaListError = AdminMediaListErrors[keyof AdminMediaListErrors];
+
+export type AdminMediaListResponses = {
+    /**
+     * OK
+     */
+    200: AdminMediaPage;
+};
+
+export type AdminMediaListResponse = AdminMediaListResponses[keyof AdminMediaListResponses];
+
+export type AdminMediaStatsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/media/stats';
+};
+
+export type AdminMediaStatsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminMediaStatsError = AdminMediaStatsErrors[keyof AdminMediaStatsErrors];
+
+export type AdminMediaStatsResponses = {
+    /**
+     * OK
+     */
+    200: AdminMediaStatsResult;
+};
+
+export type AdminMediaStatsResponse = AdminMediaStatsResponses[keyof AdminMediaStatsResponses];
+
+export type AdminMediaImageData = {
+    body?: never;
+    path: {
+        assetId: number;
+    };
+    query?: never;
+    url: '/api/admin/media/{assetId}/image';
+};
+
+export type AdminMediaImageErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Image not found
+     */
+    404: ErrorStringMessage;
+};
+
+export type AdminMediaImageError = AdminMediaImageErrors[keyof AdminMediaImageErrors];
+
+export type AdminMediaImageResponses = {
+    /**
+     * OK
+     */
+    200: Blob | File;
+};
+
+export type AdminMediaImageResponse = AdminMediaImageResponses[keyof AdminMediaImageResponses];
+
+export type AdminMediaPreviewData = {
+    body: AdminMediaSelection;
+    path?: never;
+    query?: never;
+    url: '/api/admin/media/preview';
+};
+
+export type AdminMediaPreviewErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminMediaPreviewError = AdminMediaPreviewErrors[keyof AdminMediaPreviewErrors];
+
+export type AdminMediaPreviewResponses = {
+    /**
+     * OK
+     */
+    200: AdminMediaPlan;
+};
+
+export type AdminMediaPreviewResponse = AdminMediaPreviewResponses[keyof AdminMediaPreviewResponses];
+
+export type AdminMediaApplyData = {
+    body: AdminMediaConfirmation;
+    path?: never;
+    query?: never;
+    url: '/api/admin/media/apply';
+};
+
+export type AdminMediaApplyErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminMediaApplyError = AdminMediaApplyErrors[keyof AdminMediaApplyErrors];
+
+export type AdminMediaApplyResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminMediaApplyResponse = AdminMediaApplyResponses[keyof AdminMediaApplyResponses];
+
 export type AdminAppealsListData = {
     body?: never;
     path?: never;
@@ -2702,7 +3043,7 @@ export type AdminJournalListData = {
          * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
          */
         q?: string;
-        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals';
+        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media';
     };
     url: '/api/admin/journal';
 };

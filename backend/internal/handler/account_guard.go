@@ -68,7 +68,7 @@ func protectAccounts(cfg config.ServerConfig, next http.Handler) http.Handler {
 		path := strings.TrimSuffix(r.URL.Path, "/")
 		adminRoute := strings.HasPrefix(path, "/api/admin/") || path == "/api/analytics/metrics"
 		reportRoute := strings.HasSuffix(path, "/report")
-		if adminRoute || reportRoute || strings.HasPrefix(path, "/api/auth/") || path == "/api/user" || strings.HasPrefix(path, "/api/user/") {
+		if adminRoute || reportRoute || path == "/api/media" || strings.HasPrefix(path, "/api/auth/") || path == "/api/user" || strings.HasPrefix(path, "/api/user/") {
 			w.Header().Set("Cache-Control", "private, no-store")
 			if err := origins.Check(r); err != nil {
 				sendErrorStringMessage(w, http.StatusForbidden, "Untrusted request origin")
@@ -76,7 +76,7 @@ func protectAccounts(cfg config.ServerConfig, next http.Handler) http.Handler {
 			}
 			if adminRoute || reportRoute {
 				r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
-			} else if r.Method == http.MethodPost {
+			} else if r.Method == http.MethodPost && path != "/api/media" {
 				r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
 				switch path {
 				case "/api/auth/ban-appeal":

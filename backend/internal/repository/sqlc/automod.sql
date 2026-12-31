@@ -15,7 +15,8 @@ SELECT r.id, (SELECT count(*) FROM admin_report_items older
                 AND (older.created_at,older.id)<(r.created_at,r.id)) AS previous
 FROM post_reports r
 WHERE r.user_id=sqlc.arg(reporter)::int
-  AND (r.post_id=sqlc.arg(post_id)::int OR r.comment_id=sqlc.arg(comment_id)::int OR r.profile_id=sqlc.arg(profile_id)::int);
+  AND (r.post_id=sqlc.arg(post_id)::int OR r.comment_id=sqlc.arg(comment_id)::int OR r.profile_id=sqlc.arg(profile_id)::int
+     OR (r.media_link_id IS NOT NULL AND r.id=sqlc.arg(media_report_id)::int));
 
 -- name: AdminMaterialObservation :one
 WITH current_item AS (

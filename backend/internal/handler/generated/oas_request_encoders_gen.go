@@ -98,6 +98,34 @@ func encodeAdminCategoryUpdateRequest(
 	return nil
 }
 
+func encodeAdminMediaApplyRequest(
+	req *AdminMediaConfirmation,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeAdminMediaPreviewRequest(
+	req *AdminMediaSelection,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeAdminPolicySaveRequest(
 	req *AdminPolicy,
 	r *http.Request,
@@ -268,6 +296,20 @@ func encodeAuthLoginRequest(
 
 func encodeCommentReportRequest(
 	req *PostReportRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeMediaReportRequest(
+	req *MediaComplaint,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

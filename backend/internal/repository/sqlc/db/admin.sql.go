@@ -247,7 +247,7 @@ const adminArchiveReports = `-- name: AdminArchiveReports :execrows
 WITH moved AS (
     DELETE FROM post_reports r USING report_decisions d
     WHERE d.id = $1::int AND (r.id = d.id OR
-        (d.action = 'hide' AND (r.post_id = d.post_id OR r.comment_id = d.comment_id)))
+        (d.action = 'hide' AND (r.post_id = d.post_id OR r.comment_id = d.comment_id OR r.media_link_id=d.media_link_id)))
     RETURNING r.id, r.user_id, r.reason, r.created_at, r.profile_snapshot
 )
 INSERT INTO reviewed_reports (id, decision_id, user_id, reason, created_at, profile_snapshot)
@@ -442,8 +442,8 @@ func (q *Queries) AdminCounts(ctx context.Context) (AdminCountsRow, error) {
 }
 
 const adminDecideReport = `-- name: AdminDecideReport :execrows
-INSERT INTO report_decisions (id, post_id, comment_id, profile_id, action, actor_id, note, account_action_id, batch_id, public_reason)
-SELECT r.id, r.post_id, r.comment_id, r.profile_id, $1::text, $2::int,
+INSERT INTO report_decisions (id, post_id, comment_id, profile_id, media_link_id, action, actor_id, note, account_action_id, batch_id, public_reason)
+SELECT r.id, r.post_id, r.comment_id, r.profile_id, r.media_link_id, $1::text, $2::int,
        $3::text, $4::int, $5::int, $6::text
 FROM post_reports r WHERE r.id = $7::int FOR UPDATE OF r
 `
@@ -807,7 +807,7 @@ func (q *Queries) AdminRefreshCommentCount(ctx context.Context, postID int32) er
 
 const adminReportPage = `-- name: AdminReportPage :many
 WITH page AS (
-    SELECT r.id, r.reporter_id, r.created_at, r.reason, r.profile_snapshot, r.post_id, r.comment_id, r.profile_id, r.author_id, r.decision_id, r.sort_at FROM admin_queue_items r
+    SELECT r.id, r.reporter_id, r.created_at, r.reason, r.profile_snapshot, r.post_id, r.comment_id, r.profile_id, r.author_id, r.decision_id, r.sort_at, r.media_link_id FROM admin_queue_items r
     WHERE ($1::text = 'pending' AND r.decision_id IS NULL)
        OR ($1::text = 'history' AND r.decision_id IS NOT NULL AND r.reporter_id IS NOT NULL)
        OR ($1::text = 'hidden' AND r.id = r.decision_id AND EXISTS (
@@ -817,10 +817,13 @@ WITH page AS (
     LIMIT $3 OFFSET $2
 )
 SELECT r.id::int AS id, COALESCE(r.post_id,0)::int AS post_id, COALESCE(r.comment_id,0)::int AS comment_id,
-       COALESCE(p.title, author.display_name)::text AS title,
+       CASE WHEN ml.id IS NOT NULL THEN media_label(ml.kind,ml.subject_id)::text ELSE COALESCE(p.title,author.display_name)::text END AS title,
+       COALESCE(ma.id,0)::int AS media_id,COALESCE(ml.id,0)::int AS media_link_id,
+       (ml.detached_at IS NOT NULL OR mp.hidden_by_report_id IS NOT NULL)::boolean AS media_changed,
        COALESCE(r.profile_snapshot, c.content, p.content, '')::text AS content,
        COALESCE(parent.content, '')::text AS parent_content,
-       (CASE WHEN r.comment_id IS NOT NULL THEN c.hidden_by_report_id IS NOT NULL
+       (CASE WHEN ml.id IS NOT NULL THEN EXISTS (SELECT 1 FROM report_decisions x WHERE x.media_link_id=ml.id AND x.action='hide' AND x.restored_at IS NULL)
+             WHEN r.comment_id IS NOT NULL THEN c.hidden_by_report_id IS NOT NULL
              ELSE p.hidden_by_report_id IS NOT NULL END)::boolean AS hidden,
        (p.hidden_by_report_id IS NOT NULL)::boolean AS post_hidden,
        author.name AS author, author.id AS author_id, COALESCE(reporter.name,'')::text AS reporter, r.reason::text AS reason, r.created_at,
@@ -828,6 +831,9 @@ SELECT r.id::int AS id, COALESCE(r.post_id,0)::int AS post_id, COALESCE(r.commen
        d.id AS decision_id, d.action, d.note, d.decided_at, actor.name AS decided_by,
        d.restored_at, d.restore_note, restorer.name AS restored_by, sanction.action AS sanction
 FROM page r LEFT JOIN posts p ON p.id = r.post_id
+LEFT JOIN media_links ml ON ml.id=r.media_link_id
+LEFT JOIN posts mp ON ml.kind='post' AND mp.id=ml.subject_id
+LEFT JOIN media_assets ma ON ma.file_name=ml.file_name AND ma.removed_at IS NULL
 LEFT JOIN comments c ON c.id = r.comment_id
 LEFT JOIN comments parent ON parent.id = c.parent_id AND parent.post_id = c.post_id
 JOIN users author ON author.id = r.author_id LEFT JOIN users reporter ON reporter.id = r.reporter_id
@@ -850,6 +856,9 @@ type AdminReportPageRow struct {
 	PostID        int32
 	CommentID     int32
 	Title         string
+	MediaID       int32
+	MediaLinkID   int32
+	MediaChanged  bool
 	Content       string
 	ParentContent string
 	Hidden        bool
@@ -885,6 +894,9 @@ func (q *Queries) AdminReportPage(ctx context.Context, arg AdminReportPageParams
 			&i.PostID,
 			&i.CommentID,
 			&i.Title,
+			&i.MediaID,
+			&i.MediaLinkID,
+			&i.MediaChanged,
 			&i.Content,
 			&i.ParentContent,
 			&i.Hidden,
@@ -917,20 +929,26 @@ func (q *Queries) AdminReportPage(ctx context.Context, arg AdminReportPageParams
 
 const adminReportTarget = `-- name: AdminReportTarget :one
 SELECT COALESCE(post_id,0)::int AS post_id, COALESCE(comment_id,0)::int AS comment_id,
-       author_id::int AS author_id
+       author_id::int AS author_id,COALESCE(media_link_id,0)::int AS media_link_id
 FROM admin_report_items WHERE id = $1 AND decision_id IS NULL
 `
 
 type AdminReportTargetRow struct {
-	PostID    int32
-	CommentID int32
-	AuthorID  int32
+	PostID      int32
+	CommentID   int32
+	AuthorID    int32
+	MediaLinkID int32
 }
 
 func (q *Queries) AdminReportTarget(ctx context.Context, id pgtype.Int4) (AdminReportTargetRow, error) {
 	row := q.db.QueryRow(ctx, adminReportTarget, id)
 	var i AdminReportTargetRow
-	err := row.Scan(&i.PostID, &i.CommentID, &i.AuthorID)
+	err := row.Scan(
+		&i.PostID,
+		&i.CommentID,
+		&i.AuthorID,
+		&i.MediaLinkID,
+	)
 	return i, err
 }
 
@@ -959,20 +977,22 @@ func (q *Queries) AdminRestorePost(ctx context.Context, hiddenByReportID pgtype.
 }
 
 const adminRestoreTarget = `-- name: AdminRestoreTarget :one
-SELECT COALESCE(d.post_id,c.post_id,0)::int AS post_id, (d.comment_id IS NOT NULL)::boolean AS is_comment
+SELECT COALESCE(d.post_id,c.post_id,0)::int AS post_id, (d.comment_id IS NOT NULL)::boolean AS is_comment,
+       COALESCE(d.media_link_id,0)::int AS media_link_id
 FROM report_decisions d LEFT JOIN comments c ON c.id = d.comment_id
 WHERE d.id = $1 AND d.action = 'hide' AND d.restored_at IS NULL
 `
 
 type AdminRestoreTargetRow struct {
-	PostID    int32
-	IsComment bool
+	PostID      int32
+	IsComment   bool
+	MediaLinkID int32
 }
 
 func (q *Queries) AdminRestoreTarget(ctx context.Context, id int32) (AdminRestoreTargetRow, error) {
 	row := q.db.QueryRow(ctx, adminRestoreTarget, id)
 	var i AdminRestoreTargetRow
-	err := row.Scan(&i.PostID, &i.IsComment)
+	err := row.Scan(&i.PostID, &i.IsComment, &i.MediaLinkID)
 	return i, err
 }
 

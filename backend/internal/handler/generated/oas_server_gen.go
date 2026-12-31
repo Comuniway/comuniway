@@ -68,6 +68,36 @@ type Handler interface {
 	//
 	// GET /api/admin/journal
 	AdminJournalList(ctx context.Context, params AdminJournalListParams) (AdminJournalListRes, error)
+	// AdminMediaApply implements adminMediaApply operation.
+	//
+	// Confirm an unchanged preview once.
+	//
+	// POST /api/admin/media/apply
+	AdminMediaApply(ctx context.Context, req *AdminMediaConfirmation) (AdminMediaApplyRes, error)
+	// AdminMediaImage implements adminMediaImage operation.
+	//
+	// Private image preview, including quarantined files.
+	//
+	// GET /api/admin/media/{assetId}/image
+	AdminMediaImage(ctx context.Context, params AdminMediaImageParams) (AdminMediaImageRes, error)
+	// AdminMediaList implements adminMediaList operation.
+	//
+	// List stored files with usages and recorded uploaders.
+	//
+	// GET /api/admin/media
+	AdminMediaList(ctx context.Context, params AdminMediaListParams) (AdminMediaListRes, error)
+	// AdminMediaPreview implements adminMediaPreview operation.
+	//
+	// Prepare a private and expiring preview of an exact selection.
+	//
+	// POST /api/admin/media/preview
+	AdminMediaPreview(ctx context.Context, req *AdminMediaSelection) (AdminMediaPreviewRes, error)
+	// AdminMediaStats implements adminMediaStats operation.
+	//
+	// Storage and upload statistics.
+	//
+	// GET /api/admin/media/stats
+	AdminMediaStats(ctx context.Context) (AdminMediaStatsRes, error)
 	// AdminOverviewGet implements adminOverviewGet operation.
 	//
 	// Section list and moderation counters.
@@ -237,6 +267,12 @@ type Handler interface {
 	//
 	// GET /storage/media/{fileName}
 	MediaGet(ctx context.Context, params MediaGetParams) (MediaGetRes, error)
+	// MediaReport implements mediaReport operation.
+	//
+	// Report one visible image placement.
+	//
+	// PUT /api/media/report
+	MediaReport(ctx context.Context, req *MediaComplaint) (MediaReportRes, error)
 	// MediaUpload implements mediaUpload operation.
 	//
 	// Upload media file.

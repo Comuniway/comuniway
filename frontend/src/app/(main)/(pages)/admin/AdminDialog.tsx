@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 
 import { AdminModal, inputStyle } from './AdminModal';
-import { type Command, type DialogAction } from './model';
+import { type Command, type DialogAction, reportLabel } from './model';
 import { VisibilityReason } from './Templates';
 import useReportSanction from './useReportSanction';
 
@@ -49,22 +49,31 @@ export default function AdminDialog({
     busy,
   );
   const comment = report?.kind === 'comment';
+  const media = report?.kind === 'media';
   const [title, confirm] =
-    comment && action.kind === 'hide'
-      ? ['Скрыть комментарий?', 'Скрыть комментарий']
-      : comment && action.kind === 'restore'
-        ? ['Восстановить комментарий?', 'Восстановить комментарий']
-        : labels[action.kind];
+    media && action.kind === 'hide'
+      ? ['Скрыть изображение?', 'Скрыть изображение']
+      : media && action.kind === 'restore'
+        ? ['Отменить скрытие изображения?', 'Отменить скрытие']
+        : comment && action.kind === 'hide'
+          ? ['Скрыть комментарий?', 'Скрыть комментарий']
+          : comment && action.kind === 'restore'
+            ? ['Восстановить комментарий?', 'Восстановить комментарий']
+            : labels[action.kind];
   const description =
-    comment && action.kind === 'hide'
-      ? 'Комментарий будет скрыт, связанные жалобы закроются. Ответы других участников сохранятся.'
-      : comment && action.kind === 'restore'
-        ? report?.postHidden
-          ? 'Комментарий станет виден после восстановления поста.'
-          : 'Комментарий снова появится в обсуждении.'
-        : 'report' in action
-          ? details[action.kind]
-          : '';
+    media && action.kind === 'hide'
+      ? 'Скроется только выбранное изображение. Если файл используется в других открытых материалах, прямая ссылка останется доступна. Связанные жалобы закроются.'
+      : media && action.kind === 'restore'
+        ? 'Отменится только это скрытие. Если участник сменил изображение, в профиле останется новое.'
+        : comment && action.kind === 'hide'
+          ? 'Комментарий будет скрыт, связанные жалобы закроются. Ответы других участников сохранятся.'
+          : comment && action.kind === 'restore'
+            ? report?.postHidden
+              ? 'Комментарий станет виден после восстановления поста.'
+              : 'Комментарий снова появится в обсуждении.'
+            : 'report' in action
+              ? details[action.kind]
+              : '';
 
   const danger = action.kind === 'delete' || action.kind === 'hide';
 
@@ -115,10 +124,7 @@ export default function AdminDialog({
           <>
             <div className='grid gap-2'>
               <p className='font-semibold wrap-anywhere'>
-                {action.report.reporter
-                  ? 'Жалоба №' + action.report.id
-                  : 'Операция №' + action.report.batchId}{' '}
-                · @{action.report.author}
+                {reportLabel(action.report)} · @{action.report.author}
                 <br />«{action.report.title}»
               </p>
               <p className='leading-6 text-slate-300'>{description}</p>

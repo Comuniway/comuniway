@@ -48,10 +48,13 @@ WITH page AS (
     LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset)
 )
 SELECT r.id::int AS id, COALESCE(r.post_id,0)::int AS post_id, COALESCE(r.comment_id,0)::int AS comment_id,
-       COALESCE(p.title, author.display_name)::text AS title,
+       CASE WHEN ml.id IS NOT NULL THEN media_label(ml.kind,ml.subject_id)::text ELSE COALESCE(p.title,author.display_name)::text END AS title,
+       COALESCE(ma.id,0)::int AS media_id,COALESCE(ml.id,0)::int AS media_link_id,
+       (ml.detached_at IS NOT NULL OR mp.hidden_by_report_id IS NOT NULL)::boolean AS media_changed,
        COALESCE(r.profile_snapshot, c.content, p.content, '')::text AS content,
        COALESCE(parent.content, '')::text AS parent_content,
-       (CASE WHEN r.comment_id IS NOT NULL THEN c.hidden_by_report_id IS NOT NULL
+       (CASE WHEN ml.id IS NOT NULL THEN EXISTS (SELECT 1 FROM report_decisions x WHERE x.media_link_id=ml.id AND x.action='hide' AND x.restored_at IS NULL)
+             WHEN r.comment_id IS NOT NULL THEN c.hidden_by_report_id IS NOT NULL
              ELSE p.hidden_by_report_id IS NOT NULL END)::boolean AS hidden,
        (p.hidden_by_report_id IS NOT NULL)::boolean AS post_hidden,
        author.name AS author, author.id AS author_id, COALESCE(reporter.name,'')::text AS reporter, r.reason::text AS reason, r.created_at,
@@ -59,6 +62,9 @@ SELECT r.id::int AS id, COALESCE(r.post_id,0)::int AS post_id, COALESCE(r.commen
        d.id AS decision_id, d.action, d.note, d.decided_at, actor.name AS decided_by,
        d.restored_at, d.restore_note, restorer.name AS restored_by, sanction.action AS sanction
 FROM page r LEFT JOIN posts p ON p.id = r.post_id
+LEFT JOIN media_links ml ON ml.id=r.media_link_id
+LEFT JOIN posts mp ON ml.kind='post' AND mp.id=ml.subject_id
+LEFT JOIN media_assets ma ON ma.file_name=ml.file_name AND ma.removed_at IS NULL
 LEFT JOIN comments c ON c.id = r.comment_id
 LEFT JOIN comments parent ON parent.id = c.parent_id AND parent.post_id = c.post_id
 JOIN users author ON author.id = r.author_id LEFT JOIN users reporter ON reporter.id = r.reporter_id
@@ -71,7 +77,7 @@ ORDER BY CASE WHEN sqlc.arg(queue)::text = 'pending' THEN r.sort_at END ASC,
 
 -- name: AdminReportTarget :one
 SELECT COALESCE(post_id,0)::int AS post_id, COALESCE(comment_id,0)::int AS comment_id,
-       author_id::int AS author_id
+       author_id::int AS author_id,COALESCE(media_link_id,0)::int AS media_link_id
 FROM admin_report_items WHERE id = $1 AND decision_id IS NULL;
 
 -- Serialize changes on a post before locking its individual reports. Writers
@@ -82,8 +88,8 @@ SELECT id, title, pinned, locked, category_id, moderation_revision,
 FROM posts WHERE id = $1 FOR UPDATE;
 
 -- name: AdminDecideReport :execrows
-INSERT INTO report_decisions (id, post_id, comment_id, profile_id, action, actor_id, note, account_action_id, batch_id, public_reason)
-SELECT r.id, r.post_id, r.comment_id, r.profile_id, sqlc.arg(action)::text, sqlc.arg(actor_id)::int,
+INSERT INTO report_decisions (id, post_id, comment_id, profile_id, media_link_id, action, actor_id, note, account_action_id, batch_id, public_reason)
+SELECT r.id, r.post_id, r.comment_id, r.profile_id, r.media_link_id, sqlc.arg(action)::text, sqlc.arg(actor_id)::int,
        sqlc.arg(note)::text, sqlc.narg(account_action_id)::int, sqlc.narg(batch_id)::int, sqlc.narg(public_reason)::text
 FROM post_reports r WHERE r.id = sqlc.arg(report_id)::int FOR UPDATE OF r;
 
@@ -91,7 +97,7 @@ FROM post_reports r WHERE r.id = sqlc.arg(report_id)::int FOR UPDATE OF r;
 WITH moved AS (
     DELETE FROM post_reports r USING report_decisions d
     WHERE d.id = sqlc.arg(report_id)::int AND (r.id = d.id OR
-        (d.action = 'hide' AND (r.post_id = d.post_id OR r.comment_id = d.comment_id)))
+        (d.action = 'hide' AND (r.post_id = d.post_id OR r.comment_id = d.comment_id OR r.media_link_id=d.media_link_id)))
     RETURNING r.id, r.user_id, r.reason, r.created_at, r.profile_snapshot
 )
 INSERT INTO reviewed_reports (id, decision_id, user_id, reason, created_at, profile_snapshot)
@@ -112,7 +118,8 @@ WHERE post_id = sqlc.arg(post_id)::int AND hidden_by_report_id IS NULL
 ON CONFLICT (post_id) DO UPDATE SET comments_count = EXCLUDED.comments_count;
 
 -- name: AdminRestoreTarget :one
-SELECT COALESCE(d.post_id,c.post_id,0)::int AS post_id, (d.comment_id IS NOT NULL)::boolean AS is_comment
+SELECT COALESCE(d.post_id,c.post_id,0)::int AS post_id, (d.comment_id IS NOT NULL)::boolean AS is_comment,
+       COALESCE(d.media_link_id,0)::int AS media_link_id
 FROM report_decisions d LEFT JOIN comments c ON c.id = d.comment_id
 WHERE d.id = $1 AND d.action = 'hide' AND d.restored_at IS NULL;
 

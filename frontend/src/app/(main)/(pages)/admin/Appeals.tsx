@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { ListResults, SearchBox, useListSearch } from './AdminCollection';
 import { AdminModal, inputStyle } from './AdminModal';
+import MediaPreview from './MediaPreview';
 import { errorCode, pageSize, saveError, useAdminQueries } from './model';
 import {
   card,
@@ -61,6 +62,7 @@ function reversal(d: ModerationDecision) {
     mute: 'Снять мут',
     post: 'Восстановить пост',
     comment: 'Восстановить комментарий',
+    media: 'Отменить скрытие изображения',
   }[d.kind];
 }
 
@@ -220,9 +222,11 @@ function ReviewDialog({
               <p className='text-sm leading-6 text-emerald-200'>
                 {d.state !== 'active'
                   ? 'Ограничение или скрытие уже не действует. Остальные решения сохранятся.'
-                  : d.kind === 'comment' || d.kind === 'post'
-                    ? 'Восстановится только этот материал. Остальные скрытия и наказания сохранятся.'
-                    : 'Отменится только это наказание. Другие ограничения и скрытые публикации сохранятся.'}
+                  : d.kind === 'media'
+                    ? 'Скрытие отменится только в этом месте. Если участник сменил изображение, новое останется в профиле.'
+                    : d.kind === 'comment' || d.kind === 'post'
+                      ? 'Восстановится только этот материал. Остальные скрытия и наказания сохранятся.'
+                      : 'Отменится только это наказание. Другие ограничения и скрытые публикации сохранятся.'}
               </p>
             )}
             <div className='grid min-w-0'>
@@ -311,6 +315,7 @@ function AppealCard({
         </div>
         <div className='grid min-w-0 gap-2 rounded-xl bg-black/15 p-4'>
           <DecisionSummary decision={d} />
+          {item.mediaId && <MediaPreview id={item.mediaId} />}
           <p className='text-xs text-slate-400'>
             Решение принял @{item.decidedBy}
           </p>

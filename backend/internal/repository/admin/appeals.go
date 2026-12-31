@@ -159,7 +159,7 @@ func createAppeal(ctx context.Context, q *db.Queries, in db.CreateAppealParams) 
 }
 
 func recordAppeal(ctx context.Context, q *db.Queries, actor, id int32, kind string, decisionID int32, action, note string) error {
-	labels := map[string]string{"warn": "Предупреждение", "mute": "Мут", "ban": "Блокировка", "post": "Скрытие поста", "comment": "Скрытие комментария"}
+	labels := map[string]string{"warn": "Предупреждение", "mute": "Мут", "ban": "Блокировка", "post": "Скрытие поста", "comment": "Скрытие комментария", "media": "Скрытие изображения"}
 	return q.RecordReviewEvent(ctx, db.RecordReviewEventParams{ActorID: actor, TargetID: id, Subject: "appeal", Action: action,
 		Label: fmt.Sprintf("%s · решение №%d", labels[kind], decisionID), Note: note})
 }
@@ -282,7 +282,7 @@ func resolveAppeal(ctx context.Context, q *db.Queries, session Session, in Appea
 	}
 	if in.Action == "reverse" && d.State == "active" {
 		switch d.Kind {
-		case "post", "comment":
+		case "post", "comment", "media":
 			if err := restoreDecision(ctx, q, session, d.ID, in.Reply); err != nil {
 				return err
 			}

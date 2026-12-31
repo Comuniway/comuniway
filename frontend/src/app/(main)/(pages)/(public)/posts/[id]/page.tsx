@@ -71,6 +71,8 @@ export default function PostPage({ params }: PostPageProps) {
         <div className='grid min-w-0 gap-4'>
           <PostBadges pinned={post.pinned} locked={post.locked} />
           <PostArticle
+            id={post.id}
+            author={post.author}
             type={post.type}
             title={post.title}
             content={post.content}

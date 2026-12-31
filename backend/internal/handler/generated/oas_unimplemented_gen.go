@@ -103,6 +103,51 @@ func (UnimplementedHandler) AdminJournalList(ctx context.Context, params AdminJo
 	return r, ht.ErrNotImplemented
 }
 
+// AdminMediaApply implements adminMediaApply operation.
+//
+// Confirm an unchanged preview once.
+//
+// POST /api/admin/media/apply
+func (UnimplementedHandler) AdminMediaApply(ctx context.Context, req *AdminMediaConfirmation) (r AdminMediaApplyRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminMediaImage implements adminMediaImage operation.
+//
+// Private image preview, including quarantined files.
+//
+// GET /api/admin/media/{assetId}/image
+func (UnimplementedHandler) AdminMediaImage(ctx context.Context, params AdminMediaImageParams) (r AdminMediaImageRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminMediaList implements adminMediaList operation.
+//
+// List stored files with usages and recorded uploaders.
+//
+// GET /api/admin/media
+func (UnimplementedHandler) AdminMediaList(ctx context.Context, params AdminMediaListParams) (r AdminMediaListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminMediaPreview implements adminMediaPreview operation.
+//
+// Prepare a private and expiring preview of an exact selection.
+//
+// POST /api/admin/media/preview
+func (UnimplementedHandler) AdminMediaPreview(ctx context.Context, req *AdminMediaSelection) (r AdminMediaPreviewRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminMediaStats implements adminMediaStats operation.
+//
+// Storage and upload statistics.
+//
+// GET /api/admin/media/stats
+func (UnimplementedHandler) AdminMediaStats(ctx context.Context) (r AdminMediaStatsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminOverviewGet implements adminOverviewGet operation.
 //
 // Section list and moderation counters.
@@ -353,6 +398,15 @@ func (UnimplementedHandler) ForumOverview(ctx context.Context) (r ForumOverviewR
 //
 // GET /storage/media/{fileName}
 func (UnimplementedHandler) MediaGet(ctx context.Context, params MediaGetParams) (r MediaGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MediaReport implements mediaReport operation.
+//
+// Report one visible image placement.
+//
+// PUT /api/media/report
+func (UnimplementedHandler) MediaReport(ctx context.Context, req *MediaComplaint) (r MediaReportRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

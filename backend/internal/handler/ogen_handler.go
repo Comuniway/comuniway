@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/rs/cors"
 
 	"github.com/comuniway/comuniway/backend/internal/apperror"
@@ -137,6 +138,10 @@ func sendErrorStringMessage(w http.ResponseWriter, httpCode int, errMessage stri
 	_, _ = w.Write(data)
 }
 func (h *errorHandler) handler(ctx context.Context, w http.ResponseWriter, r *http.Request, err error) {
+	if pg, ok := errors.AsType[*pgconn.PgError](err); ok && pg.Code == "P0601" {
+		sendErrorStringMessage(w, http.StatusConflict, "media_unavailable")
+		return
+	}
 	if writeAdminError(w, err) {
 		return
 	}
@@ -228,6 +233,12 @@ func RegisterOgenRoutes(mux *http.ServeMux, cfg *config.AppConfig) {
 		ogenHandler.admin, err = admin.New(cfg.Database.DSN())
 		if err != nil {
 			panic(err)
+		}
+		if err = ogenHandler.admin.IndexMedia(context.Background(), mediaR); err != nil {
+			panic(fmt.Errorf("index media files: %w", err))
+		}
+		mediaR.Publish = func(ctx context.Context, name string, size int64, save func() error) error {
+			return ogenHandler.admin.RegisterMedia(ctx, adminSession(ctx), name, GlobalContextFromContext(ctx).UploadBytes, size, save)
 		}
 	}
 	secHandler := &securityHandler{}
@@ -397,6 +408,16 @@ func (h *OgenHandler) MediaUpload(ctx context.Context, req *api.MediaUploadReque
 }
 
 func (h *OgenHandler) MediaGet(ctx context.Context, params api.MediaGetParams) (api.MediaGetRes, error) {
+	if h.admin != nil {
+		GlobalContextFromContext(ctx).ResponseWriter.Header().Set("Cache-Control", "private, no-store")
+		ok, err := h.admin.MediaAvailable(ctx, params.FileName)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return (*api.MediaGetNotFound)(apiError("File not found")), nil
+		}
+	}
 	return h.mediaHandler.MediaGet(ctx, params)
 }
 

@@ -6,6 +6,7 @@ import {
   LuFiles,
   LuFlag,
   LuHistory,
+  LuImages,
   LuLayers,
   LuPlus,
   LuRadar,
@@ -21,6 +22,7 @@ import Appeals from './Appeals';
 import Automod from './Automod';
 import Categories from './Categories';
 import Journal from './Journal';
+import MediaLibrary from './MediaLibrary';
 import {
   type Command,
   type DialogAction,
@@ -44,6 +46,7 @@ const tabs = [
   { id: 'categories', label: 'Разделы', Icon: LuLayers },
   { id: 'users', label: 'Пользователи', Icon: LuUsers },
   { id: 'posts', label: 'Посты', Icon: LuFiles },
+  { id: 'media', label: 'Медиафайлы', Icon: LuImages },
   { id: 'pending', label: 'Жалобы', Icon: LuFlag },
   { id: 'appeals', label: 'Апелляции', Icon: LuScale },
   { id: 'hidden', label: 'Скрытые', Icon: LuEyeOff },
@@ -170,7 +173,7 @@ export default function AdminPanel() {
       </div>
       <nav
         aria-label='Управление форумом'
-        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 sm:mb-7 sm:grid-cols-3 xl:flex xl:flex-wrap xl:justify-between xl:gap-x-2'
+        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 sm:mb-7 md:grid-cols-5 xl:gap-x-2'
       >
         {tabs.map(({ id, Icon, label }) => {
           const count =
@@ -180,7 +183,7 @@ export default function AdminPanel() {
                 ? data?.automodPending
                 : id === 'appeals'
                   ? data?.appealsPending
-                  : id === 'posts' || id === 'journal'
+                  : id === 'posts' || id === 'journal' || id === 'media'
                     ? undefined
                     : data?.[id];
           const active = tab === id;
@@ -197,7 +200,7 @@ export default function AdminPanel() {
                 setPage(1);
               }}
               className={cn(
-                'flex min-h-12 items-center justify-center gap-1.5 border-b-2 px-1 text-[13px] font-medium transition-colors last:max-sm:col-span-2 min-[1440px]:gap-2 min-[1440px]:text-base sm:pb-2 sm:text-sm',
+                'flex min-h-12 items-center justify-center gap-1.5 border-b-2 px-1 text-[13px] font-medium transition-colors min-[1440px]:gap-2 min-[1440px]:text-base sm:text-sm',
                 active
                   ? 'text-pink-d5 border-violet-500'
                   : 'border-transparent text-slate-400 hover:text-white',
@@ -206,7 +209,7 @@ export default function AdminPanel() {
               <Icon
                 size={18}
                 aria-hidden
-                className='hidden shrink-0 min-[430px]:block min-[1440px]:block sm:hidden md:block xl:hidden'
+                className='hidden shrink-0 min-[430px]:block md:hidden lg:block'
               />
               {label}
               {count !== undefined && (
@@ -263,6 +266,8 @@ export default function AdminPanel() {
         />
       ) : tab === 'posts' ? (
         <PostManager categories={data.categories} />
+      ) : tab === 'media' ? (
+        <MediaLibrary notify={setNotice} />
       ) : tab === 'appeals' ? (
         <Appeals
           notify={setNotice}

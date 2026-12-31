@@ -67,6 +67,7 @@ export function SearchBox({
 
 interface ListProps {
   search: Search;
+  perPage?: number;
   total?: number;
   error: unknown;
   retry: () => void;
@@ -74,6 +75,7 @@ interface ListProps {
 }
 export function ListResults({
   search,
+  perPage = pageSize,
   total,
   error,
   retry,
@@ -101,7 +103,7 @@ export function ListResults({
         <Bone className='h-32 rounded-2xl' />
       </div>
     );
-  const pages = Math.ceil(total / pageSize);
+  const pages = Math.ceil(total / perPage);
   if (!total || search.page > pages)
     return (
       <div className='bg-dark-1b grid justify-items-center gap-3 rounded-2xl p-10 text-center'>

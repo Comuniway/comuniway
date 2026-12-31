@@ -22,6 +22,7 @@ export const decisionNames: Record<ModerationKind, string> = {
   ban: 'Блокировка аккаунта',
   post: 'Скрытие поста',
   comment: 'Скрытие комментария',
+  media: 'Скрытие изображения',
 };
 export const appealStatuses: Record<Appeal['status'], string> = {
   new: 'Новая',
@@ -60,13 +61,14 @@ export function DecisionSummary({
   decision: ModerationDecision;
 }) {
   const term = d.kind === 'ban' || d.kind === 'mute';
-  const restored = d.kind === 'post' || d.kind === 'comment';
+  const restored =
+    d.kind === 'post' || d.kind === 'comment' || d.kind === 'media';
   return (
     <div className='grid min-w-0 gap-2 text-sm leading-6 wrap-anywhere'>
       <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
         <span className='text-base font-semibold text-slate-100'>
           {decisionNames[d.kind]}
-          {d.itemId ? ' №' + d.itemId : ''}
+          {d.itemId && d.kind !== 'media' ? ' №' + d.itemId : ''}
         </span>
         <span
           className={d.state === 'active' ? 'text-amber-200' : 'text-slate-400'}
@@ -75,7 +77,9 @@ export function DecisionSummary({
             ? 'Срок истёк'
             : d.state === 'reversed'
               ? restored
-                ? 'Восстановлено'
+                ? d.kind === 'media'
+                  ? 'Скрытие отменено'
+                  : 'Восстановлено'
                 : 'Отменено'
               : term
                 ? restrictionTime(d.expiresAt)

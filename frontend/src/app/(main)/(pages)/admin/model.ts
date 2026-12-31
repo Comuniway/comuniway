@@ -29,6 +29,7 @@ export type Tab =
   | 'categories'
   | 'users'
   | 'posts'
+  | 'media'
   | 'journal'
   | 'automod'
   | 'appeals'
@@ -55,6 +56,13 @@ export type Command =
     };
 
 export const pageSize = 10;
+
+export function reportLabel(report: AdminReport) {
+  if (report.reporter) return 'Жалоба №' + report.id;
+  return report.batchId
+    ? 'Операция №' + report.batchId
+    : 'Решение №' + (report.decisionId ?? report.id);
+}
 
 export const successText: Record<Command['kind'], string> = {
   create: 'Раздел создан',

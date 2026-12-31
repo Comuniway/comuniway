@@ -29,6 +29,7 @@ func postgresStart(ctx context.Context) (stop func()) {
 			"../../repository/migrations/admin/000003_content_moderation.up.sql",
 			"../../repository/migrations/admin/000004_automoderation.up.sql",
 			"../../repository/migrations/admin/000005_appeals.up.sql",
+			"../../repository/migrations/admin/000006_media.up.sql",
 		),
 		postgres.WithDatabase(globalConfig.DbName),
 		postgres.WithUsername(globalConfig.DbUser),
@@ -60,7 +61,7 @@ func postgresStart(ctx context.Context) (stop func()) {
 		}
 	}
 }
-func testServerStart() *httptest.Server {
+func testServerStart(uploadDir string) *httptest.Server {
 	cmdConfig := config.CmdParse()
 	cmdConfig.Config = &globalConfig.ConfigPath // fix config path for tests
 	cmdConfig.DatabaseHost = &globalConfig.DbHost
@@ -70,6 +71,7 @@ func testServerStart() *httptest.Server {
 	cmdConfig.DatabasePassword = &globalConfig.DbPassword
 	// HACK commandline config values will override config file values
 	appConfig := config.MustReadAppConfig(cmdConfig)
+	appConfig.Server.UploadDir = uploadDir
 	// All suites use one loopback address. Default per-IP limits are covered
 	// separately by the account middleware tests.
 	appConfig.Server.RegistrationsPerMinute = 500

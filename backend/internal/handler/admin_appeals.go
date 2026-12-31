@@ -95,6 +95,9 @@ func (h *OgenHandler) AdminAppealsList(ctx context.Context, p api.AdminAppealsLi
 		a := api.AdminAppeal{Appeal: publicAppeal(r.Appeal), Decision: publicDecision(r.ModerationDecision),
 			Revision: int(r.Appeal.Revision), InternalNote: r.Appeal.InternalNote,
 			AuthorId: int(r.ModerationDecision.UserID), Author: r.Author, DecidedBy: r.DecidedBy}
+		if r.MediaID > 0 {
+			a.MediaId.SetTo(int(r.MediaID))
+		}
 		if r.Reviewer != "" {
 			a.Reviewer.SetTo(r.Reviewer)
 		}

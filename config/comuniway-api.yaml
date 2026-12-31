@@ -458,6 +458,162 @@ paths:
           $ref: '#/components/responses/AdminConflict'
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/media/report:
+    put:
+      operationId: mediaReport
+      summary: Report one visible image placement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaComplaint'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/media:
+    get:
+      operationId: adminMediaList
+      summary: List stored files with usages and recorded uploaders
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: state
+          in: query
+          schema: { type: string, enum: [active, blocked, unused, hidden, duplicates, quarantine, cleanup] }
+        - name: kind
+          in: query
+          schema: { type: string, enum: [avatar, banner, post, comment, draft] }
+        - name: format
+          in: query
+          schema: { type: string, enum: [jpeg, png, gif, webp, other] }
+        - name: since
+          in: query
+          schema: { type: string, format: date-time }
+        - name: until
+          in: query
+          schema: { type: string, format: date-time }
+        - name: minBytes
+          in: query
+          schema: { type: integer, format: int64, minimum: 0 }
+        - name: maxBytes
+          in: query
+          schema: { type: integer, format: int64, minimum: 0 }
+        - name: largest
+          in: query
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMediaPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/media/stats:
+    get:
+      operationId: adminMediaStats
+      summary: Storage and upload statistics
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMediaStatsResult'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/media/{assetId}/image:
+    get:
+      operationId: adminMediaImage
+      summary: Private image preview, including quarantined files
+      parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '404':
+          description: Image not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
+  /api/admin/media/preview:
+    post:
+      operationId: adminMediaPreview
+      summary: Prepare a private and expiring preview of an exact selection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMediaSelection'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMediaPlan'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/media/apply:
+    post:
+      operationId: adminMediaApply
+      summary: Confirm an unchanged preview once
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMediaConfirmation'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
   /api/admin/appeals:
     get:
       operationId: adminAppealsList
@@ -1039,7 +1195,7 @@ paths:
         - $ref: '#/components/parameters/Search'
         - name: scope
           in: query
-          schema: { type: string, enum: [categories, posts, accounts, reports, automod, appeals] }
+          schema: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media] }
       responses:
         '200':
           description: OK
@@ -1785,9 +1941,126 @@ components:
           schema:
             type: string
   schemas:
+    MediaComplaint:
+      type: object
+      additionalProperties: false
+      required: [kind, subjectId, fileName, reason]
+      properties:
+        kind: { type: string, enum: [avatar, banner, post] }
+        subjectId: { type: integer, minimum: 1, maximum: 2147483647 }
+        fileName: { type: string, minLength: 43, maxLength: 64 }
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+    MediaPlacement:
+      type: object
+      required: [id, kind, subjectId, authorId, author, title, visible, detached, parentHidden, pending]
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [avatar, banner, post, comment] }
+        subjectId: { type: integer }
+        authorId: { type: integer }
+        author: { type: string }
+        title: { type: string }
+        visible: { type: boolean }
+        detached: { type: boolean }
+        parentHidden: { type: boolean }
+        pending: { type: boolean }
+        hideId: { type: integer }
+    MediaUploader:
+      type: object
+      required: [userId, name, uploads]
+      properties:
+        userId: { type: integer }
+        name: { type: string }
+        uploads: { type: integer, format: int64 }
+    AdminMediaItem:
+      type: object
+      required: [id, fileName, revision, format, bytes, storedAt, state, uploads, savedBytes, uses, uploaders, drafts, canQuarantine, canPurge]
+      properties:
+        id: { type: integer }
+        fileName: { type: string }
+        revision: { type: integer }
+        format: { type: string, enum: [jpeg, png, gif, webp, other] }
+        bytes: { type: integer, format: int64 }
+        storedAt: { type: string, format: date-time }
+        state: { type: string, enum: [active, unused, blocked, quarantine] }
+        uploads: { type: integer, format: int64 }
+        savedBytes: { type: integer, format: int64 }
+        uses: { type: array, items: { $ref: '#/components/schemas/MediaPlacement' } }
+        uploaders: { type: array, items: { $ref: '#/components/schemas/MediaUploader' } }
+        drafts: { type: integer, format: int64 }
+        canQuarantine: { type: boolean }
+        canPurge: { type: boolean }
+        quarantinedAt: { type: string, format: date-time }
+        purgeAfter: { type: string, format: date-time }
+    AdminMediaPage:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AdminMediaItem' } }
+        total: { type: integer }
+    AdminMediaSelection:
+      type: object
+      additionalProperties: false
+      required: [action, ids]
+      properties:
+        action: { type: string, enum: [hide, block, quarantine, release, purge] }
+        ids: { type: array, minItems: 1, maxItems: 50, items: { type: integer, minimum: 1, maximum: 2147483647 } }
+        linkId: { type: integer, minimum: 1, maximum: 2147483647 }
+    AdminMediaPlan:
+      type: object
+      required: [action, token, expiresAt, items]
+      properties:
+        action: { type: string, enum: [hide, block, quarantine, release, purge] }
+        token: { type: string, format: uuid }
+        expiresAt: { type: string, format: date-time }
+        items: { type: array, items: { $ref: '#/components/schemas/AdminMediaItem' } }
+        linkId: { type: integer }
+    AdminMediaConfirmation:
+      type: object
+      additionalProperties: false
+      required: [token, note]
+      properties:
+        token: { type: string, format: uuid }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+        publicReason: { type: string, minLength: 1, maxLength: 1000 }
+        password: { type: string, maxLength: 256 }
+    MediaDay:
+      type: object
+      required: [day, uploads, bytes, savedBytes]
+      properties:
+        day: { type: string }
+        uploads: { type: integer, format: int64 }
+        bytes: { type: integer, format: int64 }
+        savedBytes: { type: integer, format: int64 }
+    MediaUserTotal:
+      type: object
+      required: [id, name, files, bytes]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        files: { type: integer, format: int64 }
+        bytes: { type: integer, format: int64 }
+    AdminMediaStatsResult:
+      type: object
+      required: [files, bytes, images, quarantined, quarantineBytes, unused, unusedBytes, duplicates, savedBytes, uploads, trend, top]
+      properties:
+        files: { type: integer, format: int64 }
+        bytes: { type: integer, format: int64 }
+        images: { type: integer, format: int64 }
+        quarantined: { type: integer, format: int64 }
+        quarantineBytes: { type: integer, format: int64 }
+        unused: { type: integer, format: int64 }
+        unusedBytes: { type: integer, format: int64 }
+        duplicates: { type: integer, format: int64 }
+        savedBytes: { type: integer, format: int64 }
+        uploads: { type: integer, format: int64 }
+        diskTotal: { type: integer, format: int64 }
+        diskAvailable: { type: integer, format: int64 }
+        trend: { type: array, items: { $ref: '#/components/schemas/MediaDay' } }
+        top: { type: array, items: { $ref: '#/components/schemas/MediaUserTotal' } }
     ModerationKind:
       type: string
-      enum: [warn, mute, ban, post, comment]
+      enum: [warn, mute, ban, post, comment, media]
     Appeal:
       type: object
       required: [id, status, message, createdAt]
@@ -1846,6 +2119,7 @@ components:
       type: object
       required: [appeal, decision, authorId, author, decidedBy, internalNote, revision]
       properties:
+        mediaId: { type: integer, description: 'Private preview for an image decision' }
         appeal:
           $ref: '#/components/schemas/Appeal'
         decision:
@@ -2299,12 +2573,12 @@ components:
         id: { type: string }
         actorId: { type: integer }
         actor: { type: string }
-        scope: { type: string, enum: [categories, posts, accounts, reports, automod, appeals] }
-        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch, appeal, template] }
+        scope: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media] }
+        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch, appeal, template, media] }
         targetId: { type: integer }
         reportId: { type: integer }
         label: { type: string }
-        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss, submit, review, note, reverse, shorten, uphold, template_create, template_edit, template_delete] }
+        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss, submit, review, note, reverse, shorten, uphold, template_create, template_edit, template_delete, block, quarantine, release, purge] }
         note: { type: string }
         at: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time }
@@ -2346,7 +2620,10 @@ components:
       type: object
       required: [id, kind, title, author, authorId, contentMd, hidden, reporter, reason, createdAt]
       properties:
-        kind: { type: string, enum: [post, comment, profile] }
+        kind: { type: string, enum: [post, comment, profile, media] }
+        mediaId: { type: integer }
+        mediaChanged: { type: boolean }
+        mediaLinkId: { type: integer }
         commentId: { type: integer }
         batchId: { type: integer }
         parentContent: { type: string }

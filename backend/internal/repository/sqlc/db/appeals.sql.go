@@ -13,6 +13,7 @@ import (
 
 const adminAppeals = `-- name: AdminAppeals :many
 SELECT a.id, a.account_action_id, a.hide_id, a.message, a.created_at, a.status, a.revision, a.internal_note, a.reviewer_id, a.resolution, a.reply, a.resolved_at, a.shortened_until, d.id, d.kind, d.user_id, d.actor_id, d.reason, d.created_at, d.original_expiry, d.expires_at, d.state, d.item_id, d.title, d.excerpt, d.account_action_id, d.hide_id, u.name AS author, actor.name AS decided_by,
+       COALESCE(ma.id,0)::int AS media_id,
        COALESCE(reviewer.name,'')::text AS reviewer, COALESCE(h.note,'')::text AS private_reason,
        count(*) OVER () AS total
 FROM appeals a JOIN moderation_decisions d
@@ -20,6 +21,8 @@ FROM appeals a JOIN moderation_decisions d
 JOIN users u ON u.id=d.user_id JOIN users actor ON actor.id=d.actor_id
 LEFT JOIN users reviewer ON reviewer.id=a.reviewer_id
 LEFT JOIN report_decisions h ON h.id=d.hide_id
+LEFT JOIN media_links ml ON ml.id=h.media_link_id
+LEFT JOIN media_assets ma ON ma.file_name=ml.file_name AND ma.removed_at IS NULL
 WHERE ($1::text='' OR ($1='open' AND a.resolved_at IS NULL)
     OR a.status=$1)
   AND ($2::text='' OR d.kind=$2)
@@ -43,6 +46,7 @@ type AdminAppealsRow struct {
 	ModerationDecision ModerationDecision
 	Author             string
 	DecidedBy          string
+	MediaID            int32
 	Reviewer           string
 	PrivateReason      string
 	Total              int64
@@ -93,6 +97,7 @@ func (q *Queries) AdminAppeals(ctx context.Context, arg AdminAppealsParams) ([]A
 			&i.ModerationDecision.HideID,
 			&i.Author,
 			&i.DecidedBy,
+			&i.MediaID,
 			&i.Reviewer,
 			&i.PrivateReason,
 			&i.Total,

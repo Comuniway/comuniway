@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   LuFileText,
   LuFlag,
+  LuImages,
   LuLayers,
   LuRadar,
   LuScale,
@@ -20,6 +21,7 @@ import {
 import { restrictionTime } from '@/shared/lib/helpers/accountRestriction';
 
 const scopes = {
+  media: ['Медиафайлы', LuImages],
   appeals: ['Апелляции и шаблоны', LuScale],
   automod: ['Автомодерация', LuRadar],
   reports: ['Жалобы', LuFlag],
@@ -38,6 +40,10 @@ const titles: Record<AdminJournalEntry['action'], string> = {
   template_create: 'Шаблон создан',
   template_edit: 'Шаблон изменён',
   template_delete: 'Шаблон удалён',
+  block: 'Изображение заблокировано во всех размещениях',
+  quarantine: 'Файл помещён в карантин',
+  release: 'Файл возвращён из карантина',
+  purge: 'Файл удалён вручную',
   configure: 'Обновлены правила наблюдения',
   confirm: 'Сигнал подтверждён',
   clear: 'Ложное срабатывание',
@@ -59,6 +65,7 @@ const titles: Record<AdminJournalEntry['action'], string> = {
   unlock: 'Обсуждение открыто',
 };
 const subjects = {
+  media: 'Файл',
   appeal: 'Апелляция',
   template: 'Шаблон',
   batch: 'Операция',

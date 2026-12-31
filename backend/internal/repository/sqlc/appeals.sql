@@ -37,6 +37,7 @@ ON CONFLICT DO NOTHING RETURNING *;
 
 -- name: AdminAppeals :many
 SELECT sqlc.embed(a), sqlc.embed(d), u.name AS author, actor.name AS decided_by,
+       COALESCE(ma.id,0)::int AS media_id,
        COALESCE(reviewer.name,'')::text AS reviewer, COALESCE(h.note,'')::text AS private_reason,
        count(*) OVER () AS total
 FROM appeals a JOIN moderation_decisions d
@@ -44,6 +45,8 @@ FROM appeals a JOIN moderation_decisions d
 JOIN users u ON u.id=d.user_id JOIN users actor ON actor.id=d.actor_id
 LEFT JOIN users reviewer ON reviewer.id=a.reviewer_id
 LEFT JOIN report_decisions h ON h.id=d.hide_id
+LEFT JOIN media_links ml ON ml.id=h.media_link_id
+LEFT JOIN media_assets ma ON ma.file_name=ml.file_name AND ma.removed_at IS NULL
 WHERE (sqlc.arg(status_filter)::text='' OR (sqlc.arg(status_filter)='open' AND a.resolved_at IS NULL)
     OR a.status=sqlc.arg(status_filter))
   AND (sqlc.arg(kind_filter)::text='' OR d.kind=sqlc.arg(kind_filter))

@@ -166,6 +166,8 @@ func (s *Achievement) SetEarned(val bool) {
 
 // Ref: #/components/schemas/AdminAppeal
 type AdminAppeal struct {
+	// Private preview for an image decision.
+	MediaId       OptInt             `json:"mediaId"`
 	Appeal        Appeal             `json:"appeal"`
 	Decision      ModerationDecision `json:"decision"`
 	AuthorId      int                `json:"authorId"`
@@ -175,6 +177,11 @@ type AdminAppeal struct {
 	PrivateReason OptString          `json:"privateReason"`
 	InternalNote  string             `json:"internalNote"`
 	Revision      int                `json:"revision"`
+}
+
+// GetMediaId returns the value of MediaId.
+func (s *AdminAppeal) GetMediaId() OptInt {
+	return s.MediaId
 }
 
 // GetAppeal returns the value of Appeal.
@@ -220,6 +227,11 @@ func (s *AdminAppeal) GetInternalNote() string {
 // GetRevision returns the value of Revision.
 func (s *AdminAppeal) GetRevision() int {
 	return s.Revision
+}
+
+// SetMediaId sets the value of MediaId.
+func (s *AdminAppeal) SetMediaId(val OptInt) {
+	s.MediaId = val
 }
 
 // SetAppeal sets the value of Appeal.
@@ -1399,6 +1411,10 @@ const (
 	AdminJournalEntryActionTemplateCreate AdminJournalEntryAction = "template_create"
 	AdminJournalEntryActionTemplateEdit   AdminJournalEntryAction = "template_edit"
 	AdminJournalEntryActionTemplateDelete AdminJournalEntryAction = "template_delete"
+	AdminJournalEntryActionBlock          AdminJournalEntryAction = "block"
+	AdminJournalEntryActionQuarantine     AdminJournalEntryAction = "quarantine"
+	AdminJournalEntryActionRelease        AdminJournalEntryAction = "release"
+	AdminJournalEntryActionPurge          AdminJournalEntryAction = "purge"
 )
 
 // AllValues returns all AdminJournalEntryAction values.
@@ -1439,6 +1455,10 @@ func (AdminJournalEntryAction) AllValues() []AdminJournalEntryAction {
 		AdminJournalEntryActionTemplateCreate,
 		AdminJournalEntryActionTemplateEdit,
 		AdminJournalEntryActionTemplateDelete,
+		AdminJournalEntryActionBlock,
+		AdminJournalEntryActionQuarantine,
+		AdminJournalEntryActionRelease,
+		AdminJournalEntryActionPurge,
 	}
 }
 
@@ -1514,6 +1534,14 @@ func (s AdminJournalEntryAction) MarshalText() ([]byte, error) {
 	case AdminJournalEntryActionTemplateEdit:
 		return []byte(s), nil
 	case AdminJournalEntryActionTemplateDelete:
+		return []byte(s), nil
+	case AdminJournalEntryActionBlock:
+		return []byte(s), nil
+	case AdminJournalEntryActionQuarantine:
+		return []byte(s), nil
+	case AdminJournalEntryActionRelease:
+		return []byte(s), nil
+	case AdminJournalEntryActionPurge:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1628,6 +1656,18 @@ func (s *AdminJournalEntryAction) UnmarshalText(data []byte) error {
 	case AdminJournalEntryActionTemplateDelete:
 		*s = AdminJournalEntryActionTemplateDelete
 		return nil
+	case AdminJournalEntryActionBlock:
+		*s = AdminJournalEntryActionBlock
+		return nil
+	case AdminJournalEntryActionQuarantine:
+		*s = AdminJournalEntryActionQuarantine
+		return nil
+	case AdminJournalEntryActionRelease:
+		*s = AdminJournalEntryActionRelease
+		return nil
+	case AdminJournalEntryActionPurge:
+		*s = AdminJournalEntryActionPurge
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -1642,6 +1682,7 @@ const (
 	AdminJournalEntryScopeReports    AdminJournalEntryScope = "reports"
 	AdminJournalEntryScopeAutomod    AdminJournalEntryScope = "automod"
 	AdminJournalEntryScopeAppeals    AdminJournalEntryScope = "appeals"
+	AdminJournalEntryScopeMedia      AdminJournalEntryScope = "media"
 )
 
 // AllValues returns all AdminJournalEntryScope values.
@@ -1653,6 +1694,7 @@ func (AdminJournalEntryScope) AllValues() []AdminJournalEntryScope {
 		AdminJournalEntryScopeReports,
 		AdminJournalEntryScopeAutomod,
 		AdminJournalEntryScopeAppeals,
+		AdminJournalEntryScopeMedia,
 	}
 }
 
@@ -1670,6 +1712,8 @@ func (s AdminJournalEntryScope) MarshalText() ([]byte, error) {
 	case AdminJournalEntryScopeAutomod:
 		return []byte(s), nil
 	case AdminJournalEntryScopeAppeals:
+		return []byte(s), nil
+	case AdminJournalEntryScopeMedia:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1697,6 +1741,9 @@ func (s *AdminJournalEntryScope) UnmarshalText(data []byte) error {
 	case AdminJournalEntryScopeAppeals:
 		*s = AdminJournalEntryScopeAppeals
 		return nil
+	case AdminJournalEntryScopeMedia:
+		*s = AdminJournalEntryScopeMedia
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -1714,6 +1761,7 @@ const (
 	AdminJournalEntrySubjectBatch    AdminJournalEntrySubject = "batch"
 	AdminJournalEntrySubjectAppeal   AdminJournalEntrySubject = "appeal"
 	AdminJournalEntrySubjectTemplate AdminJournalEntrySubject = "template"
+	AdminJournalEntrySubjectMedia    AdminJournalEntrySubject = "media"
 )
 
 // AllValues returns all AdminJournalEntrySubject values.
@@ -1728,6 +1776,7 @@ func (AdminJournalEntrySubject) AllValues() []AdminJournalEntrySubject {
 		AdminJournalEntrySubjectBatch,
 		AdminJournalEntrySubjectAppeal,
 		AdminJournalEntrySubjectTemplate,
+		AdminJournalEntrySubjectMedia,
 	}
 }
 
@@ -1751,6 +1800,8 @@ func (s AdminJournalEntrySubject) MarshalText() ([]byte, error) {
 	case AdminJournalEntrySubjectAppeal:
 		return []byte(s), nil
 	case AdminJournalEntrySubjectTemplate:
+		return []byte(s), nil
+	case AdminJournalEntrySubjectMedia:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1787,6 +1838,9 @@ func (s *AdminJournalEntrySubject) UnmarshalText(data []byte) error {
 	case AdminJournalEntrySubjectTemplate:
 		*s = AdminJournalEntrySubjectTemplate
 		return nil
+	case AdminJournalEntrySubjectMedia:
+		*s = AdminJournalEntrySubjectMedia
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -1809,6 +1863,7 @@ const (
 	AdminJournalListScopeReports    AdminJournalListScope = "reports"
 	AdminJournalListScopeAutomod    AdminJournalListScope = "automod"
 	AdminJournalListScopeAppeals    AdminJournalListScope = "appeals"
+	AdminJournalListScopeMedia      AdminJournalListScope = "media"
 )
 
 // AllValues returns all AdminJournalListScope values.
@@ -1820,6 +1875,7 @@ func (AdminJournalListScope) AllValues() []AdminJournalListScope {
 		AdminJournalListScopeReports,
 		AdminJournalListScopeAutomod,
 		AdminJournalListScopeAppeals,
+		AdminJournalListScopeMedia,
 	}
 }
 
@@ -1837,6 +1893,8 @@ func (s AdminJournalListScope) MarshalText() ([]byte, error) {
 	case AdminJournalListScopeAutomod:
 		return []byte(s), nil
 	case AdminJournalListScopeAppeals:
+		return []byte(s), nil
+	case AdminJournalListScopeMedia:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1863,6 +1921,9 @@ func (s *AdminJournalListScope) UnmarshalText(data []byte) error {
 		return nil
 	case AdminJournalListScopeAppeals:
 		*s = AdminJournalListScopeAppeals
+		return nil
+	case AdminJournalListScopeMedia:
+		*s = AdminJournalListScopeMedia
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -1937,6 +1998,1054 @@ func (s *AdminMatch) SetAction(val AdminForecast) {
 func (s *AdminMatch) SetDetail(val string) {
 	s.Detail = val
 }
+
+type AdminMediaApplyBadRequest ErrorStringMessage
+
+func (*AdminMediaApplyBadRequest) adminMediaApplyRes() {}
+
+type AdminMediaApplyConflict ErrorStringMessage
+
+func (*AdminMediaApplyConflict) adminMediaApplyRes() {}
+
+type AdminMediaApplyForbidden ErrorStringMessage
+
+func (*AdminMediaApplyForbidden) adminMediaApplyRes() {}
+
+// AdminMediaApplyNoContent is response for AdminMediaApply operation.
+type AdminMediaApplyNoContent struct{}
+
+func (*AdminMediaApplyNoContent) adminMediaApplyRes() {}
+
+type AdminMediaApplyUnauthorized ErrorStringMessage
+
+func (*AdminMediaApplyUnauthorized) adminMediaApplyRes() {}
+
+// Ref: #/components/schemas/AdminMediaConfirmation
+type AdminMediaConfirmation struct {
+	Token        uuid.UUID `json:"token"`
+	Note         string    `json:"note"`
+	PublicReason OptString `json:"publicReason"`
+	Password     OptString `json:"password"`
+}
+
+// GetToken returns the value of Token.
+func (s *AdminMediaConfirmation) GetToken() uuid.UUID {
+	return s.Token
+}
+
+// GetNote returns the value of Note.
+func (s *AdminMediaConfirmation) GetNote() string {
+	return s.Note
+}
+
+// GetPublicReason returns the value of PublicReason.
+func (s *AdminMediaConfirmation) GetPublicReason() OptString {
+	return s.PublicReason
+}
+
+// GetPassword returns the value of Password.
+func (s *AdminMediaConfirmation) GetPassword() OptString {
+	return s.Password
+}
+
+// SetToken sets the value of Token.
+func (s *AdminMediaConfirmation) SetToken(val uuid.UUID) {
+	s.Token = val
+}
+
+// SetNote sets the value of Note.
+func (s *AdminMediaConfirmation) SetNote(val string) {
+	s.Note = val
+}
+
+// SetPublicReason sets the value of PublicReason.
+func (s *AdminMediaConfirmation) SetPublicReason(val OptString) {
+	s.PublicReason = val
+}
+
+// SetPassword sets the value of Password.
+func (s *AdminMediaConfirmation) SetPassword(val OptString) {
+	s.Password = val
+}
+
+type AdminMediaImageBadRequest ErrorStringMessage
+
+func (*AdminMediaImageBadRequest) adminMediaImageRes() {}
+
+type AdminMediaImageForbidden ErrorStringMessage
+
+func (*AdminMediaImageForbidden) adminMediaImageRes() {}
+
+type AdminMediaImageNotFound ErrorStringMessage
+
+func (*AdminMediaImageNotFound) adminMediaImageRes() {}
+
+type AdminMediaImageOK struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s AdminMediaImageOK) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+func (*AdminMediaImageOK) adminMediaImageRes() {}
+
+type AdminMediaImageUnauthorized ErrorStringMessage
+
+func (*AdminMediaImageUnauthorized) adminMediaImageRes() {}
+
+// Ref: #/components/schemas/AdminMediaItem
+type AdminMediaItem struct {
+	ID            int                  `json:"id"`
+	FileName      string               `json:"fileName"`
+	Revision      int                  `json:"revision"`
+	Format        AdminMediaItemFormat `json:"format"`
+	Bytes         int64                `json:"bytes"`
+	StoredAt      time.Time            `json:"storedAt"`
+	State         AdminMediaItemState  `json:"state"`
+	Uploads       int64                `json:"uploads"`
+	SavedBytes    int64                `json:"savedBytes"`
+	Uses          []MediaPlacement     `json:"uses"`
+	Uploaders     []MediaUploader      `json:"uploaders"`
+	Drafts        int64                `json:"drafts"`
+	CanQuarantine bool                 `json:"canQuarantine"`
+	CanPurge      bool                 `json:"canPurge"`
+	QuarantinedAt OptDateTime          `json:"quarantinedAt"`
+	PurgeAfter    OptDateTime          `json:"purgeAfter"`
+}
+
+// GetID returns the value of ID.
+func (s *AdminMediaItem) GetID() int {
+	return s.ID
+}
+
+// GetFileName returns the value of FileName.
+func (s *AdminMediaItem) GetFileName() string {
+	return s.FileName
+}
+
+// GetRevision returns the value of Revision.
+func (s *AdminMediaItem) GetRevision() int {
+	return s.Revision
+}
+
+// GetFormat returns the value of Format.
+func (s *AdminMediaItem) GetFormat() AdminMediaItemFormat {
+	return s.Format
+}
+
+// GetBytes returns the value of Bytes.
+func (s *AdminMediaItem) GetBytes() int64 {
+	return s.Bytes
+}
+
+// GetStoredAt returns the value of StoredAt.
+func (s *AdminMediaItem) GetStoredAt() time.Time {
+	return s.StoredAt
+}
+
+// GetState returns the value of State.
+func (s *AdminMediaItem) GetState() AdminMediaItemState {
+	return s.State
+}
+
+// GetUploads returns the value of Uploads.
+func (s *AdminMediaItem) GetUploads() int64 {
+	return s.Uploads
+}
+
+// GetSavedBytes returns the value of SavedBytes.
+func (s *AdminMediaItem) GetSavedBytes() int64 {
+	return s.SavedBytes
+}
+
+// GetUses returns the value of Uses.
+func (s *AdminMediaItem) GetUses() []MediaPlacement {
+	return s.Uses
+}
+
+// GetUploaders returns the value of Uploaders.
+func (s *AdminMediaItem) GetUploaders() []MediaUploader {
+	return s.Uploaders
+}
+
+// GetDrafts returns the value of Drafts.
+func (s *AdminMediaItem) GetDrafts() int64 {
+	return s.Drafts
+}
+
+// GetCanQuarantine returns the value of CanQuarantine.
+func (s *AdminMediaItem) GetCanQuarantine() bool {
+	return s.CanQuarantine
+}
+
+// GetCanPurge returns the value of CanPurge.
+func (s *AdminMediaItem) GetCanPurge() bool {
+	return s.CanPurge
+}
+
+// GetQuarantinedAt returns the value of QuarantinedAt.
+func (s *AdminMediaItem) GetQuarantinedAt() OptDateTime {
+	return s.QuarantinedAt
+}
+
+// GetPurgeAfter returns the value of PurgeAfter.
+func (s *AdminMediaItem) GetPurgeAfter() OptDateTime {
+	return s.PurgeAfter
+}
+
+// SetID sets the value of ID.
+func (s *AdminMediaItem) SetID(val int) {
+	s.ID = val
+}
+
+// SetFileName sets the value of FileName.
+func (s *AdminMediaItem) SetFileName(val string) {
+	s.FileName = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *AdminMediaItem) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetFormat sets the value of Format.
+func (s *AdminMediaItem) SetFormat(val AdminMediaItemFormat) {
+	s.Format = val
+}
+
+// SetBytes sets the value of Bytes.
+func (s *AdminMediaItem) SetBytes(val int64) {
+	s.Bytes = val
+}
+
+// SetStoredAt sets the value of StoredAt.
+func (s *AdminMediaItem) SetStoredAt(val time.Time) {
+	s.StoredAt = val
+}
+
+// SetState sets the value of State.
+func (s *AdminMediaItem) SetState(val AdminMediaItemState) {
+	s.State = val
+}
+
+// SetUploads sets the value of Uploads.
+func (s *AdminMediaItem) SetUploads(val int64) {
+	s.Uploads = val
+}
+
+// SetSavedBytes sets the value of SavedBytes.
+func (s *AdminMediaItem) SetSavedBytes(val int64) {
+	s.SavedBytes = val
+}
+
+// SetUses sets the value of Uses.
+func (s *AdminMediaItem) SetUses(val []MediaPlacement) {
+	s.Uses = val
+}
+
+// SetUploaders sets the value of Uploaders.
+func (s *AdminMediaItem) SetUploaders(val []MediaUploader) {
+	s.Uploaders = val
+}
+
+// SetDrafts sets the value of Drafts.
+func (s *AdminMediaItem) SetDrafts(val int64) {
+	s.Drafts = val
+}
+
+// SetCanQuarantine sets the value of CanQuarantine.
+func (s *AdminMediaItem) SetCanQuarantine(val bool) {
+	s.CanQuarantine = val
+}
+
+// SetCanPurge sets the value of CanPurge.
+func (s *AdminMediaItem) SetCanPurge(val bool) {
+	s.CanPurge = val
+}
+
+// SetQuarantinedAt sets the value of QuarantinedAt.
+func (s *AdminMediaItem) SetQuarantinedAt(val OptDateTime) {
+	s.QuarantinedAt = val
+}
+
+// SetPurgeAfter sets the value of PurgeAfter.
+func (s *AdminMediaItem) SetPurgeAfter(val OptDateTime) {
+	s.PurgeAfter = val
+}
+
+type AdminMediaItemFormat string
+
+const (
+	AdminMediaItemFormatJpeg  AdminMediaItemFormat = "jpeg"
+	AdminMediaItemFormatPNG   AdminMediaItemFormat = "png"
+	AdminMediaItemFormatGIF   AdminMediaItemFormat = "gif"
+	AdminMediaItemFormatWEBP  AdminMediaItemFormat = "webp"
+	AdminMediaItemFormatOther AdminMediaItemFormat = "other"
+)
+
+// AllValues returns all AdminMediaItemFormat values.
+func (AdminMediaItemFormat) AllValues() []AdminMediaItemFormat {
+	return []AdminMediaItemFormat{
+		AdminMediaItemFormatJpeg,
+		AdminMediaItemFormatPNG,
+		AdminMediaItemFormatGIF,
+		AdminMediaItemFormatWEBP,
+		AdminMediaItemFormatOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminMediaItemFormat) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminMediaItemFormatJpeg:
+		return []byte(s), nil
+	case AdminMediaItemFormatPNG:
+		return []byte(s), nil
+	case AdminMediaItemFormatGIF:
+		return []byte(s), nil
+	case AdminMediaItemFormatWEBP:
+		return []byte(s), nil
+	case AdminMediaItemFormatOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminMediaItemFormat) UnmarshalText(data []byte) error {
+	switch AdminMediaItemFormat(data) {
+	case AdminMediaItemFormatJpeg:
+		*s = AdminMediaItemFormatJpeg
+		return nil
+	case AdminMediaItemFormatPNG:
+		*s = AdminMediaItemFormatPNG
+		return nil
+	case AdminMediaItemFormatGIF:
+		*s = AdminMediaItemFormatGIF
+		return nil
+	case AdminMediaItemFormatWEBP:
+		*s = AdminMediaItemFormatWEBP
+		return nil
+	case AdminMediaItemFormatOther:
+		*s = AdminMediaItemFormatOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminMediaItemState string
+
+const (
+	AdminMediaItemStateActive     AdminMediaItemState = "active"
+	AdminMediaItemStateUnused     AdminMediaItemState = "unused"
+	AdminMediaItemStateBlocked    AdminMediaItemState = "blocked"
+	AdminMediaItemStateQuarantine AdminMediaItemState = "quarantine"
+)
+
+// AllValues returns all AdminMediaItemState values.
+func (AdminMediaItemState) AllValues() []AdminMediaItemState {
+	return []AdminMediaItemState{
+		AdminMediaItemStateActive,
+		AdminMediaItemStateUnused,
+		AdminMediaItemStateBlocked,
+		AdminMediaItemStateQuarantine,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminMediaItemState) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminMediaItemStateActive:
+		return []byte(s), nil
+	case AdminMediaItemStateUnused:
+		return []byte(s), nil
+	case AdminMediaItemStateBlocked:
+		return []byte(s), nil
+	case AdminMediaItemStateQuarantine:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminMediaItemState) UnmarshalText(data []byte) error {
+	switch AdminMediaItemState(data) {
+	case AdminMediaItemStateActive:
+		*s = AdminMediaItemStateActive
+		return nil
+	case AdminMediaItemStateUnused:
+		*s = AdminMediaItemStateUnused
+		return nil
+	case AdminMediaItemStateBlocked:
+		*s = AdminMediaItemStateBlocked
+		return nil
+	case AdminMediaItemStateQuarantine:
+		*s = AdminMediaItemStateQuarantine
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminMediaListBadRequest ErrorStringMessage
+
+func (*AdminMediaListBadRequest) adminMediaListRes() {}
+
+type AdminMediaListForbidden ErrorStringMessage
+
+func (*AdminMediaListForbidden) adminMediaListRes() {}
+
+type AdminMediaListFormat string
+
+const (
+	AdminMediaListFormatJpeg  AdminMediaListFormat = "jpeg"
+	AdminMediaListFormatPNG   AdminMediaListFormat = "png"
+	AdminMediaListFormatGIF   AdminMediaListFormat = "gif"
+	AdminMediaListFormatWEBP  AdminMediaListFormat = "webp"
+	AdminMediaListFormatOther AdminMediaListFormat = "other"
+)
+
+// AllValues returns all AdminMediaListFormat values.
+func (AdminMediaListFormat) AllValues() []AdminMediaListFormat {
+	return []AdminMediaListFormat{
+		AdminMediaListFormatJpeg,
+		AdminMediaListFormatPNG,
+		AdminMediaListFormatGIF,
+		AdminMediaListFormatWEBP,
+		AdminMediaListFormatOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminMediaListFormat) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminMediaListFormatJpeg:
+		return []byte(s), nil
+	case AdminMediaListFormatPNG:
+		return []byte(s), nil
+	case AdminMediaListFormatGIF:
+		return []byte(s), nil
+	case AdminMediaListFormatWEBP:
+		return []byte(s), nil
+	case AdminMediaListFormatOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminMediaListFormat) UnmarshalText(data []byte) error {
+	switch AdminMediaListFormat(data) {
+	case AdminMediaListFormatJpeg:
+		*s = AdminMediaListFormatJpeg
+		return nil
+	case AdminMediaListFormatPNG:
+		*s = AdminMediaListFormatPNG
+		return nil
+	case AdminMediaListFormatGIF:
+		*s = AdminMediaListFormatGIF
+		return nil
+	case AdminMediaListFormatWEBP:
+		*s = AdminMediaListFormatWEBP
+		return nil
+	case AdminMediaListFormatOther:
+		*s = AdminMediaListFormatOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminMediaListKind string
+
+const (
+	AdminMediaListKindAvatar  AdminMediaListKind = "avatar"
+	AdminMediaListKindBanner  AdminMediaListKind = "banner"
+	AdminMediaListKindPost    AdminMediaListKind = "post"
+	AdminMediaListKindComment AdminMediaListKind = "comment"
+	AdminMediaListKindDraft   AdminMediaListKind = "draft"
+)
+
+// AllValues returns all AdminMediaListKind values.
+func (AdminMediaListKind) AllValues() []AdminMediaListKind {
+	return []AdminMediaListKind{
+		AdminMediaListKindAvatar,
+		AdminMediaListKindBanner,
+		AdminMediaListKindPost,
+		AdminMediaListKindComment,
+		AdminMediaListKindDraft,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminMediaListKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminMediaListKindAvatar:
+		return []byte(s), nil
+	case AdminMediaListKindBanner:
+		return []byte(s), nil
+	case AdminMediaListKindPost:
+		return []byte(s), nil
+	case AdminMediaListKindComment:
+		return []byte(s), nil
+	case AdminMediaListKindDraft:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminMediaListKind) UnmarshalText(data []byte) error {
+	switch AdminMediaListKind(data) {
+	case AdminMediaListKindAvatar:
+		*s = AdminMediaListKindAvatar
+		return nil
+	case AdminMediaListKindBanner:
+		*s = AdminMediaListKindBanner
+		return nil
+	case AdminMediaListKindPost:
+		*s = AdminMediaListKindPost
+		return nil
+	case AdminMediaListKindComment:
+		*s = AdminMediaListKindComment
+		return nil
+	case AdminMediaListKindDraft:
+		*s = AdminMediaListKindDraft
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminMediaListState string
+
+const (
+	AdminMediaListStateActive     AdminMediaListState = "active"
+	AdminMediaListStateBlocked    AdminMediaListState = "blocked"
+	AdminMediaListStateUnused     AdminMediaListState = "unused"
+	AdminMediaListStateHidden     AdminMediaListState = "hidden"
+	AdminMediaListStateDuplicates AdminMediaListState = "duplicates"
+	AdminMediaListStateQuarantine AdminMediaListState = "quarantine"
+	AdminMediaListStateCleanup    AdminMediaListState = "cleanup"
+)
+
+// AllValues returns all AdminMediaListState values.
+func (AdminMediaListState) AllValues() []AdminMediaListState {
+	return []AdminMediaListState{
+		AdminMediaListStateActive,
+		AdminMediaListStateBlocked,
+		AdminMediaListStateUnused,
+		AdminMediaListStateHidden,
+		AdminMediaListStateDuplicates,
+		AdminMediaListStateQuarantine,
+		AdminMediaListStateCleanup,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminMediaListState) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminMediaListStateActive:
+		return []byte(s), nil
+	case AdminMediaListStateBlocked:
+		return []byte(s), nil
+	case AdminMediaListStateUnused:
+		return []byte(s), nil
+	case AdminMediaListStateHidden:
+		return []byte(s), nil
+	case AdminMediaListStateDuplicates:
+		return []byte(s), nil
+	case AdminMediaListStateQuarantine:
+		return []byte(s), nil
+	case AdminMediaListStateCleanup:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminMediaListState) UnmarshalText(data []byte) error {
+	switch AdminMediaListState(data) {
+	case AdminMediaListStateActive:
+		*s = AdminMediaListStateActive
+		return nil
+	case AdminMediaListStateBlocked:
+		*s = AdminMediaListStateBlocked
+		return nil
+	case AdminMediaListStateUnused:
+		*s = AdminMediaListStateUnused
+		return nil
+	case AdminMediaListStateHidden:
+		*s = AdminMediaListStateHidden
+		return nil
+	case AdminMediaListStateDuplicates:
+		*s = AdminMediaListStateDuplicates
+		return nil
+	case AdminMediaListStateQuarantine:
+		*s = AdminMediaListStateQuarantine
+		return nil
+	case AdminMediaListStateCleanup:
+		*s = AdminMediaListStateCleanup
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminMediaListUnauthorized ErrorStringMessage
+
+func (*AdminMediaListUnauthorized) adminMediaListRes() {}
+
+// Ref: #/components/schemas/AdminMediaPage
+type AdminMediaPage struct {
+	Items []AdminMediaItem `json:"items"`
+	Total int              `json:"total"`
+}
+
+// GetItems returns the value of Items.
+func (s *AdminMediaPage) GetItems() []AdminMediaItem {
+	return s.Items
+}
+
+// GetTotal returns the value of Total.
+func (s *AdminMediaPage) GetTotal() int {
+	return s.Total
+}
+
+// SetItems sets the value of Items.
+func (s *AdminMediaPage) SetItems(val []AdminMediaItem) {
+	s.Items = val
+}
+
+// SetTotal sets the value of Total.
+func (s *AdminMediaPage) SetTotal(val int) {
+	s.Total = val
+}
+
+func (*AdminMediaPage) adminMediaListRes() {}
+
+// Ref: #/components/schemas/AdminMediaPlan
+type AdminMediaPlan struct {
+	Action    AdminMediaPlanAction `json:"action"`
+	Token     uuid.UUID            `json:"token"`
+	ExpiresAt time.Time            `json:"expiresAt"`
+	Items     []AdminMediaItem     `json:"items"`
+	LinkId    OptInt               `json:"linkId"`
+}
+
+// GetAction returns the value of Action.
+func (s *AdminMediaPlan) GetAction() AdminMediaPlanAction {
+	return s.Action
+}
+
+// GetToken returns the value of Token.
+func (s *AdminMediaPlan) GetToken() uuid.UUID {
+	return s.Token
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *AdminMediaPlan) GetExpiresAt() time.Time {
+	return s.ExpiresAt
+}
+
+// GetItems returns the value of Items.
+func (s *AdminMediaPlan) GetItems() []AdminMediaItem {
+	return s.Items
+}
+
+// GetLinkId returns the value of LinkId.
+func (s *AdminMediaPlan) GetLinkId() OptInt {
+	return s.LinkId
+}
+
+// SetAction sets the value of Action.
+func (s *AdminMediaPlan) SetAction(val AdminMediaPlanAction) {
+	s.Action = val
+}
+
+// SetToken sets the value of Token.
+func (s *AdminMediaPlan) SetToken(val uuid.UUID) {
+	s.Token = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *AdminMediaPlan) SetExpiresAt(val time.Time) {
+	s.ExpiresAt = val
+}
+
+// SetItems sets the value of Items.
+func (s *AdminMediaPlan) SetItems(val []AdminMediaItem) {
+	s.Items = val
+}
+
+// SetLinkId sets the value of LinkId.
+func (s *AdminMediaPlan) SetLinkId(val OptInt) {
+	s.LinkId = val
+}
+
+func (*AdminMediaPlan) adminMediaPreviewRes() {}
+
+type AdminMediaPlanAction string
+
+const (
+	AdminMediaPlanActionHide       AdminMediaPlanAction = "hide"
+	AdminMediaPlanActionBlock      AdminMediaPlanAction = "block"
+	AdminMediaPlanActionQuarantine AdminMediaPlanAction = "quarantine"
+	AdminMediaPlanActionRelease    AdminMediaPlanAction = "release"
+	AdminMediaPlanActionPurge      AdminMediaPlanAction = "purge"
+)
+
+// AllValues returns all AdminMediaPlanAction values.
+func (AdminMediaPlanAction) AllValues() []AdminMediaPlanAction {
+	return []AdminMediaPlanAction{
+		AdminMediaPlanActionHide,
+		AdminMediaPlanActionBlock,
+		AdminMediaPlanActionQuarantine,
+		AdminMediaPlanActionRelease,
+		AdminMediaPlanActionPurge,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminMediaPlanAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminMediaPlanActionHide:
+		return []byte(s), nil
+	case AdminMediaPlanActionBlock:
+		return []byte(s), nil
+	case AdminMediaPlanActionQuarantine:
+		return []byte(s), nil
+	case AdminMediaPlanActionRelease:
+		return []byte(s), nil
+	case AdminMediaPlanActionPurge:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminMediaPlanAction) UnmarshalText(data []byte) error {
+	switch AdminMediaPlanAction(data) {
+	case AdminMediaPlanActionHide:
+		*s = AdminMediaPlanActionHide
+		return nil
+	case AdminMediaPlanActionBlock:
+		*s = AdminMediaPlanActionBlock
+		return nil
+	case AdminMediaPlanActionQuarantine:
+		*s = AdminMediaPlanActionQuarantine
+		return nil
+	case AdminMediaPlanActionRelease:
+		*s = AdminMediaPlanActionRelease
+		return nil
+	case AdminMediaPlanActionPurge:
+		*s = AdminMediaPlanActionPurge
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminMediaPreviewBadRequest ErrorStringMessage
+
+func (*AdminMediaPreviewBadRequest) adminMediaPreviewRes() {}
+
+type AdminMediaPreviewConflict ErrorStringMessage
+
+func (*AdminMediaPreviewConflict) adminMediaPreviewRes() {}
+
+type AdminMediaPreviewForbidden ErrorStringMessage
+
+func (*AdminMediaPreviewForbidden) adminMediaPreviewRes() {}
+
+type AdminMediaPreviewUnauthorized ErrorStringMessage
+
+func (*AdminMediaPreviewUnauthorized) adminMediaPreviewRes() {}
+
+// Ref: #/components/schemas/AdminMediaSelection
+type AdminMediaSelection struct {
+	Action AdminMediaSelectionAction `json:"action"`
+	Ids    []int                     `json:"ids"`
+	LinkId OptInt                    `json:"linkId"`
+}
+
+// GetAction returns the value of Action.
+func (s *AdminMediaSelection) GetAction() AdminMediaSelectionAction {
+	return s.Action
+}
+
+// GetIds returns the value of Ids.
+func (s *AdminMediaSelection) GetIds() []int {
+	return s.Ids
+}
+
+// GetLinkId returns the value of LinkId.
+func (s *AdminMediaSelection) GetLinkId() OptInt {
+	return s.LinkId
+}
+
+// SetAction sets the value of Action.
+func (s *AdminMediaSelection) SetAction(val AdminMediaSelectionAction) {
+	s.Action = val
+}
+
+// SetIds sets the value of Ids.
+func (s *AdminMediaSelection) SetIds(val []int) {
+	s.Ids = val
+}
+
+// SetLinkId sets the value of LinkId.
+func (s *AdminMediaSelection) SetLinkId(val OptInt) {
+	s.LinkId = val
+}
+
+type AdminMediaSelectionAction string
+
+const (
+	AdminMediaSelectionActionHide       AdminMediaSelectionAction = "hide"
+	AdminMediaSelectionActionBlock      AdminMediaSelectionAction = "block"
+	AdminMediaSelectionActionQuarantine AdminMediaSelectionAction = "quarantine"
+	AdminMediaSelectionActionRelease    AdminMediaSelectionAction = "release"
+	AdminMediaSelectionActionPurge      AdminMediaSelectionAction = "purge"
+)
+
+// AllValues returns all AdminMediaSelectionAction values.
+func (AdminMediaSelectionAction) AllValues() []AdminMediaSelectionAction {
+	return []AdminMediaSelectionAction{
+		AdminMediaSelectionActionHide,
+		AdminMediaSelectionActionBlock,
+		AdminMediaSelectionActionQuarantine,
+		AdminMediaSelectionActionRelease,
+		AdminMediaSelectionActionPurge,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminMediaSelectionAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminMediaSelectionActionHide:
+		return []byte(s), nil
+	case AdminMediaSelectionActionBlock:
+		return []byte(s), nil
+	case AdminMediaSelectionActionQuarantine:
+		return []byte(s), nil
+	case AdminMediaSelectionActionRelease:
+		return []byte(s), nil
+	case AdminMediaSelectionActionPurge:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminMediaSelectionAction) UnmarshalText(data []byte) error {
+	switch AdminMediaSelectionAction(data) {
+	case AdminMediaSelectionActionHide:
+		*s = AdminMediaSelectionActionHide
+		return nil
+	case AdminMediaSelectionActionBlock:
+		*s = AdminMediaSelectionActionBlock
+		return nil
+	case AdminMediaSelectionActionQuarantine:
+		*s = AdminMediaSelectionActionQuarantine
+		return nil
+	case AdminMediaSelectionActionRelease:
+		*s = AdminMediaSelectionActionRelease
+		return nil
+	case AdminMediaSelectionActionPurge:
+		*s = AdminMediaSelectionActionPurge
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminMediaStatsBadRequest ErrorStringMessage
+
+func (*AdminMediaStatsBadRequest) adminMediaStatsRes() {}
+
+type AdminMediaStatsForbidden ErrorStringMessage
+
+func (*AdminMediaStatsForbidden) adminMediaStatsRes() {}
+
+// Ref: #/components/schemas/AdminMediaStatsResult
+type AdminMediaStatsResult struct {
+	Files           int64            `json:"files"`
+	Bytes           int64            `json:"bytes"`
+	Images          int64            `json:"images"`
+	Quarantined     int64            `json:"quarantined"`
+	QuarantineBytes int64            `json:"quarantineBytes"`
+	Unused          int64            `json:"unused"`
+	UnusedBytes     int64            `json:"unusedBytes"`
+	Duplicates      int64            `json:"duplicates"`
+	SavedBytes      int64            `json:"savedBytes"`
+	Uploads         int64            `json:"uploads"`
+	DiskTotal       OptInt64         `json:"diskTotal"`
+	DiskAvailable   OptInt64         `json:"diskAvailable"`
+	Trend           []MediaDay       `json:"trend"`
+	Top             []MediaUserTotal `json:"top"`
+}
+
+// GetFiles returns the value of Files.
+func (s *AdminMediaStatsResult) GetFiles() int64 {
+	return s.Files
+}
+
+// GetBytes returns the value of Bytes.
+func (s *AdminMediaStatsResult) GetBytes() int64 {
+	return s.Bytes
+}
+
+// GetImages returns the value of Images.
+func (s *AdminMediaStatsResult) GetImages() int64 {
+	return s.Images
+}
+
+// GetQuarantined returns the value of Quarantined.
+func (s *AdminMediaStatsResult) GetQuarantined() int64 {
+	return s.Quarantined
+}
+
+// GetQuarantineBytes returns the value of QuarantineBytes.
+func (s *AdminMediaStatsResult) GetQuarantineBytes() int64 {
+	return s.QuarantineBytes
+}
+
+// GetUnused returns the value of Unused.
+func (s *AdminMediaStatsResult) GetUnused() int64 {
+	return s.Unused
+}
+
+// GetUnusedBytes returns the value of UnusedBytes.
+func (s *AdminMediaStatsResult) GetUnusedBytes() int64 {
+	return s.UnusedBytes
+}
+
+// GetDuplicates returns the value of Duplicates.
+func (s *AdminMediaStatsResult) GetDuplicates() int64 {
+	return s.Duplicates
+}
+
+// GetSavedBytes returns the value of SavedBytes.
+func (s *AdminMediaStatsResult) GetSavedBytes() int64 {
+	return s.SavedBytes
+}
+
+// GetUploads returns the value of Uploads.
+func (s *AdminMediaStatsResult) GetUploads() int64 {
+	return s.Uploads
+}
+
+// GetDiskTotal returns the value of DiskTotal.
+func (s *AdminMediaStatsResult) GetDiskTotal() OptInt64 {
+	return s.DiskTotal
+}
+
+// GetDiskAvailable returns the value of DiskAvailable.
+func (s *AdminMediaStatsResult) GetDiskAvailable() OptInt64 {
+	return s.DiskAvailable
+}
+
+// GetTrend returns the value of Trend.
+func (s *AdminMediaStatsResult) GetTrend() []MediaDay {
+	return s.Trend
+}
+
+// GetTop returns the value of Top.
+func (s *AdminMediaStatsResult) GetTop() []MediaUserTotal {
+	return s.Top
+}
+
+// SetFiles sets the value of Files.
+func (s *AdminMediaStatsResult) SetFiles(val int64) {
+	s.Files = val
+}
+
+// SetBytes sets the value of Bytes.
+func (s *AdminMediaStatsResult) SetBytes(val int64) {
+	s.Bytes = val
+}
+
+// SetImages sets the value of Images.
+func (s *AdminMediaStatsResult) SetImages(val int64) {
+	s.Images = val
+}
+
+// SetQuarantined sets the value of Quarantined.
+func (s *AdminMediaStatsResult) SetQuarantined(val int64) {
+	s.Quarantined = val
+}
+
+// SetQuarantineBytes sets the value of QuarantineBytes.
+func (s *AdminMediaStatsResult) SetQuarantineBytes(val int64) {
+	s.QuarantineBytes = val
+}
+
+// SetUnused sets the value of Unused.
+func (s *AdminMediaStatsResult) SetUnused(val int64) {
+	s.Unused = val
+}
+
+// SetUnusedBytes sets the value of UnusedBytes.
+func (s *AdminMediaStatsResult) SetUnusedBytes(val int64) {
+	s.UnusedBytes = val
+}
+
+// SetDuplicates sets the value of Duplicates.
+func (s *AdminMediaStatsResult) SetDuplicates(val int64) {
+	s.Duplicates = val
+}
+
+// SetSavedBytes sets the value of SavedBytes.
+func (s *AdminMediaStatsResult) SetSavedBytes(val int64) {
+	s.SavedBytes = val
+}
+
+// SetUploads sets the value of Uploads.
+func (s *AdminMediaStatsResult) SetUploads(val int64) {
+	s.Uploads = val
+}
+
+// SetDiskTotal sets the value of DiskTotal.
+func (s *AdminMediaStatsResult) SetDiskTotal(val OptInt64) {
+	s.DiskTotal = val
+}
+
+// SetDiskAvailable sets the value of DiskAvailable.
+func (s *AdminMediaStatsResult) SetDiskAvailable(val OptInt64) {
+	s.DiskAvailable = val
+}
+
+// SetTrend sets the value of Trend.
+func (s *AdminMediaStatsResult) SetTrend(val []MediaDay) {
+	s.Trend = val
+}
+
+// SetTop sets the value of Top.
+func (s *AdminMediaStatsResult) SetTop(val []MediaUserTotal) {
+	s.Top = val
+}
+
+func (*AdminMediaStatsResult) adminMediaStatsRes() {}
+
+type AdminMediaStatsUnauthorized ErrorStringMessage
+
+func (*AdminMediaStatsUnauthorized) adminMediaStatsRes() {}
 
 // Ref: #/components/schemas/AdminOrder
 type AdminOrder struct {
@@ -2670,6 +3779,9 @@ func (s *AdminQueue) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/AdminReport
 type AdminReport struct {
 	Kind          AdminReportKind        `json:"kind"`
+	MediaId       OptInt                 `json:"mediaId"`
+	MediaChanged  OptBool                `json:"mediaChanged"`
+	MediaLinkId   OptInt                 `json:"mediaLinkId"`
 	CommentId     OptInt                 `json:"commentId"`
 	BatchId       OptInt                 `json:"batchId"`
 	ParentContent OptString              `json:"parentContent"`
@@ -2694,6 +3806,21 @@ type AdminReport struct {
 // GetKind returns the value of Kind.
 func (s *AdminReport) GetKind() AdminReportKind {
 	return s.Kind
+}
+
+// GetMediaId returns the value of MediaId.
+func (s *AdminReport) GetMediaId() OptInt {
+	return s.MediaId
+}
+
+// GetMediaChanged returns the value of MediaChanged.
+func (s *AdminReport) GetMediaChanged() OptBool {
+	return s.MediaChanged
+}
+
+// GetMediaLinkId returns the value of MediaLinkId.
+func (s *AdminReport) GetMediaLinkId() OptInt {
+	return s.MediaLinkId
 }
 
 // GetCommentId returns the value of CommentId.
@@ -2794,6 +3921,21 @@ func (s *AdminReport) GetRestore() OptAdminAudit {
 // SetKind sets the value of Kind.
 func (s *AdminReport) SetKind(val AdminReportKind) {
 	s.Kind = val
+}
+
+// SetMediaId sets the value of MediaId.
+func (s *AdminReport) SetMediaId(val OptInt) {
+	s.MediaId = val
+}
+
+// SetMediaChanged sets the value of MediaChanged.
+func (s *AdminReport) SetMediaChanged(val OptBool) {
+	s.MediaChanged = val
+}
+
+// SetMediaLinkId sets the value of MediaLinkId.
+func (s *AdminReport) SetMediaLinkId(val OptInt) {
+	s.MediaLinkId = val
 }
 
 // SetCommentId sets the value of CommentId.
@@ -2966,6 +4108,7 @@ const (
 	AdminReportKindPost    AdminReportKind = "post"
 	AdminReportKindComment AdminReportKind = "comment"
 	AdminReportKindProfile AdminReportKind = "profile"
+	AdminReportKindMedia   AdminReportKind = "media"
 )
 
 // AllValues returns all AdminReportKind values.
@@ -2974,6 +4117,7 @@ func (AdminReportKind) AllValues() []AdminReportKind {
 		AdminReportKindPost,
 		AdminReportKindComment,
 		AdminReportKindProfile,
+		AdminReportKindMedia,
 	}
 }
 
@@ -2985,6 +4129,8 @@ func (s AdminReportKind) MarshalText() ([]byte, error) {
 	case AdminReportKindComment:
 		return []byte(s), nil
 	case AdminReportKindProfile:
+		return []byte(s), nil
+	case AdminReportKindMedia:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -3002,6 +4148,9 @@ func (s *AdminReportKind) UnmarshalText(data []byte) error {
 		return nil
 	case AdminReportKindProfile:
 		*s = AdminReportKindProfile
+		return nil
+	case AdminReportKindMedia:
+		*s = AdminReportKindMedia
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -7158,6 +8307,150 @@ func (s *ForumOverview) SetActiveUsers(val []ForumMember) {
 
 func (*ForumOverview) forumOverviewRes() {}
 
+// Ref: #/components/schemas/MediaComplaint
+type MediaComplaint struct {
+	Kind      MediaComplaintKind `json:"kind"`
+	SubjectId int                `json:"subjectId"`
+	FileName  string             `json:"fileName"`
+	Reason    string             `json:"reason"`
+}
+
+// GetKind returns the value of Kind.
+func (s *MediaComplaint) GetKind() MediaComplaintKind {
+	return s.Kind
+}
+
+// GetSubjectId returns the value of SubjectId.
+func (s *MediaComplaint) GetSubjectId() int {
+	return s.SubjectId
+}
+
+// GetFileName returns the value of FileName.
+func (s *MediaComplaint) GetFileName() string {
+	return s.FileName
+}
+
+// GetReason returns the value of Reason.
+func (s *MediaComplaint) GetReason() string {
+	return s.Reason
+}
+
+// SetKind sets the value of Kind.
+func (s *MediaComplaint) SetKind(val MediaComplaintKind) {
+	s.Kind = val
+}
+
+// SetSubjectId sets the value of SubjectId.
+func (s *MediaComplaint) SetSubjectId(val int) {
+	s.SubjectId = val
+}
+
+// SetFileName sets the value of FileName.
+func (s *MediaComplaint) SetFileName(val string) {
+	s.FileName = val
+}
+
+// SetReason sets the value of Reason.
+func (s *MediaComplaint) SetReason(val string) {
+	s.Reason = val
+}
+
+type MediaComplaintKind string
+
+const (
+	MediaComplaintKindAvatar MediaComplaintKind = "avatar"
+	MediaComplaintKindBanner MediaComplaintKind = "banner"
+	MediaComplaintKindPost   MediaComplaintKind = "post"
+)
+
+// AllValues returns all MediaComplaintKind values.
+func (MediaComplaintKind) AllValues() []MediaComplaintKind {
+	return []MediaComplaintKind{
+		MediaComplaintKindAvatar,
+		MediaComplaintKindBanner,
+		MediaComplaintKindPost,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MediaComplaintKind) MarshalText() ([]byte, error) {
+	switch s {
+	case MediaComplaintKindAvatar:
+		return []byte(s), nil
+	case MediaComplaintKindBanner:
+		return []byte(s), nil
+	case MediaComplaintKindPost:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MediaComplaintKind) UnmarshalText(data []byte) error {
+	switch MediaComplaintKind(data) {
+	case MediaComplaintKindAvatar:
+		*s = MediaComplaintKindAvatar
+		return nil
+	case MediaComplaintKindBanner:
+		*s = MediaComplaintKindBanner
+		return nil
+	case MediaComplaintKindPost:
+		*s = MediaComplaintKindPost
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/MediaDay
+type MediaDay struct {
+	Day        string `json:"day"`
+	Uploads    int64  `json:"uploads"`
+	Bytes      int64  `json:"bytes"`
+	SavedBytes int64  `json:"savedBytes"`
+}
+
+// GetDay returns the value of Day.
+func (s *MediaDay) GetDay() string {
+	return s.Day
+}
+
+// GetUploads returns the value of Uploads.
+func (s *MediaDay) GetUploads() int64 {
+	return s.Uploads
+}
+
+// GetBytes returns the value of Bytes.
+func (s *MediaDay) GetBytes() int64 {
+	return s.Bytes
+}
+
+// GetSavedBytes returns the value of SavedBytes.
+func (s *MediaDay) GetSavedBytes() int64 {
+	return s.SavedBytes
+}
+
+// SetDay sets the value of Day.
+func (s *MediaDay) SetDay(val string) {
+	s.Day = val
+}
+
+// SetUploads sets the value of Uploads.
+func (s *MediaDay) SetUploads(val int64) {
+	s.Uploads = val
+}
+
+// SetBytes sets the value of Bytes.
+func (s *MediaDay) SetBytes(val int64) {
+	s.Bytes = val
+}
+
+// SetSavedBytes sets the value of SavedBytes.
+func (s *MediaDay) SetSavedBytes(val int64) {
+	s.SavedBytes = val
+}
+
 type MediaGetBadRequest ErrorStringMessage
 
 func (*MediaGetBadRequest) mediaGetRes() {}
@@ -7185,6 +8478,207 @@ func (*MediaGetOK) mediaGetRes() {}
 type MediaGetUnauthorized ErrorStringMessage
 
 func (*MediaGetUnauthorized) mediaGetRes() {}
+
+// Ref: #/components/schemas/MediaPlacement
+type MediaPlacement struct {
+	ID           int                `json:"id"`
+	Kind         MediaPlacementKind `json:"kind"`
+	SubjectId    int                `json:"subjectId"`
+	AuthorId     int                `json:"authorId"`
+	Author       string             `json:"author"`
+	Title        string             `json:"title"`
+	Visible      bool               `json:"visible"`
+	Detached     bool               `json:"detached"`
+	ParentHidden bool               `json:"parentHidden"`
+	Pending      bool               `json:"pending"`
+	HideId       OptInt             `json:"hideId"`
+}
+
+// GetID returns the value of ID.
+func (s *MediaPlacement) GetID() int {
+	return s.ID
+}
+
+// GetKind returns the value of Kind.
+func (s *MediaPlacement) GetKind() MediaPlacementKind {
+	return s.Kind
+}
+
+// GetSubjectId returns the value of SubjectId.
+func (s *MediaPlacement) GetSubjectId() int {
+	return s.SubjectId
+}
+
+// GetAuthorId returns the value of AuthorId.
+func (s *MediaPlacement) GetAuthorId() int {
+	return s.AuthorId
+}
+
+// GetAuthor returns the value of Author.
+func (s *MediaPlacement) GetAuthor() string {
+	return s.Author
+}
+
+// GetTitle returns the value of Title.
+func (s *MediaPlacement) GetTitle() string {
+	return s.Title
+}
+
+// GetVisible returns the value of Visible.
+func (s *MediaPlacement) GetVisible() bool {
+	return s.Visible
+}
+
+// GetDetached returns the value of Detached.
+func (s *MediaPlacement) GetDetached() bool {
+	return s.Detached
+}
+
+// GetParentHidden returns the value of ParentHidden.
+func (s *MediaPlacement) GetParentHidden() bool {
+	return s.ParentHidden
+}
+
+// GetPending returns the value of Pending.
+func (s *MediaPlacement) GetPending() bool {
+	return s.Pending
+}
+
+// GetHideId returns the value of HideId.
+func (s *MediaPlacement) GetHideId() OptInt {
+	return s.HideId
+}
+
+// SetID sets the value of ID.
+func (s *MediaPlacement) SetID(val int) {
+	s.ID = val
+}
+
+// SetKind sets the value of Kind.
+func (s *MediaPlacement) SetKind(val MediaPlacementKind) {
+	s.Kind = val
+}
+
+// SetSubjectId sets the value of SubjectId.
+func (s *MediaPlacement) SetSubjectId(val int) {
+	s.SubjectId = val
+}
+
+// SetAuthorId sets the value of AuthorId.
+func (s *MediaPlacement) SetAuthorId(val int) {
+	s.AuthorId = val
+}
+
+// SetAuthor sets the value of Author.
+func (s *MediaPlacement) SetAuthor(val string) {
+	s.Author = val
+}
+
+// SetTitle sets the value of Title.
+func (s *MediaPlacement) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetVisible sets the value of Visible.
+func (s *MediaPlacement) SetVisible(val bool) {
+	s.Visible = val
+}
+
+// SetDetached sets the value of Detached.
+func (s *MediaPlacement) SetDetached(val bool) {
+	s.Detached = val
+}
+
+// SetParentHidden sets the value of ParentHidden.
+func (s *MediaPlacement) SetParentHidden(val bool) {
+	s.ParentHidden = val
+}
+
+// SetPending sets the value of Pending.
+func (s *MediaPlacement) SetPending(val bool) {
+	s.Pending = val
+}
+
+// SetHideId sets the value of HideId.
+func (s *MediaPlacement) SetHideId(val OptInt) {
+	s.HideId = val
+}
+
+type MediaPlacementKind string
+
+const (
+	MediaPlacementKindAvatar  MediaPlacementKind = "avatar"
+	MediaPlacementKindBanner  MediaPlacementKind = "banner"
+	MediaPlacementKindPost    MediaPlacementKind = "post"
+	MediaPlacementKindComment MediaPlacementKind = "comment"
+)
+
+// AllValues returns all MediaPlacementKind values.
+func (MediaPlacementKind) AllValues() []MediaPlacementKind {
+	return []MediaPlacementKind{
+		MediaPlacementKindAvatar,
+		MediaPlacementKindBanner,
+		MediaPlacementKindPost,
+		MediaPlacementKindComment,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MediaPlacementKind) MarshalText() ([]byte, error) {
+	switch s {
+	case MediaPlacementKindAvatar:
+		return []byte(s), nil
+	case MediaPlacementKindBanner:
+		return []byte(s), nil
+	case MediaPlacementKindPost:
+		return []byte(s), nil
+	case MediaPlacementKindComment:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MediaPlacementKind) UnmarshalText(data []byte) error {
+	switch MediaPlacementKind(data) {
+	case MediaPlacementKindAvatar:
+		*s = MediaPlacementKindAvatar
+		return nil
+	case MediaPlacementKindBanner:
+		*s = MediaPlacementKindBanner
+		return nil
+	case MediaPlacementKindPost:
+		*s = MediaPlacementKindPost
+		return nil
+	case MediaPlacementKindComment:
+		*s = MediaPlacementKindComment
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type MediaReportBadRequest ErrorStringMessage
+
+func (*MediaReportBadRequest) mediaReportRes() {}
+
+type MediaReportConflict ErrorStringMessage
+
+func (*MediaReportConflict) mediaReportRes() {}
+
+type MediaReportForbidden ErrorStringMessage
+
+func (*MediaReportForbidden) mediaReportRes() {}
+
+// MediaReportNoContent is response for MediaReport operation.
+type MediaReportNoContent struct{}
+
+func (*MediaReportNoContent) mediaReportRes() {}
+
+type MediaReportUnauthorized ErrorStringMessage
+
+func (*MediaReportUnauthorized) mediaReportRes() {}
 
 type MediaUploadInternalServerError ErrorStringMessage
 
@@ -7240,6 +8734,91 @@ func (*MediaUploadResponse) mediaUploadRes() {}
 type MediaUploadUnauthorized ErrorStringMessage
 
 func (*MediaUploadUnauthorized) mediaUploadRes() {}
+
+// Ref: #/components/schemas/MediaUploader
+type MediaUploader struct {
+	UserId  int    `json:"userId"`
+	Name    string `json:"name"`
+	Uploads int64  `json:"uploads"`
+}
+
+// GetUserId returns the value of UserId.
+func (s *MediaUploader) GetUserId() int {
+	return s.UserId
+}
+
+// GetName returns the value of Name.
+func (s *MediaUploader) GetName() string {
+	return s.Name
+}
+
+// GetUploads returns the value of Uploads.
+func (s *MediaUploader) GetUploads() int64 {
+	return s.Uploads
+}
+
+// SetUserId sets the value of UserId.
+func (s *MediaUploader) SetUserId(val int) {
+	s.UserId = val
+}
+
+// SetName sets the value of Name.
+func (s *MediaUploader) SetName(val string) {
+	s.Name = val
+}
+
+// SetUploads sets the value of Uploads.
+func (s *MediaUploader) SetUploads(val int64) {
+	s.Uploads = val
+}
+
+// Ref: #/components/schemas/MediaUserTotal
+type MediaUserTotal struct {
+	ID    int    `json:"id"`
+	Name  string `json:"name"`
+	Files int64  `json:"files"`
+	Bytes int64  `json:"bytes"`
+}
+
+// GetID returns the value of ID.
+func (s *MediaUserTotal) GetID() int {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *MediaUserTotal) GetName() string {
+	return s.Name
+}
+
+// GetFiles returns the value of Files.
+func (s *MediaUserTotal) GetFiles() int64 {
+	return s.Files
+}
+
+// GetBytes returns the value of Bytes.
+func (s *MediaUserTotal) GetBytes() int64 {
+	return s.Bytes
+}
+
+// SetID sets the value of ID.
+func (s *MediaUserTotal) SetID(val int) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *MediaUserTotal) SetName(val string) {
+	s.Name = val
+}
+
+// SetFiles sets the value of Files.
+func (s *MediaUserTotal) SetFiles(val int64) {
+	s.Files = val
+}
+
+// SetBytes sets the value of Bytes.
+func (s *MediaUserTotal) SetBytes(val int64) {
+	s.Bytes = val
+}
 
 // Ref: #/components/schemas/MemberPage
 type MemberPage struct {
@@ -7723,6 +9302,7 @@ const (
 	ModerationKindBan     ModerationKind = "ban"
 	ModerationKindPost    ModerationKind = "post"
 	ModerationKindComment ModerationKind = "comment"
+	ModerationKindMedia   ModerationKind = "media"
 )
 
 // AllValues returns all ModerationKind values.
@@ -7733,6 +9313,7 @@ func (ModerationKind) AllValues() []ModerationKind {
 		ModerationKindBan,
 		ModerationKindPost,
 		ModerationKindComment,
+		ModerationKindMedia,
 	}
 }
 
@@ -7748,6 +9329,8 @@ func (s ModerationKind) MarshalText() ([]byte, error) {
 	case ModerationKindPost:
 		return []byte(s), nil
 	case ModerationKindComment:
+		return []byte(s), nil
+	case ModerationKindMedia:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -7771,6 +9354,9 @@ func (s *ModerationKind) UnmarshalText(data []byte) error {
 		return nil
 	case ModerationKindComment:
 		*s = ModerationKindComment
+		return nil
+	case ModerationKindMedia:
+		*s = ModerationKindMedia
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -8204,6 +9790,144 @@ func (o OptAdminJournalListScope) Get() (v AdminJournalListScope, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptAdminJournalListScope) Or(d AdminJournalListScope) AdminJournalListScope {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminMediaListFormat returns new OptAdminMediaListFormat with value set to v.
+func NewOptAdminMediaListFormat(v AdminMediaListFormat) OptAdminMediaListFormat {
+	return OptAdminMediaListFormat{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminMediaListFormat is optional AdminMediaListFormat.
+type OptAdminMediaListFormat struct {
+	Value AdminMediaListFormat
+	Set   bool
+}
+
+// IsSet returns true if OptAdminMediaListFormat was set.
+func (o OptAdminMediaListFormat) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminMediaListFormat) Reset() {
+	var v AdminMediaListFormat
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminMediaListFormat) SetTo(v AdminMediaListFormat) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminMediaListFormat) Get() (v AdminMediaListFormat, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminMediaListFormat) Or(d AdminMediaListFormat) AdminMediaListFormat {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminMediaListKind returns new OptAdminMediaListKind with value set to v.
+func NewOptAdminMediaListKind(v AdminMediaListKind) OptAdminMediaListKind {
+	return OptAdminMediaListKind{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminMediaListKind is optional AdminMediaListKind.
+type OptAdminMediaListKind struct {
+	Value AdminMediaListKind
+	Set   bool
+}
+
+// IsSet returns true if OptAdminMediaListKind was set.
+func (o OptAdminMediaListKind) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminMediaListKind) Reset() {
+	var v AdminMediaListKind
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminMediaListKind) SetTo(v AdminMediaListKind) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminMediaListKind) Get() (v AdminMediaListKind, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminMediaListKind) Or(d AdminMediaListKind) AdminMediaListKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminMediaListState returns new OptAdminMediaListState with value set to v.
+func NewOptAdminMediaListState(v AdminMediaListState) OptAdminMediaListState {
+	return OptAdminMediaListState{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminMediaListState is optional AdminMediaListState.
+type OptAdminMediaListState struct {
+	Value AdminMediaListState
+	Set   bool
+}
+
+// IsSet returns true if OptAdminMediaListState was set.
+func (o OptAdminMediaListState) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminMediaListState) Reset() {
+	var v AdminMediaListState
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminMediaListState) SetTo(v AdminMediaListState) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminMediaListState) Get() (v AdminMediaListState, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminMediaListState) Or(d AdminMediaListState) AdminMediaListState {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -9078,6 +10802,52 @@ func (o OptInt) Get() (v int, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInt) Or(d int) int {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptInt64 returns new OptInt64 with value set to v.
+func NewOptInt64(v int64) OptInt64 {
+	return OptInt64{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptInt64 is optional int64.
+type OptInt64 struct {
+	Value int64
+	Set   bool
+}
+
+// IsSet returns true if OptInt64 was set.
+func (o OptInt64) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptInt64) Reset() {
+	var v int64
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptInt64) SetTo(v int64) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptInt64) Get() (v int64, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptInt64) Or(d int64) int64 {
 	if v, ok := o.Get(); ok {
 		return v
 	}

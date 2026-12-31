@@ -130,6 +130,14 @@ func (h *OgenHandler) AdminReportsList(ctx context.Context, p api.AdminReportsLi
 			item.BatchId.SetTo(int(r.BatchID))
 		}
 		item.Kind = "profile"
+		if r.MediaLinkID > 0 {
+			item.Kind = "media"
+			item.MediaLinkId.SetTo(int(r.MediaLinkID))
+			item.MediaChanged.SetTo(r.MediaChanged && !r.Hidden)
+			if r.MediaID > 0 {
+				item.MediaId.SetTo(int(r.MediaID))
+			}
+		}
 		if r.PostID > 0 {
 			item.PostId.SetTo(int(r.PostID))
 			item.PostHidden.SetTo(r.PostHidden)

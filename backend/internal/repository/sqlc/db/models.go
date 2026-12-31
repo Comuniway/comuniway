@@ -110,6 +110,7 @@ type AdminQueueItem struct {
 	AuthorID        int32
 	DecisionID      pgtype.Int4
 	SortAt          pgtype.Timestamptz
+	MediaLinkID     pgtype.Int4
 }
 
 type AdminReportItem struct {
@@ -124,6 +125,7 @@ type AdminReportItem struct {
 	AuthorID        int32
 	DecisionID      pgtype.Int4
 	SortAt          pgtype.Timestamptz
+	MediaLinkID     pgtype.Int4
 }
 
 type AnalyticsVisitBatch struct {
@@ -236,6 +238,87 @@ type ForumNotification struct {
 	Kind        string
 	CreatedAt   pgtype.Timestamptz
 	ReadAt      pgtype.Timestamptz
+}
+
+type MediaAsset struct {
+	ID            int32
+	FileName      string
+	SizeBytes     int64
+	StoredAt      pgtype.Timestamptz
+	LastUsedAt    pgtype.Timestamptz
+	Revision      int32
+	QuarantinedAt pgtype.Timestamptz
+	RemovedAt     pgtype.Timestamptz
+}
+
+type MediaCatalog struct {
+	ID              int32
+	FileName        string
+	SizeBytes       int64
+	StoredAt        pgtype.Timestamptz
+	LastUsedAt      pgtype.Timestamptz
+	Revision        int32
+	QuarantinedAt   pgtype.Timestamptz
+	Format          string
+	UploadCount     int64
+	SavedBytes      int64
+	ReferencesCount int64
+	VisibleCount    int64
+	Drafts          int64
+	HiddenCount     int64
+	State           string
+	CanQuarantine   bool
+	CanPurge        bool
+}
+
+type MediaEvent struct {
+	ID         int32
+	ActorID    int32
+	HappenedAt pgtype.Timestamptz
+	AssetID    int32
+	Action     string
+	Note       string
+}
+
+type MediaLink struct {
+	ID         int32
+	FileName   string
+	Kind       string
+	SubjectID  int32
+	AuthorID   int32
+	ProfileUrl pgtype.Text
+	DetachedAt pgtype.Timestamptz
+}
+
+type MediaPlace struct {
+	ID           int32
+	FileName     string
+	Kind         string
+	SubjectID    int32
+	AuthorID     int32
+	ProfileUrl   pgtype.Text
+	DetachedAt   pgtype.Timestamptz
+	HideID       pgtype.Int4
+	Title        string
+	Visible      bool
+	ParentHidden bool
+	Pending      bool
+}
+
+type MediaPreview struct {
+	Token     pgtype.UUID
+	ActorID   int32
+	ExpiresAt pgtype.Timestamptz
+	Snapshot  []byte
+}
+
+type MediaUpload struct {
+	ID            int64
+	AssetID       int32
+	UserID        int32
+	UploadedAt    pgtype.Timestamptz
+	OriginalBytes int64
+	StoredBytes   int64
 }
 
 type ModerationDecision struct {
@@ -362,6 +445,7 @@ type PostReport struct {
 	CommentID       pgtype.Int4
 	ProfileID       pgtype.Int4
 	ProfileSnapshot pgtype.Text
+	MediaLinkID     pgtype.Int4
 }
 
 type PostTag struct {
@@ -391,6 +475,7 @@ type ReportDecision struct {
 	AccountActionID pgtype.Int4
 	BatchID         pgtype.Int4
 	PublicReason    pgtype.Text
+	MediaLinkID     pgtype.Int4
 }
 
 type ReviewEvent struct {

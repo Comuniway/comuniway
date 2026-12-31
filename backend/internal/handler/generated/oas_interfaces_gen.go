@@ -41,6 +41,26 @@ type AdminJournalListRes interface {
 	adminJournalListRes()
 }
 
+type AdminMediaApplyRes interface {
+	adminMediaApplyRes()
+}
+
+type AdminMediaImageRes interface {
+	adminMediaImageRes()
+}
+
+type AdminMediaListRes interface {
+	adminMediaListRes()
+}
+
+type AdminMediaPreviewRes interface {
+	adminMediaPreviewRes()
+}
+
+type AdminMediaStatsRes interface {
+	adminMediaStatsRes()
+}
+
 type AdminOverviewGetRes interface {
 	adminOverviewGetRes()
 }
@@ -147,6 +167,10 @@ type ForumOverviewRes interface {
 
 type MediaGetRes interface {
 	mediaGetRes()
+}
+
+type MediaReportRes interface {
+	mediaReportRes()
 }
 
 type MediaUploadRes interface {

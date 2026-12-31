@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/comuniway/comuniway/backend/internal/repository"
+	"github.com/comuniway/comuniway/backend/internal/repository/media"
 	"github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
 )
 
@@ -40,7 +41,10 @@ type Session struct {
 	ID     uuid.UUID
 }
 
-type Store struct{ pool *pgxpool.Pool }
+type Store struct {
+	pool  *pgxpool.Pool
+	files *media.MediaRepo
+}
 
 func New(dsn string) (*Store, error) {
 	pool, err := repository.PgPool(dsn)

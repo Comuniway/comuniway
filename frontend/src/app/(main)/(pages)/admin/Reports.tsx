@@ -9,7 +9,8 @@ import {
 import Link from 'next/link';
 
 import AdminPager from './AdminPager';
-import { type DialogAction, type ReportQueue } from './model';
+import MediaPreview from './MediaPreview';
+import { type DialogAction, reportLabel, type ReportQueue } from './model';
 import { actionTitles } from './userModel';
 
 import { getCommentElementId } from '@/entities/comment';
@@ -22,7 +23,7 @@ const empty = {
   pending: {
     Icon: LuFlag,
     title: 'Новых жалоб нет',
-    text: 'Здесь появятся жалобы на посты, комментарии и профили.',
+    text: 'Здесь появятся жалобы на посты, комментарии, профили и изображения.',
   },
   hidden: {
     Icon: LuEyeOff,
@@ -128,22 +129,20 @@ export default function Reports({
                   : 'bg-white/5 text-slate-300',
               )}
             >
-              <LuFlag aria-hidden size={14} />{' '}
-              {report.reporter
-                ? 'Жалоба №' + report.id
-                : 'Операция №' + report.batchId}{' '}
-              ·{' '}
-              {report.kind === 'comment'
-                ? 'Комментарий'
-                : report.kind === 'profile'
-                  ? 'Профиль'
-                  : 'Пост'}
+              <LuFlag aria-hidden size={14} /> {reportLabel(report)} ·{' '}
+              {report.kind === 'media'
+                ? 'Изображение'
+                : report.kind === 'comment'
+                  ? 'Комментарий'
+                  : report.kind === 'profile'
+                    ? 'Профиль'
+                    : 'Пост'}
             </span>
             <Timestamp value={report.createdAt} />
           </div>
           <div className='grid gap-1.5'>
             <h2 className='text-lg leading-7 font-semibold sm:text-xl'>
-              {report.hidden || report.postHidden ? (
+              {report.hidden || report.postHidden || report.kind === 'media' ? (
                 report.title
               ) : (
                 <Link
@@ -170,14 +169,18 @@ export default function Reports({
               )}
             </h2>
             <p className='text-sm text-slate-400'>
-              {report.kind === 'profile'
-                ? 'Профиль №' + report.authorId
-                : report.kind === 'comment'
-                  ? 'Комментарий №' +
-                    report.commentId +
-                    ' · Пост №' +
-                    report.postId
-                  : 'Пост №' + report.postId}{' '}
+              {report.kind === 'media'
+                ? report.mediaId
+                  ? 'Файл №' + report.mediaId
+                  : 'Изображение'
+                : report.kind === 'profile'
+                  ? 'Профиль №' + report.authorId
+                  : report.kind === 'comment'
+                    ? 'Комментарий №' +
+                      report.commentId +
+                      ' · Пост №' +
+                      report.postId
+                    : 'Пост №' + report.postId}{' '}
               ·{' '}
               <button
                 type='button'
@@ -192,29 +195,43 @@ export default function Reports({
                 report.postHidden &&
                 ' · Пост скрыт'}
             </p>
-            <details
-              open={report.kind !== 'post'}
-              className='mt-1 text-sm leading-6'
-            >
-              <summary className='w-fit cursor-pointer text-violet-300 hover:text-violet-200'>
-                {report.kind === 'profile'
-                  ? 'Профиль на момент жалобы'
-                  : report.kind === 'comment'
-                    ? 'Текст комментария'
-                    : 'Текст поста'}
-              </summary>
-              {report.parentContent && (
-                <blockquote className='mt-3 max-h-28 overflow-y-auto border-l-2 border-violet-400/40 pl-3 text-slate-400'>
-                  <strong className='block text-xs'>
-                    В ответ на комментарий
-                  </strong>
-                  {report.parentContent}
-                </blockquote>
-              )}
-              <p className='mt-2 max-h-60 overflow-y-auto whitespace-pre-wrap text-slate-300'>
-                {report.contentMd}
-              </p>
-            </details>
+            {report.kind === 'media' ? (
+              <div className='mt-2 grid max-w-md gap-2'>
+                {report.mediaId && (
+                  <MediaPreview key={report.mediaId} id={report.mediaId} />
+                )}
+                {report.mediaChanged && (
+                  <p className='text-sm text-amber-200'>
+                    Изображение уже заменено или недоступно в этом месте.
+                    Решение не затронет другую картинку.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <details
+                open={report.kind !== 'post'}
+                className='mt-1 text-sm leading-6'
+              >
+                <summary className='w-fit cursor-pointer text-violet-300 hover:text-violet-200'>
+                  {report.kind === 'profile'
+                    ? 'Профиль на момент жалобы'
+                    : report.kind === 'comment'
+                      ? 'Текст комментария'
+                      : 'Текст поста'}
+                </summary>
+                {report.parentContent && (
+                  <blockquote className='mt-3 max-h-28 overflow-y-auto border-l-2 border-violet-400/40 pl-3 text-slate-400'>
+                    <strong className='block text-xs'>
+                      В ответ на комментарий
+                    </strong>
+                    {report.parentContent}
+                  </blockquote>
+                )}
+                <p className='mt-2 max-h-60 overflow-y-auto whitespace-pre-wrap text-slate-300'>
+                  {report.contentMd}
+                </p>
+              </details>
+            )}
           </div>
           {report.reporter && (
             <div className='bg-dark-0e/60 rounded-xl p-4'>
@@ -229,9 +246,11 @@ export default function Reports({
               data={report.decision}
               label={
                 (report.action === 'hide'
-                  ? report.kind === 'comment'
-                    ? 'Комментарий скрыт'
-                    : 'Пост скрыт'
+                  ? report.kind === 'media'
+                    ? 'Изображение скрыто'
+                    : report.kind === 'comment'
+                      ? 'Комментарий скрыт'
+                      : 'Пост скрыт'
                   : report.action === 'resolve'
                     ? 'Жалоба подтверждена'
                     : 'Жалоба отклонена') +
@@ -243,9 +262,11 @@ export default function Reports({
             <Audit
               data={report.restore}
               label={
-                report.kind === 'comment'
-                  ? 'Комментарий восстановлен'
-                  : 'Пост восстановлен'
+                report.kind === 'media'
+                  ? 'Скрытие изображения отменено'
+                  : report.kind === 'comment'
+                    ? 'Комментарий восстановлен'
+                    : 'Пост восстановлен'
               }
             />
           )}
@@ -266,7 +287,7 @@ export default function Reports({
               >
                 Принять меры
               </button>
-              {report.kind !== 'profile' && (
+              {report.kind !== 'profile' && !report.mediaChanged && (
                 <button
                   type='button'
                   className={cn(
@@ -276,9 +297,11 @@ export default function Reports({
                   onClick={() => open({ kind: 'hide', report })}
                 >
                   <LuEyeOff aria-hidden size={17} />
-                  {report.kind === 'comment'
-                    ? 'Скрыть комментарий'
-                    : 'Скрыть пост'}
+                  {report.kind === 'media'
+                    ? 'Скрыть изображение'
+                    : report.kind === 'comment'
+                      ? 'Скрыть комментарий'
+                      : 'Скрыть пост'}
                 </button>
               )}
             </div>
@@ -293,9 +316,11 @@ export default function Reports({
               onClick={() => open({ kind: 'restore', report })}
             >
               <LuEye aria-hidden size={17} />
-              {report.kind === 'comment'
-                ? 'Восстановить комментарий'
-                : 'Восстановить пост'}
+              {report.kind === 'media'
+                ? 'Отменить скрытие'
+                : report.kind === 'comment'
+                  ? 'Восстановить комментарий'
+                  : 'Восстановить пост'}
             </button>
           )}
         </article>

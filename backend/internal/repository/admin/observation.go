@@ -102,6 +102,8 @@ func observe(ctx context.Context, q *db.Queries, kind string, id, reporter int32
 			target.CommentID = id
 		case "profile":
 			target.ProfileID = id
+		case "media":
+			target.MediaReportID = id
 		default:
 			return ErrInvalid
 		}
