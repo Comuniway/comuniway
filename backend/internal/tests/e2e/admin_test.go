@@ -3,6 +3,7 @@
 package e2e
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"strings"
@@ -35,6 +36,12 @@ func administrator(t *testing.T) (ForumUser, *http.Cookie, *httpexpect.Expect) {
 	user := testUserCreateOk(t, globalConfig.URL)
 	cookie := testAuthLoginOk(t, globalConfig.URL, user)
 	setRole(t, user.ID, "superAdmin")
+	// Other tests must not inherit eligible reviewers from this fixture.
+	db := accountDB(t)
+	t.Cleanup(func() {
+		_, err := db.Exec(context.WithoutCancel(t.Context()), "UPDATE users SET role='member' WHERE id=$1 AND role='superAdmin'", user.ID)
+		require.NoError(t, err)
+	})
 	return user, cookie, forumSession(t, cookie)
 }
 

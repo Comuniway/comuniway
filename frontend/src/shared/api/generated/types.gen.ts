@@ -4,6 +4,136 @@ export type ClientOptions = {
     baseUrl: 'https://comuniway.com/' | (string & {});
 };
 
+export type StaffMetrics = {
+    userId: number;
+    reviewed: number;
+    averageMinutes: number;
+    overdue: number;
+    sanctions: number;
+    appealed: number;
+    reversed: number;
+    mistakenHides: number;
+    lastActivity: string;
+};
+
+export type StaffWarning = {
+    userId: number;
+    message: string;
+    createdAt: string;
+};
+
+export type StaffQuality = {
+    items: Array<StaffMetrics>;
+    alerts: Array<StaffWarning>;
+};
+
+export type StaffAccess = {
+    rank: number;
+    roleName: string;
+    permissions: Array<string>;
+    allCategories: boolean;
+    categoryIds: Array<number>;
+    expiresAt?: string;
+};
+
+export type StaffRole = {
+    id: number;
+    name: string;
+    rank: number;
+    permissions: Array<string>;
+    revision: number;
+    preset: boolean;
+};
+
+export type StaffMember = {
+    userId: number;
+    name: string;
+    avatarUrl: string;
+    roleId: number;
+    rank: number;
+    roleName: string;
+    permissions: Array<string>;
+    allCategories: boolean;
+    categoryIds: Array<number>;
+    expiresAt?: string;
+    grantedAt?: string;
+    grantedBy: string;
+    suspended: boolean;
+    revision: number;
+    active: boolean;
+};
+
+export type StaffEvent = {
+    id: number;
+    userId: number;
+    subject: string;
+    actor: string;
+    action: string;
+    detail: string;
+    reason: string;
+    createdAt: string;
+};
+
+export type StaffTeam = {
+    roles: Array<StaffRole>;
+    members: Array<StaffMember>;
+    history: Array<StaffEvent>;
+};
+
+export type StaffRoleChange = {
+    id: number;
+    revision: number;
+    name: string;
+    rank: number;
+    permissions: Array<string>;
+    remove: boolean;
+    reason: string;
+};
+
+export type StaffGrantChange = {
+    userId: number;
+    roleId: number;
+    roleRevision: number;
+    revision: number;
+    allCategories: boolean;
+    categoryIds: Array<number>;
+    expiresAt?: string;
+    suspended: boolean;
+    reason: string;
+};
+
+export type EscalationInput = {
+    kind: 'report' | 'appeal';
+    id: number;
+    revision: number;
+    reason: string;
+};
+
+export type WorkspaceItem = {
+    kind: 'report' | 'appeal';
+    id: number;
+    revision: number;
+    createdAt: string;
+    subject: ModerationKind;
+    title: string;
+    category: string;
+    content: string;
+    message: string;
+    author: string;
+    authorId: number;
+    authorRole: UserRole;
+    canModerate: boolean;
+    decisionReason: string;
+    decisionActive: boolean;
+    escalatedBy: string;
+    escalationReason: string;
+};
+
+export type WorkspacePage = {
+    total: number;
+    items: Array<WorkspaceItem>;
+};
+
 export type AdminAlertSettings = {
     revision: number;
     urgent: boolean;
@@ -20,7 +150,7 @@ export type AdminAlertReceipt = {
 };
 
 export type AdminAlert = {
-    kind: 'urgent' | 'appeal' | 'assignment' | 'overdue' | 'spike' | 'disk';
+    kind: 'urgent' | 'appeal' | 'assignment' | 'overdue' | 'spike' | 'disk' | 'staff';
     receipt: AdminAlertReceipt;
     title: string;
     caseKey?: string;
@@ -652,12 +782,12 @@ export type AdminJournalEntry = {
     id: string;
     actorId: number;
     actor: string;
-    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk';
-    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch' | 'appeal' | 'template' | 'media' | 'desk';
+    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk' | 'staff';
+    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch' | 'appeal' | 'template' | 'media' | 'desk' | 'staff';
     targetId?: number;
     reportId?: number;
     label: string;
-    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss' | 'submit' | 'review' | 'note' | 'reverse' | 'shorten' | 'uphold' | 'template_create' | 'template_edit' | 'template_delete' | 'block' | 'quarantine' | 'release' | 'purge' | 'desk_assign' | 'desk_priority' | 'desk_note' | 'desk_deadlines';
+    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss' | 'submit' | 'review' | 'note' | 'reverse' | 'shorten' | 'uphold' | 'template_create' | 'template_edit' | 'template_delete' | 'block' | 'quarantine' | 'release' | 'purge' | 'desk_assign' | 'desk_priority' | 'desk_note' | 'desk_deadlines' | 'staff_role' | 'staff_grant' | 'staff_escalate';
     note: string;
     at: string;
     expiresAt?: string;
@@ -1271,6 +1401,30 @@ export type ErrorNotUnique = {
     data?: Array<string>;
 };
 
+export type StaffRoleChangeWritable = {
+    id: number;
+    revision: number;
+    name: string;
+    rank: number;
+    permissions: Array<string>;
+    remove: boolean;
+    password: string;
+    reason: string;
+};
+
+export type StaffGrantChangeWritable = {
+    userId: number;
+    roleId: number;
+    roleRevision: number;
+    revision: number;
+    allCategories: boolean;
+    categoryIds: Array<number>;
+    expiresAt?: string;
+    suspended: boolean;
+    password: string;
+    reason: string;
+};
+
 /**
  * A mute needs a duration. A ban needs a duration or explicit permanent=true. Lifting requires the original restriction ID. Role changes require the acting administrator's current password.
  */
@@ -1284,6 +1438,22 @@ export type AdminUserActionInputWritable = {
     restrictionId?: number;
     newRole?: AssignableRole;
     currentPassword?: string;
+};
+
+export type AdminConfirmationWritable = {
+    password?: string;
+    token: string;
+    note: string;
+    publicReason?: string;
+    sanction?: AdminSanction;
+};
+
+export type AdminDecisionInputWritable = {
+    password?: string;
+    action: 'dismiss' | 'hide' | 'resolve';
+    publicReason?: string;
+    sanction?: AdminSanction;
+    note: string;
 };
 
 export type UserCreateRequestWritable = {
@@ -2058,6 +2228,240 @@ export type MediaReportResponses = {
 };
 
 export type MediaReportResponse = MediaReportResponses[keyof MediaReportResponses];
+
+export type GetStaffQualityData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/staff/quality';
+};
+
+export type GetStaffQualityErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type GetStaffQualityError = GetStaffQualityErrors[keyof GetStaffQualityErrors];
+
+export type GetStaffQualityResponses = {
+    /**
+     * Team metrics
+     */
+    200: StaffQuality;
+};
+
+export type GetStaffQualityResponse = GetStaffQualityResponses[keyof GetStaffQualityResponses];
+
+export type StaffAccessGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/access';
+};
+
+export type StaffAccessGetErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type StaffAccessGetError = StaffAccessGetErrors[keyof StaffAccessGetErrors];
+
+export type StaffAccessGetResponses = {
+    /**
+     * OK
+     */
+    200: StaffAccess;
+};
+
+export type StaffAccessGetResponse = StaffAccessGetResponses[keyof StaffAccessGetResponses];
+
+export type StaffTeamGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/staff';
+};
+
+export type StaffTeamGetErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type StaffTeamGetError = StaffTeamGetErrors[keyof StaffTeamGetErrors];
+
+export type StaffTeamGetResponses = {
+    /**
+     * OK
+     */
+    200: StaffTeam;
+};
+
+export type StaffTeamGetResponse = StaffTeamGetResponses[keyof StaffTeamGetResponses];
+
+export type StaffRolePutData = {
+    body: StaffRoleChangeWritable;
+    path?: never;
+    query?: never;
+    url: '/api/admin/staff/roles';
+};
+
+export type StaffRolePutErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type StaffRolePutError = StaffRolePutErrors[keyof StaffRolePutErrors];
+
+export type StaffRolePutResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type StaffRolePutResponse = StaffRolePutResponses[keyof StaffRolePutResponses];
+
+export type StaffGrantPutData = {
+    body: StaffGrantChangeWritable;
+    path?: never;
+    query?: never;
+    url: '/api/admin/staff/grants';
+};
+
+export type StaffGrantPutErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type StaffGrantPutError = StaffGrantPutErrors[keyof StaffGrantPutErrors];
+
+export type StaffGrantPutResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type StaffGrantPutResponse = StaffGrantPutResponses[keyof StaffGrantPutResponses];
+
+export type AdminWorkspaceData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/workspace';
+};
+
+export type AdminWorkspaceErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminWorkspaceError = AdminWorkspaceErrors[keyof AdminWorkspaceErrors];
+
+export type AdminWorkspaceResponses = {
+    /**
+     * Only cases the employee may review
+     */
+    200: WorkspacePage;
+};
+
+export type AdminWorkspaceResponse = AdminWorkspaceResponses[keyof AdminWorkspaceResponses];
+
+export type AdminEscalateData = {
+    body: EscalationInput;
+    path?: never;
+    query?: never;
+    url: '/api/admin/workspace/escalate';
+};
+
+export type AdminEscalateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminEscalateError = AdminEscalateErrors[keyof AdminEscalateErrors];
+
+export type AdminEscalateResponses = {
+    /**
+     * Escalated
+     */
+    204: void;
+};
+
+export type AdminEscalateResponse = AdminEscalateResponses[keyof AdminEscalateResponses];
 
 export type AdminAlertsListData = {
     body?: never;
@@ -3458,7 +3862,7 @@ export type AdminBatchPreviewResponses = {
 export type AdminBatchPreviewResponse = AdminBatchPreviewResponses[keyof AdminBatchPreviewResponses];
 
 export type AdminBatchApplyData = {
-    body: AdminConfirmation;
+    body: AdminConfirmationWritable;
     path?: never;
     query?: never;
     url: '/api/admin/automod/batch';
@@ -3504,7 +3908,7 @@ export type AdminJournalListData = {
          * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
          */
         q?: string;
-        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk';
+        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk' | 'staff';
     };
     url: '/api/admin/journal';
 };
@@ -3574,7 +3978,7 @@ export type AdminReportsListResponses = {
 export type AdminReportsListResponse = AdminReportsListResponses[keyof AdminReportsListResponses];
 
 export type AdminReportDecideData = {
-    body: AdminDecisionInput;
+    body: AdminDecisionInputWritable;
     path: {
         reportId: number;
     };

@@ -1,19 +1,53 @@
 'use client';
 
-import { Fragment, type ReactNode } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import { LuLockKeyhole } from 'react-icons/lu';
 
 import { useViewerId } from '@/entities/session';
 import { useUser } from '@/entities/user';
 
-import { canOpenAdmin } from '@/shared/config/admin';
+import type { StaffAccess } from '@/shared/api/generated';
+import { useStaffAccess } from '@/shared/api/useStaffAccess';
+import { canOpenAdmin, moderationAvailable } from '@/shared/config/admin';
 import { AppRouter } from '@/shared/config/app-router';
 import { Bone, Button, Container } from '@/shared/ui';
 
-export function AdminAccess({ children }: { children: ReactNode }) {
+const StaffContext = createContext<StaffAccess | null>(null);
+export const useAdminAccess = () => useContext(StaffContext);
+
+export function AdminAccess({
+  children,
+  allowStaff = false,
+}: {
+  children: ReactNode;
+  allowStaff?: boolean;
+}) {
   const viewerId = useViewerId();
   const me = useUser({ enabled: !!viewerId });
-  if (viewerId === undefined || (viewerId && me.isPending)) {
+  const allowedHost = moderationAvailable();
+  const access = useStaffAccess(viewerId);
+  const grant = access.data;
+  const [now, setNow] = useState(Date.now);
+  const expires = grant?.expiresAt ? Date.parse(grant.expiresAt) : Infinity;
+  useEffect(() => {
+    if (!Number.isFinite(expires) || expires <= now) return;
+    const timer = window.setTimeout(
+      () => setNow(Date.now()),
+      Math.min(2147483647, Math.max(0, expires - Date.now())),
+    );
+    return () => window.clearTimeout(timer);
+  }, [expires, now]);
+  const failed = me.isError || access.isError;
+  if (
+    viewerId === undefined ||
+    (viewerId && allowedHost && (me.isPending || access.isPending))
+  ) {
     return (
       <Container className='mx-auto grid w-full max-w-[1440px] gap-6 py-12'>
         <span role='status' className='sr-only'>
@@ -27,9 +61,12 @@ export function AdminAccess({ children }: { children: ReactNode }) {
 
   if (
     !viewerId ||
-    me.isError ||
+    !allowedHost ||
+    failed ||
     me.user?.user.id !== viewerId ||
-    !canOpenAdmin(me.user.user.role)
+    !grant?.rank ||
+    (!allowStaff && (grant.rank !== 4 || !canOpenAdmin(me.user.user.role))) ||
+    now >= expires
   ) {
     return (
       <Container className='flex flex-col items-center gap-5 py-24 text-center'>
@@ -38,14 +75,23 @@ export function AdminAccess({ children }: { children: ReactNode }) {
           {viewerId ? 'Доступ ограничен' : 'Войдите в аккаунт'}
         </h1>
         <p className='text-slate-300'>
-          {viewerId && me.isError
+          {viewerId && failed
             ? 'Не удалось проверить права доступа.'
-            : 'Этот раздел доступен только главному администратору.'}
+            : allowStaff
+              ? 'Этот раздел доступен только главному администратору и назначенным сотрудникам.'
+              : 'Этот раздел доступен только главному администратору.'}
         </p>
         {!viewerId ? (
           <Button href={AppRouter.auth.login + '&from=admin'}>Войти</Button>
-        ) : me.isError ? (
-          <Button onClick={() => void me.refetch()}>Повторить проверку</Button>
+        ) : failed ? (
+          <Button
+            onClick={() => {
+              void me.refetch();
+              void access.refetch();
+            }}
+          >
+            Повторить проверку
+          </Button>
         ) : (
           <Button href={AppRouter.main}>На главную</Button>
         )}
@@ -53,5 +99,9 @@ export function AdminAccess({ children }: { children: ReactNode }) {
     );
   }
 
-  return <Fragment key={viewerId}>{children}</Fragment>;
+  return (
+    <StaffContext.Provider key={viewerId + JSON.stringify(grant)} value={grant}>
+      {children}
+    </StaffContext.Provider>
+  );
 }

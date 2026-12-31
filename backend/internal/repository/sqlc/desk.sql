@@ -71,7 +71,8 @@ FOR SHARE OF u;
 -- name: DeskAssignAppeal :execrows
 UPDATE appeals SET reviewer_id=NULLIF(sqlc.arg(reviewer)::int,0),revision=revision+1,
     status=CASE WHEN sqlc.arg(reviewer)=0 THEN 'new' ELSE 'reviewing' END
-WHERE id=sqlc.arg(appeal_id)::int AND resolved_at IS NULL;
+WHERE id=sqlc.arg(appeal_id)::int AND resolved_at IS NULL
+  AND (sqlc.arg(reviewer)::int=0 OR admin_may_review_appeal(sqlc.arg(reviewer)::int,id));
 
 -- name: DeskEdit :execrows
 UPDATE desk_cases SET revision=revision+1,

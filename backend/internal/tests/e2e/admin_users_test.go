@@ -219,7 +219,8 @@ func TestAdminAccountRestrictions(t *testing.T) {
 	fresh.GET(userMePath).Expect().Status(401)
 	require.Equal(t, 1, adminDetails(a, target.ID).History[0].EndedSessions)
 	testAuthLoginOk(t, globalConfig.URL, target)
-	account = applyAction(a, account, "ban", map[string]any{"permanent": true})
+	a.POST(userActions, account.ID).WithJSON(actionBody(account, "ban", map[string]any{"permanent": true})).Expect().Status(403)
+	account = applyAction(a, account, "ban", map[string]any{"permanent": true, "currentPassword": admin.Password})
 	require.False(t, account.Ban.Value.ExpiresAt.IsSet())
 	login(target.Name, target.Password, 403).JSON().Object().NotContainsKey("expiresAt")
 	account = applyAction(a, account, "unban", map[string]any{"restrictionId": account.Ban.Value.ID})
@@ -238,7 +239,7 @@ func TestAdminAccountRestrictions(t *testing.T) {
 }
 
 func TestAdminBanDuringLogin(t *testing.T) {
-	_, cookie, a := administrator(t)
+	admin, cookie, a := administrator(t)
 	user := testUserCreateOk(t, globalConfig.URL)
 	sid := testAuthLoginOk(t, globalConfig.URL, user)
 	account := adminDetails(a, user.ID).Account
@@ -254,7 +255,7 @@ func TestAdminBanDuringLogin(t *testing.T) {
 	signIn, err := http.NewRequestWithContext(t.Context(), http.MethodPost, globalConfig.URL+authLoginPath, strings.NewReader(string(login)))
 	require.NoError(t, err)
 	signIn.Header.Set("Content-Type", "application/json")
-	results := concurrentRequests(t, []*http.Request{request("ban", map[string]any{"permanent": true}), signIn})
+	results := concurrentRequests(t, []*http.Request{request("ban", map[string]any{"permanent": true, "currentPassword": admin.Password}), signIn})
 	require.Equal(t, 204, results[0])
 	require.Contains(t, []int{200, 403}, results[1])
 	// Whichever transaction acquired the credential lock first, no session may survive.

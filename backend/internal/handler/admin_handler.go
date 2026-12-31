@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"strconv"
 
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
 	"github.com/comuniway/comuniway/backend/internal/repository/admin"
@@ -48,6 +49,7 @@ func writeAdminError(w http.ResponseWriter, err error) bool {
 		{admin.ErrProtected, http.StatusConflict},
 		{admin.ErrDuplicate, http.StatusConflict},
 		{admin.ErrNoAccount, http.StatusNotFound},
+		{admin.ErrIndependentReview, http.StatusForbidden},
 		{admin.ErrSelf, http.StatusForbidden},
 		{admin.ErrProtectedAccount, http.StatusForbidden},
 		{admin.ErrRestrictedRole, http.StatusConflict},
@@ -167,7 +169,12 @@ func (h *OgenHandler) AdminReportsList(ctx context.Context, p api.AdminReportsLi
 }
 
 func (h *OgenHandler) AdminReportDecide(ctx context.Context, req *api.AdminDecisionInput, p api.AdminReportDecideParams) (api.AdminReportDecideRes, error) {
-	in := admin.Decision{ReportID: int32(p.ReportId), Action: string(req.Action), Note: req.Note}
+	if req.Password.Set {
+		if err := h.reauth.Take(strconv.Itoa(adminSession(ctx).UserID)); err != nil {
+			return nil, err
+		}
+	}
+	in := admin.Decision{Password: req.Password.Value, ReportID: int32(p.ReportId), Action: string(req.Action), Note: req.Note}
 	in.Sanction = accountSanction(req.Sanction)
 	in.PublicReason = req.PublicReason.Value
 	if err := h.admin.Decide(ctx, adminSession(ctx), in); err != nil {

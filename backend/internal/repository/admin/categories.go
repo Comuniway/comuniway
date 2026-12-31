@@ -43,7 +43,7 @@ func (in *CategoryInput) validate(categories []db.Category, except int) error {
 }
 
 func (s *Store) Create(ctx context.Context, session Session, in CategoryInput) error {
-	return s.authorized(ctx, session, writeCategories, func(q *db.Queries) error {
+	return s.globalPermission(ctx, session, writeCategories, "categories", func(q *db.Queries) error {
 		categories, err := q.GetAllCategories(ctx)
 		if err != nil {
 			return err
@@ -60,7 +60,7 @@ func (s *Store) Create(ctx context.Context, session Session, in CategoryInput) e
 }
 
 func (s *Store) Update(ctx context.Context, session Session, id, revision int, in CategoryInput) error {
-	return s.authorized(ctx, session, writeCategories, func(q *db.Queries) error {
+	return s.globalPermission(ctx, session, writeCategories, "categories", func(q *db.Queries) error {
 		if id == 0 {
 			return ErrProtected
 		}
@@ -87,7 +87,7 @@ func (s *Store) Update(ctx context.Context, session Session, id, revision int, i
 }
 
 func (s *Store) Delete(ctx context.Context, session Session, id, revision int) error {
-	return s.authorized(ctx, session, writeCategories, func(q *db.Queries) error {
+	return s.globalPermission(ctx, session, writeCategories, "categories", func(q *db.Queries) error {
 		if id == 0 {
 			return ErrProtected
 		}
@@ -124,7 +124,7 @@ func (s *Store) Delete(ctx context.Context, session Session, id, revision int) e
 }
 
 func (s *Store) Order(ctx context.Context, session Session, previous, ids []int) error {
-	return s.authorized(ctx, session, writeCategories, func(q *db.Queries) error {
+	return s.globalPermission(ctx, session, writeCategories, "categories", func(q *db.Queries) error {
 		categories, err := q.GetAllCategories(ctx)
 		if err != nil {
 			return err

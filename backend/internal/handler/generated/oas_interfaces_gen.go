@@ -65,6 +65,10 @@ type AdminDeskGetRes interface {
 	adminDeskGetRes()
 }
 
+type AdminEscalateRes interface {
+	adminEscalateRes()
+}
+
 type AdminItemsListRes interface {
 	adminItemsListRes()
 }
@@ -165,6 +169,10 @@ type AdminUsersSearchRes interface {
 	adminUsersSearchRes()
 }
 
+type AdminWorkspaceRes interface {
+	adminWorkspaceRes()
+}
+
 type AnalyticsMetricsGetRes interface {
 	analyticsMetricsGetRes()
 }
@@ -195,6 +203,10 @@ type CommentReportRes interface {
 
 type ForumOverviewRes interface {
 	forumOverviewRes()
+}
+
+type GetStaffQualityRes interface {
+	getStaffQualityRes()
 }
 
 type MediaGetRes interface {
@@ -275,6 +287,22 @@ type ReadNotificationsRes interface {
 
 type SavePostDraftRes interface {
 	savePostDraftRes()
+}
+
+type StaffAccessGetRes interface {
+	staffAccessGetRes()
+}
+
+type StaffGrantPutRes interface {
+	staffGrantPutRes()
+}
+
+type StaffRolePutRes interface {
+	staffRolePutRes()
+}
+
+type StaffTeamGetRes interface {
+	staffTeamGetRes()
 }
 
 type SubmitAppealRes interface {

@@ -34,10 +34,13 @@ const labels: Record<AdminAlert['kind'], string> = {
   appeal: 'Новая апелляция',
   assignment: 'Назначено мне',
   overdue: 'Срок рассмотрения истёк',
+  staff: 'Активность команды',
   spike: 'Всплеск сигналов',
   disk: 'Мало места на диске',
 };
-const kinds = Object.keys(labels) as AdminAlert['kind'][];
+const kinds = (Object.keys(labels) as AdminAlert['kind'][]).filter(
+  (kind) => kind !== 'staff',
+);
 
 export function useAlerts(enabled: boolean, page: number) {
   const { key, privateQuery } = useAdminQueries();
@@ -89,7 +92,7 @@ function Preferences({
         <legend className='font-semibold'>Мои уведомления</legend>
         <p className='mt-1 text-sm leading-6 text-slate-400'>
           Изменения видны только вам. Отключение уведомлений не меняет очередь и
-          сроки.
+          сроки. Предупреждения об активности команды остаются включёнными.
         </p>
         <div className='mt-3 grid gap-x-5 sm:grid-cols-2 lg:grid-cols-3'>
           {kinds.map((k) => (
@@ -141,7 +144,10 @@ type Props = {
   feed: ReturnType<typeof useAlerts>;
   page: number;
   setPage: (v: number) => void;
-  navigate: (tab: 'media' | 'desk' | 'automod', initial?: DeskFilter) => void;
+  navigate: (
+    tab: 'team' | 'media' | 'desk' | 'automod',
+    initial?: DeskFilter,
+  ) => void;
   notify: Notify;
 };
 function description(item: AdminAlert) {
@@ -234,7 +240,7 @@ export default function Alerts({
           <p role='status'>
             {kinds.some((k) => data.settings[k])
               ? 'Активных уведомлений нет'
-              : 'Все уведомления отключены'}
+              : 'Включены только предупреждения об активности команды'}
           </p>
         </div>
       ) : (
@@ -277,14 +283,22 @@ export default function Alerts({
                   onClick={() =>
                     item.caseKey
                       ? navigate('desk', { caseKey: item.caseKey })
-                      : navigate(item.kind === 'disk' ? 'media' : 'automod')
+                      : navigate(
+                          item.kind === 'staff'
+                            ? 'team'
+                            : item.kind === 'disk'
+                              ? 'media'
+                              : 'automod',
+                        )
                   }
                 >
                   {item.caseKey
                     ? 'К обращению'
-                    : item.kind === 'disk'
-                      ? 'К хранилищу'
-                      : 'К сигналам'}
+                    : item.kind === 'staff'
+                      ? 'К команде'
+                      : item.kind === 'disk'
+                        ? 'К хранилищу'
+                        : 'К сигналам'}
                   <LuArrowRight aria-hidden size={16} />
                 </button>
                 {!item.read && (

@@ -28,6 +28,9 @@ import { userMeQueryKey } from '@/shared/api/generated/@tanstack/react-query.gen
 export type Tab =
   | 'dashboard'
   | 'desk'
+  | 'team'
+  | 'roles'
+  | 'escalations'
   | 'alerts'
   | 'categories'
   | 'users'
@@ -56,6 +59,7 @@ export type Command =
       note: string;
       publicReason?: string;
       sanction?: AdminSanction;
+      takePassword?: () => string;
     };
 
 export const pageSize = 10;
@@ -97,6 +101,8 @@ const reasons: Record<string, string> = {
     'Нельзя изменить собственную учётную запись в этой панели.',
   admin_protected_account:
     'Управление главными администраторами через панель запрещено.',
+  admin_independent_review:
+    'Это ваше решение. Передайте апелляцию другому сотруднику с правом пересмотра.',
   admin_wrong_password: 'Неверный пароль администратора.',
   admin_user_not_found: 'Пользователь не найден.',
   admin_restricted_role: 'Снимите ограничения перед назначением модератора.',
@@ -156,6 +162,7 @@ async function apply(command: Command) {
           note: command.note,
           publicReason: command.publicReason,
           sanction: command.sanction,
+          password: command.takePassword?.(),
         },
         throwOnError,
       });

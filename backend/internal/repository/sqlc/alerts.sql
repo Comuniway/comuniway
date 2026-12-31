@@ -27,6 +27,10 @@ WITH activity AS (
     FROM admin_case_alerts a
     WHERE a.recipient IS NULL OR a.recipient=sqlc.arg(actor_id)::int
     UNION ALL
+    SELECT 'staff','staff:'||w.kind||':'||w.actor_id,extract(epoch FROM w.latest)::text,'',
+           u.name||' · '||w.label||' — '||w.amount,w.latest,w.amount
+    FROM admin_staff_warnings w JOIN users u ON u.id=w.actor_id
+    UNION ALL
     SELECT 'spike','spike',floor(extract(epoch FROM statement_timestamp())/900)::bigint::text,'','',latest,recent
     FROM activity WHERE recent>=10 AND recent*4::bigint>=earlier*3::bigint
     UNION ALL

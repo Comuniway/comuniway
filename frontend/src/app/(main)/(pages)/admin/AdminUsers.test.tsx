@@ -255,10 +255,14 @@ it('requires extra confirmation for permanent bans and defaults to 24 hours', as
   expect(dialog().getByRole('alert')).toHaveTextContent('Подтвердите');
   await user.click(dialog().getByRole('checkbox'));
   await user.click(confirm('Заблокировать'));
+  expect(send).not.toHaveBeenCalled();
+  await user.type(dialog().getByLabelText('Ваш пароль'), 'test-password');
+  await user.click(confirm('Заблокировать'));
   await screen.findByText('Аккаунт заблокирован');
   expect(send).toHaveBeenCalledExactlyOnceWith({
     action: 'ban',
     permanent: true,
+    currentPassword: 'test-password',
     reason: 'Спам',
     expectedRole: 'member',
     revision: 12,

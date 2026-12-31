@@ -94,7 +94,7 @@ func (h *OgenHandler) AdminUserGet(ctx context.Context, p api.AdminUserGetParams
 
 func (h *OgenHandler) AdminUserAct(ctx context.Context, req *api.AdminUserActionInput, p api.AdminUserActParams) (api.AdminUserActRes, error) {
 	session := adminSession(ctx)
-	if req.Action == "role" {
+	if req.Action == "role" || req.Permanent.Value {
 		if err := h.reauth.Take(strconv.Itoa(session.UserID)); err != nil {
 			return nil, err
 		}

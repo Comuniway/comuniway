@@ -70,6 +70,7 @@ type Decision struct {
 	ReportID     int32
 	Action, Note string
 	PublicReason string
+	Password     string
 	Sanction     *AccountAction
 }
 
@@ -85,7 +86,20 @@ func authorReason(action, text string) (pgtype.Text, error) {
 }
 
 func (s *Store) Decide(ctx context.Context, session Session, in Decision) error {
-	return s.authorized(ctx, session, writeReport, func(q *db.Queries) error {
+	verified, err := s.verifyBan(ctx, session, in.Sanction, in.Password)
+	if err != nil {
+		return err
+	}
+	return s.withStaffSession(ctx, session, writeReport, false, func(tx pgx.Tx, role string) error {
+		q := db.New(tx)
+		if err := checkVerified(ctx, q, session, verified); err != nil {
+			return err
+		}
+		if role != "superAdmin" {
+			if err := checkReport(ctx, tx, session, in); err != nil {
+				return err
+			}
+		}
 		in.Note = strings.TrimSpace(in.Note)
 		if !validNote(in.Note) || (in.Action != "hide" && in.Action != "dismiss" && in.Action != "resolve") {
 			return ErrInvalid
@@ -138,6 +152,17 @@ func (s *Store) Decide(ctx context.Context, session Session, in Decision) error 
 			}
 			decision.AccountActionID = pgtype.Int4{Int32: actionID, Valid: true}
 		}
+		if role != "superAdmin" && (in.Action == "hide" || in.Sanction != nil) {
+			// Assignments also lock the target user. A promotion that wins
+			// the race must be visible to the hierarchy check below.
+			if _, err := tx.Exec(ctx, "SELECT id FROM users WHERE id=$1 FOR SHARE", subject.AuthorID); err != nil {
+				return err
+			}
+			if _, err := tx.Exec(ctx, `SELECT r.id FROM admin_staff_roles r JOIN admin_staff_grants g ON g.role_id=r.id
+				WHERE g.user_id=$1 FOR SHARE OF r`, subject.AuthorID); err != nil {
+				return err
+			}
+		}
 		if subject.PostID != 0 {
 			post, err := q.AdminLockPost(ctx, subject.PostID)
 			if errors.Is(err, pgx.ErrNoRows) {
@@ -148,6 +173,12 @@ func (s *Store) Decide(ctx context.Context, session Session, in Decision) error 
 			}
 			if post.Hidden && subject.CommentID == 0 {
 				return ErrConflict
+			}
+		}
+		if role != "superAdmin" {
+			// A move or escalation may have raced the initial scope check.
+			if err := checkReport(ctx, tx, session, in); err != nil {
+				return err
 			}
 		}
 		// Re-check the exact pending revision after locking the author and

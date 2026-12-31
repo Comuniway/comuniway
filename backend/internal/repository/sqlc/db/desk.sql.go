@@ -15,6 +15,7 @@ const deskAssignAppeal = `-- name: DeskAssignAppeal :execrows
 UPDATE appeals SET reviewer_id=NULLIF($1::int,0),revision=revision+1,
     status=CASE WHEN $1=0 THEN 'new' ELSE 'reviewing' END
 WHERE id=$2::int AND resolved_at IS NULL
+  AND ($1::int=0 OR admin_may_review_appeal($1::int,id))
 `
 
 type DeskAssignAppealParams struct {

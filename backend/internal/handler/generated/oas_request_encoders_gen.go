@@ -154,6 +154,20 @@ func encodeAdminDeskDeadlinesRequest(
 	return nil
 }
 
+func encodeAdminEscalateRequest(
+	req *EscalationInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeAdminMediaApplyRequest(
 	req *AdminMediaConfirmation,
 	r *http.Request,
@@ -499,6 +513,34 @@ func encodeReadNotificationsRequest(
 
 func encodeSavePostDraftRequest(
 	req *PostDraftState,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeStaffGrantPutRequest(
+	req *StaffGrantChange,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeStaffRolePutRequest(
+	req *StaffRoleChange,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

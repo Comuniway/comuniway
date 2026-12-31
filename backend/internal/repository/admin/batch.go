@@ -229,8 +229,15 @@ func (snap snapshot) recheck(ctx context.Context, q *db.Queries) error {
 	return nil
 }
 
-func (s *Store) Apply(ctx context.Context, session Session, token [16]byte, note, publicReason string, ban *AccountAction) (batchID int32, count int, err error) {
+func (s *Store) Apply(ctx context.Context, session Session, token [16]byte, note, publicReason string, ban *AccountAction, password string) (batchID int32, count int, err error) {
+	verified, err := s.verifyBan(ctx, session, ban, password)
+	if err != nil {
+		return 0, 0, err
+	}
 	err = s.authorized(ctx, session, writeReport, func(q *db.Queries) error {
+		if e := checkVerified(ctx, q, session, verified); e != nil {
+			return e
+		}
 		note = strings.TrimSpace(note)
 		if !validNote(note) {
 			return ErrInvalid

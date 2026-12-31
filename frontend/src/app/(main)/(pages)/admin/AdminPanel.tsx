@@ -2,12 +2,14 @@
 
 import { Activity, useEffect, useState } from 'react';
 import {
+  LuArrowUpRight,
   LuBell,
   LuEyeOff,
   LuFiles,
   LuFlag,
   LuHistory,
   LuImages,
+  LuKeyRound,
   LuLayers,
   LuLayoutDashboard,
   LuListChecks,
@@ -17,6 +19,7 @@ import {
   LuScale,
   LuScrollText,
   LuShieldCheck,
+  LuUserCog,
   LuUsers,
 } from 'react-icons/lu';
 
@@ -26,6 +29,7 @@ import Appeals from './Appeals';
 import Automod from './Automod';
 import Categories from './Categories';
 import Dashboard from './Dashboard';
+import DelegatedPanel from './DelegatedPanel';
 import Desk, { type DeskFilter } from './Desk';
 import Journal from './Journal';
 import MediaLibrary from './MediaLibrary';
@@ -42,8 +46,13 @@ import {
 } from './model';
 import PostManager from './PostManager';
 import Reports from './Reports';
+import Staff from './Staff';
 import Users from './Users';
+import Workspace from './Workspace';
 
+import { useAdminAccess } from '@/features/admin-access';
+
+import type { StaffAccess } from '@/shared/api/generated';
 import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
 import { Bone, Button, Container } from '@/shared/ui';
@@ -60,6 +69,9 @@ const tabs = [
   { id: 'hidden', label: 'Скрытые', Icon: LuEyeOff },
   { id: 'history', label: 'История жалоб', Icon: LuHistory },
   { id: 'automod', label: 'Автомодерация', Icon: LuRadar },
+  { id: 'team', label: 'Команда', Icon: LuUserCog },
+  { id: 'roles', label: 'Роли и права', Icon: LuKeyRound },
+  { id: 'escalations', label: 'Переданные дела', Icon: LuArrowUpRight },
   { id: 'journal', label: 'Журнал', Icon: LuScrollText },
 ] as const;
 
@@ -86,6 +98,16 @@ function LoadError({ retry }: { retry: () => void }) {
 }
 
 export default function AdminPanel() {
+  const access = useAdminAccess();
+  if (!access?.rank) return null;
+  return access.rank === 4 ? (
+    <FullPanel access={access} />
+  ) : (
+    <DelegatedPanel access={access} />
+  );
+}
+
+function FullPanel({ access }: { access: StaffAccess }) {
   const [tab, setTab] = useState<Tab>('dashboard');
   const [deskFilter, setDeskFilter] = useState<DeskFilter>();
   const [focus, setFocus] = useState<{
@@ -228,7 +250,7 @@ export default function AdminPanel() {
       </div>
       <nav
         aria-label='Управление форумом'
-        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 min-[1150px]:grid-cols-6 sm:mb-7 sm:grid-cols-3 md:grid-cols-4 xl:gap-x-2'
+        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 min-[1150px]:grid-cols-5 sm:mb-7 sm:grid-cols-3 md:grid-cols-4 xl:gap-x-2'
       >
         {tabs.map(({ id, Icon, label }) => {
           const count =
@@ -238,7 +260,10 @@ export default function AdminPanel() {
                 ? data?.automodPending
                 : id === 'appeals'
                   ? data?.appealsPending
-                  : id === 'posts' ||
+                  : id === 'team' ||
+                      id === 'roles' ||
+                      id === 'escalations' ||
+                      id === 'posts' ||
                       id === 'journal' ||
                       id === 'media' ||
                       id === 'dashboard' ||
@@ -333,6 +358,15 @@ export default function AdminPanel() {
         <LoadError retry={() => void refresh()} />
       ) : !data ? (
         <Loading />
+      ) : tab === 'team' || tab === 'roles' ? (
+        <Staff
+          key={tab}
+          view={tab}
+          categories={data.categories}
+          notify={setNotice}
+        />
+      ) : tab === 'escalations' ? (
+        <Workspace access={access} />
       ) : tab === 'dashboard' ? (
         <Dashboard navigate={navigate} />
       ) : tab === 'alerts' ? (

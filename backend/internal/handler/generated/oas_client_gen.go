@@ -118,6 +118,12 @@ type Invoker interface {
 	//
 	// GET /api/admin/desk
 	AdminDeskGet(ctx context.Context, params AdminDeskGetParams) (AdminDeskGetRes, error)
+	// AdminEscalate invokes adminEscalate operation.
+	//
+	// Hand off a pending case to the super administrators.
+	//
+	// POST /api/admin/workspace/escalate
+	AdminEscalate(ctx context.Context, request *EscalationInput) (AdminEscalateRes, error)
 	// AdminItemsList invokes adminItemsList operation.
 	//
 	// Find material or open complaints for a manual action.
@@ -268,6 +274,12 @@ type Invoker interface {
 	//
 	// POST /api/admin/users/search
 	AdminUsersSearch(ctx context.Context, request *AdminUserSearch, params AdminUsersSearchParams) (AdminUsersSearchRes, error)
+	// AdminWorkspace invokes adminWorkspace operation.
+	//
+	// Pending reports and appeals in the current scope or escalations for a super administrator.
+	//
+	// GET /api/admin/workspace
+	AdminWorkspace(ctx context.Context, params AdminWorkspaceParams) (AdminWorkspaceRes, error)
 	// AnalyticsMetricsGet invokes analyticsMetricsGet operation.
 	//
 	// Aggregated analytics for superAdmin.
@@ -323,6 +335,12 @@ type Invoker interface {
 	//
 	// GET /api/forum/overview
 	ForumOverview(ctx context.Context) (ForumOverviewRes, error)
+	// GetStaffQuality invokes getStaffQuality operation.
+	//
+	// Decision quality and unusual staff activity for the chief administrator.
+	//
+	// GET /api/admin/staff/quality
+	GetStaffQuality(ctx context.Context) (GetStaffQualityRes, error)
 	// MediaGet invokes mediaGet operation.
 	//
 	// Get media file by name.
@@ -484,6 +502,30 @@ type Invoker interface {
 	//
 	// PUT /api/user/me/post-draft
 	SavePostDraft(ctx context.Context, request *PostDraftState) (SavePostDraftRes, error)
+	// StaffAccessGet invokes staffAccessGet operation.
+	//
+	// View your current permissions and category scope.
+	//
+	// GET /api/admin/access
+	StaffAccessGet(ctx context.Context) (StaffAccessGetRes, error)
+	// StaffGrantPut invokes staffGrantPut operation.
+	//
+	// Assign, suspend or revoke staff powers after reauthentication.
+	//
+	// PUT /api/admin/staff/grants
+	StaffGrantPut(ctx context.Context, request *StaffGrantChange) (StaffGrantPutRes, error)
+	// StaffRolePut invokes staffRolePut operation.
+	//
+	// Create, edit or remove a delegated role after reauthentication.
+	//
+	// PUT /api/admin/staff/roles
+	StaffRolePut(ctx context.Context, request *StaffRoleChange) (StaffRolePutRes, error)
+	// StaffTeamGet invokes staffTeamGet operation.
+	//
+	// Review team access, role definitions and audit history.
+	//
+	// GET /api/admin/staff
+	StaffTeamGet(ctx context.Context) (StaffTeamGetRes, error)
 	// SubmitAppeal invokes submitAppeal operation.
 	//
 	// Appeal a decision affecting the current participant.
@@ -2294,6 +2336,85 @@ func (c *Client) sendAdminDeskGet(ctx context.Context, params AdminDeskGetParams
 	}()
 
 	result, err := decodeAdminDeskGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminEscalate invokes adminEscalate operation.
+//
+// Hand off a pending case to the super administrators.
+//
+// POST /api/admin/workspace/escalate
+func (c *Client) AdminEscalate(ctx context.Context, request *EscalationInput) (AdminEscalateRes, error) {
+	res, err := c.sendAdminEscalate(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAdminEscalate(ctx context.Context, request *EscalationInput) (res AdminEscalateRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/workspace/escalate"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAdminEscalateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminEscalateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminEscalateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -5180,6 +5301,119 @@ func (c *Client) sendAdminUsersSearch(ctx context.Context, request *AdminUserSea
 	return result, nil
 }
 
+// AdminWorkspace invokes adminWorkspace operation.
+//
+// Pending reports and appeals in the current scope or escalations for a super administrator.
+//
+// GET /api/admin/workspace
+func (c *Client) AdminWorkspace(ctx context.Context, params AdminWorkspaceParams) (AdminWorkspaceRes, error) {
+	res, err := c.sendAdminWorkspace(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendAdminWorkspace(ctx context.Context, params AdminWorkspaceParams) (res AdminWorkspaceRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/workspace"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminWorkspaceOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminWorkspaceResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // AnalyticsMetricsGet invokes analyticsMetricsGet operation.
 //
 // Aggregated analytics for superAdmin.
@@ -5794,6 +6028,82 @@ func (c *Client) sendForumOverview(ctx context.Context) (res ForumOverviewRes, e
 	}()
 
 	result, err := decodeForumOverviewResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetStaffQuality invokes getStaffQuality operation.
+//
+// Decision quality and unusual staff activity for the chief administrator.
+//
+// GET /api/admin/staff/quality
+func (c *Client) GetStaffQuality(ctx context.Context) (GetStaffQualityRes, error) {
+	res, err := c.sendGetStaffQuality(ctx)
+	return res, err
+}
+
+func (c *Client) sendGetStaffQuality(ctx context.Context) (res GetStaffQualityRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/staff/quality"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, GetStaffQualityOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeGetStaffQualityResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -7839,6 +8149,316 @@ func (c *Client) sendSavePostDraft(ctx context.Context, request *PostDraftState)
 	}()
 
 	result, err := decodeSavePostDraftResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffAccessGet invokes staffAccessGet operation.
+//
+// View your current permissions and category scope.
+//
+// GET /api/admin/access
+func (c *Client) StaffAccessGet(ctx context.Context) (StaffAccessGetRes, error) {
+	res, err := c.sendStaffAccessGet(ctx)
+	return res, err
+}
+
+func (c *Client) sendStaffAccessGet(ctx context.Context) (res StaffAccessGetRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/access"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, StaffAccessGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeStaffAccessGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffGrantPut invokes staffGrantPut operation.
+//
+// Assign, suspend or revoke staff powers after reauthentication.
+//
+// PUT /api/admin/staff/grants
+func (c *Client) StaffGrantPut(ctx context.Context, request *StaffGrantChange) (StaffGrantPutRes, error) {
+	res, err := c.sendStaffGrantPut(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendStaffGrantPut(ctx context.Context, request *StaffGrantChange) (res StaffGrantPutRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/staff/grants"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeStaffGrantPutRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, StaffGrantPutOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeStaffGrantPutResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffRolePut invokes staffRolePut operation.
+//
+// Create, edit or remove a delegated role after reauthentication.
+//
+// PUT /api/admin/staff/roles
+func (c *Client) StaffRolePut(ctx context.Context, request *StaffRoleChange) (StaffRolePutRes, error) {
+	res, err := c.sendStaffRolePut(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendStaffRolePut(ctx context.Context, request *StaffRoleChange) (res StaffRolePutRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/staff/roles"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeStaffRolePutRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, StaffRolePutOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeStaffRolePutResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffTeamGet invokes staffTeamGet operation.
+//
+// Review team access, role definitions and audit history.
+//
+// GET /api/admin/staff
+func (c *Client) StaffTeamGet(ctx context.Context) (StaffTeamGetRes, error) {
+	res, err := c.sendStaffTeamGet(ctx)
+	return res, err
+}
+
+func (c *Client) sendStaffTeamGet(ctx context.Context) (res StaffTeamGetRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/staff"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, StaffTeamGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeStaffTeamGetResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

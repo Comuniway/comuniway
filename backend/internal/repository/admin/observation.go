@@ -33,7 +33,7 @@ func loadPolicy(ctx context.Context, q *db.Queries) (Policy, error) {
 }
 
 func (s *Store) Policy(ctx context.Context, session Session) (p Policy, err error) {
-	err = s.authorized(ctx, session, read, func(q *db.Queries) error {
+	err = s.globalPermission(ctx, session, read, "filters", func(q *db.Queries) error {
 		var e error
 		p, e = loadPolicy(ctx, q)
 		return e
@@ -42,7 +42,7 @@ func (s *Store) Policy(ctx context.Context, session Session) (p Policy, err erro
 }
 
 func (s *Store) SavePolicy(ctx context.Context, session Session, p Policy) error {
-	return s.authorized(ctx, session, writeReport, func(q *db.Queries) error {
+	return s.globalPermission(ctx, session, writeReport, "filters", func(q *db.Queries) error {
 		if !p.valid() {
 			return ErrInvalid
 		}

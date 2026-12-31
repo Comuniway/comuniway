@@ -92,13 +92,14 @@ func TestAdminAppealPermissionsAndTemplates(t *testing.T) {
 func TestAdminAppealReviewAndPrivacy(t *testing.T) {
 	_, cookie, a := administrator(t)
 	_, otherCookie, _ := administrator(t)
+	_, _, issuer := administrator(t)
 	user := testUserCreateOk(t, globalConfig.URL)
 	sid := testAuthLoginOk(t, globalConfig.URL, user)
 	c := forumSession(t, sid)
 	_, other := memberSession(t)
 	before := stats(a, "today").Appeals.Value
 	count := overview(a).AppealsPending.Value
-	account := applyAction(a, adminDetails(a, user.ID).Account, "warn", nil)
+	account := applyAction(issuer, adminDetails(a, user.ID).Account, "warn", nil)
 	d := personal(c)[0]
 	require.Equal(t, "warn", string(d.Kind))
 	body := appealBody(d, "Проверьте, пожалуйста")
@@ -119,6 +120,7 @@ func TestAdminAppealReviewAndPrivacy(t *testing.T) {
 	require.Contains(t, appealPage(a, fmt.Sprintf("№ %d", id), "new").Items, item)
 	require.Equal(t, id, personal(c)[0].LatestAppeal.Value.ID)
 	require.Equal(t, user.ID, item.AuthorId)
+	reviewAppeal(issuer, id, 1, "uphold", "Нужен независимый пересмотр", 403)
 	a.PUT(reviewPath, id).WithJSON(map[string]any{"action": "review", "revision": 1}).Expect().Status(204)
 	reviewAppeal(a, id, 1, "reverse", "Устаревший ответ", 409)
 	a.PUT(reviewPath, id).WithJSON(map[string]any{"action": "note", "revision": 2, "note": "Служебная заметка"}).Expect().Status(204)
@@ -186,10 +188,10 @@ func TestAdminAppealShortenAndLift(t *testing.T) {
 }
 
 func TestAdminAppealBanTicket(t *testing.T) {
-	_, _, a := administrator(t)
+	admin, _, a := administrator(t)
 	user, c := memberSession(t)
 	guest := expectCreate(t, globalConfig.URL)
-	account := applyAction(a, adminDetails(a, user.ID).Account, "ban", map[string]any{"permanent": true})
+	account := applyAction(a, adminDetails(a, user.ID).Account, "ban", map[string]any{"permanent": true, "currentPassword": admin.Password})
 	require.True(t, account.Ban.IsSet())
 	c.GET(decisionsPath).Expect().Status(401)
 	guest.POST(authLoginPath).WithJSON(map[string]string{"login": user.Name, "password": "InvalidPassword1"}).Expect().Status(401).Body().NotContains("appeal")
@@ -314,7 +316,7 @@ func TestAdminAppealStaleDecision(t *testing.T) {
 }
 
 func TestAdminAppealTicketExpiryAndReplacement(t *testing.T) {
-	_, _, a := administrator(t)
+	admin, _, a := administrator(t)
 	user, _ := memberSession(t)
 	guest := expectCreate(t, globalConfig.URL)
 	account := applyAction(a, adminDetails(a, user.ID).Account, "ban", map[string]any{"durationMinutes": 180})
@@ -332,7 +334,7 @@ func TestAdminAppealTicketExpiryAndReplacement(t *testing.T) {
 	latest := issue()
 	guest.POST(banAppealsPath).WithJSON(previous).Expect().Status(409)
 	lifted := applyAction(a, account, "unban", map[string]any{"restrictionId": account.Ban.Value.ID})
-	applyAction(a, lifted, "ban", map[string]any{"permanent": true})
+	applyAction(a, lifted, "ban", map[string]any{"permanent": true, "currentPassword": admin.Password})
 	guest.POST(banAppealsPath).WithJSON(latest).Expect().Status(409)
 	require.Zero(t, appealPage(a, user.Name, "open").Total)
 	require.Zero(t, adminDetails(a, user.ID).Account.SessionCount)

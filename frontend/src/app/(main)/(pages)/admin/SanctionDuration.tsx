@@ -11,6 +11,20 @@ const durations = [
   [43200, '30 дней'],
 ] as const;
 
+// Keep passwords out of TanStack mutation variables and clear the control
+// before submission. The request consumes the value exactly once.
+export function takePassword(form: HTMLFormElement) {
+  const input = form.elements.namedItem('password');
+  if (!(input instanceof HTMLInputElement)) return;
+  let secret = input.value;
+  input.value = '';
+  return () => {
+    const value = secret;
+    secret = '';
+    return value;
+  };
+}
+
 export function parseDuration(
   fields: FormData,
   duration: string,
@@ -18,6 +32,8 @@ export function parseDuration(
 ): string | { durationMinutes: number } | { permanent: true } {
   if (duration === 'permanent' && ban) {
     if (!fields.has('confirmed')) return 'Подтвердите бессрочную блокировку.';
+    if (!fields.get('password'))
+      return 'Введите свой пароль для подтверждения.';
     return { permanent: true };
   }
   const minutes =
@@ -89,15 +105,28 @@ export default function SanctionDuration({
         </div>
       )}
       {permanent && (
-        <label className='flex items-start gap-3 rounded-xl bg-rose-400/10 p-3 text-sm leading-5 text-rose-200'>
-          <input
-            type='checkbox'
-            name='confirmed'
-            className='mt-0.5 size-4 shrink-0 accent-rose-500'
-            disabled={busy}
-          />
-          Подтверждаю блокировку без срока. Снять её сможет только суперадмин.
-        </label>
+        <>
+          <label className='grid gap-2 text-sm'>
+            Ваш пароль
+            <input
+              type='password'
+              name='password'
+              autoComplete='current-password'
+              maxLength={256}
+              disabled={busy}
+              className={inputStyle}
+            />
+          </label>
+          <label className='flex items-start gap-3 rounded-xl bg-rose-400/10 p-3 text-sm leading-5 text-rose-200'>
+            <input
+              type='checkbox'
+              name='confirmed'
+              className='mt-0.5 size-4 shrink-0 accent-rose-500'
+              disabled={busy}
+            />
+            Подтверждаю бессрочную блокировку.
+          </label>
+        </>
       )}
     </div>
   );

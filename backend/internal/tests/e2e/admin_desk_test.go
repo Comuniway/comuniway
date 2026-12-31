@@ -214,11 +214,13 @@ func TestAdminDeskAppealOwnership(t *testing.T) {
 	_, _, a := administrator(t)
 	other, _, b := administrator(t)
 	user, c := memberSession(t)
-	applyAction(a, adminDetails(a, user.ID).Account, "warn", nil)
+	issuer, _, issuing := administrator(t)
+	applyAction(issuing, adminDetails(a, user.ID).Account, "warn", nil)
 	appeal := submitAppeal(c, personal(c)[0], "Прошу пересмотреть")
 	query := map[string]any{"q": user.Name, "source": "appeal"}
 	item := deskItem(t, a, query)
 	require.Equal(t, appeal.ID, item.Sources[0].ID)
+	a.POST(deskActionPath).WithJSON(deskChange(item, "assign", "assigneeId", issuer.ID)).Expect().Status(409)
 	a.POST(deskActionPath).WithJSON(deskChange(item, "assign", "assigneeId", other.ID)).Expect().Status(204)
 	reviewAppeal(a, appeal.ID, 1, "uphold", "Устаревшее решение", 409)
 	current := appealPage(b, user.Name, "reviewing").Items[0]

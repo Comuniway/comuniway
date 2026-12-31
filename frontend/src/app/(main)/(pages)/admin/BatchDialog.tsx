@@ -9,6 +9,7 @@ import {
   primaryButton,
   useModerationWrite,
 } from './moderationModel';
+import { takePassword } from './SanctionDuration';
 import { VisibilityReason } from './Templates';
 import useReportSanction from './useReportSanction';
 import { accountDate, softButton } from './userModel';
@@ -38,8 +39,13 @@ function Confirm({
   const [confirmed, setConfirmed] = useState(false);
   const [problem, setProblem] = useState('');
   const apply = useModerationWrite(
-    async (body: AdminConfirmation) =>
-      (await adminBatchApply({ body, throwOnError: true })).data,
+    async ({ take, ...body }: AdminConfirmation & { take?: () => string }) =>
+      (
+        await adminBatchApply({
+          body: { ...body, password: take?.() },
+          throwOnError: true,
+        })
+      ).data,
     true,
   );
   const { items, action } = data;
@@ -67,7 +73,13 @@ function Confirm({
       return;
     }
     apply.mutate(
-      { token: data.token, note: note.trim(), publicReason, sanction: ban },
+      {
+        token: data.token,
+        note: note.trim(),
+        publicReason,
+        sanction: ban,
+        take: takePassword(e.currentTarget),
+      },
       { onSuccess: (result) => done(action, result) },
     );
   }

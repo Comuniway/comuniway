@@ -72,6 +72,14 @@ type AdminAccount struct {
 	LastActivity    pgtype.Timestamptz
 }
 
+type AdminActiveStaff struct {
+	UserID        int32
+	RoleID        pgtype.Int4
+	Rank          int32
+	Permissions   interface{}
+	AllCategories bool
+}
+
 type AdminAlertRead struct {
 	ActorID  int32
 	AlertKey string
@@ -134,6 +142,21 @@ type AdminDeskSource struct {
 	Urgency    int32
 }
 
+type AdminEscalatedReport struct {
+	ReportID     pgtype.Int4
+	EscalationID int32
+}
+
+type AdminEscalation struct {
+	ID           int32
+	ActorID      int32
+	Kind         string
+	SourceID     int32
+	OpenReportID pgtype.Int4
+	Reason       string
+	CreatedAt    pgtype.Timestamptz
+}
+
 type AdminEvent struct {
 	EventID    string
 	HappenedAt pgtype.Timestamptz
@@ -188,6 +211,51 @@ type AdminReportItem struct {
 	DecisionID      pgtype.Int4
 	SortAt          pgtype.Timestamptz
 	MediaLinkID     pgtype.Int4
+}
+
+type AdminStaffCategory struct {
+	UserID     int32
+	CategoryID int32
+}
+
+type AdminStaffGrant struct {
+	UserID        int32
+	RoleID        pgtype.Int4
+	GrantedAt     pgtype.Timestamptz
+	GrantedBy     int32
+	AllCategories bool
+	ExpiresAt     pgtype.Timestamptz
+	Suspended     bool
+	Revision      int32
+}
+
+type AdminStaffHistory struct {
+	ID        int32
+	ActorID   int32
+	UserID    pgtype.Int4
+	RoleID    int32
+	Action    string
+	Subject   string
+	Detail    string
+	Reason    string
+	CreatedAt pgtype.Timestamptz
+}
+
+type AdminStaffRole struct {
+	ID          int32
+	Name        string
+	Rank        int32
+	Permissions []string
+	Revision    int32
+	Preset      bool
+}
+
+type AdminStaffWarning struct {
+	ActorID int32
+	Kind    string
+	Label   string
+	Amount  int32
+	Latest  interface{}
 }
 
 type AnalyticsVisitBatch struct {
@@ -566,6 +634,19 @@ type PreDeskEvent struct {
 	ReportID   pgtype.Int4
 }
 
+type PreStaffEvent struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
+}
+
 type ReportDecision struct {
 	ID              int32
 	PostID          pgtype.Int4
@@ -582,6 +663,7 @@ type ReportDecision struct {
 	BatchID         pgtype.Int4
 	PublicReason    pgtype.Text
 	MediaLinkID     pgtype.Int4
+	ReviewDueAt     pgtype.Timestamptz
 }
 
 type ReviewEvent struct {

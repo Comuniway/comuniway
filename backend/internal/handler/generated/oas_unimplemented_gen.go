@@ -157,6 +157,15 @@ func (UnimplementedHandler) AdminDeskGet(ctx context.Context, params AdminDeskGe
 	return r, ht.ErrNotImplemented
 }
 
+// AdminEscalate implements adminEscalate operation.
+//
+// Hand off a pending case to the super administrators.
+//
+// POST /api/admin/workspace/escalate
+func (UnimplementedHandler) AdminEscalate(ctx context.Context, req *EscalationInput) (r AdminEscalateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminItemsList implements adminItemsList operation.
 //
 // Find material or open complaints for a manual action.
@@ -382,6 +391,15 @@ func (UnimplementedHandler) AdminUsersSearch(ctx context.Context, req *AdminUser
 	return r, ht.ErrNotImplemented
 }
 
+// AdminWorkspace implements adminWorkspace operation.
+//
+// Pending reports and appeals in the current scope or escalations for a super administrator.
+//
+// GET /api/admin/workspace
+func (UnimplementedHandler) AdminWorkspace(ctx context.Context, params AdminWorkspaceParams) (r AdminWorkspaceRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AnalyticsMetricsGet implements analyticsMetricsGet operation.
 //
 // Aggregated analytics for superAdmin.
@@ -461,6 +479,15 @@ func (UnimplementedHandler) CommentReport(ctx context.Context, req *PostReportRe
 //
 // GET /api/forum/overview
 func (UnimplementedHandler) ForumOverview(ctx context.Context) (r ForumOverviewRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetStaffQuality implements getStaffQuality operation.
+//
+// Decision quality and unusual staff activity for the chief administrator.
+//
+// GET /api/admin/staff/quality
+func (UnimplementedHandler) GetStaffQuality(ctx context.Context) (r GetStaffQualityRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -685,6 +712,42 @@ func (UnimplementedHandler) ReadNotifications(ctx context.Context, req *ReadNoti
 //
 // PUT /api/user/me/post-draft
 func (UnimplementedHandler) SavePostDraft(ctx context.Context, req *PostDraftState) (r SavePostDraftRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffAccessGet implements staffAccessGet operation.
+//
+// View your current permissions and category scope.
+//
+// GET /api/admin/access
+func (UnimplementedHandler) StaffAccessGet(ctx context.Context) (r StaffAccessGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffGrantPut implements staffGrantPut operation.
+//
+// Assign, suspend or revoke staff powers after reauthentication.
+//
+// PUT /api/admin/staff/grants
+func (UnimplementedHandler) StaffGrantPut(ctx context.Context, req *StaffGrantChange) (r StaffGrantPutRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffRolePut implements staffRolePut operation.
+//
+// Create, edit or remove a delegated role after reauthentication.
+//
+// PUT /api/admin/staff/roles
+func (UnimplementedHandler) StaffRolePut(ctx context.Context, req *StaffRoleChange) (r StaffRolePutRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffTeamGet implements staffTeamGet operation.
+//
+// Review team access, role definitions and audit history.
+//
+// GET /api/admin/staff
+func (UnimplementedHandler) StaffTeamGet(ctx context.Context) (r StaffTeamGetRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

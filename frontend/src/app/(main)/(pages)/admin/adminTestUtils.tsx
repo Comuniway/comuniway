@@ -118,11 +118,25 @@ afterAll(() => {
   server.close();
 });
 
-export function mount(role: UserRole | null = 'superAdmin') {
+export function mount(
+  role: UserRole | null = 'superAdmin',
+  grant?: import('@/shared/api/generated').StaffAccess,
+) {
   const cache = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   server.use(
+    http.get(admin + '/access', () =>
+      HttpResponse.json(
+        grant ?? {
+          rank: role === 'superAdmin' ? 4 : 0,
+          roleName: role,
+          permissions: [],
+          allCategories: true,
+          categoryIds: [],
+        },
+      ),
+    ),
     http.get(base + '/api/user/me', () =>
       HttpResponse.json({
         role,
@@ -136,7 +150,7 @@ export function mount(role: UserRole | null = 'superAdmin') {
   render(
     <QueryClientProvider client={cache}>
       <ViewerIdContext.Provider value={role ? '4' : null}>
-        <AdminAccess>
+        <AdminAccess allowStaff>
           <AdminPanel />
         </AdminAccess>
       </ViewerIdContext.Provider>

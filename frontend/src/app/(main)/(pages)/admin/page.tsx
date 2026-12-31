@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function AdminPage() {
   return (
-    <AdminAccess>
+    <AdminAccess allowStaff>
       <AdminPanel />
     </AdminAccess>
   );

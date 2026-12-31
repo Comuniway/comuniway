@@ -5,6 +5,7 @@ package handler
 import (
 	"context"
 	"encoding/json"
+	"strconv"
 
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
 	"github.com/comuniway/comuniway/backend/internal/repository/admin"
@@ -145,7 +146,12 @@ func (h *OgenHandler) AdminBatchPreview(ctx context.Context, req *api.AdminSelec
 }
 
 func (h *OgenHandler) AdminBatchApply(ctx context.Context, req *api.AdminConfirmation) (api.AdminBatchApplyRes, error) {
-	id, count, err := h.admin.Apply(ctx, adminSession(ctx), req.Token, req.Note, req.PublicReason.Value, accountSanction(req.Sanction))
+	if req.Password.Set {
+		if err := h.reauth.Take(strconv.Itoa(adminSession(ctx).UserID)); err != nil {
+			return nil, err
+		}
+	}
+	id, count, err := h.admin.Apply(ctx, adminSession(ctx), req.Token, req.Note, req.PublicReason.Value, accountSanction(req.Sanction), req.Password.Value)
 	if err != nil {
 		return nil, err
 	}

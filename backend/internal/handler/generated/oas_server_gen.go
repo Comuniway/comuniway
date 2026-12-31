@@ -104,6 +104,12 @@ type Handler interface {
 	//
 	// GET /api/admin/desk
 	AdminDeskGet(ctx context.Context, params AdminDeskGetParams) (AdminDeskGetRes, error)
+	// AdminEscalate implements adminEscalate operation.
+	//
+	// Hand off a pending case to the super administrators.
+	//
+	// POST /api/admin/workspace/escalate
+	AdminEscalate(ctx context.Context, req *EscalationInput) (AdminEscalateRes, error)
 	// AdminItemsList implements adminItemsList operation.
 	//
 	// Find material or open complaints for a manual action.
@@ -254,6 +260,12 @@ type Handler interface {
 	//
 	// POST /api/admin/users/search
 	AdminUsersSearch(ctx context.Context, req *AdminUserSearch, params AdminUsersSearchParams) (AdminUsersSearchRes, error)
+	// AdminWorkspace implements adminWorkspace operation.
+	//
+	// Pending reports and appeals in the current scope or escalations for a super administrator.
+	//
+	// GET /api/admin/workspace
+	AdminWorkspace(ctx context.Context, params AdminWorkspaceParams) (AdminWorkspaceRes, error)
 	// AnalyticsMetricsGet implements analyticsMetricsGet operation.
 	//
 	// Aggregated analytics for superAdmin.
@@ -309,6 +321,12 @@ type Handler interface {
 	//
 	// GET /api/forum/overview
 	ForumOverview(ctx context.Context) (ForumOverviewRes, error)
+	// GetStaffQuality implements getStaffQuality operation.
+	//
+	// Decision quality and unusual staff activity for the chief administrator.
+	//
+	// GET /api/admin/staff/quality
+	GetStaffQuality(ctx context.Context) (GetStaffQualityRes, error)
 	// MediaGet implements mediaGet operation.
 	//
 	// Get media file by name.
@@ -470,6 +488,30 @@ type Handler interface {
 	//
 	// PUT /api/user/me/post-draft
 	SavePostDraft(ctx context.Context, req *PostDraftState) (SavePostDraftRes, error)
+	// StaffAccessGet implements staffAccessGet operation.
+	//
+	// View your current permissions and category scope.
+	//
+	// GET /api/admin/access
+	StaffAccessGet(ctx context.Context) (StaffAccessGetRes, error)
+	// StaffGrantPut implements staffGrantPut operation.
+	//
+	// Assign, suspend or revoke staff powers after reauthentication.
+	//
+	// PUT /api/admin/staff/grants
+	StaffGrantPut(ctx context.Context, req *StaffGrantChange) (StaffGrantPutRes, error)
+	// StaffRolePut implements staffRolePut operation.
+	//
+	// Create, edit or remove a delegated role after reauthentication.
+	//
+	// PUT /api/admin/staff/roles
+	StaffRolePut(ctx context.Context, req *StaffRoleChange) (StaffRolePutRes, error)
+	// StaffTeamGet implements staffTeamGet operation.
+	//
+	// Review team access, role definitions and audit history.
+	//
+	// GET /api/admin/staff
+	StaffTeamGet(ctx context.Context) (StaffTeamGetRes, error)
 	// SubmitAppeal implements submitAppeal operation.
 	//
 	// Appeal a decision affecting the current participant.

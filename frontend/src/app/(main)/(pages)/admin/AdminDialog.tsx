@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react';
 
 import { AdminModal, inputStyle } from './AdminModal';
 import { type Command, type DialogAction, reportLabel } from './model';
+import { takePassword } from './SanctionDuration';
 import { VisibilityReason } from './Templates';
 import useReportSanction from './useReportSanction';
 
@@ -97,6 +98,7 @@ export default function AdminDialog({
         note,
         publicReason: value('publicReason') || undefined,
         sanction: penalty,
+        takePassword: takePassword(event.currentTarget),
       });
       return;
     }

@@ -216,7 +216,13 @@ func (in AppealReview) valid() bool {
 }
 
 func (s *Store) ReviewAppeal(ctx context.Context, session Session, in AppealReview) error {
-	return s.authorized(ctx, session, writeReport, func(q *db.Queries) error {
+	return s.withStaffSession(ctx, session, writeReport, false, func(tx pgx.Tx, role string) error {
+		q := db.New(tx)
+		if role != "superAdmin" {
+			if err := permitted(tx.QueryRow(ctx, "SELECT admin_may_review_appeal($1,$2)", session.UserID, in.ID)); err != nil {
+				return err
+			}
+		}
 		in.Note, in.Reply = strings.TrimSpace(in.Note), strings.TrimSpace(in.Reply)
 		if !in.valid() {
 			return ErrInvalid
@@ -239,6 +245,24 @@ func (s *Store) ReviewAppeal(ctx context.Context, session Session, in AppealRevi
 		actor := int32(session.UserID)
 		if d.UserID == actor {
 			return ErrSelf
+		}
+		if role != "superAdmin" {
+			// A move to a different section changes who can review this case.
+			// Lock the current post before the final scope check, including
+			// for appeals of a sanction issued from a report on a comment.
+			_, err = tx.Exec(ctx, `SELECT p.id FROM report_decisions h
+				LEFT JOIN comments c ON c.id=h.comment_id
+				JOIN posts p ON p.id=COALESCE(h.post_id,c.post_id)
+				WHERE h.id=$1 OR h.account_action_id=$2 FOR UPDATE OF p`, a.HideID, a.AccountActionID)
+			if err != nil {
+				return err
+			}
+		}
+		if err := permitted(tx.QueryRow(ctx, "SELECT admin_may_review_appeal($1,$2)", actor, a.ID)); err != nil {
+			if errors.Is(err, ErrForbidden) && d.ActorID == actor {
+				return ErrIndependentReview
+			}
+			return err
 		}
 		logNote := in.Note
 		switch in.Action {

@@ -19,7 +19,7 @@ import {
 } from '@/entities/session';
 import { useUnreadCount, useUser } from '@/entities/user';
 
-import { canOpenAdmin } from '@/shared/config/admin';
+import { useStaffAccess } from '@/shared/api/useStaffAccess';
 import { AppRouter } from '@/shared/config/app-router';
 import { useMenuActions } from '@/shared/hooks/useMenu.selectors';
 import { cn } from '@/shared/lib/classNames';
@@ -65,8 +65,9 @@ export function ProfileActions({ className, fallbackUser }: Props) {
   const { setIsOpen } = useMenuActions();
   const isAuthenticated = useAuthStore(selectIsAuthenticated);
   const { user, isError } = useUser({ enabled: isAuthenticated });
+  const access = useStaffAccess(isAuthenticated ? user?.user.id : null);
   const navigations =
-    isAuthenticated && !isError && canOpenAdmin(user?.user.role)
+    isAuthenticated && !isError && access.isSuccess && !!access.data.rank
       ? [...profileLinks, adminLink]
       : profileLinks;
   const userData = user?.user ?? fallbackUser;

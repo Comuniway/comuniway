@@ -24,7 +24,8 @@ func (s *Store) alertQuery(ctx context.Context, q *db.Queries, actor int32) (db.
 	} else if err != nil {
 		return p, db.AlertFeedParams{}, err
 	}
-	query := db.AlertFeedParams{ActorID: actor}
+	// Unusual staff activity always reaches the chief administrator.
+	query := db.AlertFeedParams{ActorID: actor, Enabled: []string{"staff"}}
 	for kind, on := range map[string]bool{"urgent": p.Urgent, "appeal": p.Appeal, "assignment": p.Assignment, "overdue": p.Overdue, "spike": p.Spike, "disk": p.Disk} {
 		if on {
 			query.Enabled = append(query.Enabled, kind)

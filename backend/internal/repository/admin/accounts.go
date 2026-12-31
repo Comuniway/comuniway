@@ -125,11 +125,11 @@ func (s *Store) Act(ctx context.Context, session Session, in AccountAction, pass
 		return ErrProtectedAccount
 	}
 	in.Reason = strings.TrimSpace(in.Reason)
-	if !in.valid() || (password != "" && in.Action != "role") {
+	if !in.valid() || (password != "" && in.Action != "role" && !in.Permanent) {
 		return ErrInvalid
 	}
 	var verified string
-	if in.Action == "role" {
+	if in.Action == "role" || in.Permanent {
 		if password == "" {
 			return ErrPassword
 		}
@@ -143,7 +143,7 @@ func (s *Store) Act(ctx context.Context, session Session, in AccountAction, pass
 		}
 	}
 	return s.authorized(ctx, session, writeAccounts, func(q *db.Queries) error {
-		if in.Action == "role" {
+		if in.Action == "role" || in.Permanent {
 			current, err := q.AuthPassword(ctx, int32(session.UserID))
 			if err != nil {
 				return err

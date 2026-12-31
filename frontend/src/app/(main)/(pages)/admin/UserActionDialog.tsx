@@ -104,6 +104,8 @@ export default function UserActionDialog({
       body.newRole = String(fields.get('role') ?? '') as AssignableRole;
       if (!assignableRoles.includes(body.newRole))
         return setError('Выберите новую роль.');
+    }
+    if (action === 'role' || body.permanent) {
       body.currentPassword = String(fields.get('password') ?? '');
       if (!body.currentPassword)
         return setError('Введите свой пароль для подтверждения.');

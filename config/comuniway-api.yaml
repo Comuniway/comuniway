@@ -479,6 +479,133 @@ paths:
           $ref: '#/components/responses/AdminForbidden'
         '409':
           $ref: '#/components/responses/AdminConflict'
+  /api/admin/staff/quality:
+    get:
+      operationId: getStaffQuality
+      summary: Decision quality and unusual staff activity for the chief administrator
+      responses:
+        '200':
+          description: Team metrics
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffQuality' }
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/access:
+    get:
+      operationId: staffAccessGet
+      summary: View your current permissions and category scope
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffAccess'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/staff:
+    get:
+      operationId: staffTeamGet
+      summary: Review team access, role definitions and audit history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTeam'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/staff/roles:
+    put:
+      operationId: staffRolePut
+      summary: Create, edit or remove a delegated role after reauthentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffRoleChange'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/staff/grants:
+    put:
+      operationId: staffGrantPut
+      summary: Assign, suspend or revoke staff powers after reauthentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffGrantChange'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/workspace:
+    get:
+      operationId: adminWorkspace
+      summary: Pending reports and appeals in the current scope or escalations for a super administrator
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Only cases the employee may review
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspacePage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/workspace/escalate:
+    post:
+      operationId: adminEscalate
+      summary: Hand off a pending case to the super administrators
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EscalationInput'
+      responses:
+        '204':
+          description: Escalated
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
   /api/admin/alerts:
     get:
       operationId: adminAlertsList
@@ -1389,7 +1516,7 @@ paths:
         - $ref: '#/components/parameters/Search'
         - name: scope
           in: query
-          schema: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk] }
+          schema: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk, staff] }
       responses:
         '200':
           description: OK
@@ -2140,6 +2267,157 @@ components:
           schema:
             type: string
   schemas:
+    StaffMetrics:
+      type: object
+      required: [userId, reviewed, averageMinutes, overdue, sanctions, appealed, reversed, mistakenHides, lastActivity]
+      properties:
+        userId: { type: integer }
+        reviewed: { type: integer }
+        averageMinutes: { type: number, format: double }
+        overdue: { type: integer }
+        sanctions: { type: integer }
+        appealed: { type: integer }
+        reversed: { type: integer }
+        mistakenHides: { type: integer }
+        lastActivity: { type: string, format: date-time, nullable: true }
+    StaffWarning:
+      type: object
+      required: [userId, message, createdAt]
+      properties:
+        userId: { type: integer }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+    StaffQuality:
+      type: object
+      required: [items, alerts]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/StaffMetrics' } }
+        alerts: { type: array, items: { $ref: '#/components/schemas/StaffWarning' } }
+    StaffAccess:
+      type: object
+      required: [rank, roleName, permissions, allCategories, categoryIds]
+      properties:
+        rank: { type: integer }
+        roleName: { type: string }
+        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 9 }
+        allCategories: { type: boolean }
+        categoryIds: { type: array, items: { type: integer, minimum: 0, maximum: 2147483647 }, maxItems: 1000 }
+        expiresAt: { type: string, format: date-time }
+    StaffRole:
+      type: object
+      required: [id, name, rank, permissions, revision, preset]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        rank: { type: integer, minimum: 1, maximum: 3 }
+        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 9 }
+        revision: { type: integer }
+        preset: { type: boolean }
+    StaffMember:
+      type: object
+      required: [userId, name, avatarUrl, roleId, rank, roleName, permissions, allCategories, categoryIds, grantedBy, suspended, revision, active]
+      properties:
+        userId: { type: integer }
+        name: { type: string }
+        avatarUrl: { type: string }
+        roleId: { type: integer }
+        rank: { type: integer }
+        roleName: { type: string }
+        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 9 }
+        allCategories: { type: boolean }
+        categoryIds: { type: array, items: { type: integer, minimum: 0, maximum: 2147483647 }, maxItems: 1000 }
+        expiresAt: { type: string, format: date-time }
+        grantedAt: { type: string, format: date-time }
+        grantedBy: { type: string }
+        suspended: { type: boolean }
+        revision: { type: integer }
+        active: { type: boolean }
+    StaffEvent:
+      type: object
+      required: [id, userId, subject, actor, action, detail, reason, createdAt]
+      properties:
+        id: { type: integer }
+        userId: { type: integer }
+        subject: { type: string }
+        actor: { type: string }
+        action: { type: string }
+        detail: { type: string }
+        reason: { type: string }
+        createdAt: { type: string, format: date-time }
+    StaffTeam:
+      type: object
+      required: [roles, members, history]
+      properties:
+        roles: { type: array, items: { $ref: '#/components/schemas/StaffRole' } }
+        members: { type: array, items: { $ref: '#/components/schemas/StaffMember' } }
+        history: { type: array, items: { $ref: '#/components/schemas/StaffEvent' } }
+    StaffRoleChange:
+      type: object
+      required: [id, revision, name, rank, permissions, remove, password, reason]
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        name: { type: string, maxLength: 60 }
+        rank: { type: integer, minimum: 1, maximum: 3 }
+        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 9 }
+        remove: { type: boolean }
+        password: { type: string, minLength: 1, maxLength: 256, writeOnly: true }
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+    StaffGrantChange:
+      type: object
+      required: [userId, roleId, roleRevision, revision, allCategories, categoryIds, suspended, password, reason]
+      properties:
+        userId: { type: integer, minimum: 1, maximum: 2147483647 }
+        roleId: { type: integer, minimum: 0, maximum: 2147483647 }
+        roleRevision: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        allCategories: { type: boolean }
+        categoryIds: { type: array, items: { type: integer, minimum: 0, maximum: 2147483647 }, maxItems: 1000 }
+        expiresAt: { type: string, format: date-time }
+        suspended: { type: boolean }
+        password: { type: string, minLength: 1, maxLength: 256, writeOnly: true }
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+    EscalationInput:
+      type: object
+      additionalProperties: false
+      required: [kind, id, revision, reason]
+      properties:
+        kind: { type: string, enum: [report, appeal] }
+        id: { type: integer, minimum: 1, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+    WorkspaceItem:
+      type: object
+      required: [kind, id, revision, createdAt, subject, title, category, content, message, author, authorId, authorRole, canModerate, decisionReason, decisionActive, escalatedBy, escalationReason]
+      properties:
+        kind: { type: string, enum: [report, appeal] }
+        id: { type: integer }
+        revision: { type: integer }
+        createdAt: { type: string, format: date-time }
+        subject:
+          $ref: '#/components/schemas/ModerationKind'
+        title: { type: string }
+        category: { type: string }
+        content: { type: string }
+        message: { type: string }
+        author: { type: string }
+        authorId: { type: integer }
+        authorRole:
+          $ref: '#/components/schemas/UserRole'
+        canModerate: { type: boolean }
+        decisionReason: { type: string }
+        decisionActive: { type: boolean }
+        escalatedBy: { type: string }
+        escalationReason: { type: string }
+    WorkspacePage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkspaceItem'
     AdminAlertSettings:
       type: object
       required: [revision, urgent, appeal, assignment, overdue, spike, disk]
@@ -2161,7 +2439,7 @@ components:
       type: object
       required: [kind, receipt, title, at, count, read]
       properties:
-        kind: { type: string, enum: [urgent, appeal, assignment, overdue, spike, disk] }
+        kind: { type: string, enum: [urgent, appeal, assignment, overdue, spike, disk, staff] }
         receipt: { $ref: '#/components/schemas/AdminAlertReceipt' }
         title: { type: string }
         caseKey: { type: string }
@@ -2864,6 +3142,7 @@ components:
       additionalProperties: false
       required: [token, note]
       properties:
+        password: { type: string, maxLength: 256, writeOnly: true }
         token: { type: string, format: uuid }
         note: { type: string, minLength: 1, maxLength: 1000 }
         publicReason: { type: string, minLength: 1, maxLength: 1000 }
@@ -2952,12 +3231,12 @@ components:
         id: { type: string }
         actorId: { type: integer }
         actor: { type: string }
-        scope: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk] }
-        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch, appeal, template, media, desk] }
+        scope: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk, staff] }
+        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch, appeal, template, media, desk, staff] }
         targetId: { type: integer }
         reportId: { type: integer }
         label: { type: string }
-        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss, submit, review, note, reverse, shorten, uphold, template_create, template_edit, template_delete, block, quarantine, release, purge, desk_assign, desk_priority, desk_note, desk_deadlines] }
+        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss, submit, review, note, reverse, shorten, uphold, template_create, template_edit, template_delete, block, quarantine, release, purge, desk_assign, desk_priority, desk_note, desk_deadlines, staff_role, staff_grant, staff_escalate] }
         note: { type: string }
         at: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time }
@@ -2978,6 +3257,7 @@ components:
       type: object
       required: [action, note]
       properties:
+        password: { type: string, maxLength: 256, writeOnly: true }
         action: { type: string, enum: [dismiss, hide, resolve] }
         publicReason: { type: string, minLength: 1, maxLength: 1000 }
         sanction:
