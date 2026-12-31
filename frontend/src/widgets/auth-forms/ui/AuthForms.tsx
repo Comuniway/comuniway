@@ -9,6 +9,7 @@ import { altAuthButtons } from '../model/altAuthButtons';
 import { LoginForm, RegistrationForm } from '@/features/auth';
 
 import { AppRouter } from '@/shared/config/app-router';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import { authReturn } from '@/shared/lib/helpers/authReturn';
 import { Button } from '@/shared/ui';
 
@@ -17,7 +18,10 @@ export function AuthForms() {
   const searchParams = useSearchParams();
   const mode = searchParams.get('mode');
   const { suffix, route } = authReturn(searchParams.get('from'));
-  const isLogin = mode === 'login' || pathname === AppRouter.auth.login;
+  const site = useSiteSettings();
+  const closed = !site.registration || site.maintenance;
+  const isLogin =
+    closed || mode === 'login' || pathname === AppRouter.auth.login;
 
   return (
     <div className='bg-dark-0e border-purple-86/40 flex w-full flex-col gap-y-7 rounded-[10px] border px-4 py-8 lg:px-12.5 lg:py-10'>
@@ -27,11 +31,16 @@ export function AuthForms() {
         </h2>
         <p>
           Добро пожаловать в{' '}
-          <span className='text-pink-d5 font-medium'>Comuniway!</span>
+          <span className='text-pink-d5 font-medium'>{site.name}!</span>
           🎉 Заполните форму, чтобы начать.
         </p>
       </header>
 
+      {closed && (
+        <p role='status'>
+          Регистрация временно закрыта. Войдите в существующий аккаунт.
+        </p>
+      )}
       {isLogin && searchParams.get('registered') === '1' && (
         <p role='status'>
           Аккаунт создан. Войдите с указанными при регистрации данными.
@@ -66,29 +75,31 @@ export function AuthForms() {
         ))}
       </section>
 
-      <p className='text-center'>
-        {isLogin ? (
-          <>
-            Нет аккаунта?{' '}
-            <Link
-              href={AppRouter.auth.registration + suffix}
-              className='text-purple-86'
-            >
-              Создать аккаунт
-            </Link>
-          </>
-        ) : (
-          <>
-            Уже есть аккаунт?{' '}
-            <Link
-              href={AppRouter.auth.login + suffix}
-              className='text-purple-86'
-            >
-              Войти
-            </Link>
-          </>
-        )}
-      </p>
+      {!closed && (
+        <p className='text-center'>
+          {isLogin ? (
+            <>
+              Нет аккаунта?{' '}
+              <Link
+                href={AppRouter.auth.registration + suffix}
+                className='text-purple-86'
+              >
+                Создать аккаунт
+              </Link>
+            </>
+          ) : (
+            <>
+              Уже есть аккаунт?{' '}
+              <Link
+                href={AppRouter.auth.login + suffix}
+                className='text-purple-86'
+              >
+                Войти
+              </Link>
+            </>
+          )}
+        </p>
+      )}
     </div>
   );
 }

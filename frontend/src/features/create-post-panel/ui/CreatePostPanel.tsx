@@ -31,8 +31,15 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const methods = useFormContext<CreatePostTypes>();
-  const { publish, signIn, status, isPublishing, hasCategories, draft } =
-    usePublishPost(formDefaultValues);
+  const {
+    publish,
+    canPublish,
+    signIn,
+    status,
+    isPublishing,
+    hasCategories,
+    draft,
+  } = usePublishPost(formDefaultValues);
   const upload = useUploadMedia();
 
   const editorMode = searchParams.get(editorModeParam);
@@ -112,11 +119,11 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
               <TagsInput />
               {status === 'authenticated' ? (
                 <FileInput upload={upload} />
-              ) : (
+              ) : canPublish && upload.enabled ? (
                 <p className='text-gray-9e'>
                   Для загрузки файлов и публикации войдите в аккаунт.
                 </p>
-              )}
+              ) : null}
             </>
           )}
 
@@ -193,7 +200,12 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
                 </>
               )}
             </Button>
-            {status === 'anonymous' ? (
+            {!canPublish ? (
+              <p role='status' className='text-sm text-slate-300'>
+                Публикация временно отключена. Вы можете продолжать работу с
+                черновиком.
+              </p>
+            ) : status === 'anonymous' ? (
               <Button
                 type='button'
                 size='max-lg'

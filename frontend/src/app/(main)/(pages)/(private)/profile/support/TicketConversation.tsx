@@ -15,6 +15,7 @@ import {
   type SupportTicket,
 } from '@/shared/api/generated';
 import { AppRouter } from '@/shared/config/app-router';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import { cn } from '@/shared/lib/classNames';
 import { Bone, Button, Tile } from '@/shared/ui';
 
@@ -209,6 +210,7 @@ export default function TicketConversation({
   viewerId: string;
   ticketId: number;
 }) {
+  const site = useSiteSettings();
   const thread = useQuery({
     queryKey: ['support', viewerId, 'thread', ticketId],
     meta: { viewerId },
@@ -292,7 +294,14 @@ export default function TicketConversation({
                 </li>
               ))}
           </ol>
-          <TicketActions ticket={thread.data.ticket} refresh={thread.refetch} />
+          {site.support ? (
+            <TicketActions
+              ticket={thread.data.ticket}
+              refresh={thread.refetch}
+            />
+          ) : (
+            <p>Приём сообщений временно приостановлен.</p>
+          )}
         </>
       )}
     </>

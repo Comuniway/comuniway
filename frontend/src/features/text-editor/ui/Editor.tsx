@@ -24,6 +24,7 @@ export function Editor({ form, markdownFieldRef }: Props) {
     handleDragOver,
     handleDrop,
     handlePaste,
+    uploadError,
     isDragging,
     isUploading,
   } = useMedia((url, alt) => {
@@ -87,6 +88,11 @@ export function Editor({ form, markdownFieldRef }: Props) {
         <div className='pointer-events-none absolute inset-0 flex items-center justify-center bg-white/50'>
           <span>Загрузка картинки...</span>
         </div>
+      )}
+      {uploadError && (
+        <p role='status' className='text-sm text-amber-200'>
+          {uploadError}
+        </p>
       )}
     </form>
   );

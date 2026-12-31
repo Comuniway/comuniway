@@ -1,3 +1,5 @@
+'use client';
+
 import { Suspense } from 'react';
 import { LuMailCheck } from 'react-icons/lu';
 import Link from 'next/link';
@@ -6,8 +8,10 @@ import { VerificationBody } from '@/widgets/verification-body';
 
 import { moderationAvailable } from '@/shared/config/admin';
 import { AppRouter } from '@/shared/config/app-router';
+import { useSiteSettings } from '@/shared/config/site-settings';
 
 function Verification() {
+  const site = useSiteSettings();
   return (
     <>
       <div className='flex flex-col items-center gap-y-4 text-center'>
@@ -39,7 +43,7 @@ function Verification() {
       <div className='mt-10 border-t border-gray-100 pt-6 text-center'>
         <p className='text-xs leading-relaxed text-gray-400'>
           Не получили письмо? Проверьте папку <b>«Спам»</b>.
-          {moderationAvailable() && (
+          {site.support && moderationAvailable() && (
             <>
               <br />
               <Link

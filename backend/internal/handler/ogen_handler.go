@@ -248,7 +248,7 @@ func RegisterOgenRoutes(mux *http.ServeMux, cfg *config.AppConfig) {
 	if err != nil {
 		panic(err)
 	}
-	apiHandler := protectAccounts(cfg.Server, WithGlobalContext(optionalCookieSession(authR, srv)))
+	apiHandler := protectAccounts(cfg.Server, WithGlobalContext(optionalCookieSession(authR, ogenHandler.siteGate(srv))))
 
 	if len(cfg.Server.PermittedOrigin) > 0 {
 		fmt.Printf("cors enabled for origins %s\n", cfg.Server.PermittedOrigin)

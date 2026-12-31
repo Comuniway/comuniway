@@ -1,7 +1,10 @@
+'use client';
+
 import React from 'react';
 import Image from 'next/image';
 
 import logoLetterImage from '@/shared/assets/images/logo-letter.png';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import { cn } from '@/shared/lib/classNames';
 
 interface InfoCardProps {
@@ -24,6 +27,7 @@ interface Props {
 }
 
 export default function HeroSection({ className }: Props) {
+  const site = useSiteSettings();
   return (
     <div
       className={cn(
@@ -35,7 +39,7 @@ export default function HeroSection({ className }: Props) {
       <div className='relative z-0 flex h-auto w-auto items-center justify-center'>
         <Image
           src={logoLetterImage}
-          alt='Comuniway — платформа для общения'
+          alt={site.name + ' — платформа для общения'}
           className='h-full w-full object-contain drop-shadow-2xl'
           priority
         />
@@ -50,7 +54,8 @@ export default function HeroSection({ className }: Props) {
         }
         text={
           <>
-            Добро пожаловать в <span className='font-medium'>Comuniway</span>
+            Добро пожаловать в{' '}
+            <span className='font-medium wrap-anywhere'>{site.name}</span>
           </>
         }
         className='top-10 left-4'

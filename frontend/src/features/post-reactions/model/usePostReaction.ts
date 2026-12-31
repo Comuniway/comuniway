@@ -19,9 +19,11 @@ import {
   postsListQueryKey,
   tagsListQueryKey,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import { postLoginRoute } from '@/shared/lib/helpers/authReturn';
 
 export function usePostReaction(postId: number) {
+  const { likes } = useSiteSettings();
   const client = useQueryClient();
   const router = useRouter();
   const viewerId = useViewerId();
@@ -79,6 +81,7 @@ export function usePostReaction(postId: number) {
     reaction: PostSetReactionData['path']['reaction'],
     active: boolean,
   ) {
+    if (reaction === 'like' && !likes) return;
     if (viewerId === null) {
       router.push(postLoginRoute(postId));
       return;
@@ -89,6 +92,7 @@ export function usePostReaction(postId: number) {
 
   return {
     setReaction,
+    likesEnabled: likes,
     busy: viewerId === undefined || mutation.isPending,
     failed: mutation.isError && !!viewerId,
   };

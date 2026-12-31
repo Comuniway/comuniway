@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { inputStyle } from './AdminModal';
 import { useAdminQueries } from './model';
 import { card, type Notify, useModerationWrite } from './moderationModel';
+import SiteDocuments from './SiteDocuments';
 import SupportComposer from './SupportComposer';
 import { accountDate, selectStyle, softButton } from './userModel';
 
@@ -241,6 +242,7 @@ export default function SupportThreadView({
 }: Props) {
   const { key, privateQuery } = useAdminQueries();
   const [uploading, setUploading] = useState(false);
+  const [drafting, setDrafting] = useState(false);
   const thread = useQuery({
     ...privateQuery,
     queryKey: [...key, 'support-thread', ticketId],
@@ -277,6 +279,23 @@ export default function SupportThreadView({
     });
   }
   const ticket = thread.data?.ticket;
+  const canDraft =
+    owner &&
+    ticket &&
+    !thread.error &&
+    !ticket.escalated &&
+    ticket.category !== 'staff' &&
+    !ticket.target &&
+    ['resolved', 'closed'].includes(ticket.status);
+  if (canDraft && drafting)
+    return (
+      <SiteDocuments
+        help
+        notify={notify}
+        sourceTicketId={ticket.id}
+        closeSource={() => setDrafting(false)}
+      />
+    );
   return (
     <section className='grid min-w-0 gap-4' aria-label='Карточка обращения'>
       <button
@@ -310,6 +329,16 @@ export default function SupportThreadView({
             <h2 className='text-xl font-semibold'>{ticket.subject}</h2>
             {ticket.target && <p>Жалоба на сотрудника · {ticket.target}</p>}
             <TicketBadges ticket={ticket} />
+            {canDraft && (
+              <button
+                type='button'
+                className={softButton + ' justify-self-start'}
+                disabled={busy}
+                onClick={() => setDrafting(true)}
+              >
+                Создать черновик статьи
+              </button>
+            )}
           </header>
           {save.error && (
             <p

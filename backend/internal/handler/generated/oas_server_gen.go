@@ -212,6 +212,54 @@ type Handler interface {
 	//
 	// GET /api/admin/automod/signals
 	AdminSignalsList(ctx context.Context, params AdminSignalsListParams) (AdminSignalsListRes, error)
+	// AdminSiteAnnouncementSave implements adminSiteAnnouncementSave operation.
+	//
+	// Save a draft, publish or withdraw an announcement.
+	//
+	// PUT /api/admin/site/announcements
+	AdminSiteAnnouncementSave(ctx context.Context, req *SiteAnnouncementEdit) (AdminSiteAnnouncementSaveRes, error)
+	// AdminSiteAnnouncements implements adminSiteAnnouncements operation.
+	//
+	// List scheduled, draft, active and expired announcements.
+	//
+	// GET /api/admin/site/announcements
+	AdminSiteAnnouncements(ctx context.Context, params AdminSiteAnnouncementsParams) (AdminSiteAnnouncementsRes, error)
+	// AdminSiteDocumentGet implements adminSiteDocumentGet operation.
+	//
+	// Review the private revision history of a document.
+	//
+	// GET /api/admin/site/documents/{documentId}
+	AdminSiteDocumentGet(ctx context.Context, params AdminSiteDocumentGetParams) (AdminSiteDocumentGetRes, error)
+	// AdminSiteDocumentSave implements adminSiteDocumentSave operation.
+	//
+	// Save a draft, restore a revision, publish or withdraw a document.
+	//
+	// POST /api/admin/site/documents
+	AdminSiteDocumentSave(ctx context.Context, req *SiteDocumentChange) (AdminSiteDocumentSaveRes, error)
+	// AdminSiteDocuments implements adminSiteDocuments operation.
+	//
+	// List managed pages and help articles.
+	//
+	// GET /api/admin/site/documents
+	AdminSiteDocuments(ctx context.Context) (AdminSiteDocumentsRes, error)
+	// AdminSiteHelpCategorySave implements adminSiteHelpCategorySave operation.
+	//
+	// Create, rename or remove an empty help category.
+	//
+	// POST /api/admin/site/help/categories
+	AdminSiteHelpCategorySave(ctx context.Context, req *SiteHelpCategoryChange) (AdminSiteHelpCategorySaveRes, error)
+	// AdminSiteSettings implements adminSiteSettings operation.
+	//
+	// Get the active site configuration and recent revisions.
+	//
+	// GET /api/admin/site/settings
+	AdminSiteSettings(ctx context.Context) (AdminSiteSettingsRes, error)
+	// AdminSiteSettingsSave implements adminSiteSettingsSave operation.
+	//
+	// Apply new settings or restore a revision.
+	//
+	// PUT /api/admin/site/settings
+	AdminSiteSettingsSave(ctx context.Context, req *SiteSettingsChange) (AdminSiteSettingsSaveRes, error)
 	// AdminStatsGet implements adminStatsGet operation.
 	//
 	// Summarize moderation over one, seven or thirty UTC calendar days.
@@ -506,6 +554,54 @@ type Handler interface {
 	//
 	// PUT /api/user/me/post-draft
 	SavePostDraft(ctx context.Context, req *PostDraftState) (SavePostDraftRes, error)
+	// SiteAnnouncementTrack implements siteAnnouncementTrack operation.
+	//
+	// Deduplicate a visible announcement impression or dismissal.
+	//
+	// POST /api/site/announcements/events
+	SiteAnnouncementTrack(ctx context.Context, req *SiteAnnouncementEvent) (SiteAnnouncementTrackRes, error)
+	// SiteAnnouncements implements siteAnnouncements operation.
+	//
+	// Read currently visible notices for this viewer.
+	//
+	// GET /api/site/announcements
+	SiteAnnouncements(ctx context.Context, params SiteAnnouncementsParams) (SiteAnnouncementsRes, error)
+	// SiteDocumentGet implements siteDocumentGet operation.
+	//
+	// Read a published site page.
+	//
+	// GET /api/site/documents/{key}
+	SiteDocumentGet(ctx context.Context, params SiteDocumentGetParams) (SiteDocumentGetRes, error)
+	// SiteHelpGet implements siteHelpGet operation.
+	//
+	// Read a published help article.
+	//
+	// GET /api/site/help/{documentId}
+	SiteHelpGet(ctx context.Context, params SiteHelpGetParams) (SiteHelpGetRes, error)
+	// SiteHelpList implements siteHelpList operation.
+	//
+	// Search the published help articles.
+	//
+	// GET /api/site/help
+	SiteHelpList(ctx context.Context, params SiteHelpListParams) (SiteHelpListRes, error)
+	// SiteHelpSuggest implements siteHelpSuggest operation.
+	//
+	// Find related articles without storing the request text.
+	//
+	// POST /api/site/help/suggest
+	SiteHelpSuggest(ctx context.Context, req *SiteHelpQuery) (SiteHelpSuggestRes, error)
+	// SiteHelpVote implements siteHelpVote operation.
+	//
+	// Vote once per published article version.
+	//
+	// PUT /api/site/help/{documentId}/vote
+	SiteHelpVote(ctx context.Context, req *SiteHelpVoteInput, params SiteHelpVoteParams) (SiteHelpVoteRes, error)
+	// SiteSettings implements siteSettings operation.
+	//
+	// Read the active site configuration.
+	//
+	// GET /api/site/settings
+	SiteSettings(ctx context.Context) (SiteSettingsRes, error)
 	// StaffAccessGet implements staffAccessGet operation.
 	//
 	// View your current permissions and category scope.

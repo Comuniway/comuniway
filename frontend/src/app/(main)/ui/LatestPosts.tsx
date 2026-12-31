@@ -16,10 +16,12 @@ import { postListOptions } from '@/entities/post';
 import { useViewerId } from '@/entities/session';
 
 import { AppRouter } from '@/shared/config/app-router';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import { formatTimeAgo } from '@/shared/lib/helpers/formatTimeAgo';
 import { Button, ProfileAvatar, Tag, ViewAllLink } from '@/shared/ui';
 
 export default function LatestPosts() {
+  const { posts } = useSiteSettings();
   const { data, isPending, refetch } = useQuery(
     postListOptions(useViewerId(), { limit: 5 }),
   );
@@ -41,13 +43,17 @@ export default function LatestPosts() {
       ) : !data.posts.length ? (
         <div className='bg-dark-1b/50 flex flex-col items-center gap-4 rounded-xl p-8 text-center'>
           <LuMessagesSquare className='text-purple-86' size={32} aria-hidden />
-          <h3 className='text-xl font-bold'>Начните первое обсуждение</h3>
+          <h3 className='text-xl font-bold'>
+            {posts ? 'Начните первое обсуждение' : 'Обсуждений пока нет'}
+          </h3>
           <p className='text-gray-9e'>
             Здесь появятся вопросы и публикации участников.
           </p>
-          <Button href={AppRouter.posts.new} size='sm'>
-            Создать пост
-          </Button>
+          {posts && (
+            <Button href={AppRouter.posts.new} size='sm'>
+              Создать пост
+            </Button>
+          )}
         </div>
       ) : (
         <ul className='divide-y divide-white/10 overflow-hidden rounded-xl'>

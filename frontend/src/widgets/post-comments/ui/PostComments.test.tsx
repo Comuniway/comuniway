@@ -15,11 +15,13 @@ import {
 
 import { PostComments } from './PostComments';
 
+import { PostReactions } from '@/features/post-reactions';
 import { ReportButton } from '@/features/report';
 
 import { useAuthStore, ViewerIdContext } from '@/entities/session';
 
 import { client } from '@/shared/api/generated/client.gen';
+import { SiteContext, siteDefaults } from '@/shared/config/site-settings';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -51,6 +53,50 @@ afterEach(() => {
 afterAll(() => {
   server.close();
   client.setConfig({ baseUrl: original });
+});
+
+it('keeps comments readable and favorites usable while comments and likes are disabled', async () => {
+  const favorite = vi.fn();
+  const stats = {
+    liked: false,
+    favorited: false,
+    likesCount: 3,
+    commentsCount: 1,
+    viewsCount: 9,
+  };
+  server.use(
+    http.put(base + '/api/posts/12/reactions/favorite', async ({ request }) => {
+      favorite(await request.json());
+      return HttpResponse.json({ ...stats, favorited: true });
+    }),
+  );
+  const user = userEvent.setup();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ViewerIdContext.Provider value='7'>
+        <SiteContext.Provider
+          value={{ ...siteDefaults, comments: false, likes: false }}
+        >
+          <PostReactions postId={12} stats={stats} />
+          <PostComments
+            postId={12}
+            commentsCount={1}
+            comments={[{ id: '2', author, text: 'Старый комментарий' }]}
+          />
+        </SiteContext.Provider>
+      </ViewerIdContext.Provider>
+    </QueryClientProvider>,
+  );
+  expect(screen.getByText('Старый комментарий')).toBeVisible();
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  expect(screen.queryByText('Ответить')).not.toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: /Лайки временно отключены/ }),
+  ).toBeDisabled();
+  await user.click(
+    screen.getByRole('button', { name: 'Добавить в избранное' }),
+  );
+  await waitFor(() => expect(favorite).toHaveBeenCalledWith({ active: true }));
 });
 
 it('allows reporting a reply but not adding a new one in a locked thread', async () => {

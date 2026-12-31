@@ -18,6 +18,7 @@ import {
 import { useUser } from '@/entities/user';
 
 import { AppRouter } from '@/shared/config/app-router';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import {
   useMenuActions,
   useMenuIsOpen,
@@ -30,6 +31,7 @@ interface BurgerMenuProps {
 }
 
 export function BurgerMenu({ menuRef }: BurgerMenuProps) {
+  const { posts } = useSiteSettings();
   const isOpen = useMenuIsOpen();
   const setIsOpen = useMenuActions().setIsOpen;
   const pathname = usePathname();
@@ -85,17 +87,19 @@ export function BurgerMenu({ menuRef }: BurgerMenuProps) {
               </p>
             </div>
           </Link>
-          <div className='p-2.5'>
-            <Button
-              href={AppRouter.posts.new}
-              onClick={() => setIsOpen(false)}
-              className='w-full gap-2'
-              size='sm'
-            >
-              <LuPencilLine size={18} aria-hidden />
-              Создать пост
-            </Button>
-          </div>
+          {posts && (
+            <div className='p-2.5'>
+              <Button
+                href={AppRouter.posts.new}
+                onClick={() => setIsOpen(false)}
+                className='w-full gap-2'
+                size='sm'
+              >
+                <LuPencilLine size={18} aria-hidden />
+                Создать пост
+              </Button>
+            </div>
+          )}
         </div>
       )}
 

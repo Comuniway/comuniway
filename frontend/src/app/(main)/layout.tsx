@@ -4,6 +4,7 @@ import { ReactNode, useRef } from 'react';
 
 import { Footer } from '@/widgets/footer';
 import { BurgerMenu, Header } from '@/widgets/header';
+import { SiteAnnouncements } from '@/widgets/site-announcements';
 
 // import { selectStatus, useAuthStore } from '@/entities/session';
 // import { useUser } from '@/entities/user';
@@ -39,7 +40,10 @@ export default function HomeLayout({
     <>
       <Header menuRef={menuRef} burgerRef={burgerRef} />
       <BurgerMenu menuRef={menuRef} />
-      <main className='flex-1'>{children}</main>
+      <main className='flex-1'>
+        <SiteAnnouncements />
+        {children}
+      </main>
       <Footer />
     </>
   );

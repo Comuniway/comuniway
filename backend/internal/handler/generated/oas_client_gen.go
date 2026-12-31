@@ -226,6 +226,54 @@ type Invoker interface {
 	//
 	// GET /api/admin/automod/signals
 	AdminSignalsList(ctx context.Context, params AdminSignalsListParams) (AdminSignalsListRes, error)
+	// AdminSiteAnnouncementSave invokes adminSiteAnnouncementSave operation.
+	//
+	// Save a draft, publish or withdraw an announcement.
+	//
+	// PUT /api/admin/site/announcements
+	AdminSiteAnnouncementSave(ctx context.Context, request *SiteAnnouncementEdit) (AdminSiteAnnouncementSaveRes, error)
+	// AdminSiteAnnouncements invokes adminSiteAnnouncements operation.
+	//
+	// List scheduled, draft, active and expired announcements.
+	//
+	// GET /api/admin/site/announcements
+	AdminSiteAnnouncements(ctx context.Context, params AdminSiteAnnouncementsParams) (AdminSiteAnnouncementsRes, error)
+	// AdminSiteDocumentGet invokes adminSiteDocumentGet operation.
+	//
+	// Review the private revision history of a document.
+	//
+	// GET /api/admin/site/documents/{documentId}
+	AdminSiteDocumentGet(ctx context.Context, params AdminSiteDocumentGetParams) (AdminSiteDocumentGetRes, error)
+	// AdminSiteDocumentSave invokes adminSiteDocumentSave operation.
+	//
+	// Save a draft, restore a revision, publish or withdraw a document.
+	//
+	// POST /api/admin/site/documents
+	AdminSiteDocumentSave(ctx context.Context, request *SiteDocumentChange) (AdminSiteDocumentSaveRes, error)
+	// AdminSiteDocuments invokes adminSiteDocuments operation.
+	//
+	// List managed pages and help articles.
+	//
+	// GET /api/admin/site/documents
+	AdminSiteDocuments(ctx context.Context) (AdminSiteDocumentsRes, error)
+	// AdminSiteHelpCategorySave invokes adminSiteHelpCategorySave operation.
+	//
+	// Create, rename or remove an empty help category.
+	//
+	// POST /api/admin/site/help/categories
+	AdminSiteHelpCategorySave(ctx context.Context, request *SiteHelpCategoryChange) (AdminSiteHelpCategorySaveRes, error)
+	// AdminSiteSettings invokes adminSiteSettings operation.
+	//
+	// Get the active site configuration and recent revisions.
+	//
+	// GET /api/admin/site/settings
+	AdminSiteSettings(ctx context.Context) (AdminSiteSettingsRes, error)
+	// AdminSiteSettingsSave invokes adminSiteSettingsSave operation.
+	//
+	// Apply new settings or restore a revision.
+	//
+	// PUT /api/admin/site/settings
+	AdminSiteSettingsSave(ctx context.Context, request *SiteSettingsChange) (AdminSiteSettingsSaveRes, error)
 	// AdminStatsGet invokes adminStatsGet operation.
 	//
 	// Summarize moderation over one, seven or thirty UTC calendar days.
@@ -520,6 +568,54 @@ type Invoker interface {
 	//
 	// PUT /api/user/me/post-draft
 	SavePostDraft(ctx context.Context, request *PostDraftState) (SavePostDraftRes, error)
+	// SiteAnnouncementTrack invokes siteAnnouncementTrack operation.
+	//
+	// Deduplicate a visible announcement impression or dismissal.
+	//
+	// POST /api/site/announcements/events
+	SiteAnnouncementTrack(ctx context.Context, request *SiteAnnouncementEvent) (SiteAnnouncementTrackRes, error)
+	// SiteAnnouncements invokes siteAnnouncements operation.
+	//
+	// Read currently visible notices for this viewer.
+	//
+	// GET /api/site/announcements
+	SiteAnnouncements(ctx context.Context, params SiteAnnouncementsParams) (SiteAnnouncementsRes, error)
+	// SiteDocumentGet invokes siteDocumentGet operation.
+	//
+	// Read a published site page.
+	//
+	// GET /api/site/documents/{key}
+	SiteDocumentGet(ctx context.Context, params SiteDocumentGetParams) (SiteDocumentGetRes, error)
+	// SiteHelpGet invokes siteHelpGet operation.
+	//
+	// Read a published help article.
+	//
+	// GET /api/site/help/{documentId}
+	SiteHelpGet(ctx context.Context, params SiteHelpGetParams) (SiteHelpGetRes, error)
+	// SiteHelpList invokes siteHelpList operation.
+	//
+	// Search the published help articles.
+	//
+	// GET /api/site/help
+	SiteHelpList(ctx context.Context, params SiteHelpListParams) (SiteHelpListRes, error)
+	// SiteHelpSuggest invokes siteHelpSuggest operation.
+	//
+	// Find related articles without storing the request text.
+	//
+	// POST /api/site/help/suggest
+	SiteHelpSuggest(ctx context.Context, request *SiteHelpQuery) (SiteHelpSuggestRes, error)
+	// SiteHelpVote invokes siteHelpVote operation.
+	//
+	// Vote once per published article version.
+	//
+	// PUT /api/site/help/{documentId}/vote
+	SiteHelpVote(ctx context.Context, request *SiteHelpVoteInput, params SiteHelpVoteParams) (SiteHelpVoteRes, error)
+	// SiteSettings invokes siteSettings operation.
+	//
+	// Read the active site configuration.
+	//
+	// GET /api/site/settings
+	SiteSettings(ctx context.Context) (SiteSettingsRes, error)
 	// StaffAccessGet invokes staffAccessGet operation.
 	//
 	// View your current permissions and category scope.
@@ -4548,6 +4644,681 @@ func (c *Client) sendAdminSignalsList(ctx context.Context, params AdminSignalsLi
 	}()
 
 	result, err := decodeAdminSignalsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminSiteAnnouncementSave invokes adminSiteAnnouncementSave operation.
+//
+// Save a draft, publish or withdraw an announcement.
+//
+// PUT /api/admin/site/announcements
+func (c *Client) AdminSiteAnnouncementSave(ctx context.Context, request *SiteAnnouncementEdit) (AdminSiteAnnouncementSaveRes, error) {
+	res, err := c.sendAdminSiteAnnouncementSave(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAdminSiteAnnouncementSave(ctx context.Context, request *SiteAnnouncementEdit) (res AdminSiteAnnouncementSaveRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/site/announcements"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAdminSiteAnnouncementSaveRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminSiteAnnouncementSaveOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminSiteAnnouncementSaveResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminSiteAnnouncements invokes adminSiteAnnouncements operation.
+//
+// List scheduled, draft, active and expired announcements.
+//
+// GET /api/admin/site/announcements
+func (c *Client) AdminSiteAnnouncements(ctx context.Context, params AdminSiteAnnouncementsParams) (AdminSiteAnnouncementsRes, error) {
+	res, err := c.sendAdminSiteAnnouncements(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendAdminSiteAnnouncements(ctx context.Context, params AdminSiteAnnouncementsParams) (res AdminSiteAnnouncementsRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/site/announcements"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminSiteAnnouncementsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminSiteAnnouncementsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminSiteDocumentGet invokes adminSiteDocumentGet operation.
+//
+// Review the private revision history of a document.
+//
+// GET /api/admin/site/documents/{documentId}
+func (c *Client) AdminSiteDocumentGet(ctx context.Context, params AdminSiteDocumentGetParams) (AdminSiteDocumentGetRes, error) {
+	res, err := c.sendAdminSiteDocumentGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendAdminSiteDocumentGet(ctx context.Context, params AdminSiteDocumentGetParams) (res AdminSiteDocumentGetRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/admin/site/documents/"
+	{
+		// Encode "documentId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "documentId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.IntToString(params.DocumentId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminSiteDocumentGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminSiteDocumentGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminSiteDocumentSave invokes adminSiteDocumentSave operation.
+//
+// Save a draft, restore a revision, publish or withdraw a document.
+//
+// POST /api/admin/site/documents
+func (c *Client) AdminSiteDocumentSave(ctx context.Context, request *SiteDocumentChange) (AdminSiteDocumentSaveRes, error) {
+	res, err := c.sendAdminSiteDocumentSave(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAdminSiteDocumentSave(ctx context.Context, request *SiteDocumentChange) (res AdminSiteDocumentSaveRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/site/documents"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAdminSiteDocumentSaveRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminSiteDocumentSaveOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminSiteDocumentSaveResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminSiteDocuments invokes adminSiteDocuments operation.
+//
+// List managed pages and help articles.
+//
+// GET /api/admin/site/documents
+func (c *Client) AdminSiteDocuments(ctx context.Context) (AdminSiteDocumentsRes, error) {
+	res, err := c.sendAdminSiteDocuments(ctx)
+	return res, err
+}
+
+func (c *Client) sendAdminSiteDocuments(ctx context.Context) (res AdminSiteDocumentsRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/site/documents"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminSiteDocumentsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminSiteDocumentsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminSiteHelpCategorySave invokes adminSiteHelpCategorySave operation.
+//
+// Create, rename or remove an empty help category.
+//
+// POST /api/admin/site/help/categories
+func (c *Client) AdminSiteHelpCategorySave(ctx context.Context, request *SiteHelpCategoryChange) (AdminSiteHelpCategorySaveRes, error) {
+	res, err := c.sendAdminSiteHelpCategorySave(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAdminSiteHelpCategorySave(ctx context.Context, request *SiteHelpCategoryChange) (res AdminSiteHelpCategorySaveRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/site/help/categories"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAdminSiteHelpCategorySaveRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminSiteHelpCategorySaveOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminSiteHelpCategorySaveResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminSiteSettings invokes adminSiteSettings operation.
+//
+// Get the active site configuration and recent revisions.
+//
+// GET /api/admin/site/settings
+func (c *Client) AdminSiteSettings(ctx context.Context) (AdminSiteSettingsRes, error) {
+	res, err := c.sendAdminSiteSettings(ctx)
+	return res, err
+}
+
+func (c *Client) sendAdminSiteSettings(ctx context.Context) (res AdminSiteSettingsRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/site/settings"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminSiteSettingsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminSiteSettingsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminSiteSettingsSave invokes adminSiteSettingsSave operation.
+//
+// Apply new settings or restore a revision.
+//
+// PUT /api/admin/site/settings
+func (c *Client) AdminSiteSettingsSave(ctx context.Context, request *SiteSettingsChange) (AdminSiteSettingsSaveRes, error) {
+	res, err := c.sendAdminSiteSettingsSave(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAdminSiteSettingsSave(ctx context.Context, request *SiteSettingsChange) (res AdminSiteSettingsSaveRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/site/settings"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAdminSiteSettingsSaveRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminSiteSettingsSaveOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminSiteSettingsSaveResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -8644,6 +9415,538 @@ func (c *Client) sendSavePostDraft(ctx context.Context, request *PostDraftState)
 	}()
 
 	result, err := decodeSavePostDraftResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteAnnouncementTrack invokes siteAnnouncementTrack operation.
+//
+// Deduplicate a visible announcement impression or dismissal.
+//
+// POST /api/site/announcements/events
+func (c *Client) SiteAnnouncementTrack(ctx context.Context, request *SiteAnnouncementEvent) (SiteAnnouncementTrackRes, error) {
+	res, err := c.sendSiteAnnouncementTrack(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendSiteAnnouncementTrack(ctx context.Context, request *SiteAnnouncementEvent) (res SiteAnnouncementTrackRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/site/announcements/events"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteAnnouncementTrackRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeSiteAnnouncementTrackResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteAnnouncements invokes siteAnnouncements operation.
+//
+// Read currently visible notices for this viewer.
+//
+// GET /api/site/announcements
+func (c *Client) SiteAnnouncements(ctx context.Context, params SiteAnnouncementsParams) (SiteAnnouncementsRes, error) {
+	res, err := c.sendSiteAnnouncements(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteAnnouncements(ctx context.Context, params SiteAnnouncementsParams) (res SiteAnnouncementsRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/site/announcements"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "home" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "home",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Home.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeSiteAnnouncementsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteDocumentGet invokes siteDocumentGet operation.
+//
+// Read a published site page.
+//
+// GET /api/site/documents/{key}
+func (c *Client) SiteDocumentGet(ctx context.Context, params SiteDocumentGetParams) (SiteDocumentGetRes, error) {
+	res, err := c.sendSiteDocumentGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteDocumentGet(ctx context.Context, params SiteDocumentGetParams) (res SiteDocumentGetRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/site/documents/"
+	{
+		// Encode "key" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "key",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(string(params.Key)))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeSiteDocumentGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteHelpGet invokes siteHelpGet operation.
+//
+// Read a published help article.
+//
+// GET /api/site/help/{documentId}
+func (c *Client) SiteHelpGet(ctx context.Context, params SiteHelpGetParams) (SiteHelpGetRes, error) {
+	res, err := c.sendSiteHelpGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteHelpGet(ctx context.Context, params SiteHelpGetParams) (res SiteHelpGetRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/site/help/"
+	{
+		// Encode "documentId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "documentId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.IntToString(params.DocumentId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeSiteHelpGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteHelpList invokes siteHelpList operation.
+//
+// Search the published help articles.
+//
+// GET /api/site/help
+func (c *Client) SiteHelpList(ctx context.Context, params SiteHelpListParams) (SiteHelpListRes, error) {
+	res, err := c.sendSiteHelpList(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteHelpList(ctx context.Context, params SiteHelpListParams) (res SiteHelpListRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/site/help"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "q" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "q",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Q.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "categoryId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "categoryId",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.CategoryId.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeSiteHelpListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteHelpSuggest invokes siteHelpSuggest operation.
+//
+// Find related articles without storing the request text.
+//
+// POST /api/site/help/suggest
+func (c *Client) SiteHelpSuggest(ctx context.Context, request *SiteHelpQuery) (SiteHelpSuggestRes, error) {
+	res, err := c.sendSiteHelpSuggest(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendSiteHelpSuggest(ctx context.Context, request *SiteHelpQuery) (res SiteHelpSuggestRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/site/help/suggest"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteHelpSuggestRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeSiteHelpSuggestResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteHelpVote invokes siteHelpVote operation.
+//
+// Vote once per published article version.
+//
+// PUT /api/site/help/{documentId}/vote
+func (c *Client) SiteHelpVote(ctx context.Context, request *SiteHelpVoteInput, params SiteHelpVoteParams) (SiteHelpVoteRes, error) {
+	res, err := c.sendSiteHelpVote(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSiteHelpVote(ctx context.Context, request *SiteHelpVoteInput, params SiteHelpVoteParams) (res SiteHelpVoteRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/site/help/"
+	{
+		// Encode "documentId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "documentId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.IntToString(params.DocumentId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/vote"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteHelpVoteRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, SiteHelpVoteOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeSiteHelpVoteResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteSettings invokes siteSettings operation.
+//
+// Read the active site configuration.
+//
+// GET /api/site/settings
+func (c *Client) SiteSettings(ctx context.Context) (SiteSettingsRes, error) {
+	res, err := c.sendSiteSettings(ctx)
+	return res, err
+}
+
+func (c *Client) sendSiteSettings(ctx context.Context) (res SiteSettingsRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/site/settings"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeSiteSettingsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

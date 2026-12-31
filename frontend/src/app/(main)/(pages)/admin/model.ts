@@ -30,7 +30,14 @@ export type SupportTab =
   | 'supportMine'
   | 'supportTemplates'
   | 'supportStats';
+export type SiteTab =
+  | 'siteSettings'
+  | 'siteAnnouncements'
+  | 'sitePages'
+  | 'siteHelp'
+  | 'siteFeatures';
 export type Tab =
+  | SiteTab
   | SupportTab
   | 'dashboard'
   | 'desk'

@@ -137,6 +137,38 @@ type AdminSignalsListRes interface {
 	adminSignalsListRes()
 }
 
+type AdminSiteAnnouncementSaveRes interface {
+	adminSiteAnnouncementSaveRes()
+}
+
+type AdminSiteAnnouncementsRes interface {
+	adminSiteAnnouncementsRes()
+}
+
+type AdminSiteDocumentGetRes interface {
+	adminSiteDocumentGetRes()
+}
+
+type AdminSiteDocumentSaveRes interface {
+	adminSiteDocumentSaveRes()
+}
+
+type AdminSiteDocumentsRes interface {
+	adminSiteDocumentsRes()
+}
+
+type AdminSiteHelpCategorySaveRes interface {
+	adminSiteHelpCategorySaveRes()
+}
+
+type AdminSiteSettingsRes interface {
+	adminSiteSettingsRes()
+}
+
+type AdminSiteSettingsSaveRes interface {
+	adminSiteSettingsSaveRes()
+}
+
 type AdminStatsGetRes interface {
 	adminStatsGetRes()
 }
@@ -299,6 +331,38 @@ type ReadNotificationsRes interface {
 
 type SavePostDraftRes interface {
 	savePostDraftRes()
+}
+
+type SiteAnnouncementTrackRes interface {
+	siteAnnouncementTrackRes()
+}
+
+type SiteAnnouncementsRes interface {
+	siteAnnouncementsRes()
+}
+
+type SiteDocumentGetRes interface {
+	siteDocumentGetRes()
+}
+
+type SiteHelpGetRes interface {
+	siteHelpGetRes()
+}
+
+type SiteHelpListRes interface {
+	siteHelpListRes()
+}
+
+type SiteHelpSuggestRes interface {
+	siteHelpSuggestRes()
+}
+
+type SiteHelpVoteRes interface {
+	siteHelpVoteRes()
+}
+
+type SiteSettingsRes interface {
+	siteSettingsRes()
 }
 
 type StaffAccessGetRes interface {

@@ -21,6 +21,12 @@ export function authReturn(from: string | null) {
       route: accountRoutes[from as keyof typeof accountRoutes],
       suffix: `&from=${from}`,
     };
+  const article = from?.match(/^help-([1-9]\d{0,9})$/)?.[1];
+  if (article && Number(article) <= 2147483647)
+    return {
+      route: AppRouter.help + '?article=' + article,
+      suffix: '&from=help-' + article,
+    };
   if (from && /^[1-9]\d{0,9}$/.test(from) && Number(from) <= 2147483647) {
     return { route: AppRouter.posts.getRoute(from), suffix: `&from=${from}` };
   }

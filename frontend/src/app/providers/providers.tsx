@@ -6,6 +6,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
 import InterceptorProvider from './interceptor/interceptor';
 import MswProvider from './MswProvider';
+import SiteProvider from './SiteProvider';
 
 import { AnalyticsBatchTracker } from '@/shared/analytics/ui/AnalyticsBatchTracker';
 
@@ -29,7 +30,7 @@ export default function Providers({ children }: { children: ReactNode }) {
           <AnalyticsBatchTracker
             enabled={process.env.NEXT_PUBLIC_API_MODE !== 'mock'}
           />
-          {children}
+          <SiteProvider>{children}</SiteProvider>
         </InterceptorProvider>
         <ReactQueryDevtools initialIsOpen={false} />
       </QueryClientProvider>

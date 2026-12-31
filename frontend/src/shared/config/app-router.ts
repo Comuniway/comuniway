@@ -11,6 +11,8 @@ export const AppRouter = {
   notification: '/notifications',
   participants: '/participants',
   faq: '/faq',
+  help: '/help',
+  about: '/about',
   favorites: '/favorites',
   editor: '/editor',
 

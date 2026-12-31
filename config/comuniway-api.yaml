@@ -479,6 +479,337 @@ paths:
           $ref: '#/components/responses/AdminForbidden'
         '409':
           $ref: '#/components/responses/AdminConflict'
+  /api/site/settings:
+    get:
+      operationId: siteSettings
+      security: []
+      summary: Read the active site configuration
+      responses:
+        '200':
+          description: Public settings, without history
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SiteSettings' }
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/site/settings:
+    get:
+      operationId: adminSiteSettings
+      summary: Get the active site configuration and recent revisions
+      responses:
+        '200':
+          description: Most recent revision first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SiteHistory' }
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    put:
+      operationId: adminSiteSettingsSave
+      summary: Apply new settings or restore a revision
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SiteSettingsChange' }
+      responses:
+        '204':
+          description: Settings committed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/site/documents:
+    get:
+      operationId: adminSiteDocuments
+      summary: List managed pages and help articles
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteDocuments'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    post:
+      operationId: adminSiteDocumentSave
+      summary: Save a draft, restore a revision, publish or withdraw a document
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SiteDocumentChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteDocumentDetail'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/site/documents/{documentId}:
+    get:
+      operationId: adminSiteDocumentGet
+      summary: Review the private revision history of a document
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteDocumentDetail'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/site/help/categories:
+    post:
+      operationId: adminSiteHelpCategorySave
+      summary: Create, rename or remove an empty help category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SiteHelpCategoryChange'
+      responses:
+        '204':
+          description: OK
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/site/documents/{key}:
+    get:
+      operationId: siteDocumentGet
+      summary: Read a published site page
+      security: []
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema: { type: string, enum: [rules, agreement, privacy, about] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SitePublicDocument'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '404':
+          description: No public document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
+  /api/site/help:
+    get:
+      operationId: siteHelpList
+      summary: Search the published help articles
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: categoryId
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteHelpPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/site/help/suggest:
+    post:
+      operationId: siteHelpSuggest
+      summary: Find related articles without storing the request text
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SiteHelpQuery'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteHelpPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/site/help/{documentId}:
+    get:
+      operationId: siteHelpGet
+      summary: Read a published help article
+      security: []
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SitePublicDocument'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '404':
+          description: No public document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
+  /api/site/help/{documentId}/vote:
+    put:
+      operationId: siteHelpVote
+      summary: Vote once per published article version
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SiteHelpVoteInput'
+      responses:
+        '204':
+          description: OK
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/site/announcements:
+    get:
+      operationId: siteAnnouncements
+      summary: Read currently visible notices for this viewer
+      security: []
+      parameters:
+        - name: home
+          in: query
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: Active announcements only
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SiteAnnouncementFeed' }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/site/announcements/events:
+    post:
+      operationId: siteAnnouncementTrack
+      summary: Deduplicate a visible announcement impression or dismissal
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SiteAnnouncementEvent' }
+      responses:
+        '204':
+          description: Received
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/site/announcements:
+    get:
+      operationId: adminSiteAnnouncements
+      summary: List scheduled, draft, active and expired announcements
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Announcements and counters
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSiteAnnouncementPage' }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    put:
+      operationId: adminSiteAnnouncementSave
+      summary: Save a draft, publish or withdraw an announcement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SiteAnnouncementEdit' }
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
   /api/support/images:
     post:
       operationId: supportImageUpload
@@ -1795,7 +2126,7 @@ paths:
         - $ref: '#/components/parameters/Search'
         - name: scope
           in: query
-          schema: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk, staff, support] }
+          schema: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk, staff, support, site] }
       responses:
         '200':
           description: OK
@@ -2546,6 +2877,222 @@ components:
           schema:
             type: string
   schemas:
+    SiteSettings:
+      type: object
+      required: [name, description, logo, icon, maintenanceMessage, uploadLimitMiB, registration, posts, comments, likes, images, support, maintenance]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 60 }
+        description: { type: string, minLength: 1, maxLength: 250 }
+        logo: { type: string, maxLength: 52 }
+        icon: { type: string, maxLength: 52 }
+        maintenanceMessage: { type: string, minLength: 1, maxLength: 500 }
+        uploadLimitMiB: { type: integer, minimum: 1, maximum: 5 }
+        registration: { type: boolean }
+        posts: { type: boolean }
+        comments: { type: boolean }
+        likes: { type: boolean }
+        images: { type: boolean }
+        support: { type: boolean }
+        maintenance: { type: boolean }
+    SiteRevision:
+      type: object
+      required: [revision, createdAt, author, settings, summary]
+      properties:
+        revision: { type: integer }
+        createdAt: { type: string, format: date-time }
+        author: { type: string }
+        summary: { type: string }
+        settings: { $ref: '#/components/schemas/SiteSettings' }
+    SiteHistory:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/SiteRevision' } }
+    SiteSettingsChange:
+      type: object
+      required: [revision, password]
+      properties:
+        revision: { type: integer, minimum: 1 }
+        password: { type: string, minLength: 1, maxLength: 256 }
+        settings: { $ref: '#/components/schemas/SiteSettings' }
+        restoreRevision: { type: integer, minimum: 1 }
+    SiteDocumentKey:
+      type: string
+      enum: [rules, agreement, privacy, about, faq]
+    SiteDocuments:
+      type: object
+      required: [items, categories]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/SiteDocument' } }
+        categories: { type: array, items: { $ref: '#/components/schemas/SiteHelpCategory' } }
+    SiteDocument:
+      type: object
+      required: [id, title, key, revision, published, updatedAt, fromSupport, helpful, unhelpful]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        categoryId: { type: integer }
+        key: { $ref: '#/components/schemas/SiteDocumentKey' }
+        revision: { type: integer }
+        published: { type: boolean }
+        publishedVersionId: { type: integer }
+        draftVersionId: { type: integer }
+        updatedAt: { type: string, format: date-time }
+        fromSupport: { type: boolean }
+        helpful: { type: integer }
+        unhelpful: { type: integer }
+    SiteDocVersion:
+      type: object
+      required: [id, title, body, createdAt, author]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        categoryId: { type: integer }
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
+        author: { type: string }
+    SiteDocumentDetail:
+      type: object
+      required: [document, versions]
+      properties:
+        document: { $ref: '#/components/schemas/SiteDocument' }
+        versions: { type: array, items: { $ref: '#/components/schemas/SiteDocVersion' } }
+    SiteDocumentChange:
+      type: object
+      required: [id, revision, action]
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        action: { type: string, enum: [save, publish, unpublish, restore] }
+        title: { type: string, minLength: 2, maxLength: 150 }
+        body: { type: string, minLength: 1, maxLength: 30000 }
+        categoryId: { type: integer, minimum: 1, maximum: 2147483647 }
+        versionId: { type: integer, minimum: 1, maximum: 2147483647 }
+        sourceTicketId: { type: integer, minimum: 1, maximum: 2147483647 }
+        privacyChecked: { type: boolean }
+        password: { type: string, minLength: 1, maxLength: 256, writeOnly: true }
+    SiteHelpCategory:
+      type: object
+      required: [id, name, revision]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        revision: { type: integer }
+    SiteHelpCategoryChange:
+      type: object
+      required: [id, revision, name, remove]
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        name: { type: string, maxLength: 70 }
+        remove: { type: boolean }
+    SitePublicDocument:
+      type: object
+      required: [id, title, key, body, publishedAt, versionId]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        categoryId: { type: integer }
+        key: { $ref: '#/components/schemas/SiteDocumentKey' }
+        body: { type: string }
+        publishedAt: { type: string, format: date-time }
+        versionId: { type: integer }
+    SiteHelpPage:
+      type: object
+      required: [categories, items, total]
+      properties:
+        categories: { type: array, items: { $ref: '#/components/schemas/SiteHelpCategory' } }
+        items: { type: array, items: { $ref: '#/components/schemas/SitePublicDocument' } }
+        total: { type: integer }
+    SiteHelpQuery:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 4200 }
+    SiteHelpVoteInput:
+      type: object
+      required: [versionId, helpful]
+      properties:
+        versionId: { type: integer, minimum: 1, maximum: 2147483647 }
+        helpful: { type: boolean }
+    SiteAnnouncementPlacement:
+      type: string
+      enum: [home, global]
+    SiteAnnouncementAudience:
+      type: string
+      enum: [guest, member, moderator, rude, superAdmin]
+    SiteAnnouncementEvent:
+      type: object
+      required: [id, revision, visitorId, action]
+      additionalProperties: false
+      properties:
+        id: { type: integer, minimum: 1, maximum: 2147483647 }
+        revision: { type: integer, minimum: 1, maximum: 2147483647 }
+        visitorId: { type: string, format: uuid }
+        action: { type: string, enum: [view, dismiss] }
+    SiteAnnouncement:
+      type: object
+      required: [id, revision, placement, title, body, endsAt]
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        placement: { $ref: '#/components/schemas/SiteAnnouncementPlacement' }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        body: { type: string, minLength: 1, maxLength: 1000 }
+        endsAt: { type: string, format: date-time }
+    SiteAnnouncementFeed:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/SiteAnnouncement' }
+    SiteAnnouncementEdit:
+      type: object
+      required: [id, revision, placement, title, body, endsAt, startsAt, published, audience]
+      additionalProperties: false
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        placement: { $ref: '#/components/schemas/SiteAnnouncementPlacement' }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        body: { type: string, minLength: 1, maxLength: 1000 }
+        endsAt: { type: string, format: date-time }
+        startsAt: { type: string, format: date-time }
+        published: { type: boolean }
+        audience:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items: { $ref: '#/components/schemas/SiteAnnouncementAudience' }
+        password: { type: string, writeOnly: true, maxLength: 256 }
+    AdminSiteAnnouncement:
+      type: object
+      required: [id, revision, placement, title, body, endsAt, startsAt, published, audience, views, dismissals]
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        placement: { $ref: '#/components/schemas/SiteAnnouncementPlacement' }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        body: { type: string, minLength: 1, maxLength: 1000 }
+        endsAt: { type: string, format: date-time }
+        startsAt: { type: string, format: date-time }
+        published: { type: boolean }
+        audience:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items: { $ref: '#/components/schemas/SiteAnnouncementAudience' }
+        views: { type: integer }
+        dismissals: { type: integer }
+    AdminSiteAnnouncementPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AdminSiteAnnouncement' }
     SupportImageId:
       type: object
       required: [id]
@@ -3662,12 +4209,12 @@ components:
         id: { type: string }
         actorId: { type: integer }
         actor: { type: string }
-        scope: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk, staff, support] }
-        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch, appeal, template, media, desk, staff, support] }
+        scope: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk, staff, support, site] }
+        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch, appeal, template, media, desk, staff, support, site] }
         targetId: { type: integer }
         reportId: { type: integer }
         label: { type: string }
-        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss, submit, review, note, reverse, shorten, uphold, template_create, template_edit, template_delete, block, quarantine, release, purge, desk_assign, desk_priority, desk_note, desk_deadlines, staff_role, staff_grant, staff_escalate, support_update, support_template] }
+        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss, submit, review, note, reverse, shorten, uphold, template_create, template_edit, template_delete, block, quarantine, release, purge, desk_assign, desk_priority, desk_note, desk_deadlines, staff_role, staff_grant, staff_escalate, support_update, support_template, site_settings, site_document, site_help, site_announcement] }
         note: { type: string }
         at: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time }

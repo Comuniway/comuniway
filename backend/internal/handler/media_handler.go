@@ -44,9 +44,9 @@ func (m *MediaHandler) MediaGet(ctx context.Context, params api.MediaGetParams) 
 func (m *MediaHandler) MediaUpload(
 	ctx context.Context, req *api.MediaUploadRequestMultipart) (r api.MediaUploadRes, _ error) {
 
-	if req.Content.Size > maxMediaSize {
+	if req.Content.Size > siteUploadLimit(ctx) {
 		return &api.MediaUploadRequestEntityTooLarge{
-			Code: api.ErrorStringMessageCodeErrorStringMessage, Message: "File exceeds 5 MiB",
+			Code: api.ErrorStringMessageCodeErrorStringMessage, Message: "File exceeds upload limit",
 		}, nil
 	}
 	if gc := GlobalContextFromContext(ctx); gc != nil {

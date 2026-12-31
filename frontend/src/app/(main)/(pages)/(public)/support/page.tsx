@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import StaffSearch from './StaffSearch';
+import SuggestedArticles from './SuggestedArticles';
 
 import { SupportImages } from '@/features/support-images';
 
@@ -20,12 +21,14 @@ import {
 import { type SupportCategory, supportCreate } from '@/shared/api/generated';
 import { moderationAvailable } from '@/shared/config/admin';
 import { AppRouter } from '@/shared/config/app-router';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import { Bone, Button, Container, Tile } from '@/shared/ui';
 
 function TicketForm({ viewerId }: { viewerId: string }) {
   const router = useRouter();
   const [category, setCategory] = useState<SupportCategory>('technical');
   const [target, setTarget] = useState('');
+  const [subject, setSubject] = useState('');
   const [images, setImages] = useState<number[]>([]);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -100,6 +103,8 @@ function TicketForm({ viewerId }: { viewerId: string }) {
               Тема
               <input
                 name='subject'
+                value={subject}
+                onChange={(event) => setSubject(event.target.value)}
                 className={supportField}
                 placeholder='Коротко опишите вопрос'
                 minLength={3}
@@ -107,6 +112,9 @@ function TicketForm({ viewerId }: { viewerId: string }) {
                 required
               />
             </label>
+            {!complaint && subject.trim().length >= 3 && (
+              <SuggestedArticles key={subject} subject={subject.trim()} />
+            )}
             <label className='font-medium'>
               Сообщение
               <textarea
@@ -186,6 +194,7 @@ function TicketForm({ viewerId }: { viewerId: string }) {
 }
 
 export default function SupportPage() {
+  const site = useSiteSettings();
   const viewerId = useViewerId();
   return (
     <Container className='mx-auto grid w-full max-w-5xl min-w-0 gap-7 py-10 md:py-14'>
@@ -193,8 +202,24 @@ export default function SupportPage() {
         <LuHeadphones aria-hidden className='size-8 shrink-0 text-violet-300' />
         <h1 className='text-3xl font-semibold sm:text-4xl'>Поддержка</h1>
       </div>
+      {moderationAvailable() && (
+        <Link
+          className='w-fit text-violet-300 hover:underline'
+          href={AppRouter.help}
+        >
+          База знаний
+        </Link>
+      )}
       {!moderationAvailable() ? (
         <p>Раздел пока недоступен.</p>
+      ) : !site.support ? (
+        <p>
+          Приём обращений временно приостановлен. Вы можете посмотреть{' '}
+          <Link className='text-violet-300' href={AppRouter.profile.support}>
+            историю обращений
+          </Link>{' '}
+          или найти ответ в базе знаний.
+        </p>
       ) : viewerId === undefined ? (
         <Bone className='h-60 rounded-2xl' />
       ) : !viewerId ? (

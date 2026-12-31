@@ -20,6 +20,7 @@ import { supportTicketRoute } from '@/entities/support';
 import { supportList } from '@/shared/api/generated';
 import { moderationAvailable } from '@/shared/config/admin';
 import { AppRouter } from '@/shared/config/app-router';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import {
   usePageNavigation,
   usePageNumber,
@@ -29,6 +30,7 @@ import { Bone, Button, Pagination, Tile } from '@/shared/ui';
 const limit = 10;
 
 function TicketList({ viewerId }: { viewerId: string }) {
+  const site = useSiteSettings();
   const page = usePageNumber();
   const list = useQuery({
     queryKey: ['support', viewerId, 'list', page],
@@ -50,10 +52,16 @@ function TicketList({ viewerId }: { viewerId: string }) {
   return (
     <>
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        <Button href={AppRouter.support} className='gap-2'>
-          <LuPlus aria-hidden />
-          Новое обращение
-        </Button>
+        {site.support ? (
+          <Button href={AppRouter.support} className='gap-2'>
+            <LuPlus aria-hidden />
+            Новое обращение
+          </Button>
+        ) : (
+          <span>
+            Приём обращений приостановлен. История доступна для чтения.
+          </span>
+        )}
         <Button
           type='button'
           color='bordered'

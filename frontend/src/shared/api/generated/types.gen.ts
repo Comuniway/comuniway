@@ -4,6 +4,182 @@ export type ClientOptions = {
     baseUrl: 'https://comuniway.com/' | (string & {});
 };
 
+export type SiteSettings = {
+    name: string;
+    description: string;
+    logo: string;
+    icon: string;
+    maintenanceMessage: string;
+    uploadLimitMiB: number;
+    registration: boolean;
+    posts: boolean;
+    comments: boolean;
+    likes: boolean;
+    images: boolean;
+    support: boolean;
+    maintenance: boolean;
+};
+
+export type SiteRevision = {
+    revision: number;
+    createdAt: string;
+    author: string;
+    summary: string;
+    settings: SiteSettings;
+};
+
+export type SiteHistory = {
+    items: Array<SiteRevision>;
+};
+
+export type SiteSettingsChange = {
+    revision: number;
+    password: string;
+    settings?: SiteSettings;
+    restoreRevision?: number;
+};
+
+export type SiteDocumentKey = 'rules' | 'agreement' | 'privacy' | 'about' | 'faq';
+
+export type SiteDocuments = {
+    items: Array<SiteDocument>;
+    categories: Array<SiteHelpCategory>;
+};
+
+export type SiteDocument = {
+    id: number;
+    title: string;
+    categoryId?: number;
+    key: SiteDocumentKey;
+    revision: number;
+    published: boolean;
+    publishedVersionId?: number;
+    draftVersionId?: number;
+    updatedAt: string;
+    fromSupport: boolean;
+    helpful: number;
+    unhelpful: number;
+};
+
+export type SiteDocVersion = {
+    id: number;
+    title: string;
+    categoryId?: number;
+    body: string;
+    createdAt: string;
+    author: string;
+};
+
+export type SiteDocumentDetail = {
+    document: SiteDocument;
+    versions: Array<SiteDocVersion>;
+};
+
+export type SiteDocumentChange = {
+    id: number;
+    revision: number;
+    action: 'save' | 'publish' | 'unpublish' | 'restore';
+    title?: string;
+    body?: string;
+    categoryId?: number;
+    versionId?: number;
+    sourceTicketId?: number;
+    privacyChecked?: boolean;
+};
+
+export type SiteHelpCategory = {
+    id: number;
+    name: string;
+    revision: number;
+};
+
+export type SiteHelpCategoryChange = {
+    id: number;
+    revision: number;
+    name: string;
+    remove: boolean;
+};
+
+export type SitePublicDocument = {
+    id: number;
+    title: string;
+    categoryId?: number;
+    key: SiteDocumentKey;
+    body: string;
+    publishedAt: string;
+    versionId: number;
+};
+
+export type SiteHelpPage = {
+    categories: Array<SiteHelpCategory>;
+    items: Array<SitePublicDocument>;
+    total: number;
+};
+
+export type SiteHelpQuery = {
+    text: string;
+};
+
+export type SiteHelpVoteInput = {
+    versionId: number;
+    helpful: boolean;
+};
+
+export type SiteAnnouncementPlacement = 'home' | 'global';
+
+export type SiteAnnouncementAudience = 'guest' | 'member' | 'moderator' | 'rude' | 'superAdmin';
+
+export type SiteAnnouncementEvent = {
+    id: number;
+    revision: number;
+    visitorId: string;
+    action: 'view' | 'dismiss';
+};
+
+export type SiteAnnouncement = {
+    id: number;
+    revision: number;
+    placement: SiteAnnouncementPlacement;
+    title: string;
+    body: string;
+    endsAt: string;
+};
+
+export type SiteAnnouncementFeed = {
+    items: Array<SiteAnnouncement>;
+};
+
+export type SiteAnnouncementEdit = {
+    id: number;
+    revision: number;
+    placement: SiteAnnouncementPlacement;
+    title: string;
+    body: string;
+    endsAt: string;
+    startsAt: string;
+    published: boolean;
+    audience: Array<SiteAnnouncementAudience>;
+};
+
+export type AdminSiteAnnouncement = {
+    id: number;
+    revision: number;
+    placement: SiteAnnouncementPlacement;
+    title: string;
+    body: string;
+    endsAt: string;
+    startsAt: string;
+    published: boolean;
+    audience: Array<SiteAnnouncementAudience>;
+    views: number;
+    dismissals: number;
+};
+
+export type AdminSiteAnnouncementPage = {
+    total: number;
+    items: Array<AdminSiteAnnouncement>;
+};
+
 export type SupportImageId = {
     id: number;
 };
@@ -915,12 +1091,12 @@ export type AdminJournalEntry = {
     id: string;
     actorId: number;
     actor: string;
-    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk' | 'staff' | 'support';
-    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch' | 'appeal' | 'template' | 'media' | 'desk' | 'staff' | 'support';
+    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk' | 'staff' | 'support' | 'site';
+    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch' | 'appeal' | 'template' | 'media' | 'desk' | 'staff' | 'support' | 'site';
     targetId?: number;
     reportId?: number;
     label: string;
-    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss' | 'submit' | 'review' | 'note' | 'reverse' | 'shorten' | 'uphold' | 'template_create' | 'template_edit' | 'template_delete' | 'block' | 'quarantine' | 'release' | 'purge' | 'desk_assign' | 'desk_priority' | 'desk_note' | 'desk_deadlines' | 'staff_role' | 'staff_grant' | 'staff_escalate' | 'support_update' | 'support_template';
+    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss' | 'submit' | 'review' | 'note' | 'reverse' | 'shorten' | 'uphold' | 'template_create' | 'template_edit' | 'template_delete' | 'block' | 'quarantine' | 'release' | 'purge' | 'desk_assign' | 'desk_priority' | 'desk_note' | 'desk_deadlines' | 'staff_role' | 'staff_grant' | 'staff_escalate' | 'support_update' | 'support_template' | 'site_settings' | 'site_document' | 'site_help' | 'site_announcement';
     note: string;
     at: string;
     expiresAt?: string;
@@ -1532,6 +1708,32 @@ export type ErrorStringMessage = {
 export type ErrorNotUnique = {
     code: 'ErrorNotUnique';
     data?: Array<string>;
+};
+
+export type SiteDocumentChangeWritable = {
+    id: number;
+    revision: number;
+    action: 'save' | 'publish' | 'unpublish' | 'restore';
+    title?: string;
+    body?: string;
+    categoryId?: number;
+    versionId?: number;
+    sourceTicketId?: number;
+    privacyChecked?: boolean;
+    password?: string;
+};
+
+export type SiteAnnouncementEditWritable = {
+    id: number;
+    revision: number;
+    placement: SiteAnnouncementPlacement;
+    title: string;
+    body: string;
+    endsAt: string;
+    startsAt: string;
+    published: boolean;
+    audience: Array<SiteAnnouncementAudience>;
+    password?: string;
 };
 
 export type StaffRoleChangeWritable = {
@@ -2361,6 +2563,544 @@ export type MediaReportResponses = {
 };
 
 export type MediaReportResponse = MediaReportResponses[keyof MediaReportResponses];
+
+export type SiteSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/site/settings';
+};
+
+export type SiteSettingsErrors = {
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type SiteSettingsError = SiteSettingsErrors[keyof SiteSettingsErrors];
+
+export type SiteSettingsResponses = {
+    /**
+     * Public settings, without history
+     */
+    200: SiteSettings;
+};
+
+export type SiteSettingsResponse = SiteSettingsResponses[keyof SiteSettingsResponses];
+
+export type AdminSiteSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/site/settings';
+};
+
+export type AdminSiteSettingsErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSiteSettingsError = AdminSiteSettingsErrors[keyof AdminSiteSettingsErrors];
+
+export type AdminSiteSettingsResponses = {
+    /**
+     * Most recent revision first
+     */
+    200: SiteHistory;
+};
+
+export type AdminSiteSettingsResponse = AdminSiteSettingsResponses[keyof AdminSiteSettingsResponses];
+
+export type AdminSiteSettingsSaveData = {
+    body: SiteSettingsChange;
+    path?: never;
+    query?: never;
+    url: '/api/admin/site/settings';
+};
+
+export type AdminSiteSettingsSaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminSiteSettingsSaveError = AdminSiteSettingsSaveErrors[keyof AdminSiteSettingsSaveErrors];
+
+export type AdminSiteSettingsSaveResponses = {
+    /**
+     * Settings committed
+     */
+    204: void;
+};
+
+export type AdminSiteSettingsSaveResponse = AdminSiteSettingsSaveResponses[keyof AdminSiteSettingsSaveResponses];
+
+export type AdminSiteDocumentsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/site/documents';
+};
+
+export type AdminSiteDocumentsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSiteDocumentsError = AdminSiteDocumentsErrors[keyof AdminSiteDocumentsErrors];
+
+export type AdminSiteDocumentsResponses = {
+    /**
+     * OK
+     */
+    200: SiteDocuments;
+};
+
+export type AdminSiteDocumentsResponse = AdminSiteDocumentsResponses[keyof AdminSiteDocumentsResponses];
+
+export type AdminSiteDocumentSaveData = {
+    body: SiteDocumentChangeWritable;
+    path?: never;
+    query?: never;
+    url: '/api/admin/site/documents';
+};
+
+export type AdminSiteDocumentSaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminSiteDocumentSaveError = AdminSiteDocumentSaveErrors[keyof AdminSiteDocumentSaveErrors];
+
+export type AdminSiteDocumentSaveResponses = {
+    /**
+     * OK
+     */
+    200: SiteDocumentDetail;
+};
+
+export type AdminSiteDocumentSaveResponse = AdminSiteDocumentSaveResponses[keyof AdminSiteDocumentSaveResponses];
+
+export type AdminSiteDocumentGetData = {
+    body?: never;
+    path: {
+        documentId: number;
+    };
+    query?: never;
+    url: '/api/admin/site/documents/{documentId}';
+};
+
+export type AdminSiteDocumentGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSiteDocumentGetError = AdminSiteDocumentGetErrors[keyof AdminSiteDocumentGetErrors];
+
+export type AdminSiteDocumentGetResponses = {
+    /**
+     * OK
+     */
+    200: SiteDocumentDetail;
+};
+
+export type AdminSiteDocumentGetResponse = AdminSiteDocumentGetResponses[keyof AdminSiteDocumentGetResponses];
+
+export type AdminSiteHelpCategorySaveData = {
+    body: SiteHelpCategoryChange;
+    path?: never;
+    query?: never;
+    url: '/api/admin/site/help/categories';
+};
+
+export type AdminSiteHelpCategorySaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminSiteHelpCategorySaveError = AdminSiteHelpCategorySaveErrors[keyof AdminSiteHelpCategorySaveErrors];
+
+export type AdminSiteHelpCategorySaveResponses = {
+    /**
+     * OK
+     */
+    204: void;
+};
+
+export type AdminSiteHelpCategorySaveResponse = AdminSiteHelpCategorySaveResponses[keyof AdminSiteHelpCategorySaveResponses];
+
+export type SiteDocumentGetData = {
+    body?: never;
+    path: {
+        key: 'rules' | 'agreement' | 'privacy' | 'about';
+    };
+    query?: never;
+    url: '/api/site/documents/{key}';
+};
+
+export type SiteDocumentGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * No public document
+     */
+    404: ErrorStringMessage;
+};
+
+export type SiteDocumentGetError = SiteDocumentGetErrors[keyof SiteDocumentGetErrors];
+
+export type SiteDocumentGetResponses = {
+    /**
+     * OK
+     */
+    200: SitePublicDocument;
+};
+
+export type SiteDocumentGetResponse = SiteDocumentGetResponses[keyof SiteDocumentGetResponses];
+
+export type SiteHelpListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        q?: string;
+        categoryId?: number;
+    };
+    url: '/api/site/help';
+};
+
+export type SiteHelpListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type SiteHelpListError = SiteHelpListErrors[keyof SiteHelpListErrors];
+
+export type SiteHelpListResponses = {
+    /**
+     * OK
+     */
+    200: SiteHelpPage;
+};
+
+export type SiteHelpListResponse = SiteHelpListResponses[keyof SiteHelpListResponses];
+
+export type SiteHelpSuggestData = {
+    body: SiteHelpQuery;
+    path?: never;
+    query?: never;
+    url: '/api/site/help/suggest';
+};
+
+export type SiteHelpSuggestErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type SiteHelpSuggestError = SiteHelpSuggestErrors[keyof SiteHelpSuggestErrors];
+
+export type SiteHelpSuggestResponses = {
+    /**
+     * OK
+     */
+    200: SiteHelpPage;
+};
+
+export type SiteHelpSuggestResponse = SiteHelpSuggestResponses[keyof SiteHelpSuggestResponses];
+
+export type SiteHelpGetData = {
+    body?: never;
+    path: {
+        documentId: number;
+    };
+    query?: never;
+    url: '/api/site/help/{documentId}';
+};
+
+export type SiteHelpGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * No public document
+     */
+    404: ErrorStringMessage;
+};
+
+export type SiteHelpGetError = SiteHelpGetErrors[keyof SiteHelpGetErrors];
+
+export type SiteHelpGetResponses = {
+    /**
+     * OK
+     */
+    200: SitePublicDocument;
+};
+
+export type SiteHelpGetResponse = SiteHelpGetResponses[keyof SiteHelpGetResponses];
+
+export type SiteHelpVoteData = {
+    body: SiteHelpVoteInput;
+    path: {
+        documentId: number;
+    };
+    query?: never;
+    url: '/api/site/help/{documentId}/vote';
+};
+
+export type SiteHelpVoteErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type SiteHelpVoteError = SiteHelpVoteErrors[keyof SiteHelpVoteErrors];
+
+export type SiteHelpVoteResponses = {
+    /**
+     * OK
+     */
+    204: void;
+};
+
+export type SiteHelpVoteResponse = SiteHelpVoteResponses[keyof SiteHelpVoteResponses];
+
+export type SiteAnnouncementsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        home?: boolean;
+    };
+    url: '/api/site/announcements';
+};
+
+export type SiteAnnouncementsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type SiteAnnouncementsError = SiteAnnouncementsErrors[keyof SiteAnnouncementsErrors];
+
+export type SiteAnnouncementsResponses = {
+    /**
+     * Active announcements only
+     */
+    200: SiteAnnouncementFeed;
+};
+
+export type SiteAnnouncementsResponse = SiteAnnouncementsResponses[keyof SiteAnnouncementsResponses];
+
+export type SiteAnnouncementTrackData = {
+    body: SiteAnnouncementEvent;
+    path?: never;
+    query?: never;
+    url: '/api/site/announcements/events';
+};
+
+export type SiteAnnouncementTrackErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type SiteAnnouncementTrackError = SiteAnnouncementTrackErrors[keyof SiteAnnouncementTrackErrors];
+
+export type SiteAnnouncementTrackResponses = {
+    /**
+     * Received
+     */
+    204: void;
+};
+
+export type SiteAnnouncementTrackResponse = SiteAnnouncementTrackResponses[keyof SiteAnnouncementTrackResponses];
+
+export type AdminSiteAnnouncementsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/site/announcements';
+};
+
+export type AdminSiteAnnouncementsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSiteAnnouncementsError = AdminSiteAnnouncementsErrors[keyof AdminSiteAnnouncementsErrors];
+
+export type AdminSiteAnnouncementsResponses = {
+    /**
+     * Announcements and counters
+     */
+    200: AdminSiteAnnouncementPage;
+};
+
+export type AdminSiteAnnouncementsResponse = AdminSiteAnnouncementsResponses[keyof AdminSiteAnnouncementsResponses];
+
+export type AdminSiteAnnouncementSaveData = {
+    body: SiteAnnouncementEditWritable;
+    path?: never;
+    query?: never;
+    url: '/api/admin/site/announcements';
+};
+
+export type AdminSiteAnnouncementSaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminSiteAnnouncementSaveError = AdminSiteAnnouncementSaveErrors[keyof AdminSiteAnnouncementSaveErrors];
+
+export type AdminSiteAnnouncementSaveResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminSiteAnnouncementSaveResponse = AdminSiteAnnouncementSaveResponses[keyof AdminSiteAnnouncementSaveResponses];
 
 export type SupportImageUploadData = {
     body: MediaUploadRequest;
@@ -4481,7 +5221,7 @@ export type AdminJournalListData = {
          * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
          */
         q?: string;
-        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk' | 'staff' | 'support';
+        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk' | 'staff' | 'support' | 'site';
     };
     url: '/api/admin/journal';
 };

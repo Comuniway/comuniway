@@ -28,6 +28,9 @@ import {
 } from './model';
 import PostManager from './PostManager';
 import Reports from './Reports';
+import SiteAnnouncements from './SiteAnnouncements';
+import SiteDocuments from './SiteDocuments';
+import SiteSettingsPanel from './SiteSettingsPanel';
 import Staff from './Staff';
 import Support from './Support';
 import Users from './Users';
@@ -285,6 +288,20 @@ function FullPanel({
             <LoadError retry={() => void refresh()} />
           ) : !data ? (
             <Loading />
+          ) : tab === 'siteSettings' || tab === 'siteFeatures' ? (
+            <SiteSettingsPanel
+              key={tab}
+              features={tab === 'siteFeatures'}
+              notify={setNotice}
+            />
+          ) : tab === 'siteAnnouncements' ? (
+            <SiteAnnouncements notify={setNotice} />
+          ) : tab === 'sitePages' || tab === 'siteHelp' ? (
+            <SiteDocuments
+              key={tab}
+              help={tab === 'siteHelp'}
+              notify={setNotice}
+            />
           ) : isSupportTab(tab) ? (
             <Support
               key={tab}

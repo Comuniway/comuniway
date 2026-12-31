@@ -7,6 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { newPostRoute } from '@/entities/category';
 
 import notfoundresp from '@/shared/assets/images/not-found-resp.png';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import { cn } from '@/shared/lib/classNames';
 import { Button, Tile } from '@/shared/ui';
 
@@ -15,6 +16,7 @@ export function NotFoundResp(
 ) {
   const { className, ...restAttrs } = props;
   const category = useSearchParams().get('category');
+  const { posts } = useSiteSettings();
   return (
     <Tile
       color='bordered'
@@ -29,15 +31,19 @@ export function NotFoundResp(
       />
       <h2 className='text-lg font-bold'>Не нашли ответа?</h2>
       <p className='text-gray-9e'>
-        Задайте свой вопрос сообществу прямо сейчас
+        {posts
+          ? 'Задайте свой вопрос сообществу прямо сейчас'
+          : 'Попробуйте изменить поисковый запрос или фильтры.'}
       </p>
-      <Button
-        size='lg'
-        href={newPostRoute(category)}
-        className='w-full 2xl:ml-auto 2xl:w-fit'
-      >
-        Создать новый пост
-      </Button>
+      {posts && (
+        <Button
+          size='lg'
+          href={newPostRoute(category)}
+          className='w-full 2xl:ml-auto 2xl:w-fit'
+        >
+          Создать новый пост
+        </Button>
+      )}
     </Tile>
   );
 }

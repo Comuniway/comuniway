@@ -6,6 +6,7 @@ import Image from 'next/image';
 
 import { supportImageUpload } from '@/shared/api/generated';
 import { apiBaseUrl } from '@/shared/api/setup';
+import { useSiteSettings } from '@/shared/config/site-settings';
 
 const imageUrl = (id: number) =>
   apiBaseUrl.replace(/\/$/, '') + '/api/support/images/' + id;
@@ -95,6 +96,7 @@ export function SupportImages({
   onBusyChange,
 }: Props) {
   const [error, setError] = useState('');
+  const site = useSiteSettings();
   const [sending, setSending] = useState(false);
   const pending = useRef<AbortController | null>(null);
   useEffect(
@@ -103,6 +105,12 @@ export function SupportImages({
     },
     [],
   );
+  if (!site.images)
+    return (
+      <p className='text-sm text-slate-400'>
+        Загрузка изображений временно отключена.
+      </p>
+    );
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.currentTarget.files ?? []);
     event.currentTarget.value = '';
@@ -112,10 +120,14 @@ export function SupportImages({
     if (
       files.some(
         (file) =>
-          !valid.has(file.type) || !file.size || file.size > 5 * 1024 * 1024,
+          !valid.has(file.type) ||
+          !file.size ||
+          file.size > site.uploadLimitMiB * 1024 * 1024,
       )
     )
-      return setError('Выберите JPG, PNG, GIF или WebP до 5 МБ.');
+      return setError(
+        `Выберите JPG, PNG, GIF или WebP до ${site.uploadLimitMiB} МБ.`,
+      );
     const request = new AbortController();
     pending.current = request;
     setError('');
@@ -177,7 +189,7 @@ export function SupportImages({
           />
         </label>
         <span className='text-xs text-slate-400'>
-          До 3 файлов по 5 МБ · JPG, PNG, GIF, WebP
+          До 3 файлов по {site.uploadLimitMiB} МБ · JPG, PNG, GIF, WebP
         </span>
       </div>
       {error && (

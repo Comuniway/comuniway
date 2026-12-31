@@ -20,6 +20,7 @@ import {
   userMeQueryKey,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
 import { AppRouter } from '@/shared/config/app-router';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import { restrictionMessage } from '@/shared/lib/helpers/accountRestriction';
 
 const apiType: Record<PostTypeOption, PostCreateRequest['type']> = {
@@ -29,6 +30,7 @@ const apiType: Record<PostTypeOption, PostCreateRequest['type']> = {
 };
 
 export function usePublishPost(defaults: CreatePostTypes) {
+  const { posts } = useSiteSettings();
   const router = useRouter();
   const client = useQueryClient();
   const methods = useFormContext<CreatePostTypes>();
@@ -90,6 +92,7 @@ export function usePublishPost(defaults: CreatePostTypes) {
 
   const publish = async (data: CreatePostTypes) => {
     if (
+      !posts ||
       submitting.current ||
       status === 'loading' ||
       draft.status === 'loading' ||
@@ -175,6 +178,7 @@ export function usePublishPost(defaults: CreatePostTypes) {
 
   return {
     publish,
+    canPublish: posts,
     draft,
     signIn,
     status,

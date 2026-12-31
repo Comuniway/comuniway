@@ -26,8 +26,9 @@ func (h *OgenHandler) SupportImageUpload(ctx context.Context, req *api.MediaUplo
 	if h.admin == nil {
 		return nil, admin.ErrForbidden
 	}
-	if req.Content.Size > maxMediaSize {
-		return nil, &http.MaxBytesError{Limit: maxMediaSize}
+	limit := siteUploadLimit(ctx)
+	if req.Content.Size > limit {
+		return nil, &http.MaxBytesError{Limit: limit}
 	}
 	select {
 	case attachmentCodec <- struct{}{}:
@@ -35,12 +36,12 @@ func (h *OgenHandler) SupportImageUpload(ctx context.Context, req *api.MediaUplo
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
-	data, err := io.ReadAll(io.LimitReader(req.Content.File, maxMediaSize+1))
+	data, err := io.ReadAll(io.LimitReader(req.Content.File, limit+1))
 	if err != nil {
 		return nil, err
 	}
-	if len(data) > maxMediaSize {
-		return nil, &http.MaxBytesError{Limit: maxMediaSize}
+	if int64(len(data)) > limit {
+		return nil, &http.MaxBytesError{Limit: limit}
 	}
 	cfg, kind, err := image.DecodeConfig(bytes.NewReader(data))
 	if err != nil || cfg.Width < 1 || cfg.Height < 1 || cfg.Width > 8192 || cfg.Height > 8192 || cfg.Width*cfg.Height > 16000000 {

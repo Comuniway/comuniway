@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { type IconType } from 'react-icons';
 import {
   LuArrowUpRight,
+  LuBookOpen,
   LuChartNoAxesCombined,
   LuChevronDown,
   LuEyeOff,
@@ -15,12 +16,16 @@ import {
   LuLayers,
   LuLayoutDashboard,
   LuListChecks,
+  LuMegaphone,
   LuMenu,
   LuMessageSquareText,
+  LuPanelsTopLeft,
   LuRadar,
   LuScale,
   LuScrollText,
+  LuSettings,
   LuShieldCheck,
+  LuSlidersHorizontal,
   LuUserCog,
   LuUsers,
   LuX,
@@ -144,6 +149,22 @@ function sections({ access, overview: d }: Props): Group[] {
         { id: 'team', label: 'Команда', Icon: LuUserCog },
         { id: 'roles', label: 'Роли и права', Icon: LuKeyRound },
         { id: 'journal', label: 'Журнал', Icon: LuScrollText },
+      ],
+    });
+  if (full)
+    groups.push({
+      title: 'Управление сайтом',
+      collapsed: true,
+      items: [
+        { id: 'siteSettings', label: 'Общие настройки', Icon: LuSettings },
+        { id: 'siteAnnouncements', label: 'Объявления', Icon: LuMegaphone },
+        { id: 'sitePages', label: 'Страницы', Icon: LuPanelsTopLeft },
+        { id: 'siteHelp', label: 'База знаний', Icon: LuBookOpen },
+        {
+          id: 'siteFeatures',
+          label: 'Функциональность',
+          Icon: LuSlidersHorizontal,
+        },
       ],
     });
   return groups;

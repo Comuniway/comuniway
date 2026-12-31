@@ -163,12 +163,19 @@ export function RegistrationForm() {
             Я принимаю{' '}
             <Link
               href={AppRouter.policy.userAgreement}
+              target='_blank'
+              rel='noopener noreferrer'
               className='text-purple-86'
             >
               Пользовательское соглашение
             </Link>
             <br />и{' '}
-            <Link href={AppRouter.policy.privacy} className='text-purple-86'>
+            <Link
+              href={AppRouter.policy.privacy}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='text-purple-86'
+            >
               Политику конфиденциальности
             </Link>
           </p>

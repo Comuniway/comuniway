@@ -634,6 +634,39 @@ type PreDeskEvent struct {
 	ReportID   pgtype.Int4
 }
 
+type PreSiteEvent struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
+}
+
+type PreSiteMediaCatalog struct {
+	ID              int32
+	FileName        string
+	SizeBytes       int64
+	StoredAt        pgtype.Timestamptz
+	LastUsedAt      pgtype.Timestamptz
+	Revision        int32
+	QuarantinedAt   pgtype.Timestamptz
+	Format          string
+	UploadCount     int64
+	SavedBytes      int64
+	ReferencesCount int64
+	VisibleCount    int64
+	Drafts          int64
+	HiddenCount     int64
+	State           string
+	CanQuarantine   bool
+	CanPurge        bool
+}
+
 type PreStaffEvent struct {
 	EventID    string
 	HappenedAt pgtype.Timestamptz
@@ -718,6 +751,93 @@ type Session struct {
 	CreatedAt  pgtype.Timestamptz
 	ExpiresAt  pgtype.Timestamptz
 	RememberMe bool
+}
+
+type SiteAnnouncement struct {
+	ID        int32
+	Revision  int32
+	Title     string
+	Body      string
+	Placement string
+	Audience  []string
+	StartsAt  pgtype.Timestamptz
+	EndsAt    pgtype.Timestamptz
+	Published bool
+	UpdatedAt pgtype.Timestamptz
+}
+
+type SiteAnnouncementEvent struct {
+	AnnouncementID int32
+	Revision       int32
+	VisitorID      pgtype.UUID
+	Dismissed      bool
+}
+
+type SiteAudit struct {
+	ID        int32
+	ActorID   int32
+	Action    string
+	EntityID  int32
+	Detail    string
+	CreatedAt pgtype.Timestamptz
+}
+
+type SiteDocRelease struct {
+	VersionID      int32
+	ActorID        int32
+	PrivacyChecked bool
+	CreatedAt      pgtype.Timestamptz
+}
+
+type SiteDocVersion struct {
+	ID         int32
+	DocumentID int32
+	CategoryID pgtype.Int4
+	ActorID    int32
+	Title      string
+	Body       string
+	CreatedAt  pgtype.Timestamptz
+}
+
+type SiteDocument struct {
+	ID                 int32
+	PageKey            string
+	SourceTicketID     pgtype.Int4
+	DraftVersionID     pgtype.Int4
+	PublishedVersionID pgtype.Int4
+	PublishedAt        pgtype.Timestamptz
+	Revision           int32
+	UpdatedAt          pgtype.Timestamptz
+}
+
+type SiteHelpCategory struct {
+	ID       int32
+	Name     string
+	Revision int32
+}
+
+type SiteHelpVote struct {
+	VersionID int32
+	UserID    int32
+	Helpful   bool
+}
+
+type SitePublicDocument struct {
+	ID          int32
+	PageKey     string
+	Title       string
+	Body        string
+	CategoryID  pgtype.Int4
+	PublishedAt pgtype.Timestamptz
+	VersionID   int32
+}
+
+type SiteRevision struct {
+	Revision  int32
+	ActorID   pgtype.Int4
+	Settings  []byte
+	Summary   string
+	CreatedAt pgtype.Timestamptz
 }
 
 type SupportEvent struct {

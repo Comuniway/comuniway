@@ -21,6 +21,7 @@ import {
 import { restrictionTime } from '@/shared/lib/helpers/accountRestriction';
 
 const scopes = {
+  site: ['Управление сайтом', LuFileText],
   support: ['Поддержка', LuFileText],
   staff: ['Команда и права', LuUserCog],
   desk: ['Единая очередь', LuLayers],
@@ -34,6 +35,10 @@ const scopes = {
 } as const;
 export const titles: Record<AdminJournalEntry['action'], string> = {
   ...actionTitles,
+  site_settings: 'Изменение настроек сайта',
+  site_help: 'База знаний',
+  site_document: 'Страницы',
+  site_announcement: 'Объявления',
   support_update: 'Изменение обращения',
   support_template: 'Шаблон поддержки',
   staff_role: 'Изменение роли команды',
@@ -79,6 +84,7 @@ export const titles: Record<AdminJournalEntry['action'], string> = {
 const subjects = {
   desk: 'Очередь',
   staff: 'Команда',
+  site: 'Сайт',
   support: 'Поддержка',
   media: 'Файл',
   appeal: 'Апелляция',

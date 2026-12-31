@@ -319,6 +319,78 @@ func (UnimplementedHandler) AdminSignalsList(ctx context.Context, params AdminSi
 	return r, ht.ErrNotImplemented
 }
 
+// AdminSiteAnnouncementSave implements adminSiteAnnouncementSave operation.
+//
+// Save a draft, publish or withdraw an announcement.
+//
+// PUT /api/admin/site/announcements
+func (UnimplementedHandler) AdminSiteAnnouncementSave(ctx context.Context, req *SiteAnnouncementEdit) (r AdminSiteAnnouncementSaveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteAnnouncements implements adminSiteAnnouncements operation.
+//
+// List scheduled, draft, active and expired announcements.
+//
+// GET /api/admin/site/announcements
+func (UnimplementedHandler) AdminSiteAnnouncements(ctx context.Context, params AdminSiteAnnouncementsParams) (r AdminSiteAnnouncementsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteDocumentGet implements adminSiteDocumentGet operation.
+//
+// Review the private revision history of a document.
+//
+// GET /api/admin/site/documents/{documentId}
+func (UnimplementedHandler) AdminSiteDocumentGet(ctx context.Context, params AdminSiteDocumentGetParams) (r AdminSiteDocumentGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteDocumentSave implements adminSiteDocumentSave operation.
+//
+// Save a draft, restore a revision, publish or withdraw a document.
+//
+// POST /api/admin/site/documents
+func (UnimplementedHandler) AdminSiteDocumentSave(ctx context.Context, req *SiteDocumentChange) (r AdminSiteDocumentSaveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteDocuments implements adminSiteDocuments operation.
+//
+// List managed pages and help articles.
+//
+// GET /api/admin/site/documents
+func (UnimplementedHandler) AdminSiteDocuments(ctx context.Context) (r AdminSiteDocumentsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteHelpCategorySave implements adminSiteHelpCategorySave operation.
+//
+// Create, rename or remove an empty help category.
+//
+// POST /api/admin/site/help/categories
+func (UnimplementedHandler) AdminSiteHelpCategorySave(ctx context.Context, req *SiteHelpCategoryChange) (r AdminSiteHelpCategorySaveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteSettings implements adminSiteSettings operation.
+//
+// Get the active site configuration and recent revisions.
+//
+// GET /api/admin/site/settings
+func (UnimplementedHandler) AdminSiteSettings(ctx context.Context) (r AdminSiteSettingsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteSettingsSave implements adminSiteSettingsSave operation.
+//
+// Apply new settings or restore a revision.
+//
+// PUT /api/admin/site/settings
+func (UnimplementedHandler) AdminSiteSettingsSave(ctx context.Context, req *SiteSettingsChange) (r AdminSiteSettingsSaveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminStatsGet implements adminStatsGet operation.
 //
 // Summarize moderation over one, seven or thirty UTC calendar days.
@@ -739,6 +811,78 @@ func (UnimplementedHandler) ReadNotifications(ctx context.Context, req *ReadNoti
 //
 // PUT /api/user/me/post-draft
 func (UnimplementedHandler) SavePostDraft(ctx context.Context, req *PostDraftState) (r SavePostDraftRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAnnouncementTrack implements siteAnnouncementTrack operation.
+//
+// Deduplicate a visible announcement impression or dismissal.
+//
+// POST /api/site/announcements/events
+func (UnimplementedHandler) SiteAnnouncementTrack(ctx context.Context, req *SiteAnnouncementEvent) (r SiteAnnouncementTrackRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAnnouncements implements siteAnnouncements operation.
+//
+// Read currently visible notices for this viewer.
+//
+// GET /api/site/announcements
+func (UnimplementedHandler) SiteAnnouncements(ctx context.Context, params SiteAnnouncementsParams) (r SiteAnnouncementsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteDocumentGet implements siteDocumentGet operation.
+//
+// Read a published site page.
+//
+// GET /api/site/documents/{key}
+func (UnimplementedHandler) SiteDocumentGet(ctx context.Context, params SiteDocumentGetParams) (r SiteDocumentGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteHelpGet implements siteHelpGet operation.
+//
+// Read a published help article.
+//
+// GET /api/site/help/{documentId}
+func (UnimplementedHandler) SiteHelpGet(ctx context.Context, params SiteHelpGetParams) (r SiteHelpGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteHelpList implements siteHelpList operation.
+//
+// Search the published help articles.
+//
+// GET /api/site/help
+func (UnimplementedHandler) SiteHelpList(ctx context.Context, params SiteHelpListParams) (r SiteHelpListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteHelpSuggest implements siteHelpSuggest operation.
+//
+// Find related articles without storing the request text.
+//
+// POST /api/site/help/suggest
+func (UnimplementedHandler) SiteHelpSuggest(ctx context.Context, req *SiteHelpQuery) (r SiteHelpSuggestRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteHelpVote implements siteHelpVote operation.
+//
+// Vote once per published article version.
+//
+// PUT /api/site/help/{documentId}/vote
+func (UnimplementedHandler) SiteHelpVote(ctx context.Context, req *SiteHelpVoteInput, params SiteHelpVoteParams) (r SiteHelpVoteRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSettings implements siteSettings operation.
+//
+// Read the active site configuration.
+//
+// GET /api/site/settings
+func (UnimplementedHandler) SiteSettings(ctx context.Context) (r SiteSettingsRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
