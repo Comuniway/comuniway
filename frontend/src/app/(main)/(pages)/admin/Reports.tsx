@@ -128,7 +128,11 @@ export default function Reports({
                   : 'bg-white/5 text-slate-300',
               )}
             >
-              <LuFlag aria-hidden size={14} /> Жалоба №{report.id} ·{' '}
+              <LuFlag aria-hidden size={14} />{' '}
+              {report.reporter
+                ? 'Жалоба №' + report.id
+                : 'Операция №' + report.batchId}{' '}
+              ·{' '}
               {report.kind === 'comment'
                 ? 'Комментарий'
                 : report.kind === 'profile'
@@ -212,12 +216,14 @@ export default function Reports({
               </p>
             </details>
           </div>
-          <div className='bg-dark-0e/60 rounded-xl p-4'>
-            <p className='mb-1.5 text-sm font-medium text-slate-400'>
-              Жалоба от @{report.reporter}
-            </p>
-            <p className='leading-6 whitespace-pre-line'>{report.reason}</p>
-          </div>
+          {report.reporter && (
+            <div className='bg-dark-0e/60 rounded-xl p-4'>
+              <p className='mb-1.5 text-sm font-medium text-slate-400'>
+                Жалоба от @{report.reporter}
+              </p>
+              <p className='leading-6 whitespace-pre-line'>{report.reason}</p>
+            </div>
+          )}
           {report.decision && (
             <Audit
               data={report.decision}

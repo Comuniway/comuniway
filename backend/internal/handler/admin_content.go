@@ -25,6 +25,7 @@ func (h *OgenHandler) CommentReport(ctx context.Context, req *api.PostReportRequ
 	if err != nil {
 		return nil, err
 	}
+	h.admin.Observe(ctx, "comment", p.CommentId, user)
 	return &api.CommentReportNoContent{}, nil
 }
 
@@ -40,6 +41,7 @@ func (h *OgenHandler) ProfileReport(ctx context.Context, req *api.PostReportRequ
 	if err != nil {
 		return nil, err
 	}
+	h.admin.Observe(ctx, "profile", p.UserId, user)
 	return &api.ProfileReportNoContent{}, nil
 }
 

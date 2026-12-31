@@ -60,6 +60,19 @@ type AdminAccount struct {
 	LastActivity    pgtype.Timestamptz
 }
 
+type AdminEvent struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
+}
+
 type AdminJournal struct {
 	EventID    string
 	HappenedAt pgtype.Timestamptz
@@ -71,6 +84,20 @@ type AdminJournal struct {
 	Label      string
 	Note       string
 	ReportID   pgtype.Int4
+}
+
+type AdminQueueItem struct {
+	ID              pgtype.Int4
+	ReporterID      int32
+	CreatedAt       pgtype.Timestamptz
+	Reason          string
+	ProfileSnapshot pgtype.Text
+	PostID          int32
+	CommentID       pgtype.Int4
+	ProfileID       pgtype.Int4
+	AuthorID        int32
+	DecisionID      pgtype.Int4
+	SortAt          pgtype.Timestamptz
 }
 
 type AdminReportItem struct {
@@ -116,14 +143,15 @@ type Category struct {
 }
 
 type Comment struct {
-	ID               int32
-	ParentID         pgtype.Int4
-	PostID           int32
-	UserID           int32
-	Content          string
-	CreatedAt        pgtype.Timestamptz
-	UpdatedAt        pgtype.Timestamptz
-	HiddenByReportID pgtype.Int4
+	ID                 int32
+	ParentID           pgtype.Int4
+	PostID             int32
+	UserID             int32
+	Content            string
+	CreatedAt          pgtype.Timestamptz
+	UpdatedAt          pgtype.Timestamptz
+	HiddenByReportID   pgtype.Int4
+	ModerationRevision int32
 }
 
 type ForumChange struct {
@@ -167,6 +195,59 @@ type ForumNotification struct {
 	Kind        string
 	CreatedAt   pgtype.Timestamptz
 	ReadAt      pgtype.Timestamptz
+}
+
+type ModerationEvent struct {
+	ID         int32
+	ActorID    int32
+	HappenedAt pgtype.Timestamptz
+	Subject    string
+	Action     string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+}
+
+type ModerationItem struct {
+	Kind         string
+	ID           int32
+	AuthorID     int32
+	PostID       int32
+	Title        string
+	Excerpt      string
+	CreatedAt    pgtype.Timestamptz
+	Revision     int32
+	HiddenID     pgtype.Int4
+	ParentHidden bool
+	BatchID      pgtype.Int4
+	Available    bool
+}
+
+type ModerationPolicy struct {
+	Singleton bool
+	Version   int32
+	Settings  []byte
+}
+
+type ModerationPreview struct {
+	Token     pgtype.UUID
+	ActorID   int32
+	ExpiresAt pgtype.Timestamptz
+	Snapshot  []byte
+}
+
+type ModerationSignal struct {
+	ID            int32
+	Kind          string
+	SubjectID     int32
+	AuthorID      int32
+	PolicyVersion int32
+	DetectedAt    pgtype.Timestamptz
+	Matches       []byte
+	Status        string
+	ReviewedBy    pgtype.Int4
+	ReviewedAt    pgtype.Timestamptz
+	Note          pgtype.Text
 }
 
 type Post struct {
@@ -241,6 +322,7 @@ type ReportDecision struct {
 	CommentID       pgtype.Int4
 	ProfileID       pgtype.Int4
 	AccountActionID pgtype.Int4
+	BatchID         pgtype.Int4
 }
 
 type ReviewedReport struct {

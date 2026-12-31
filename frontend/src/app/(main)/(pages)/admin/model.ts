@@ -30,6 +30,7 @@ export type Tab =
   | 'users'
   | 'posts'
   | 'journal'
+  | 'automod'
   | AdminReportsListData['query']['queue'];
 export type ReportQueue = AdminReportsListData['query']['queue'];
 export function isReportQueue(tab: Tab): tab is ReportQueue {
@@ -69,6 +70,9 @@ const reasons: Record<string, string> = {
   category_not_empty:
     'В разделе есть посты. Удалять можно только пустые разделы.',
   default_category_protected: 'Общее обсуждение защищено от изменений.',
+  admin_batch_too_large:
+    'Найдено больше 100 записей. Сократите период или выберите записи вручную.',
+  admin_batch_empty: 'Для этой операции нет подходящих записей.',
   admin_state_changed:
     'Данные уже изменились. Проверьте обновлённый список и повторите действие.',
   invalid_admin_input: 'Проверьте заполнение полей и повторите попытку.',

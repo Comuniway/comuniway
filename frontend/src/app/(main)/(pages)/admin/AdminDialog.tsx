@@ -111,7 +111,10 @@ export default function AdminDialog({
           <>
             <div className='grid gap-2'>
               <p className='font-semibold wrap-anywhere'>
-                Жалоба №{action.report.id} · @{action.report.author}
+                {action.report.reporter
+                  ? 'Жалоба №' + action.report.id
+                  : 'Операция №' + action.report.batchId}{' '}
+                · @{action.report.author}
                 <br />«{action.report.title}»
               </p>
               <p className='leading-6 text-slate-300'>{description}</p>

@@ -27,6 +27,7 @@ func postgresStart(ctx context.Context) (stop func()) {
 			"../../repository/migrations/admin/000001_forum_admin.up.sql",
 			"../../repository/migrations/admin/000002_account_moderation.up.sql",
 			"../../repository/migrations/admin/000003_content_moderation.up.sql",
+			"../../repository/migrations/admin/000004_automoderation.up.sql",
 		),
 		postgres.WithDatabase(globalConfig.DbName),
 		postgres.WithUsername(globalConfig.DbUser),

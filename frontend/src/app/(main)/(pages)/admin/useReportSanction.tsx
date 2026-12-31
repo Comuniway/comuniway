@@ -13,8 +13,9 @@ import {
 } from '@/shared/api/generated';
 
 export default function useReportSanction(
-  report: AdminReport | undefined,
+  report: Pick<AdminReport, 'id' | 'authorId' | 'author'> | undefined,
   busy: boolean,
+  banOnly = false,
 ) {
   const { key, viewerId, privateQuery } = useAdminQueries();
   const [kind, setKind] = useState<AdminSanction['action'] | ''>('');
@@ -89,8 +90,8 @@ export default function useReportSanction(
             }}
           >
             <option value=''>Без наказания</option>
-            <option value='warn'>Предупреждение</option>
-            <option value='mute'>Мут</option>
+            {!banOnly && <option value='warn'>Предупреждение</option>}
+            {!banOnly && <option value='mute'>Мут</option>}
             <option value='ban'>Блокировка</option>
           </select>
         </label>

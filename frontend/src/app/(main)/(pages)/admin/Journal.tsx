@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { LuFileText, LuFlag, LuLayers, LuUserCog } from 'react-icons/lu';
+import {
+  LuFileText,
+  LuFlag,
+  LuLayers,
+  LuRadar,
+  LuUserCog,
+} from 'react-icons/lu';
 import { useQuery } from '@tanstack/react-query';
 
 import { ListResults, SearchBox, useListSearch } from './AdminCollection';
@@ -13,6 +19,7 @@ import {
 import { restrictionTime } from '@/shared/lib/helpers/accountRestriction';
 
 const scopes = {
+  automod: ['Автомодерация', LuRadar],
   reports: ['Жалобы', LuFlag],
   accounts: ['Аккаунты', LuUserCog],
   posts: ['Посты', LuFileText],
@@ -20,6 +27,12 @@ const scopes = {
 } as const;
 const titles: Record<AdminJournalEntry['action'], string> = {
   ...actionTitles,
+  configure: 'Обновлены правила наблюдения',
+  confirm: 'Сигнал подтверждён',
+  clear: 'Ложное срабатывание',
+  batch_hide: 'Материалы скрыты',
+  batch_restore: 'Материалы восстановлены',
+  batch_dismiss: 'Жалобы отклонены',
   dismiss: 'Жалоба отклонена',
   hide: 'Материал скрыт',
   resolve: 'Жалоба подтверждена',
@@ -35,6 +48,9 @@ const titles: Record<AdminJournalEntry['action'], string> = {
   unlock: 'Обсуждение открыто',
 };
 const subjects = {
+  batch: 'Операция',
+  signal: 'Сигнал',
+  settings: 'Версия',
   category: 'Раздел',
   profile: 'Профиль',
   comment: 'Комментарий',

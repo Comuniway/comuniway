@@ -8,6 +8,7 @@ import {
   LuHistory,
   LuLayers,
   LuPlus,
+  LuRadar,
   LuRefreshCw,
   LuScrollText,
   LuShieldCheck,
@@ -15,6 +16,7 @@ import {
 } from 'react-icons/lu';
 
 import AdminDialog from './AdminDialog';
+import Automod from './Automod';
 import Categories from './Categories';
 import Journal from './Journal';
 import {
@@ -43,6 +45,7 @@ const tabs = [
   { id: 'pending', label: 'Жалобы', Icon: LuFlag },
   { id: 'hidden', label: 'Скрытые', Icon: LuEyeOff },
   { id: 'history', label: 'История жалоб', Icon: LuHistory },
+  { id: 'automod', label: 'Автомодерация', Icon: LuRadar },
   { id: 'journal', label: 'Журнал', Icon: LuScrollText },
 ] as const;
 
@@ -164,15 +167,17 @@ export default function AdminPanel() {
       </div>
       <nav
         aria-label='Управление форумом'
-        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 sm:mb-7 sm:grid-cols-3 lg:flex lg:flex-wrap lg:justify-between lg:gap-x-2'
+        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 sm:mb-7 sm:grid-cols-4 xl:flex xl:flex-wrap xl:justify-between xl:gap-x-2'
       >
         {tabs.map(({ id, Icon, label }) => {
           const count =
             id === 'categories'
               ? data?.categories.length
-              : id === 'posts' || id === 'journal'
-                ? undefined
-                : data?.[id];
+              : id === 'automod'
+                ? data?.automodPending
+                : id === 'posts' || id === 'journal'
+                  ? undefined
+                  : data?.[id];
           const active = tab === id;
           return (
             <button
@@ -187,7 +192,7 @@ export default function AdminPanel() {
                 setPage(1);
               }}
               className={cn(
-                'flex min-h-12 items-center justify-center gap-1.5 border-b-2 px-1 text-[13px] font-medium transition-colors last:col-span-2 sm:pb-2 sm:text-sm sm:last:col-span-3 2xl:gap-2 2xl:text-base',
+                'flex min-h-12 items-center justify-center gap-1.5 border-b-2 px-1 text-[13px] font-medium transition-colors min-[1440px]:gap-2 min-[1440px]:text-base sm:pb-2 sm:text-sm',
                 active
                   ? 'text-pink-d5 border-violet-500'
                   : 'border-transparent text-slate-400 hover:text-white',
@@ -196,7 +201,7 @@ export default function AdminPanel() {
               <Icon
                 size={18}
                 aria-hidden
-                className='hidden shrink-0 min-[430px]:block md:hidden xl:block'
+                className='hidden shrink-0 min-[430px]:block min-[1440px]:block sm:hidden md:block xl:hidden'
               />
               {label}
               {count !== undefined && (
@@ -205,7 +210,7 @@ export default function AdminPanel() {
                     'min-w-5 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums',
                     active
                       ? 'bg-violet-500/20 text-violet-200'
-                      : id === 'pending' && count
+                      : (id === 'pending' || id === 'automod') && count
                         ? 'bg-amber-400/15 text-amber-200'
                         : 'bg-white/[0.07] text-slate-300',
                   )}
@@ -232,6 +237,9 @@ export default function AdminPanel() {
         <Users
           key={reportAuthor?.id ?? 'list'}
           initialUserId={reportAuthor?.id}
+          returnLabel={
+            reportAuthor?.from === 'automod' ? 'К автомодерации' : 'К жалобам'
+          }
           returnToReports={
             reportAuthor
               ? () => {
@@ -243,6 +251,15 @@ export default function AdminPanel() {
         />
       ) : tab === 'posts' ? (
         <PostManager categories={data.categories} />
+      ) : tab === 'automod' ? (
+        <Automod
+          showAuthor={(id) => {
+            setReportAuthor({ id, from: 'automod' });
+            setTab('users');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }}
+          notify={setNotice}
+        />
       ) : tab === 'journal' ? (
         <Journal />
       ) : !current ? (

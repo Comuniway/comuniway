@@ -139,9 +139,11 @@ function UserList({
 export default function Users({
   initialUserId,
   returnToReports,
+  returnLabel = 'К жалобам',
 }: {
   initialUserId?: number;
   returnToReports?: () => void;
+  returnLabel?: string;
 }) {
   const { key, privateQuery, viewerId } = useAdminQueries();
   const client = useQueryClient();
@@ -275,7 +277,7 @@ export default function Users({
               className='min-h-10 text-sm text-slate-300 hover:text-white'
               onClick={returnToReports}
             >
-              К жалобам
+              {returnLabel}
             </button>
           )}
         </div>

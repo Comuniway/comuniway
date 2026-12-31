@@ -100,10 +100,146 @@ export type AdminCategory = {
     postCount: number;
 };
 
+export type AdminRuleCode = 'postInterval' | 'commentInterval' | 'postsHour' | 'reportsHour' | 'duplicate' | 'newAccountLink' | 'phrase' | 'blockedDomain' | 'suspiciousLink';
+
+export type AdminForecast = 'review' | 'warn' | 'block';
+
+export type AdminRule = {
+    code: AdminRuleCode;
+    enabled: boolean;
+    threshold: number;
+    action: AdminForecast;
+};
+
+export type AdminPolicy = {
+    version: number;
+    mode: 'observe';
+    rules: [
+        AdminRule,
+        AdminRule,
+        AdminRule,
+        AdminRule,
+        AdminRule,
+        AdminRule,
+        AdminRule,
+        AdminRule,
+        AdminRule
+    ];
+    phrases: Array<string>;
+    blockedDomains: Array<string>;
+    trustedDomains: Array<string>;
+};
+
+export type AdminMatch = {
+    code: AdminRuleCode;
+    action: AdminForecast;
+    detail: string;
+};
+
+export type AdminSignal = {
+    id: number;
+    status: 'pending' | 'confirmed' | 'falsePositive';
+    detectedAt: string;
+    policyVersion: number;
+    matches: Array<AdminMatch>;
+    item: AdminItem;
+    review?: AdminAudit;
+};
+
+export type AdminVerdict = {
+    status: 'confirmed' | 'falsePositive';
+    note: string;
+};
+
+export type AdminStats = {
+    since: string;
+    reports: number;
+    bans: number;
+    mutes: number;
+    warnings: number;
+    hidden: number;
+    restored: number;
+    signals: number;
+    matches: number;
+    confirmed: number;
+    falsePositives: number;
+    pending: number;
+    rules: Array<AdminRuleStats>;
+};
+
+export type AdminRuleStats = {
+    code: AdminRuleCode;
+    matches: number;
+    falsePositives: number;
+};
+
+export type AdminItem = {
+    kind: 'post' | 'comment' | 'report';
+    id: number;
+    revision: number;
+    authorId: number;
+    author: string;
+    title: string;
+    excerpt: string;
+    createdAt: string;
+    hidden: boolean;
+    parentHidden: boolean;
+    available: boolean;
+    postId?: number;
+    batchId?: number;
+    reports?: number;
+    comments?: number;
+};
+
+export type AdminItemPage = {
+    total: number;
+    items: Array<AdminItem>;
+};
+
+export type AdminSignalPage = {
+    total: number;
+    items: Array<AdminSignal>;
+};
+
+export type AdminTarget = {
+    kind: 'post' | 'comment' | 'report';
+    id: number;
+    revision: number;
+};
+
+export type AdminSelection = {
+    action: 'hide' | 'restore' | 'dismiss';
+    targets?: Array<AdminTarget>;
+    authorId?: number;
+    hours?: number;
+    batchId?: number;
+    signalId?: number;
+};
+
+export type AdminPreview = {
+    token: string;
+    expiresAt: string;
+    action: 'hide' | 'restore' | 'dismiss';
+    items: Array<AdminItem>;
+    banAuthorId?: number;
+};
+
+export type AdminConfirmation = {
+    token: string;
+    note: string;
+    sanction?: AdminSanction;
+};
+
+export type AdminBatchResult = {
+    batchId: number;
+    count: number;
+};
+
 export type AdminOverview = {
     categories: Array<AdminCategory>;
     pending: number;
     hidden: number;
+    automodPending?: number;
     history: number;
     users: number;
 };
@@ -157,12 +293,12 @@ export type AdminJournalEntry = {
     id: string;
     actorId: number;
     actor: string;
-    scope: 'categories' | 'posts' | 'accounts' | 'reports';
-    subject: 'category' | 'post' | 'comment' | 'profile';
+    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod';
+    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch';
     targetId?: number;
     reportId?: number;
     label: string;
-    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move';
+    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss';
     note: string;
     at: string;
     expiresAt?: string;
@@ -194,6 +330,7 @@ export type AdminAudit = {
 export type AdminReport = {
     kind: 'post' | 'comment' | 'profile';
     commentId?: number;
+    batchId?: number;
     parentContent?: string;
     postHidden?: boolean;
     sanction?: 'warn' | 'mute' | 'ban';
@@ -1801,6 +1938,308 @@ export type AdminPostEditResponses = {
 
 export type AdminPostEditResponse = AdminPostEditResponses[keyof AdminPostEditResponses];
 
+export type AdminPolicyGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/automod';
+};
+
+export type AdminPolicyGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminPolicyGetError = AdminPolicyGetErrors[keyof AdminPolicyGetErrors];
+
+export type AdminPolicyGetResponses = {
+    /**
+     * OK
+     */
+    200: AdminPolicy;
+};
+
+export type AdminPolicyGetResponse = AdminPolicyGetResponses[keyof AdminPolicyGetResponses];
+
+export type AdminPolicySaveData = {
+    body: AdminPolicy;
+    path?: never;
+    query?: never;
+    url: '/api/admin/automod';
+};
+
+export type AdminPolicySaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminPolicySaveError = AdminPolicySaveErrors[keyof AdminPolicySaveErrors];
+
+export type AdminPolicySaveResponses = {
+    /**
+     * OK
+     */
+    200: AdminPolicy;
+};
+
+export type AdminPolicySaveResponse = AdminPolicySaveResponses[keyof AdminPolicySaveResponses];
+
+export type AdminSignalsListData = {
+    body?: never;
+    path?: never;
+    query: {
+        page?: number;
+        limit?: number;
+        status: 'pending' | 'confirmed' | 'falsePositive';
+        kind?: 'post' | 'comment' | 'report';
+        rule?: 'postInterval' | 'commentInterval' | 'postsHour' | 'reportsHour' | 'duplicate' | 'newAccountLink' | 'phrase' | 'blockedDomain' | 'suspiciousLink';
+    };
+    url: '/api/admin/automod/signals';
+};
+
+export type AdminSignalsListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSignalsListError = AdminSignalsListErrors[keyof AdminSignalsListErrors];
+
+export type AdminSignalsListResponses = {
+    /**
+     * OK
+     */
+    200: AdminSignalPage;
+};
+
+export type AdminSignalsListResponse = AdminSignalsListResponses[keyof AdminSignalsListResponses];
+
+export type AdminSignalReviewData = {
+    body: AdminVerdict;
+    path: {
+        signalId: number;
+    };
+    query?: never;
+    url: '/api/admin/automod/signals/{signalId}';
+};
+
+export type AdminSignalReviewErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminSignalReviewError = AdminSignalReviewErrors[keyof AdminSignalReviewErrors];
+
+export type AdminSignalReviewResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminSignalReviewResponse = AdminSignalReviewResponses[keyof AdminSignalReviewResponses];
+
+export type AdminStatsGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        period: 'today' | 'week' | 'month';
+    };
+    url: '/api/admin/automod/stats';
+};
+
+export type AdminStatsGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminStatsGetError = AdminStatsGetErrors[keyof AdminStatsGetErrors];
+
+export type AdminStatsGetResponses = {
+    /**
+     * OK
+     */
+    200: AdminStats;
+};
+
+export type AdminStatsGetResponse = AdminStatsGetResponses[keyof AdminStatsGetResponses];
+
+export type AdminItemsListData = {
+    body?: never;
+    path?: never;
+    query: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        action: 'hide' | 'restore' | 'dismiss';
+        kind?: 'post' | 'comment' | 'report';
+        authorId?: number;
+        hours?: number;
+        batchId?: number;
+    };
+    url: '/api/admin/automod/items';
+};
+
+export type AdminItemsListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminItemsListError = AdminItemsListErrors[keyof AdminItemsListErrors];
+
+export type AdminItemsListResponses = {
+    /**
+     * OK
+     */
+    200: AdminItemPage;
+};
+
+export type AdminItemsListResponse = AdminItemsListResponses[keyof AdminItemsListResponses];
+
+export type AdminBatchPreviewData = {
+    body: AdminSelection;
+    path?: never;
+    query?: never;
+    url: '/api/admin/automod/preview';
+};
+
+export type AdminBatchPreviewErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminBatchPreviewError = AdminBatchPreviewErrors[keyof AdminBatchPreviewErrors];
+
+export type AdminBatchPreviewResponses = {
+    /**
+     * OK
+     */
+    200: AdminPreview;
+};
+
+export type AdminBatchPreviewResponse = AdminBatchPreviewResponses[keyof AdminBatchPreviewResponses];
+
+export type AdminBatchApplyData = {
+    body: AdminConfirmation;
+    path?: never;
+    query?: never;
+    url: '/api/admin/automod/batch';
+};
+
+export type AdminBatchApplyErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminBatchApplyError = AdminBatchApplyErrors[keyof AdminBatchApplyErrors];
+
+export type AdminBatchApplyResponses = {
+    /**
+     * OK
+     */
+    200: AdminBatchResult;
+};
+
+export type AdminBatchApplyResponse = AdminBatchApplyResponses[keyof AdminBatchApplyResponses];
+
 export type AdminJournalListData = {
     body?: never;
     path?: never;
@@ -1811,7 +2250,7 @@ export type AdminJournalListData = {
          * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
          */
         q?: string;
-        scope?: 'categories' | 'posts' | 'accounts' | 'reports';
+        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod';
     };
     url: '/api/admin/journal';
 };

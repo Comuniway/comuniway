@@ -612,6 +612,212 @@ paths:
           $ref: '#/components/responses/AdminForbidden'
         '409':
           $ref: '#/components/responses/AdminConflict'
+  /api/admin/automod:
+    get:
+      operationId: adminPolicyGet
+      summary: Read observation settings
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPolicy'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    put:
+      operationId: adminPolicySave
+      summary: Replace observation settings at the expected version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminPolicy'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPolicy'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/automod/signals:
+    get:
+      operationId: adminSignalsList
+      summary: List observations with matched rules and manual decisions
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - name: status
+          in: query
+          required: true
+          schema: { type: string, enum: [pending, confirmed, falsePositive] }
+        - name: kind
+          in: query
+          schema: { type: string, enum: [post, comment, report] }
+        - name: rule
+          in: query
+          schema: { type: string, enum: [postInterval, commentInterval, postsHour, reportsHour, duplicate, newAccountLink, phrase, blockedDomain, suspiciousLink] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSignalPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/automod/signals/{signalId}:
+    put:
+      operationId: adminSignalReview
+      summary: Record a verdict without changing the material or account
+      parameters:
+        - name: signalId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminVerdict'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/automod/stats:
+    get:
+      operationId: adminStatsGet
+      summary: Summarize moderation over one, seven or thirty UTC calendar days
+      parameters:
+        - name: period
+          in: query
+          required: true
+          schema: { type: string, enum: [today, week, month] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStats'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/automod/items:
+    get:
+      operationId: adminItemsList
+      summary: Find material or open complaints for a manual action
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: action
+          in: query
+          required: true
+          schema: { type: string, enum: [hide, restore, dismiss] }
+        - name: kind
+          in: query
+          schema: { type: string, enum: [post, comment, report] }
+        - name: authorId
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+        - name: hours
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 720 }
+        - name: batchId
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminItemPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/automod/preview:
+    post:
+      operationId: adminBatchPreview
+      summary: Preview a selection for ten minutes, without applying it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSelection'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPreview'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/automod/batch:
+    put:
+      operationId: adminBatchApply
+      summary: Confirm an unchanged preview once, with a reason
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminConfirmation'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBatchResult'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
   /api/admin/journal:
     get:
       operationId: adminJournalList
@@ -622,7 +828,7 @@ paths:
         - $ref: '#/components/parameters/Search'
         - name: scope
           in: query
-          schema: { type: string, enum: [categories, posts, accounts, reports] }
+          schema: { type: string, enum: [categories, posts, accounts, reports, automod] }
       responses:
         '200':
           description: OK
@@ -1488,6 +1694,187 @@ components:
         description: { type: string }
         revision: { type: integer }
         postCount: { type: integer, description: Includes hidden posts }
+    AdminRuleCode:
+      type: string
+      enum: [postInterval, commentInterval, postsHour, reportsHour, duplicate, newAccountLink, phrase, blockedDomain, suspiciousLink]
+    AdminForecast:
+      type: string
+      enum: [review, warn, block]
+    AdminRule:
+      type: object
+      additionalProperties: false
+      required: [code, enabled, threshold, action]
+      properties:
+        code:
+          $ref: '#/components/schemas/AdminRuleCode'
+        enabled: { type: boolean }
+        threshold: { type: integer, minimum: 0, maximum: 86400 }
+        action:
+          $ref: '#/components/schemas/AdminForecast'
+    AdminPolicy:
+      type: object
+      additionalProperties: false
+      required: [version, mode, rules, phrases, blockedDomains, trustedDomains]
+      properties:
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
+        mode: { type: string, enum: [observe] }
+        rules:
+          type: array
+          minItems: 9
+          maxItems: 9
+          items:
+            $ref: '#/components/schemas/AdminRule'
+        phrases: { type: array, maxItems: 100, items: { type: string, minLength: 1, maxLength: 100 } }
+        blockedDomains: { type: array, maxItems: 100, items: { type: string, minLength: 1, maxLength: 253 } }
+        trustedDomains: { type: array, maxItems: 100, items: { type: string, minLength: 1, maxLength: 253 } }
+    AdminMatch:
+      type: object
+      required: [code, action, detail]
+      properties:
+        code:
+          $ref: '#/components/schemas/AdminRuleCode'
+        action:
+          $ref: '#/components/schemas/AdminForecast'
+        detail: { type: string }
+    AdminSignal:
+      type: object
+      required: [id, status, detectedAt, policyVersion, matches, item]
+      properties:
+        id: { type: integer }
+        status: { type: string, enum: [pending, confirmed, falsePositive] }
+        detectedAt: { type: string, format: date-time }
+        policyVersion: { type: integer }
+        matches:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminMatch'
+        item:
+          $ref: '#/components/schemas/AdminItem'
+        review:
+          $ref: '#/components/schemas/AdminAudit'
+    AdminVerdict:
+      type: object
+      additionalProperties: false
+      required: [status, note]
+      properties:
+        status: { type: string, enum: [confirmed, falsePositive] }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+    AdminStats:
+      type: object
+      required: [since, reports, bans, mutes, warnings, hidden, restored, signals, matches, confirmed, falsePositives, pending, rules]
+      properties:
+        since: { type: string, format: date-time }
+        reports: { type: integer }
+        bans: { type: integer }
+        mutes: { type: integer }
+        warnings: { type: integer }
+        hidden: { type: integer }
+        restored: { type: integer }
+        signals: { type: integer }
+        matches: { type: integer }
+        confirmed: { type: integer }
+        falsePositives: { type: integer }
+        pending: { type: integer }
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminRuleStats'
+    AdminRuleStats:
+      type: object
+      required: [code, matches, falsePositives]
+      properties:
+        code:
+          $ref: '#/components/schemas/AdminRuleCode'
+        matches: { type: integer }
+        falsePositives: { type: integer }
+    AdminItem:
+      type: object
+      required: [kind, id, revision, authorId, author, title, excerpt, createdAt, hidden, parentHidden, available]
+      properties:
+        kind: { type: string, enum: [post, comment, report] }
+        id: { type: integer }
+        revision: { type: integer }
+        authorId: { type: integer }
+        author: { type: string }
+        title: { type: string }
+        excerpt: { type: string }
+        createdAt: { type: string, format: date-time }
+        hidden: { type: boolean }
+        parentHidden: { type: boolean }
+        available: { type: boolean }
+        postId: { type: integer }
+        batchId: { type: integer }
+        reports: { type: integer }
+        comments: { type: integer }
+    AdminItemPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminItem'
+    AdminSignalPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminSignal'
+    AdminTarget:
+      type: object
+      additionalProperties: false
+      required: [kind, id, revision]
+      properties:
+        kind: { type: string, enum: [post, comment, report] }
+        id: { type: integer, minimum: 1, maximum: 2147483647 }
+        revision: { type: integer, minimum: 1, maximum: 2147483647 }
+    AdminSelection:
+      type: object
+      additionalProperties: false
+      required: [action]
+      properties:
+        action: { type: string, enum: [hide, restore, dismiss] }
+        targets:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/AdminTarget'
+        authorId: { type: integer, minimum: 1, maximum: 2147483647 }
+        hours: { type: integer, minimum: 1, maximum: 720 }
+        batchId: { type: integer, minimum: 1, maximum: 2147483647 }
+        signalId: { type: integer, minimum: 1, maximum: 2147483647 }
+    AdminPreview:
+      type: object
+      required: [token, expiresAt, action, items]
+      properties:
+        token: { type: string, format: uuid }
+        expiresAt: { type: string, format: date-time }
+        action: { type: string, enum: [hide, restore, dismiss] }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminItem'
+        banAuthorId: { type: integer }
+    AdminConfirmation:
+      type: object
+      additionalProperties: false
+      required: [token, note]
+      properties:
+        token: { type: string, format: uuid }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+        sanction:
+          $ref: '#/components/schemas/AdminSanction'
+    AdminBatchResult:
+      type: object
+      required: [batchId, count]
+      properties:
+        batchId: { type: integer }
+        count: { type: integer }
     AdminOverview:
       type: object
       required: [categories, pending, hidden, history, users]
@@ -1498,6 +1885,7 @@ components:
             $ref: '#/components/schemas/AdminCategory'
         pending: { type: integer }
         hidden: { type: integer }
+        automodPending: { type: integer }
         history: { type: integer }
         users: { type: integer }
     AdminOrder:
@@ -1563,12 +1951,12 @@ components:
         id: { type: string }
         actorId: { type: integer }
         actor: { type: string }
-        scope: { type: string, enum: [categories, posts, accounts, reports] }
-        subject: { type: string, enum: [category, post, comment, profile] }
+        scope: { type: string, enum: [categories, posts, accounts, reports, automod] }
+        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch] }
         targetId: { type: integer }
         reportId: { type: integer }
         label: { type: string }
-        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move] }
+        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss] }
         note: { type: string }
         at: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time }
@@ -1611,6 +1999,7 @@ components:
       properties:
         kind: { type: string, enum: [post, comment, profile] }
         commentId: { type: integer }
+        batchId: { type: integer }
         parentContent: { type: string }
         postHidden: { type: boolean }
         sanction: { type: string, enum: [warn, mute, ban] }

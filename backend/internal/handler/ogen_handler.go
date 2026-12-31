@@ -259,7 +259,11 @@ func (h *OgenHandler) PostAddComment(
 	ctx context.Context, req *api.PostCreateCommentRequest, params api.PostAddCommentParams) (
 	api.PostAddCommentRes, error) {
 
-	return h.postsHandler.PostAddComment(ctx, req, params)
+	result, err := h.postsHandler.PostAddComment(ctx, req, params)
+	if item, ok := result.(*api.PostCommentItem); ok && err == nil {
+		h.admin.Observe(ctx, "comment", item.ID, 0)
+	}
+	return result, err
 }
 
 func (h *OgenHandler) CategoriesList(ctx context.Context) (api.CategoriesListRes, error) {
@@ -267,7 +271,11 @@ func (h *OgenHandler) CategoriesList(ctx context.Context) (api.CategoriesListRes
 }
 
 func (h *OgenHandler) PostCreate(ctx context.Context, req *api.PostCreateRequest) (api.PostCreateRes, error) {
-	return h.postsHandler.PostCreate(ctx, req)
+	result, err := h.postsHandler.PostCreate(ctx, req)
+	if item, ok := result.(*api.PostItem); ok && err == nil {
+		h.admin.Observe(ctx, "post", item.ID, 0)
+	}
+	return result, err
 }
 
 func (h *OgenHandler) PostGet(ctx context.Context, params api.PostGetParams) (api.PostGetRes, error) {
@@ -327,7 +335,11 @@ func (h *OgenHandler) PostView(ctx context.Context, params api.PostViewParams) (
 }
 
 func (h *OgenHandler) PostReport(ctx context.Context, req *api.PostReportRequest, params api.PostReportParams) (api.PostReportRes, error) {
-	return h.postsHandler.PostReport(ctx, req, params)
+	result, err := h.postsHandler.PostReport(ctx, req, params)
+	if _, ok := result.(*api.PostReportNoContent); ok && err == nil && h.admin != nil {
+		h.admin.Observe(ctx, "post", params.PostId, adminSession(ctx).UserID)
+	}
+	return result, err
 }
 
 func (h *OgenHandler) MyPostDraft(ctx context.Context) (api.MyPostDraftRes, error) {

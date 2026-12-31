@@ -400,14 +400,16 @@ const adminCounts = `-- name: AdminCounts :one
 SELECT (SELECT count(*) FROM post_reports) AS pending,
        (SELECT count(*) FROM report_decisions WHERE action = 'hide' AND restored_at IS NULL) AS hidden,
        (SELECT count(*) FROM reviewed_reports) AS history,
-       (SELECT count(*) FROM users) AS users
+       (SELECT count(*) FROM users) AS users,
+       (SELECT count(*) FROM moderation_signals WHERE status = 'pending') AS automod_pending
 `
 
 type AdminCountsRow struct {
-	Pending int64
-	Hidden  int64
-	History int64
-	Users   int64
+	Pending        int64
+	Hidden         int64
+	History        int64
+	Users          int64
+	AutomodPending int64
 }
 
 func (q *Queries) AdminCounts(ctx context.Context) (AdminCountsRow, error) {
@@ -418,15 +420,16 @@ func (q *Queries) AdminCounts(ctx context.Context) (AdminCountsRow, error) {
 		&i.Hidden,
 		&i.History,
 		&i.Users,
+		&i.AutomodPending,
 	)
 	return i, err
 }
 
 const adminDecideReport = `-- name: AdminDecideReport :execrows
-INSERT INTO report_decisions (id, post_id, comment_id, profile_id, action, actor_id, note, account_action_id)
+INSERT INTO report_decisions (id, post_id, comment_id, profile_id, action, actor_id, note, account_action_id, batch_id)
 SELECT r.id, r.post_id, r.comment_id, r.profile_id, $1::text, $2::int,
-       $3::text, $4::int
-FROM post_reports r WHERE r.id = $5::int FOR UPDATE OF r
+       $3::text, $4::int, $5::int
+FROM post_reports r WHERE r.id = $6::int FOR UPDATE OF r
 `
 
 type AdminDecideReportParams struct {
@@ -434,6 +437,7 @@ type AdminDecideReportParams struct {
 	ActorID         int32
 	Note            string
 	AccountActionID pgtype.Int4
+	BatchID         pgtype.Int4
 	ReportID        int32
 }
 
@@ -443,6 +447,7 @@ func (q *Queries) AdminDecideReport(ctx context.Context, arg AdminDecideReportPa
 		arg.ActorID,
 		arg.Note,
 		arg.AccountActionID,
+		arg.BatchID,
 		arg.ReportID,
 	)
 	if err != nil {
@@ -452,7 +457,7 @@ func (q *Queries) AdminDecideReport(ctx context.Context, arg AdminDecideReportPa
 }
 
 const adminHideComment = `-- name: AdminHideComment :execrows
-UPDATE comments SET hidden_by_report_id = $1::int
+UPDATE comments SET hidden_by_report_id = $1::int, moderation_revision = moderation_revision + 1
 WHERE id = $2::int AND hidden_by_report_id IS NULL
 `
 
@@ -490,13 +495,16 @@ func (q *Queries) AdminHidePost(ctx context.Context, arg AdminHidePostParams) (i
 const adminJournalPage = `-- name: AdminJournalPage :many
 SELECT e.event_id::text AS event_id, e.happened_at, u.id AS actor_id, u.name AS actor,
        e.scope::text AS scope, e.action::text AS action, e.subject::text AS subject,
-       COALESCE(e.target_id,-1)::int AS target_id, e.label::text AS label, e.note::text AS note,
-       COALESCE(e.report_id,0)::int AS report_id, a.expires_at, a.previous_role, a.new_role,
+       COALESCE(e.target_id,-1)::int AS target_id, (CASE WHEN batch.batch_id IS NULL THEN e.label
+           ELSE 'Операция №' || batch.batch_id || ' · ' || e.label END)::text AS label, e.note::text AS note,
+       (CASE WHEN batch.action='hide' THEN 0 ELSE COALESCE(e.report_id,0) END)::int AS report_id, a.expires_at, a.previous_role, a.new_role,
        count(*) OVER () AS total
-FROM admin_journal e JOIN users u ON u.id = e.actor_id
+FROM admin_events e JOIN users u ON u.id = e.actor_id
+LEFT JOIN report_decisions batch ON e.scope='reports' AND batch.id=e.report_id AND batch.batch_id IS NOT NULL
 LEFT JOIN account_actions a ON e.scope='accounts' AND e.event_id='account-' || a.id AND a.user_id=e.target_id
 WHERE ($1::text = '' OR e.scope = $1)
   AND ($2::text = '' OR e.target_id::text = ltrim($2,'#') OR e.report_id::text = ltrim($2,'#')
+       OR batch.batch_id::text = ltrim($2,'#')
        OR strpos(lower(e.label COLLATE pg_unicode_fast), lower($2::text COLLATE pg_unicode_fast)) > 0
        OR strpos(lower(u.name COLLATE pg_unicode_fast), lower($2::text COLLATE pg_unicode_fast)) > 0)
 ORDER BY e.happened_at DESC, e.event_id DESC LIMIT $4 OFFSET $3
@@ -781,9 +789,9 @@ func (q *Queries) AdminRefreshCommentCount(ctx context.Context, postID int32) er
 
 const adminReportPage = `-- name: AdminReportPage :many
 WITH page AS (
-    SELECT r.id, r.reporter_id, r.created_at, r.reason, r.profile_snapshot, r.post_id, r.comment_id, r.profile_id, r.author_id, r.decision_id, r.sort_at FROM admin_report_items r
+    SELECT r.id, r.reporter_id, r.created_at, r.reason, r.profile_snapshot, r.post_id, r.comment_id, r.profile_id, r.author_id, r.decision_id, r.sort_at FROM admin_queue_items r
     WHERE ($1::text = 'pending' AND r.decision_id IS NULL)
-       OR ($1::text = 'history' AND r.decision_id IS NOT NULL)
+       OR ($1::text = 'history' AND r.decision_id IS NOT NULL AND r.reporter_id IS NOT NULL)
        OR ($1::text = 'hidden' AND r.id = r.decision_id AND EXISTS (
            SELECT 1 FROM report_decisions h WHERE h.id = r.id AND h.action = 'hide' AND h.restored_at IS NULL))
     ORDER BY CASE WHEN $1::text = 'pending' THEN r.sort_at END ASC,
@@ -797,13 +805,14 @@ SELECT r.id::int AS id, COALESCE(r.post_id,0)::int AS post_id, COALESCE(r.commen
        (CASE WHEN r.comment_id IS NOT NULL THEN c.hidden_by_report_id IS NOT NULL
              ELSE p.hidden_by_report_id IS NOT NULL END)::boolean AS hidden,
        (p.hidden_by_report_id IS NOT NULL)::boolean AS post_hidden,
-       author.name AS author, author.id AS author_id, reporter.name AS reporter, r.reason, r.created_at,
+       author.name AS author, author.id AS author_id, COALESCE(reporter.name,'')::text AS reporter, r.reason::text AS reason, r.created_at,
+       COALESCE(d.batch_id,0)::int AS batch_id,
        d.id AS decision_id, d.action, d.note, d.decided_at, actor.name AS decided_by,
        d.restored_at, d.restore_note, restorer.name AS restored_by, sanction.action AS sanction
 FROM page r LEFT JOIN posts p ON p.id = r.post_id
 LEFT JOIN comments c ON c.id = r.comment_id
 LEFT JOIN comments parent ON parent.id = c.parent_id AND parent.post_id = c.post_id
-JOIN users author ON author.id = r.author_id JOIN users reporter ON reporter.id = r.reporter_id
+JOIN users author ON author.id = r.author_id LEFT JOIN users reporter ON reporter.id = r.reporter_id
 LEFT JOIN report_decisions d ON d.id = r.decision_id
 LEFT JOIN account_actions sanction ON sanction.id = d.account_action_id
 LEFT JOIN users actor ON actor.id = d.actor_id
@@ -832,6 +841,7 @@ type AdminReportPageRow struct {
 	Reporter      string
 	Reason        string
 	CreatedAt     pgtype.Timestamptz
+	BatchID       int32
 	DecisionID    pgtype.Int4
 	Action        pgtype.Text
 	Note          pgtype.Text
@@ -866,6 +876,7 @@ func (q *Queries) AdminReportPage(ctx context.Context, arg AdminReportPageParams
 			&i.Reporter,
 			&i.Reason,
 			&i.CreatedAt,
+			&i.BatchID,
 			&i.DecisionID,
 			&i.Action,
 			&i.Note,
@@ -906,7 +917,7 @@ func (q *Queries) AdminReportTarget(ctx context.Context, id pgtype.Int4) (AdminR
 }
 
 const adminRestoreComment = `-- name: AdminRestoreComment :execrows
-UPDATE comments SET hidden_by_report_id = NULL WHERE hidden_by_report_id = $1
+UPDATE comments SET hidden_by_report_id = NULL, moderation_revision = moderation_revision + 1 WHERE hidden_by_report_id = $1
 `
 
 func (q *Queries) AdminRestoreComment(ctx context.Context, hiddenByReportID pgtype.Int4) (int64, error) {

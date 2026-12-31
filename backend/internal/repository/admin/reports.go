@@ -123,13 +123,7 @@ func (s *Store) Decide(ctx context.Context, session Session, in Decision) error 
 		if in.Action != "hide" {
 			return nil
 		}
-		if subject.CommentID != 0 {
-			if err := changed(q.AdminHideComment(ctx, db.AdminHideCommentParams{CommentID: subject.CommentID, ReportID: id})); err != nil {
-				return err
-			}
-			return q.AdminRefreshCommentCount(ctx, subject.PostID)
-		}
-		return changed(q.AdminHidePost(ctx, db.AdminHidePostParams{PostID: subject.PostID, ReportID: id}))
+		return hideMaterial(ctx, q, id, subject.PostID, subject.CommentID)
 	})
 }
 
@@ -150,19 +144,33 @@ func (s *Store) Restore(ctx context.Context, session Session, reportID int, note
 		if _, err = q.AdminLockPost(ctx, target.PostID); err != nil {
 			return err
 		}
-		ref := pgtype.Int4{Int32: id, Valid: true}
-		if target.IsComment {
-			if err := changed(q.AdminRestoreComment(ctx, ref)); err != nil {
-				return err
-			}
-			if err := q.AdminRefreshCommentCount(ctx, target.PostID); err != nil {
-				return err
-			}
-		} else if err := changed(q.AdminRestorePost(ctx, ref)); err != nil {
+		return restoreMaterial(ctx, q, session, id, target.PostID, target.IsComment, note)
+	})
+}
+
+func hideMaterial(ctx context.Context, q *db.Queries, id, postID, commentID int32) error {
+	if commentID != 0 {
+		if err := changed(q.AdminHideComment(ctx, db.AdminHideCommentParams{CommentID: commentID, ReportID: id})); err != nil {
 			return err
 		}
-		return changed(q.AdminRecordRestore(ctx, db.AdminRecordRestoreParams{
-			ID: id, RestoredBy: int32(session.UserID), RestoreNote: note,
-		}))
-	})
+		return q.AdminRefreshCommentCount(ctx, postID)
+	}
+	return changed(q.AdminHidePost(ctx, db.AdminHidePostParams{PostID: postID, ReportID: id}))
+}
+
+func restoreMaterial(ctx context.Context, q *db.Queries, session Session, id, postID int32, isComment bool, note string) error {
+	ref := pgtype.Int4{Int32: id, Valid: true}
+	if isComment {
+		if err := changed(q.AdminRestoreComment(ctx, ref)); err != nil {
+			return err
+		}
+		if err := q.AdminRefreshCommentCount(ctx, postID); err != nil {
+			return err
+		}
+	} else if err := changed(q.AdminRestorePost(ctx, ref)); err != nil {
+		return err
+	}
+	return changed(q.AdminRecordRestore(ctx, db.AdminRecordRestoreParams{
+		ID: id, RestoredBy: int32(session.UserID), RestoreNote: note,
+	}))
 }

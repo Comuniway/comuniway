@@ -13,6 +13,24 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// AdminBatchApply implements adminBatchApply operation.
+//
+// Confirm an unchanged preview once, with a reason.
+//
+// PUT /api/admin/automod/batch
+func (UnimplementedHandler) AdminBatchApply(ctx context.Context, req *AdminConfirmation) (r AdminBatchApplyRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminBatchPreview implements adminBatchPreview operation.
+//
+// Preview a selection for ten minutes, without applying it.
+//
+// POST /api/admin/automod/preview
+func (UnimplementedHandler) AdminBatchPreview(ctx context.Context, req *AdminSelection) (r AdminBatchPreviewRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminCategoryCreate implements adminCategoryCreate operation.
 //
 // Create a section at the end of the list.
@@ -49,6 +67,15 @@ func (UnimplementedHandler) AdminCategoryUpdate(ctx context.Context, req *AdminC
 	return r, ht.ErrNotImplemented
 }
 
+// AdminItemsList implements adminItemsList operation.
+//
+// Find material or open complaints for a manual action.
+//
+// GET /api/admin/automod/items
+func (UnimplementedHandler) AdminItemsList(ctx context.Context, params AdminItemsListParams) (r AdminItemsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminJournalList implements adminJournalList operation.
 //
 // Read the unified history of administrator decisions.
@@ -64,6 +91,24 @@ func (UnimplementedHandler) AdminJournalList(ctx context.Context, params AdminJo
 //
 // GET /api/admin/overview
 func (UnimplementedHandler) AdminOverviewGet(ctx context.Context) (r AdminOverviewGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminPolicyGet implements adminPolicyGet operation.
+//
+// Read observation settings.
+//
+// GET /api/admin/automod
+func (UnimplementedHandler) AdminPolicyGet(ctx context.Context) (r AdminPolicyGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminPolicySave implements adminPolicySave operation.
+//
+// Replace observation settings at the expected version.
+//
+// PUT /api/admin/automod
+func (UnimplementedHandler) AdminPolicySave(ctx context.Context, req *AdminPolicy) (r AdminPolicySaveRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -109,6 +154,33 @@ func (UnimplementedHandler) AdminReportRestore(ctx context.Context, req *AdminRe
 //
 // GET /api/admin/reports
 func (UnimplementedHandler) AdminReportsList(ctx context.Context, params AdminReportsListParams) (r AdminReportsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSignalReview implements adminSignalReview operation.
+//
+// Record a verdict without changing the material or account.
+//
+// PUT /api/admin/automod/signals/{signalId}
+func (UnimplementedHandler) AdminSignalReview(ctx context.Context, req *AdminVerdict, params AdminSignalReviewParams) (r AdminSignalReviewRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSignalsList implements adminSignalsList operation.
+//
+// List observations with matched rules and manual decisions.
+//
+// GET /api/admin/automod/signals
+func (UnimplementedHandler) AdminSignalsList(ctx context.Context, params AdminSignalsListParams) (r AdminSignalsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminStatsGet implements adminStatsGet operation.
+//
+// Summarize moderation over one, seven or thirty UTC calendar days.
+//
+// GET /api/admin/automod/stats
+func (UnimplementedHandler) AdminStatsGet(ctx context.Context, params AdminStatsGetParams) (r AdminStatsGetRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

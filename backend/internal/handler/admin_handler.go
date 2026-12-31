@@ -42,6 +42,8 @@ func writeAdminError(w http.ResponseWriter, err error) bool {
 		{admin.ErrForbidden, http.StatusForbidden},
 		{admin.ErrInvalid, http.StatusBadRequest},
 		{admin.ErrConflict, http.StatusConflict},
+		{admin.ErrLargeBatch, http.StatusConflict},
+		{admin.ErrEmptyBatch, http.StatusConflict},
 		{admin.ErrNotEmpty, http.StatusConflict},
 		{admin.ErrProtected, http.StatusConflict},
 		{admin.ErrDuplicate, http.StatusConflict},
@@ -69,6 +71,7 @@ func (h *OgenHandler) AdminOverviewGet(ctx context.Context) (api.AdminOverviewGe
 		Categories: make([]api.AdminCategory, len(rows)),
 		Pending:    int(counts.Pending), Hidden: int(counts.Hidden), History: int(counts.History),
 	}
+	result.AutomodPending.SetTo(int(counts.AutomodPending))
 	for i, c := range rows {
 		result.Categories[i] = api.AdminCategory{
 			ID: int(c.ID), Name: c.Name, Description: c.Description, PostCount: int(c.PostCount), Revision: int(c.Revision),
@@ -119,6 +122,9 @@ func (h *OgenHandler) AdminReportsList(ctx context.Context, p api.AdminReportsLi
 			ID:       int(r.ID), Author: r.Author, Title: r.Title, ContentMd: r.Content, Hidden: r.Hidden,
 			Reporter: r.Reporter, Reason: r.Reason, CreatedAt: r.CreatedAt.Time,
 		}
+		if r.BatchID > 0 {
+			item.BatchId.SetTo(int(r.BatchID))
+		}
 		item.Kind = "profile"
 		if r.PostID > 0 {
 			item.PostId.SetTo(int(r.PostID))
@@ -150,13 +156,7 @@ func (h *OgenHandler) AdminReportsList(ctx context.Context, p api.AdminReportsLi
 
 func (h *OgenHandler) AdminReportDecide(ctx context.Context, req *api.AdminDecisionInput, p api.AdminReportDecideParams) (api.AdminReportDecideRes, error) {
 	in := admin.Decision{ReportID: int32(p.ReportId), Action: string(req.Action), Note: req.Note}
-	if v, ok := req.Sanction.Get(); ok {
-		in.Sanction = &admin.AccountAction{
-			UserID: int32(v.AuthorId), Action: string(v.Action), Reason: v.Reason,
-			Revision: int32(v.Revision), ExpectedRole: string(v.ExpectedRole),
-			DurationMinutes: int32(v.DurationMinutes.Value), Permanent: v.Permanent.Value,
-		}
-	}
+	in.Sanction = accountSanction(req.Sanction)
 	if err := h.admin.Decide(ctx, adminSession(ctx), in); err != nil {
 		return nil, err
 	}
@@ -168,4 +168,15 @@ func (h *OgenHandler) AdminReportRestore(ctx context.Context, req *api.AdminRest
 		return nil, err
 	}
 	return &api.AdminReportRestoreNoContent{}, nil
+}
+
+func accountSanction(value api.OptAdminSanction) *admin.AccountAction {
+	if v, ok := value.Get(); ok {
+		return &admin.AccountAction{
+			UserID: int32(v.AuthorId), Action: string(v.Action), Reason: v.Reason,
+			Revision: int32(v.Revision), ExpectedRole: string(v.ExpectedRole),
+			DurationMinutes: int32(v.DurationMinutes.Value), Permanent: v.Permanent.Value,
+		}
+	}
+	return nil
 }

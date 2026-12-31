@@ -10,7 +10,8 @@ FOR SHARE OF u, s;
 SELECT (SELECT count(*) FROM post_reports) AS pending,
        (SELECT count(*) FROM report_decisions WHERE action = 'hide' AND restored_at IS NULL) AS hidden,
        (SELECT count(*) FROM reviewed_reports) AS history,
-       (SELECT count(*) FROM users) AS users;
+       (SELECT count(*) FROM users) AS users,
+       (SELECT count(*) FROM moderation_signals WHERE status = 'pending') AS automod_pending;
 
 -- name: AdminCategories :many
 SELECT c.id, c.name, c.description, c.revision, count(p.id) AS post_count
@@ -36,9 +37,9 @@ WHERE c.id = sorted.category_id AND c.id <> 0;
 
 -- name: AdminReportPage :many
 WITH page AS (
-    SELECT r.* FROM admin_report_items r
+    SELECT r.* FROM admin_queue_items r
     WHERE (sqlc.arg(queue)::text = 'pending' AND r.decision_id IS NULL)
-       OR (sqlc.arg(queue)::text = 'history' AND r.decision_id IS NOT NULL)
+       OR (sqlc.arg(queue)::text = 'history' AND r.decision_id IS NOT NULL AND r.reporter_id IS NOT NULL)
        OR (sqlc.arg(queue)::text = 'hidden' AND r.id = r.decision_id AND EXISTS (
            SELECT 1 FROM report_decisions h WHERE h.id = r.id AND h.action = 'hide' AND h.restored_at IS NULL))
     ORDER BY CASE WHEN sqlc.arg(queue)::text = 'pending' THEN r.sort_at END ASC,
@@ -52,13 +53,14 @@ SELECT r.id::int AS id, COALESCE(r.post_id,0)::int AS post_id, COALESCE(r.commen
        (CASE WHEN r.comment_id IS NOT NULL THEN c.hidden_by_report_id IS NOT NULL
              ELSE p.hidden_by_report_id IS NOT NULL END)::boolean AS hidden,
        (p.hidden_by_report_id IS NOT NULL)::boolean AS post_hidden,
-       author.name AS author, author.id AS author_id, reporter.name AS reporter, r.reason, r.created_at,
+       author.name AS author, author.id AS author_id, COALESCE(reporter.name,'')::text AS reporter, r.reason::text AS reason, r.created_at,
+       COALESCE(d.batch_id,0)::int AS batch_id,
        d.id AS decision_id, d.action, d.note, d.decided_at, actor.name AS decided_by,
        d.restored_at, d.restore_note, restorer.name AS restored_by, sanction.action AS sanction
 FROM page r LEFT JOIN posts p ON p.id = r.post_id
 LEFT JOIN comments c ON c.id = r.comment_id
 LEFT JOIN comments parent ON parent.id = c.parent_id AND parent.post_id = c.post_id
-JOIN users author ON author.id = r.author_id JOIN users reporter ON reporter.id = r.reporter_id
+JOIN users author ON author.id = r.author_id LEFT JOIN users reporter ON reporter.id = r.reporter_id
 LEFT JOIN report_decisions d ON d.id = r.decision_id
 LEFT JOIN account_actions sanction ON sanction.id = d.account_action_id
 LEFT JOIN users actor ON actor.id = d.actor_id
@@ -79,9 +81,9 @@ SELECT id, title, pinned, locked, category_id, moderation_revision,
 FROM posts WHERE id = $1 FOR UPDATE;
 
 -- name: AdminDecideReport :execrows
-INSERT INTO report_decisions (id, post_id, comment_id, profile_id, action, actor_id, note, account_action_id)
+INSERT INTO report_decisions (id, post_id, comment_id, profile_id, action, actor_id, note, account_action_id, batch_id)
 SELECT r.id, r.post_id, r.comment_id, r.profile_id, sqlc.arg(action)::text, sqlc.arg(actor_id)::int,
-       sqlc.arg(note)::text, sqlc.narg(account_action_id)::int
+       sqlc.arg(note)::text, sqlc.narg(account_action_id)::int, sqlc.narg(batch_id)::int
 FROM post_reports r WHERE r.id = sqlc.arg(report_id)::int FOR UPDATE OF r;
 
 -- name: AdminArchiveReports :execrows
@@ -99,7 +101,7 @@ UPDATE posts SET hidden_by_report_id = sqlc.arg(report_id)::int, moderation_revi
 WHERE id = sqlc.arg(post_id)::int AND hidden_by_report_id IS NULL;
 
 -- name: AdminHideComment :execrows
-UPDATE comments SET hidden_by_report_id = sqlc.arg(report_id)::int
+UPDATE comments SET hidden_by_report_id = sqlc.arg(report_id)::int, moderation_revision = moderation_revision + 1
 WHERE id = sqlc.arg(comment_id)::int AND hidden_by_report_id IS NULL;
 
 -- name: AdminRefreshCommentCount :exec
@@ -117,7 +119,7 @@ WHERE d.id = $1 AND d.action = 'hide' AND d.restored_at IS NULL;
 UPDATE posts SET hidden_by_report_id = NULL, moderation_revision = moderation_revision + 1 WHERE hidden_by_report_id = $1;
 
 -- name: AdminRestoreComment :execrows
-UPDATE comments SET hidden_by_report_id = NULL WHERE hidden_by_report_id = $1;
+UPDATE comments SET hidden_by_report_id = NULL, moderation_revision = moderation_revision + 1 WHERE hidden_by_report_id = $1;
 
 -- name: AdminRecordRestore :execrows
 UPDATE report_decisions SET restored_by = sqlc.arg(restored_by)::int, restore_note = sqlc.arg(restore_note)::text,
@@ -203,13 +205,16 @@ INSERT INTO forum_changes(actor_id, scope, action, target_id, label, note) VALUE
 -- name: AdminJournalPage :many
 SELECT e.event_id::text AS event_id, e.happened_at, u.id AS actor_id, u.name AS actor,
        e.scope::text AS scope, e.action::text AS action, e.subject::text AS subject,
-       COALESCE(e.target_id,-1)::int AS target_id, e.label::text AS label, e.note::text AS note,
-       COALESCE(e.report_id,0)::int AS report_id, a.expires_at, a.previous_role, a.new_role,
+       COALESCE(e.target_id,-1)::int AS target_id, (CASE WHEN batch.batch_id IS NULL THEN e.label
+           ELSE 'Операция №' || batch.batch_id || ' · ' || e.label END)::text AS label, e.note::text AS note,
+       (CASE WHEN batch.action='hide' THEN 0 ELSE COALESCE(e.report_id,0) END)::int AS report_id, a.expires_at, a.previous_role, a.new_role,
        count(*) OVER () AS total
-FROM admin_journal e JOIN users u ON u.id = e.actor_id
+FROM admin_events e JOIN users u ON u.id = e.actor_id
+LEFT JOIN report_decisions batch ON e.scope='reports' AND batch.id=e.report_id AND batch.batch_id IS NOT NULL
 LEFT JOIN account_actions a ON e.scope='accounts' AND e.event_id='account-' || a.id AND a.user_id=e.target_id
 WHERE (sqlc.arg(scope_filter)::text = '' OR e.scope = sqlc.arg(scope_filter))
   AND (sqlc.arg(search)::text = '' OR e.target_id::text = ltrim(sqlc.arg(search),'#') OR e.report_id::text = ltrim(sqlc.arg(search),'#')
+       OR batch.batch_id::text = ltrim(sqlc.arg(search),'#')
        OR strpos(lower(e.label COLLATE pg_unicode_fast), lower(sqlc.arg(search)::text COLLATE pg_unicode_fast)) > 0
        OR strpos(lower(u.name COLLATE pg_unicode_fast), lower(sqlc.arg(search)::text COLLATE pg_unicode_fast)) > 0)
 ORDER BY e.happened_at DESC, e.event_id DESC LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);

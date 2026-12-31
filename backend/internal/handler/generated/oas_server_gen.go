@@ -8,6 +8,18 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// AdminBatchApply implements adminBatchApply operation.
+	//
+	// Confirm an unchanged preview once, with a reason.
+	//
+	// PUT /api/admin/automod/batch
+	AdminBatchApply(ctx context.Context, req *AdminConfirmation) (AdminBatchApplyRes, error)
+	// AdminBatchPreview implements adminBatchPreview operation.
+	//
+	// Preview a selection for ten minutes, without applying it.
+	//
+	// POST /api/admin/automod/preview
+	AdminBatchPreview(ctx context.Context, req *AdminSelection) (AdminBatchPreviewRes, error)
 	// AdminCategoryCreate implements adminCategoryCreate operation.
 	//
 	// Create a section at the end of the list.
@@ -32,6 +44,12 @@ type Handler interface {
 	//
 	// PUT /api/admin/categories/{categoryId}
 	AdminCategoryUpdate(ctx context.Context, req *AdminCategoryInput, params AdminCategoryUpdateParams) (AdminCategoryUpdateRes, error)
+	// AdminItemsList implements adminItemsList operation.
+	//
+	// Find material or open complaints for a manual action.
+	//
+	// GET /api/admin/automod/items
+	AdminItemsList(ctx context.Context, params AdminItemsListParams) (AdminItemsListRes, error)
 	// AdminJournalList implements adminJournalList operation.
 	//
 	// Read the unified history of administrator decisions.
@@ -44,6 +62,18 @@ type Handler interface {
 	//
 	// GET /api/admin/overview
 	AdminOverviewGet(ctx context.Context) (AdminOverviewGetRes, error)
+	// AdminPolicyGet implements adminPolicyGet operation.
+	//
+	// Read observation settings.
+	//
+	// GET /api/admin/automod
+	AdminPolicyGet(ctx context.Context) (AdminPolicyGetRes, error)
+	// AdminPolicySave implements adminPolicySave operation.
+	//
+	// Replace observation settings at the expected version.
+	//
+	// PUT /api/admin/automod
+	AdminPolicySave(ctx context.Context, req *AdminPolicy) (AdminPolicySaveRes, error)
 	// AdminPostEdit implements adminPostEdit operation.
 	//
 	// Move, pin or lock a post, or undo pinning or locking.
@@ -74,6 +104,24 @@ type Handler interface {
 	//
 	// GET /api/admin/reports
 	AdminReportsList(ctx context.Context, params AdminReportsListParams) (AdminReportsListRes, error)
+	// AdminSignalReview implements adminSignalReview operation.
+	//
+	// Record a verdict without changing the material or account.
+	//
+	// PUT /api/admin/automod/signals/{signalId}
+	AdminSignalReview(ctx context.Context, req *AdminVerdict, params AdminSignalReviewParams) (AdminSignalReviewRes, error)
+	// AdminSignalsList implements adminSignalsList operation.
+	//
+	// List observations with matched rules and manual decisions.
+	//
+	// GET /api/admin/automod/signals
+	AdminSignalsList(ctx context.Context, params AdminSignalsListParams) (AdminSignalsListRes, error)
+	// AdminStatsGet implements adminStatsGet operation.
+	//
+	// Summarize moderation over one, seven or thirty UTC calendar days.
+	//
+	// GET /api/admin/automod/stats
+	AdminStatsGet(ctx context.Context, params AdminStatsGetParams) (AdminStatsGetRes, error)
 	// AdminUserAct implements adminUserAct operation.
 	//
 	// Record a reasoned moderation decision, update a role or revoke sessions.
