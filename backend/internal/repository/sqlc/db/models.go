@@ -647,6 +647,32 @@ type PreStaffEvent struct {
 	ReportID   pgtype.Int4
 }
 
+type PreSupportEvent struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
+}
+
+type PreSupportTemplateEvent struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
+}
+
 type ReportDecision struct {
 	ID              int32
 	PostID          pgtype.Int4
@@ -692,6 +718,72 @@ type Session struct {
 	CreatedAt  pgtype.Timestamptz
 	ExpiresAt  pgtype.Timestamptz
 	RememberMe bool
+}
+
+type SupportEvent struct {
+	ID        int32
+	TicketID  int32
+	ActorID   int32
+	Action    string
+	Detail    string
+	CreatedAt pgtype.Timestamptz
+}
+
+type SupportImage struct {
+	ID         int32
+	OwnerID    int32
+	MessageID  pgtype.Int4
+	StorageKey pgtype.UUID
+	ByteSize   int32
+	CreatedAt  pgtype.Timestamptz
+}
+
+type SupportMessage struct {
+	ID        int32
+	TicketID  int32
+	ActorID   int32
+	Body      string
+	Private   bool
+	CreatedAt pgtype.Timestamptz
+}
+
+type SupportTemplate struct {
+	ID       int32
+	Title    string
+	Body     string
+	Revision int32
+}
+
+type SupportTemplateEvent struct {
+	ID         int32
+	ActorID    int32
+	TemplateID int32
+	Title      string
+	Note       string
+	CreatedAt  pgtype.Timestamptz
+}
+
+type SupportTicket struct {
+	ID              int32
+	RequesterID     int32
+	TargetID        pgtype.Int4
+	Category        string
+	Subject         string
+	Status          string
+	Priority        string
+	AssigneeID      pgtype.Int4
+	Escalated       bool
+	CreatedAt       pgtype.Timestamptz
+	UpdatedAt       pgtype.Timestamptz
+	PublicUpdatedAt pgtype.Timestamptz
+	DueAt           pgtype.Timestamptz
+	FirstReplyAt    pgtype.Timestamptz
+	ResolvedAt      pgtype.Timestamptz
+	ResolvedBy      pgtype.Int4
+	Rating          pgtype.Int4
+	RatedAt         pgtype.Timestamptz
+	Revision        int32
+	PublicRevision  int32
 }
 
 type User struct {

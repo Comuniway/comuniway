@@ -1,4 +1,5 @@
 import { categoryLabel } from '@/entities/category';
+import { supportCategories } from '@/entities/support';
 
 import type { AdminCategory } from '@/shared/api/generated';
 
@@ -12,6 +13,10 @@ export const permissions = [
   ['banPermanent', 'Бессрочные блокировки', 3],
   ['categories', 'Управление разделами', 3],
   ['filters', 'Настройка фильтров', 3],
+  ['supportTechnical', 'Поддержка · ' + supportCategories.technical, 1],
+  ['supportAccount', 'Поддержка · ' + supportCategories.account, 1],
+  ['supportIdea', 'Поддержка · ' + supportCategories.idea, 1],
+  ['supportOther', 'Поддержка · ' + supportCategories.other, 1],
 ] as const;
 
 export const isGlobal = (permission: string) =>

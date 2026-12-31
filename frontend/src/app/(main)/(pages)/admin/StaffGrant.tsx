@@ -154,7 +154,8 @@ export function StaffGrantDialog({
   const role = roles.find((item) => item.id === roleId);
   const expiry = until ? new Date(until) : undefined;
   const expired = !!expiry && !(expiry.getTime() > now);
-  const invalid = !role || expired || (!global && !ids.length);
+  const forum = !!role?.permissions.includes('reports');
+  const invalid = !role || expired || (forum && !global && !ids.length);
   return (
     <StaffDialog
       {...props}
@@ -183,8 +184,8 @@ export function StaffGrantDialog({
             revision: person.revision,
             roleId: revoke ? 0 : roleId,
             roleRevision: revoke ? 0 : (role?.revision ?? 0),
-            allCategories: !revoke && global,
-            categoryIds: revoke || global ? [] : ids,
+            allCategories: !revoke && forum && global,
+            categoryIds: revoke || !forum || global ? [] : ids,
             expiresAt: revoke ? undefined : expiry?.toISOString(),
             suspended: !revoke && suspended,
           },
@@ -219,42 +220,44 @@ export function StaffGrantDialog({
               ))}
             </select>
           </label>
-          <fieldset>
-            <legend className='font-semibold'>Разделы форума</legend>
-            <label className='flex min-h-10 items-center gap-2'>
-              <input
-                type='checkbox'
-                checked={global}
-                onChange={(event) => setGlobal(event.target.checked)}
-                className='size-4 accent-violet-500'
-              />
-              Все разделы, включая новые
-            </label>
-            {!global && (
-              <div className='grid max-h-40 overflow-auto rounded-xl border border-white/10 p-2'>
-                {categories.map((category) => (
-                  <label
-                    key={category.id}
-                    className='flex min-h-9 items-center gap-2 px-1 wrap-anywhere'
-                  >
-                    <input
-                      type='checkbox'
-                      className='size-4 shrink-0 accent-violet-500'
-                      checked={ids.includes(category.id)}
-                      onChange={(event) =>
-                        setIds(
-                          event.target.checked
-                            ? [...ids, category.id]
-                            : ids.filter((id) => id !== category.id),
-                        )
-                      }
-                    />
-                    {categoryLabel(category.name)}
-                  </label>
-                ))}
-              </div>
-            )}
-          </fieldset>
+          {forum && (
+            <fieldset>
+              <legend className='font-semibold'>Разделы форума</legend>
+              <label className='flex min-h-10 items-center gap-2'>
+                <input
+                  type='checkbox'
+                  checked={global}
+                  onChange={(event) => setGlobal(event.target.checked)}
+                  className='size-4 accent-violet-500'
+                />
+                Все разделы, включая новые
+              </label>
+              {!global && (
+                <div className='grid max-h-40 overflow-auto rounded-xl border border-white/10 p-2'>
+                  {categories.map((category) => (
+                    <label
+                      key={category.id}
+                      className='flex min-h-9 items-center gap-2 px-1 wrap-anywhere'
+                    >
+                      <input
+                        type='checkbox'
+                        className='size-4 shrink-0 accent-violet-500'
+                        checked={ids.includes(category.id)}
+                        onChange={(event) =>
+                          setIds(
+                            event.target.checked
+                              ? [...ids, category.id]
+                              : ids.filter((id) => id !== category.id),
+                          )
+                        }
+                      />
+                      {categoryLabel(category.name)}
+                    </label>
+                  ))}
+                </div>
+              )}
+            </fieldset>
+          )}
           <label>
             Доступ до (местное время)
             <input
@@ -292,23 +295,36 @@ export function StaffGrantDialog({
               <h3 className='font-semibold'>Что будет доступно</h3>
               {suspended ? (
                 <p>До возобновления полномочий доступа к панели не будет.</p>
-              ) : !global && !ids.length ? (
+              ) : forum && !global && !ids.length ? (
                 <p>Выберите хотя бы один раздел.</p>
               ) : (
                 !expired && (
                   <>
                     <p>
-                      <Scope
-                        categories={categories}
-                        ids={ids}
-                        global={global}
-                      />{' '}
+                      {forum ? (
+                        <Scope
+                          categories={categories}
+                          ids={ids}
+                          global={global}
+                        />
+                      ) : (
+                        'Только поддержка'
+                      )}{' '}
                       ·{' '}
                       {expiry
                         ? 'до ' + accountDate(expiry.toISOString())
                         : 'бессрочно'}
                     </p>
                     <Capabilities rights={role.permissions} global={global} />
+                    {forum &&
+                      role.permissions.some((code) =>
+                        code.startsWith('support'),
+                      ) && (
+                        <p>
+                          Категории поддержки действуют независимо от выбранных
+                          разделов форума.
+                        </p>
+                      )}
                     {!global &&
                       role.permissions.some((code) =>
                         ['mute', 'banTemporary', 'banPermanent'].includes(code),

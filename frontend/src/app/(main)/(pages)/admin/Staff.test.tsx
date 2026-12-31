@@ -261,7 +261,7 @@ it('drops elevated permissions on downgrade and protects preset roles', async ()
   ).toBeDisabled();
   expect(
     dialog().getByRole('checkbox', { name: 'Разбор жалоб' }),
-  ).toBeDisabled();
+  ).toBeChecked();
   expect(
     screen.queryByRole('button', { name: /Удалить роль/ }),
   ).not.toBeInTheDocument();
@@ -273,6 +273,65 @@ it('drops elevated permissions on downgrade and protects preset roles', async ()
         revision: 4,
         rank: 1,
         permissions: ['reports', 'hide'],
+      }),
+    ),
+  );
+});
+
+it('allows a support-only role without any forum rights or section grants', async () => {
+  const support = {
+    ...role,
+    id: 8,
+    rank: 1,
+    name: 'Поддержка',
+    permissions: ['supportAccount'],
+  };
+  const saveRole = vi.fn();
+  const saveGrant = vi.fn();
+  server.use(
+    http.get(admin + '/staff', () =>
+      HttpResponse.json({ ...team, roles: [role, support] }),
+    ),
+    http.put(admin + '/staff/roles', async ({ request }) => {
+      saveRole(await request.json());
+      return ok();
+    }),
+    http.put(admin + '/staff/grants', async ({ request }) => {
+      saveGrant(await request.json());
+      return ok();
+    }),
+  );
+  const user = await open('Роли и права');
+  await user.click(await screen.findByRole('button', { name: 'Создать роль' }));
+  await user.type(dialog().getByLabelText('Название роли'), 'Справка');
+  await user.click(dialog().getByLabelText('Разбор жалоб'));
+  expect(dialog().getByLabelText('Муты')).toBeDisabled();
+  expect(
+    dialog().getByRole('button', { name: 'Сохранить роль' }),
+  ).toBeDisabled();
+  await user.click(dialog().getByLabelText(/Поддержка · Аккаунт/));
+  await confirm(user, 'Сохранить роль');
+  await waitFor(() =>
+    expect(saveRole).toHaveBeenCalledWith(
+      expect.objectContaining({ permissions: ['supportAccount'] }),
+    ),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+  );
+  await user.click(screen.getByRole('button', { name: 'Команда' }));
+  await user.click(
+    await screen.findByRole('button', { name: /Изменить доступ.*Lisa/ }),
+  );
+  await user.selectOptions(dialog().getByRole('combobox'), '8');
+  expect(dialog().queryByText('Разделы форума')).not.toBeInTheDocument();
+  await confirm(user, 'Сохранить доступ');
+  await waitFor(() =>
+    expect(saveGrant).toHaveBeenCalledWith(
+      expect.objectContaining({
+        roleId: 8,
+        allCategories: false,
+        categoryIds: [],
       }),
     ),
   );

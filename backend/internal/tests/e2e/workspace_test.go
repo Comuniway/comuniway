@@ -39,7 +39,7 @@ func TestAdminWorkspace(t *testing.T) {
 		person, c := memberSession(t)
 		c.GET(workspacePath).Expect().Status(403)
 		_, err := db.Exec(t.Context(), `INSERT INTO admin_staff_grants (user_id,role_id,granted_by)
-            SELECT $1,id,$2 FROM admin_staff_roles WHERE preset AND rank=$3`, person.ID, chief.ID, rank)
+            SELECT $1,id,$2 FROM admin_staff_roles WHERE preset AND rank=$3 AND 'reports'=ANY(permissions)`, person.ID, chief.ID, rank)
 		require.NoError(t, err)
 		_, err = db.Exec(t.Context(), `INSERT INTO admin_staff_categories(user_id,category_id) VALUES ($1,$2)`, person.ID, category)
 		require.NoError(t, err)

@@ -13,6 +13,7 @@ const routes: Record<string, [string, string]> = {
   [AppRouter.profile.posts]: ['Мои посты', 'my-posts'],
   [AppRouter.profile.messages]: ['Мои комментарии', 'messages'],
   [AppRouter.profile.moderation]: ['Модерация', 'moderation'],
+  [AppRouter.profile.support]: ['Мои обращения', 'my-support'],
   [AppRouter.profile.settings]: ['Настройки профиля', 'settings'],
   [AppRouter.profile.notifications]: ['Уведомления', 'notifications'],
   [AppRouter.notification]: ['Уведомления', 'notifications'],

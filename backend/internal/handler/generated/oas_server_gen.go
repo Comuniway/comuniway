@@ -218,6 +218,24 @@ type Handler interface {
 	//
 	// GET /api/admin/automod/stats
 	AdminStatsGet(ctx context.Context, params AdminStatsGetParams) (AdminStatsGetRes, error)
+	// AdminSupportAction implements adminSupportAction operation.
+	//
+	// Update a support ticket.
+	//
+	// POST /api/admin/support/{ticketId}
+	AdminSupportAction(ctx context.Context, req *SupportAction, params AdminSupportActionParams) (AdminSupportActionRes, error)
+	// AdminSupportGet implements adminSupportGet operation.
+	//
+	// Read a support conversation.
+	//
+	// GET /api/admin/support/{ticketId}
+	AdminSupportGet(ctx context.Context, params AdminSupportGetParams) (AdminSupportGetRes, error)
+	// AdminSupportList implements adminSupportList operation.
+	//
+	// List visible support tickets.
+	//
+	// GET /api/admin/support
+	AdminSupportList(ctx context.Context, params AdminSupportListParams) (AdminSupportListRes, error)
 	// AdminTemplateCreate implements adminTemplateCreate operation.
 	//
 	// Create a reusable reply.
@@ -524,6 +542,60 @@ type Handler interface {
 	//
 	// POST /api/auth/ban-appeal
 	SubmitBanAppeal(ctx context.Context, req *BanAppealInput) (SubmitBanAppealRes, error)
+	// SupportAction implements supportAction operation.
+	//
+	// Update a support ticket.
+	//
+	// POST /api/support/{ticketId}
+	SupportAction(ctx context.Context, req *SupportAction, params SupportActionParams) (SupportActionRes, error)
+	// SupportCreate implements supportCreate operation.
+	//
+	// Open a support ticket.
+	//
+	// POST /api/support
+	SupportCreate(ctx context.Context, req *SupportCreate) (SupportCreateRes, error)
+	// SupportGet implements supportGet operation.
+	//
+	// Read a support conversation.
+	//
+	// GET /api/support/{ticketId}
+	SupportGet(ctx context.Context, params SupportGetParams) (SupportGetRes, error)
+	// SupportImageGet implements supportImageGet operation.
+	//
+	// View an image with its parent message's visibility.
+	//
+	// GET /api/support/images/{imageId}
+	SupportImageGet(ctx context.Context, params SupportImageGetParams) (SupportImageGetRes, error)
+	// SupportImageUpload implements supportImageUpload operation.
+	//
+	// Upload a private ticket attachment.
+	//
+	// POST /api/support/images
+	SupportImageUpload(ctx context.Context, req *MediaUploadRequestMultipart) (SupportImageUploadRes, error)
+	// SupportList implements supportList operation.
+	//
+	// List visible support tickets.
+	//
+	// GET /api/support
+	SupportList(ctx context.Context, params SupportListParams) (SupportListRes, error)
+	// SupportStats implements supportStats operation.
+	//
+	// Support activity for tickets created in the given period.
+	//
+	// GET /api/admin/support/stats
+	SupportStats(ctx context.Context, params SupportStatsParams) (SupportStatsRes, error)
+	// SupportTemplateSave implements supportTemplateSave operation.
+	//
+	// Create, update or remove a support reply template.
+	//
+	// PUT /api/admin/support/templates
+	SupportTemplateSave(ctx context.Context, req *SupportTemplateInput) (SupportTemplateSaveRes, error)
+	// SupportTemplates implements supportTemplates operation.
+	//
+	// Shared reply templates for support agents.
+	//
+	// GET /api/admin/support/templates
+	SupportTemplates(ctx context.Context) (SupportTemplatesRes, error)
 	// TagsList implements tagsList operation.
 	//
 	// List tags by post count, optionally within a category or my favorites.

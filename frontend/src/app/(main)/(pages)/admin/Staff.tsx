@@ -327,11 +327,15 @@ export default function Staff({ view, categories, notify }: Props) {
                       <>
                         <div className='grid gap-1 text-sm'>
                           <p>
-                            <Scope
-                              categories={categories}
-                              ids={member.categoryIds}
-                              global={member.allCategories}
-                            />{' '}
+                            {member.permissions.includes('reports') ? (
+                              <Scope
+                                categories={categories}
+                                ids={member.categoryIds}
+                                global={member.allCategories}
+                              />
+                            ) : (
+                              'Только поддержка'
+                            )}{' '}
                             ·{' '}
                             {member.expiresAt
                               ? 'до ' + accountDate(member.expiresAt)
@@ -353,7 +357,13 @@ export default function Staff({ view, categories, notify }: Props) {
                       </>
                     )
                   )}
-                  {metrics && !quality.error && <Quality metrics={metrics} />}
+                  {metrics &&
+                    !quality.error &&
+                    (owner ||
+                      !member.roleId ||
+                      member.permissions.includes('reports')) && (
+                      <Quality metrics={metrics} />
+                    )}
                   {!owner && String(member.userId) !== viewerId && (
                     <div className='flex flex-wrap gap-2'>
                       <button

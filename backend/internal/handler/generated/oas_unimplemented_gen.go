@@ -328,6 +328,33 @@ func (UnimplementedHandler) AdminStatsGet(ctx context.Context, params AdminStats
 	return r, ht.ErrNotImplemented
 }
 
+// AdminSupportAction implements adminSupportAction operation.
+//
+// Update a support ticket.
+//
+// POST /api/admin/support/{ticketId}
+func (UnimplementedHandler) AdminSupportAction(ctx context.Context, req *SupportAction, params AdminSupportActionParams) (r AdminSupportActionRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSupportGet implements adminSupportGet operation.
+//
+// Read a support conversation.
+//
+// GET /api/admin/support/{ticketId}
+func (UnimplementedHandler) AdminSupportGet(ctx context.Context, params AdminSupportGetParams) (r AdminSupportGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSupportList implements adminSupportList operation.
+//
+// List visible support tickets.
+//
+// GET /api/admin/support
+func (UnimplementedHandler) AdminSupportList(ctx context.Context, params AdminSupportListParams) (r AdminSupportListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminTemplateCreate implements adminTemplateCreate operation.
 //
 // Create a reusable reply.
@@ -766,6 +793,87 @@ func (UnimplementedHandler) SubmitAppeal(ctx context.Context, req *AppealInput) 
 //
 // POST /api/auth/ban-appeal
 func (UnimplementedHandler) SubmitBanAppeal(ctx context.Context, req *BanAppealInput) (r SubmitBanAppealRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportAction implements supportAction operation.
+//
+// Update a support ticket.
+//
+// POST /api/support/{ticketId}
+func (UnimplementedHandler) SupportAction(ctx context.Context, req *SupportAction, params SupportActionParams) (r SupportActionRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportCreate implements supportCreate operation.
+//
+// Open a support ticket.
+//
+// POST /api/support
+func (UnimplementedHandler) SupportCreate(ctx context.Context, req *SupportCreate) (r SupportCreateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportGet implements supportGet operation.
+//
+// Read a support conversation.
+//
+// GET /api/support/{ticketId}
+func (UnimplementedHandler) SupportGet(ctx context.Context, params SupportGetParams) (r SupportGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportImageGet implements supportImageGet operation.
+//
+// View an image with its parent message's visibility.
+//
+// GET /api/support/images/{imageId}
+func (UnimplementedHandler) SupportImageGet(ctx context.Context, params SupportImageGetParams) (r SupportImageGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportImageUpload implements supportImageUpload operation.
+//
+// Upload a private ticket attachment.
+//
+// POST /api/support/images
+func (UnimplementedHandler) SupportImageUpload(ctx context.Context, req *MediaUploadRequestMultipart) (r SupportImageUploadRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportList implements supportList operation.
+//
+// List visible support tickets.
+//
+// GET /api/support
+func (UnimplementedHandler) SupportList(ctx context.Context, params SupportListParams) (r SupportListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportStats implements supportStats operation.
+//
+// Support activity for tickets created in the given period.
+//
+// GET /api/admin/support/stats
+func (UnimplementedHandler) SupportStats(ctx context.Context, params SupportStatsParams) (r SupportStatsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportTemplateSave implements supportTemplateSave operation.
+//
+// Create, update or remove a support reply template.
+//
+// PUT /api/admin/support/templates
+func (UnimplementedHandler) SupportTemplateSave(ctx context.Context, req *SupportTemplateInput) (r SupportTemplateSaveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportTemplates implements supportTemplates operation.
+//
+// Shared reply templates for support agents.
+//
+// GET /api/admin/support/templates
+func (UnimplementedHandler) SupportTemplates(ctx context.Context) (r SupportTemplatesRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

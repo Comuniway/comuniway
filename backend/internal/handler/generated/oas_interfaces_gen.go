@@ -141,6 +141,18 @@ type AdminStatsGetRes interface {
 	adminStatsGetRes()
 }
 
+type AdminSupportActionRes interface {
+	adminSupportActionRes()
+}
+
+type AdminSupportGetRes interface {
+	adminSupportGetRes()
+}
+
+type AdminSupportListRes interface {
+	adminSupportListRes()
+}
+
 type AdminTemplateCreateRes interface {
 	adminTemplateCreateRes()
 }
@@ -311,6 +323,42 @@ type SubmitAppealRes interface {
 
 type SubmitBanAppealRes interface {
 	submitBanAppealRes()
+}
+
+type SupportActionRes interface {
+	supportActionRes()
+}
+
+type SupportCreateRes interface {
+	supportCreateRes()
+}
+
+type SupportGetRes interface {
+	supportGetRes()
+}
+
+type SupportImageGetRes interface {
+	supportImageGetRes()
+}
+
+type SupportImageUploadRes interface {
+	supportImageUploadRes()
+}
+
+type SupportListRes interface {
+	supportListRes()
+}
+
+type SupportStatsRes interface {
+	supportStatsRes()
+}
+
+type SupportTemplateSaveRes interface {
+	supportTemplateSaveRes()
+}
+
+type SupportTemplatesRes interface {
+	supportTemplatesRes()
 }
 
 type TagsListRes interface {

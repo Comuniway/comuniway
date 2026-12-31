@@ -87,12 +87,14 @@ var staffPowers = map[string]struct {
 	"mute": {1, "ограничение общения"}, "banTemporary": {2, "временные блокировки"},
 	"appeals": {2, "апелляции"}, "banPermanent": {3, "бессрочные блокировки"},
 	"categories": {3, "управление разделами"}, "filters": {3, "настройка фильтров"},
+	"supportTechnical": {1, "техническая поддержка"}, "supportAccount": {1, "вопросы аккаунтов"},
+	"supportIdea": {1, "предложения"}, "supportOther": {1, "другие обращения"},
 }
 
 func (r StaffRole) valid() bool {
 	if r.Rank < 1 || r.Rank > 3 || utf8.RuneCountInString(r.Name) < 2 || utf8.RuneCountInString(r.Name) > 60 ||
 		strings.IndexFunc(r.Name, func(c rune) bool { return unicode.IsControl(c) || unicode.In(c, unicode.Cf) }) != -1 ||
-		!slices.Contains(r.Permissions, "reports") {
+		len(r.Permissions) == 0 {
 		return false
 	}
 	switch nameKey(r.Name) {
@@ -101,7 +103,7 @@ func (r StaffRole) valid() bool {
 	}
 	for i, k := range r.Permissions {
 		p, ok := staffPowers[k]
-		if !ok || p.rank > r.Rank || slices.Contains(r.Permissions[:i], k) {
+		if !ok || (!strings.HasPrefix(k, "support") && !slices.Contains(r.Permissions, "reports")) || p.rank > r.Rank || slices.Contains(r.Permissions[:i], k) {
 			return false
 		}
 	}
@@ -147,6 +149,15 @@ func (s *Store) EditStaffRole(ctx context.Context, session Session, role StaffRo
 			result, err := tx.Exec(ctx, `DELETE FROM admin_staff_roles WHERE id=$1
                 AND NOT EXISTS (SELECT 1 FROM admin_staff_grants WHERE role_id=$1)`, role.ID)
 			return changed(result.RowsAffected(), err)
+		}
+		if slices.Contains(previous.Permissions, "reports") != slices.Contains(role.Permissions, "reports") {
+			var assigned bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM admin_staff_grants WHERE role_id=$1)`, role.ID).Scan(&assigned); err != nil {
+				return err
+			}
+			if assigned {
+				return ErrConflict
+			}
 		}
 		h.action, h.detail = "editRole", previous.summary()+" → "+role.summary()
 		_, err := tx.Exec(ctx, `UPDATE admin_staff_roles SET name=$2,rank=$3,permissions=$4,
@@ -242,7 +253,7 @@ func (s *Store) EditStaffGrant(ctx context.Context, session Session, in StaffGra
 }
 
 func prepareStaffGrant(ctx context.Context, tx pgx.Tx, in StaffGrant, h *staffAudit) error {
-	if in.AllCategories != (len(in.CategoryIDs) == 0) || len(in.CategoryIDs) > 1000 ||
+	if len(in.CategoryIDs) > 1000 ||
 		in.ExpiresAt != nil && !in.ExpiresAt.After(time.Now()) {
 		return ErrInvalid
 	}
@@ -253,7 +264,14 @@ func prepareStaffGrant(ctx context.Context, tx pgx.Tx, in StaffGrant, h *staffAu
 		return err
 	}
 	scope := "все разделы"
-	if !in.AllCategories {
+	if !slices.Contains(role.Permissions, "reports") {
+		if in.AllCategories || len(in.CategoryIDs) > 0 {
+			return ErrInvalid
+		}
+		scope = "только поддержка"
+	} else if in.AllCategories != (len(in.CategoryIDs) == 0) {
+		return ErrInvalid
+	} else if !in.AllCategories {
 		var names []string
 		if err := tx.QueryRow(ctx, `SELECT ARRAY(SELECT CASE WHEN id=0 THEN 'Общее обсуждение' ELSE name END FROM categories
             WHERE id=ANY($1::integer[]) ORDER BY id FOR KEY SHARE)`, in.CategoryIDs).Scan(&names); err != nil {

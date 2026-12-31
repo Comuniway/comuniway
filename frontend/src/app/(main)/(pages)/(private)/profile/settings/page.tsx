@@ -27,6 +27,7 @@ import {
   profileUpdateMutation,
   userMeQueryKey,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
+import { moderationAvailable } from '@/shared/config/admin';
 import { AppRouter } from '@/shared/config/app-router';
 import { isApiUrl } from '@/shared/guards/isApiUrl.guard';
 import { isMediaUrl } from '@/shared/guards/isMediaUrl';
@@ -324,6 +325,19 @@ function SettingsForm({ profile }: { profile: MemberProfile }) {
     <div className='grid min-w-0 grid-cols-1 gap-6'>
       {profileForm}
       <AccountSecurity disabled={busy} username={profile.author.username} />
+      {moderationAvailable() && (
+        <Tile className='flex flex-wrap items-center justify-between gap-4'>
+          <h2 className='text-xl font-semibold'>Поддержка</h2>
+          <div className='flex flex-wrap gap-3'>
+            <Button href={AppRouter.profile.support} color='bordered'>
+              Мои обращения
+            </Button>
+            <Button href={AppRouter.support} color='purple'>
+              Написать в поддержку
+            </Button>
+          </div>
+        </Tile>
+      )}
     </div>
   );
 }

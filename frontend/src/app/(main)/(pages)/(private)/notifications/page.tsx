@@ -8,6 +8,7 @@ import AccountSection from '../AccountSection';
 
 import { getCommentElementId, parseCommentText } from '@/entities/comment';
 import { useViewerId } from '@/entities/session';
+import { supportNotificationRoute } from '@/entities/support';
 import { useMyNotifications } from '@/entities/user';
 
 import type { ForumNotification } from '@/shared/api/generated';
@@ -42,6 +43,8 @@ const actions: Record<ForumNotification['kind'], string> = {
   content_hidden: 'Публикация скрыта',
   content_restored: 'Публикация восстановлена',
   appeal_result: 'Решение по апелляции',
+  support_update: 'Обновление обращения',
+  support_staff: 'Обращение в поддержку',
 };
 const limit = 20;
 
@@ -130,6 +133,8 @@ export default function NotificationsPage() {
                 read: seen,
               }) => {
                 const name = actor.displayName || actor.username;
+                const support =
+                  kind === 'support_update' || kind === 'support_staff';
                 const href = postId
                   ? AppRouter.posts.getRoute(String(postId)) +
                     (commentId
@@ -163,7 +168,7 @@ export default function NotificationsPage() {
                             </Link>
                           ) : (
                             <span className='font-medium text-violet-200'>
-                              Модерация
+                              {support ? 'Поддержка' : 'Модерация'}
                             </span>
                           )}{' '}
                           {postId
@@ -183,13 +188,22 @@ export default function NotificationsPage() {
                             {moderationAvailable() &&
                               !kind.startsWith('report_') && (
                                 <Link
-                                  href={AppRouter.profile.moderation}
+                                  href={
+                                    support
+                                      ? supportNotificationRoute(
+                                          kind === 'support_staff',
+                                          excerpt,
+                                        )
+                                      : AppRouter.profile.moderation
+                                  }
                                   className='w-fit text-sm text-violet-300 hover:underline'
                                   onClick={() => {
                                     if (!seen && !markRead.isPending) read(id);
                                   }}
                                 >
-                                  Мои решения и апелляции
+                                  {support
+                                    ? 'Открыть обращение'
+                                    : 'Мои решения и апелляции'}
                                 </Link>
                               )}
                           </div>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { VerificationBody } from '@/widgets/verification-body';
 
+import { moderationAvailable } from '@/shared/config/admin';
 import { AppRouter } from '@/shared/config/app-router';
 
 function Verification() {
@@ -37,14 +38,18 @@ function Verification() {
 
       <div className='mt-10 border-t border-gray-100 pt-6 text-center'>
         <p className='text-xs leading-relaxed text-gray-400'>
-          Не получили письмо? Проверьте папку <b>«Спам»</b> <br />
-          или напишите в{' '}
-          <Link
-            href={AppRouter.support}
-            className='text-blue-600 hover:underline'
-          >
-            поддержку
-          </Link>
+          Не получили письмо? Проверьте папку <b>«Спам»</b>.
+          {moderationAvailable() && (
+            <>
+              <br />
+              <Link
+                href={AppRouter.support}
+                className='text-blue-600 hover:underline'
+              >
+                Написать в поддержку
+              </Link>
+            </>
+          )}
         </p>
       </div>
     </>

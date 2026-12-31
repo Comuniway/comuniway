@@ -71,6 +71,11 @@ ORDER BY v.created_at,v.kind,v.id`
 
 func (s *Store) Workspace(ctx context.Context, session Session, page, size int) (out []WorkspaceItem, total int, err error) {
 	err = s.withStaffSession(ctx, session, read, false, func(tx pgx.Tx, role string) error {
+		if role != "superAdmin" {
+			if e := permitted(tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM admin_active_staff WHERE user_id=$1 AND 'reports'=ANY(permissions))`, session.UserID)); e != nil {
+				return e
+			}
+		}
 		fetch := func(limit, offset int) ([]WorkspaceItem, error) {
 			rows, e := tx.Query(ctx, workspaceSQL, session.UserID, role == "superAdmin", limit, offset)
 			if e != nil {

@@ -25,6 +25,7 @@ export const AppRouter = {
 
   profile: routeGroup('/profile', {
     moderation: '/moderation',
+    support: '/support',
     notifications: '/notifications',
     messages: '/messages',
     settings: '/settings',

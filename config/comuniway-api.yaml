@@ -479,6 +479,285 @@ paths:
           $ref: '#/components/responses/AdminForbidden'
         '409':
           $ref: '#/components/responses/AdminConflict'
+  /api/support/images:
+    post:
+      operationId: supportImageUpload
+      summary: Upload a private ticket attachment
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MediaUploadRequest'
+      responses:
+        '200':
+          description: The identifier is usable once, by this uploader only
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportImageId' }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '413':
+          description: Attachment exceeds 5 MiB
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorStringMessage' }
+  /api/support/images/{imageId}:
+    get:
+      operationId: supportImageGet
+      summary: View an image with its parent message's visibility
+      parameters:
+        - name: imageId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: Private attachment
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/support/templates:
+    get:
+      operationId: supportTemplates
+      summary: Shared reply templates for support agents
+      responses:
+        '200':
+          description: Support templates
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportTemplateList' }
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    put:
+      operationId: supportTemplateSave
+      summary: Create, update or remove a support reply template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupportTemplateInput' }
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/support/stats:
+    get:
+      operationId: supportStats
+      summary: Support activity for tickets created in the given period
+      parameters:
+        - name: days
+          in: query
+          required: true
+          schema: { type: integer, enum: [7, 30, 90] }
+      responses:
+        '200':
+          description: Support activity
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportStats' }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/support:
+    get:
+      operationId: supportList
+      summary: List visible support tickets
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    post:
+      operationId: supportCreate
+      summary: Open a support ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportCreated'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/support/{ticketId}:
+    get:
+      operationId: supportGet
+      summary: Read a support conversation
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportThread'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    post:
+      operationId: supportAction
+      summary: Update a support ticket
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportAction'
+      responses:
+        '204':
+          description: OK
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/support:
+    get:
+      operationId: adminSupportList
+      summary: List visible support tickets
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: category
+          in: query
+          schema: { $ref: '#/components/schemas/SupportCategory' }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/SupportStatus' }
+        - name: priority
+          in: query
+          schema: { $ref: '#/components/schemas/SupportPriority' }
+        - name: assigneeId
+          in: query
+          schema: { type: integer, minimum: -1, maximum: 2147483647 }
+        - name: overdue
+          in: query
+          schema: { type: boolean }
+        - name: escalated
+          in: query
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/support/{ticketId}:
+    get:
+      operationId: adminSupportGet
+      summary: Read a support conversation
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportThread'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    post:
+      operationId: adminSupportAction
+      summary: Update a support ticket
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportAction'
+      responses:
+        '204':
+          description: OK
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
   /api/admin/staff/quality:
     get:
       operationId: getStaffQuality
@@ -1516,7 +1795,7 @@ paths:
         - $ref: '#/components/parameters/Search'
         - name: scope
           in: query
-          schema: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk, staff] }
+          schema: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk, staff, support] }
       responses:
         '200':
           description: OK
@@ -2267,6 +2546,158 @@ components:
           schema:
             type: string
   schemas:
+    SupportImageId:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer }
+    SupportTemplate:
+      type: object
+      required: [id, revision, title, body]
+      properties:
+        id: { type: integer }
+        revision: { type: integer }
+        title: { type: string }
+        body: { type: string }
+    SupportTemplateList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/SupportTemplate' } }
+    SupportTemplateInput:
+      type: object
+      required: [id, revision, title, body]
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        title: { type: string, maxLength: 100 }
+        body: { type: string, maxLength: 4000 }
+        remove: { type: boolean }
+    SupportCategoryStats:
+      type: object
+      required: [category, count]
+      properties:
+        category: { type: string }
+        count: { type: integer }
+    SupportStaffStats:
+      type: object
+      required: [userId, name, assigned, resolved, overdue, averageRating, ratings]
+      properties:
+        userId: { type: integer }
+        name: { type: string }
+        assigned: { type: integer }
+        resolved: { type: integer }
+        overdue: { type: integer }
+        averageRating: { type: number, format: double, nullable: true }
+        ratings: { type: integer }
+    SupportStats:
+      type: object
+      required: [total, averageFirstMinutes, averageResolutionMinutes, overdue, averageRating, ratings, staff, categories]
+      properties:
+        total: { type: integer }
+        averageFirstMinutes: { type: number, format: double, nullable: true }
+        averageResolutionMinutes: { type: number, format: double, nullable: true }
+        overdue: { type: integer }
+        averageRating: { type: number, format: double, nullable: true }
+        ratings: { type: integer }
+        staff: { type: array, items: { $ref: '#/components/schemas/SupportStaffStats' } }
+        categories: { type: array, items: { $ref: '#/components/schemas/SupportCategoryStats' } }
+    SupportCategory:
+      type: string
+      enum: [technical, account, staff, idea, other]
+    SupportStatus:
+      type: string
+      enum: [new, working, waiting, resolved, closed]
+    SupportPriority:
+      type: string
+      enum: [low, normal, high, urgent]
+    SupportCreate:
+      type: object
+      required: [subject, category, body]
+      properties:
+        subject: { type: string, minLength: 3, maxLength: 150 }
+        category: { $ref: '#/components/schemas/SupportCategory' }
+        body: { type: string, minLength: 1, maxLength: 4000 }
+        target: { type: string, maxLength: 64 }
+        imageIds: { type: array, maxItems: 3, items: { type: integer, minimum: 1, maximum: 2147483647 } }
+    SupportCreated:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer }
+    SupportAction:
+      type: object
+      required: [revision, action]
+      properties:
+        revision: { type: integer, minimum: 1, maximum: 2147483647 }
+        action: { type: string, enum: [reply, note, reopen, rate, status, assign, escalate, priority] }
+        body: { type: string, minLength: 1, maxLength: 4000 }
+        assigneeId: { type: integer, minimum: 0, maximum: 2147483647 }
+        status: { $ref: '#/components/schemas/SupportStatus' }
+        priority: { $ref: '#/components/schemas/SupportPriority' }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        imageIds: { type: array, maxItems: 3, items: { type: integer, minimum: 1, maximum: 2147483647 } }
+    SupportTicket:
+      type: object
+      required: [id, subject, category, status, priority, revision, requesterId, requester, escalated, createdAt, updatedAt, dueAt, overdue]
+      properties:
+        id: { type: integer }
+        subject: { type: string }
+        category: { $ref: '#/components/schemas/SupportCategory' }
+        status: { $ref: '#/components/schemas/SupportStatus' }
+        priority: { $ref: '#/components/schemas/SupportPriority' }
+        revision: { type: integer }
+        requesterId: { type: integer }
+        requester: { type: string }
+        target: { type: string }
+        assigneeId: { type: integer }
+        assignee: { type: string }
+        escalated: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        dueAt: { type: string, format: date-time }
+        overdue: { type: boolean }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+    SupportMessage:
+      type: object
+      required: [id, body, author, staff, private, createdAt, imageIds]
+      properties:
+        id: { type: integer }
+        body: { type: string }
+        author: { type: string }
+        staff: { type: boolean }
+        private: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        imageIds: { type: array, maxItems: 3, items: { type: integer, minimum: 1, maximum: 2147483647 } }
+    SupportEvent:
+      type: object
+      required: [id, actor, action, detail, createdAt]
+      properties:
+        id: { type: integer }
+        actor: { type: string }
+        action: { type: string }
+        detail: { type: string }
+        createdAt: { type: string, format: date-time }
+    SupportReviewer:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    SupportThread:
+      type: object
+      required: [ticket, messages, events, reviewers]
+      properties:
+        ticket: { $ref: '#/components/schemas/SupportTicket' }
+        messages: { type: array, items: { $ref: '#/components/schemas/SupportMessage' } }
+        events: { type: array, items: { $ref: '#/components/schemas/SupportEvent' } }
+        reviewers: { type: array, items: { $ref: '#/components/schemas/SupportReviewer' } }
+    SupportPage:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/SupportTicket' } }
+        total: { type: integer }
     StaffMetrics:
       type: object
       required: [userId, reviewed, averageMinutes, overdue, sanctions, appealed, reversed, mistakenHides, lastActivity]
@@ -2299,7 +2730,7 @@ components:
       properties:
         rank: { type: integer }
         roleName: { type: string }
-        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 9 }
+        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 13 }
         allCategories: { type: boolean }
         categoryIds: { type: array, items: { type: integer, minimum: 0, maximum: 2147483647 }, maxItems: 1000 }
         expiresAt: { type: string, format: date-time }
@@ -2310,7 +2741,7 @@ components:
         id: { type: integer }
         name: { type: string }
         rank: { type: integer, minimum: 1, maximum: 3 }
-        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 9 }
+        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 13 }
         revision: { type: integer }
         preset: { type: boolean }
     StaffMember:
@@ -2323,7 +2754,7 @@ components:
         roleId: { type: integer }
         rank: { type: integer }
         roleName: { type: string }
-        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 9 }
+        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 13 }
         allCategories: { type: boolean }
         categoryIds: { type: array, items: { type: integer, minimum: 0, maximum: 2147483647 }, maxItems: 1000 }
         expiresAt: { type: string, format: date-time }
@@ -2359,7 +2790,7 @@ components:
         revision: { type: integer, minimum: 0, maximum: 2147483647 }
         name: { type: string, maxLength: 60 }
         rank: { type: integer, minimum: 1, maximum: 3 }
-        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 9 }
+        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 13 }
         remove: { type: boolean }
         password: { type: string, minLength: 1, maxLength: 256, writeOnly: true }
         reason: { type: string, minLength: 1, maxLength: 1000 }
@@ -3231,12 +3662,12 @@ components:
         id: { type: string }
         actorId: { type: integer }
         actor: { type: string }
-        scope: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk, staff] }
-        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch, appeal, template, media, desk, staff] }
+        scope: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk, staff, support] }
+        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch, appeal, template, media, desk, staff, support] }
         targetId: { type: integer }
         reportId: { type: integer }
         label: { type: string }
-        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss, submit, review, note, reverse, shorten, uphold, template_create, template_edit, template_delete, block, quarantine, release, purge, desk_assign, desk_priority, desk_note, desk_deadlines, staff_role, staff_grant, staff_escalate] }
+        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss, submit, review, note, reverse, shorten, uphold, template_create, template_edit, template_delete, block, quarantine, release, purge, desk_assign, desk_priority, desk_note, desk_deadlines, staff_role, staff_grant, staff_escalate, support_update, support_template] }
         note: { type: string }
         at: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time }
@@ -3432,7 +3863,7 @@ components:
       required: [id, kind, createdAt, actor, title, read]
       properties:
         id: { type: integer }
-        kind: { type: string, enum: [like, comment, reply, warn, mute, unmute, ban, unban, report_received, report_accepted, report_dismissed, content_hidden, content_restored, appeal_result] }
+        kind: { type: string, enum: [like, comment, reply, warn, mute, unmute, ban, unban, report_received, report_accepted, report_dismissed, content_hidden, content_restored, appeal_result, support_update, support_staff] }
         expiresAt: { type: string, format: date-time }
         createdAt: { type: string, format: date-time }
         actor:

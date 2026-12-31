@@ -9,6 +9,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import logo from '@/shared/assets/images/logo.svg';
+import { moderationAvailable } from '@/shared/config/admin';
 import { AppRouter } from '@/shared/config/app-router';
 import { Button, Container, Input, Label } from '@/shared/ui';
 
@@ -20,10 +21,13 @@ const navigationLinks = [
 ];
 
 const supportLinks = [
-  { label: 'Помощь', href: AppRouter.support },
+  ...(moderationAvailable()
+    ? [
+        { label: 'Написать в поддержку', href: AppRouter.support },
+        { label: 'Мои обращения', href: AppRouter.profile.support },
+      ]
+    : []),
   { label: 'Правила форума', href: AppRouter.rules.root },
-  { label: 'Обратная связь', href: AppRouter.support },
-  { label: 'Баг-трекер', href: AppRouter.support },
 ];
 
 const legalLinks = [

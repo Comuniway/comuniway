@@ -36,7 +36,7 @@ func readStaffTeam(a *httpexpect.Expect) api.StaffTeam {
 func staffPreset(t *testing.T, a *httpexpect.Expect, rank int) api.StaffRole {
 	t.Helper()
 	for _, r := range readStaffTeam(a).Roles {
-		if r.Preset && r.Rank == rank {
+		if r.Preset && r.Rank == rank && slices.Contains(r.Permissions, "reports") {
 			return r
 		}
 	}

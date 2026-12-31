@@ -11,6 +11,8 @@ export function authReturn(from: string | null) {
     award: AppRouter.award,
     messages: AppRouter.profile.messages,
     moderation: AppRouter.profile.moderation,
+    support: AppRouter.support,
+    'my-support': AppRouter.profile.support,
     'my-posts': AppRouter.profile.posts,
     settings: AppRouter.profile.settings,
   } as const;

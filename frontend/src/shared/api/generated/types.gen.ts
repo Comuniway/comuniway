@@ -4,6 +4,139 @@ export type ClientOptions = {
     baseUrl: 'https://comuniway.com/' | (string & {});
 };
 
+export type SupportImageId = {
+    id: number;
+};
+
+export type SupportTemplate = {
+    id: number;
+    revision: number;
+    title: string;
+    body: string;
+};
+
+export type SupportTemplateList = {
+    items: Array<SupportTemplate>;
+};
+
+export type SupportTemplateInput = {
+    id: number;
+    revision: number;
+    title: string;
+    body: string;
+    remove?: boolean;
+};
+
+export type SupportCategoryStats = {
+    category: string;
+    count: number;
+};
+
+export type SupportStaffStats = {
+    userId: number;
+    name: string;
+    assigned: number;
+    resolved: number;
+    overdue: number;
+    averageRating: number;
+    ratings: number;
+};
+
+export type SupportStats = {
+    total: number;
+    averageFirstMinutes: number;
+    averageResolutionMinutes: number;
+    overdue: number;
+    averageRating: number;
+    ratings: number;
+    staff: Array<SupportStaffStats>;
+    categories: Array<SupportCategoryStats>;
+};
+
+export type SupportCategory = 'technical' | 'account' | 'staff' | 'idea' | 'other';
+
+export type SupportStatus = 'new' | 'working' | 'waiting' | 'resolved' | 'closed';
+
+export type SupportPriority = 'low' | 'normal' | 'high' | 'urgent';
+
+export type SupportCreate = {
+    subject: string;
+    category: SupportCategory;
+    body: string;
+    target?: string;
+    imageIds?: Array<number>;
+};
+
+export type SupportCreated = {
+    id: number;
+};
+
+export type SupportAction = {
+    revision: number;
+    action: 'reply' | 'note' | 'reopen' | 'rate' | 'status' | 'assign' | 'escalate' | 'priority';
+    body?: string;
+    assigneeId?: number;
+    status?: SupportStatus;
+    priority?: SupportPriority;
+    rating?: number;
+    imageIds?: Array<number>;
+};
+
+export type SupportTicket = {
+    id: number;
+    subject: string;
+    category: SupportCategory;
+    status: SupportStatus;
+    priority: SupportPriority;
+    revision: number;
+    requesterId: number;
+    requester: string;
+    target?: string;
+    assigneeId?: number;
+    assignee?: string;
+    escalated: boolean;
+    createdAt: string;
+    updatedAt: string;
+    dueAt: string;
+    overdue: boolean;
+    rating?: number;
+};
+
+export type SupportMessage = {
+    id: number;
+    body: string;
+    author: string;
+    staff: boolean;
+    private: boolean;
+    createdAt: string;
+    imageIds: Array<number>;
+};
+
+export type SupportEvent = {
+    id: number;
+    actor: string;
+    action: string;
+    detail: string;
+    createdAt: string;
+};
+
+export type SupportReviewer = {
+    id: number;
+    name: string;
+};
+
+export type SupportThread = {
+    ticket: SupportTicket;
+    messages: Array<SupportMessage>;
+    events: Array<SupportEvent>;
+    reviewers: Array<SupportReviewer>;
+};
+
+export type SupportPage = {
+    items: Array<SupportTicket>;
+    total: number;
+};
+
 export type StaffMetrics = {
     userId: number;
     reviewed: number;
@@ -782,12 +915,12 @@ export type AdminJournalEntry = {
     id: string;
     actorId: number;
     actor: string;
-    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk' | 'staff';
-    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch' | 'appeal' | 'template' | 'media' | 'desk' | 'staff';
+    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk' | 'staff' | 'support';
+    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch' | 'appeal' | 'template' | 'media' | 'desk' | 'staff' | 'support';
     targetId?: number;
     reportId?: number;
     label: string;
-    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss' | 'submit' | 'review' | 'note' | 'reverse' | 'shorten' | 'uphold' | 'template_create' | 'template_edit' | 'template_delete' | 'block' | 'quarantine' | 'release' | 'purge' | 'desk_assign' | 'desk_priority' | 'desk_note' | 'desk_deadlines' | 'staff_role' | 'staff_grant' | 'staff_escalate';
+    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss' | 'submit' | 'review' | 'note' | 'reverse' | 'shorten' | 'uphold' | 'template_create' | 'template_edit' | 'template_delete' | 'block' | 'quarantine' | 'release' | 'purge' | 'desk_assign' | 'desk_priority' | 'desk_note' | 'desk_deadlines' | 'staff_role' | 'staff_grant' | 'staff_escalate' | 'support_update' | 'support_template';
     note: string;
     at: string;
     expiresAt?: string;
@@ -950,7 +1083,7 @@ export type NotificationPage = {
 
 export type ForumNotification = {
     id: number;
-    kind: 'like' | 'comment' | 'reply' | 'warn' | 'mute' | 'unmute' | 'ban' | 'unban' | 'report_received' | 'report_accepted' | 'report_dismissed' | 'content_hidden' | 'content_restored' | 'appeal_result';
+    kind: 'like' | 'comment' | 'reply' | 'warn' | 'mute' | 'unmute' | 'ban' | 'unban' | 'report_received' | 'report_accepted' | 'report_dismissed' | 'content_hidden' | 'content_restored' | 'appeal_result' | 'support_update' | 'support_staff';
     expiresAt?: string;
     createdAt: string;
     actor: MessageAuthor;
@@ -2228,6 +2361,446 @@ export type MediaReportResponses = {
 };
 
 export type MediaReportResponse = MediaReportResponses[keyof MediaReportResponses];
+
+export type SupportImageUploadData = {
+    body: MediaUploadRequest;
+    path?: never;
+    query?: never;
+    url: '/api/support/images';
+};
+
+export type SupportImageUploadErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Attachment exceeds 5 MiB
+     */
+    413: ErrorStringMessage;
+};
+
+export type SupportImageUploadError = SupportImageUploadErrors[keyof SupportImageUploadErrors];
+
+export type SupportImageUploadResponses = {
+    /**
+     * The identifier is usable once, by this uploader only
+     */
+    200: SupportImageId;
+};
+
+export type SupportImageUploadResponse = SupportImageUploadResponses[keyof SupportImageUploadResponses];
+
+export type SupportImageGetData = {
+    body?: never;
+    path: {
+        imageId: number;
+    };
+    query?: never;
+    url: '/api/support/images/{imageId}';
+};
+
+export type SupportImageGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type SupportImageGetError = SupportImageGetErrors[keyof SupportImageGetErrors];
+
+export type SupportImageGetResponses = {
+    /**
+     * Private attachment
+     */
+    200: Blob | File;
+};
+
+export type SupportImageGetResponse = SupportImageGetResponses[keyof SupportImageGetResponses];
+
+export type SupportTemplatesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/support/templates';
+};
+
+export type SupportTemplatesErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type SupportTemplatesError = SupportTemplatesErrors[keyof SupportTemplatesErrors];
+
+export type SupportTemplatesResponses = {
+    /**
+     * Support templates
+     */
+    200: SupportTemplateList;
+};
+
+export type SupportTemplatesResponse = SupportTemplatesResponses[keyof SupportTemplatesResponses];
+
+export type SupportTemplateSaveData = {
+    body: SupportTemplateInput;
+    path?: never;
+    query?: never;
+    url: '/api/admin/support/templates';
+};
+
+export type SupportTemplateSaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type SupportTemplateSaveError = SupportTemplateSaveErrors[keyof SupportTemplateSaveErrors];
+
+export type SupportTemplateSaveResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type SupportTemplateSaveResponse = SupportTemplateSaveResponses[keyof SupportTemplateSaveResponses];
+
+export type SupportStatsData = {
+    body?: never;
+    path?: never;
+    query: {
+        days: 7 | 30 | 90;
+    };
+    url: '/api/admin/support/stats';
+};
+
+export type SupportStatsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type SupportStatsError = SupportStatsErrors[keyof SupportStatsErrors];
+
+export type SupportStatsResponses = {
+    /**
+     * Support activity
+     */
+    200: SupportStats;
+};
+
+export type SupportStatsResponse = SupportStatsResponses[keyof SupportStatsResponses];
+
+export type SupportListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/support';
+};
+
+export type SupportListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type SupportListError = SupportListErrors[keyof SupportListErrors];
+
+export type SupportListResponses = {
+    /**
+     * OK
+     */
+    200: SupportPage;
+};
+
+export type SupportListResponse = SupportListResponses[keyof SupportListResponses];
+
+export type SupportCreateData = {
+    body: SupportCreate;
+    path?: never;
+    query?: never;
+    url: '/api/support';
+};
+
+export type SupportCreateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type SupportCreateError = SupportCreateErrors[keyof SupportCreateErrors];
+
+export type SupportCreateResponses = {
+    /**
+     * OK
+     */
+    201: SupportCreated;
+};
+
+export type SupportCreateResponse = SupportCreateResponses[keyof SupportCreateResponses];
+
+export type SupportGetData = {
+    body?: never;
+    path: {
+        ticketId: number;
+    };
+    query?: never;
+    url: '/api/support/{ticketId}';
+};
+
+export type SupportGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type SupportGetError = SupportGetErrors[keyof SupportGetErrors];
+
+export type SupportGetResponses = {
+    /**
+     * OK
+     */
+    200: SupportThread;
+};
+
+export type SupportGetResponse = SupportGetResponses[keyof SupportGetResponses];
+
+export type SupportActionData = {
+    body: SupportAction;
+    path: {
+        ticketId: number;
+    };
+    query?: never;
+    url: '/api/support/{ticketId}';
+};
+
+export type SupportActionErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type SupportActionError = SupportActionErrors[keyof SupportActionErrors];
+
+export type SupportActionResponses = {
+    /**
+     * OK
+     */
+    204: void;
+};
+
+export type SupportActionResponse = SupportActionResponses[keyof SupportActionResponses];
+
+export type AdminSupportListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        category?: SupportCategory;
+        status?: SupportStatus;
+        priority?: SupportPriority;
+        assigneeId?: number;
+        overdue?: boolean;
+        escalated?: boolean;
+    };
+    url: '/api/admin/support';
+};
+
+export type AdminSupportListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSupportListError = AdminSupportListErrors[keyof AdminSupportListErrors];
+
+export type AdminSupportListResponses = {
+    /**
+     * OK
+     */
+    200: SupportPage;
+};
+
+export type AdminSupportListResponse = AdminSupportListResponses[keyof AdminSupportListResponses];
+
+export type AdminSupportGetData = {
+    body?: never;
+    path: {
+        ticketId: number;
+    };
+    query?: never;
+    url: '/api/admin/support/{ticketId}';
+};
+
+export type AdminSupportGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSupportGetError = AdminSupportGetErrors[keyof AdminSupportGetErrors];
+
+export type AdminSupportGetResponses = {
+    /**
+     * OK
+     */
+    200: SupportThread;
+};
+
+export type AdminSupportGetResponse = AdminSupportGetResponses[keyof AdminSupportGetResponses];
+
+export type AdminSupportActionData = {
+    body: SupportAction;
+    path: {
+        ticketId: number;
+    };
+    query?: never;
+    url: '/api/admin/support/{ticketId}';
+};
+
+export type AdminSupportActionErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminSupportActionError = AdminSupportActionErrors[keyof AdminSupportActionErrors];
+
+export type AdminSupportActionResponses = {
+    /**
+     * OK
+     */
+    204: void;
+};
+
+export type AdminSupportActionResponse = AdminSupportActionResponses[keyof AdminSupportActionResponses];
 
 export type GetStaffQualityData = {
     body?: never;
@@ -3908,7 +4481,7 @@ export type AdminJournalListData = {
          * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
          */
         q?: string;
-        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk' | 'staff';
+        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk' | 'staff' | 'support';
     };
     url: '/api/admin/journal';
 };

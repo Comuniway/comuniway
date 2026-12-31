@@ -155,8 +155,14 @@ export function StaffRoleDialog({
   const [name, setName] = useState(role?.name ?? '');
   const [rank, setRank] = useState(role?.rank ?? 1);
   const [rights, setRights] = useState(role?.permissions ?? ['reports']);
+  const forum = rights.includes('reports');
+  const available = (code: string, level: number) =>
+    level <= rank &&
+    (forum || code === 'reports' || code.startsWith('support'));
   const enabled = permissions
-    .filter(([code, , level]) => level <= rank && rights.includes(code))
+    .filter(
+      ([code, , level]) => available(code, level) && rights.includes(code),
+    )
     .map(([code]) => code);
   return (
     <StaffDialog
@@ -164,7 +170,7 @@ export function StaffRoleDialog({
       title={remove ? 'Удалить роль' : role ? 'Изменить роль' : 'Создать роль'}
       action={remove ? 'Удалить роль' : 'Сохранить роль'}
       success={remove ? 'Роль удалена' : 'Роль сохранена'}
-      disabled={name.trim().length < 2}
+      disabled={name.trim().length < 2 || !enabled.length}
       confirm={(auth) =>
         staffRolePut({
           body: {
@@ -224,7 +230,9 @@ export function StaffRoleDialog({
                   type='checkbox'
                   className='size-4 accent-violet-500'
                   checked={enabled.includes(code)}
-                  disabled={level > rank || code === 'reports'}
+                  disabled={
+                    !available(code, level) || (code === 'reports' && count > 0)
+                  }
                   onChange={(event) =>
                     setRights(
                       event.target.checked
@@ -237,6 +245,17 @@ export function StaffRoleDialog({
               </label>
             ))}
           </fieldset>
+          {!enabled.length && (
+            <p role='alert' className='text-amber-200'>
+              Выберите хотя бы одно право.
+            </p>
+          )}
+          <p className='text-slate-400'>
+            {count > 0
+              ? '«Разбор жалоб» можно изменить только у роли без назначений.'
+              : 'Чтобы дать доступ только к поддержке, снимите «Разбор жалоб».'}{' '}
+            Жалобы на сотрудников видны только главным администраторам.
+          </p>
           {enabled.includes('filters') && (
             <p className='text-slate-400'>
               Фильтры работают только в режиме наблюдения. Автоматические

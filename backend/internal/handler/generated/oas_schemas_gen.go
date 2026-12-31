@@ -2532,52 +2532,54 @@ func (s *AdminJournalEntry) SetNewRole(val OptUserRole) {
 type AdminJournalEntryAction string
 
 const (
-	AdminJournalEntryActionWarn           AdminJournalEntryAction = "warn"
-	AdminJournalEntryActionMute           AdminJournalEntryAction = "mute"
-	AdminJournalEntryActionBan            AdminJournalEntryAction = "ban"
-	AdminJournalEntryActionUnmute         AdminJournalEntryAction = "unmute"
-	AdminJournalEntryActionUnban          AdminJournalEntryAction = "unban"
-	AdminJournalEntryActionRole           AdminJournalEntryAction = "role"
-	AdminJournalEntryActionLogout         AdminJournalEntryAction = "logout"
-	AdminJournalEntryActionDismiss        AdminJournalEntryAction = "dismiss"
-	AdminJournalEntryActionHide           AdminJournalEntryAction = "hide"
-	AdminJournalEntryActionResolve        AdminJournalEntryAction = "resolve"
-	AdminJournalEntryActionRestore        AdminJournalEntryAction = "restore"
-	AdminJournalEntryActionCreate         AdminJournalEntryAction = "create"
-	AdminJournalEntryActionEdit           AdminJournalEntryAction = "edit"
-	AdminJournalEntryActionDelete         AdminJournalEntryAction = "delete"
-	AdminJournalEntryActionOrder          AdminJournalEntryAction = "order"
-	AdminJournalEntryActionPin            AdminJournalEntryAction = "pin"
-	AdminJournalEntryActionUnpin          AdminJournalEntryAction = "unpin"
-	AdminJournalEntryActionLock           AdminJournalEntryAction = "lock"
-	AdminJournalEntryActionUnlock         AdminJournalEntryAction = "unlock"
-	AdminJournalEntryActionMove           AdminJournalEntryAction = "move"
-	AdminJournalEntryActionConfigure      AdminJournalEntryAction = "configure"
-	AdminJournalEntryActionConfirm        AdminJournalEntryAction = "confirm"
-	AdminJournalEntryActionClear          AdminJournalEntryAction = "clear"
-	AdminJournalEntryActionBatchHide      AdminJournalEntryAction = "batch_hide"
-	AdminJournalEntryActionBatchRestore   AdminJournalEntryAction = "batch_restore"
-	AdminJournalEntryActionBatchDismiss   AdminJournalEntryAction = "batch_dismiss"
-	AdminJournalEntryActionSubmit         AdminJournalEntryAction = "submit"
-	AdminJournalEntryActionReview         AdminJournalEntryAction = "review"
-	AdminJournalEntryActionNote           AdminJournalEntryAction = "note"
-	AdminJournalEntryActionReverse        AdminJournalEntryAction = "reverse"
-	AdminJournalEntryActionShorten        AdminJournalEntryAction = "shorten"
-	AdminJournalEntryActionUphold         AdminJournalEntryAction = "uphold"
-	AdminJournalEntryActionTemplateCreate AdminJournalEntryAction = "template_create"
-	AdminJournalEntryActionTemplateEdit   AdminJournalEntryAction = "template_edit"
-	AdminJournalEntryActionTemplateDelete AdminJournalEntryAction = "template_delete"
-	AdminJournalEntryActionBlock          AdminJournalEntryAction = "block"
-	AdminJournalEntryActionQuarantine     AdminJournalEntryAction = "quarantine"
-	AdminJournalEntryActionRelease        AdminJournalEntryAction = "release"
-	AdminJournalEntryActionPurge          AdminJournalEntryAction = "purge"
-	AdminJournalEntryActionDeskAssign     AdminJournalEntryAction = "desk_assign"
-	AdminJournalEntryActionDeskPriority   AdminJournalEntryAction = "desk_priority"
-	AdminJournalEntryActionDeskNote       AdminJournalEntryAction = "desk_note"
-	AdminJournalEntryActionDeskDeadlines  AdminJournalEntryAction = "desk_deadlines"
-	AdminJournalEntryActionStaffRole      AdminJournalEntryAction = "staff_role"
-	AdminJournalEntryActionStaffGrant     AdminJournalEntryAction = "staff_grant"
-	AdminJournalEntryActionStaffEscalate  AdminJournalEntryAction = "staff_escalate"
+	AdminJournalEntryActionWarn            AdminJournalEntryAction = "warn"
+	AdminJournalEntryActionMute            AdminJournalEntryAction = "mute"
+	AdminJournalEntryActionBan             AdminJournalEntryAction = "ban"
+	AdminJournalEntryActionUnmute          AdminJournalEntryAction = "unmute"
+	AdminJournalEntryActionUnban           AdminJournalEntryAction = "unban"
+	AdminJournalEntryActionRole            AdminJournalEntryAction = "role"
+	AdminJournalEntryActionLogout          AdminJournalEntryAction = "logout"
+	AdminJournalEntryActionDismiss         AdminJournalEntryAction = "dismiss"
+	AdminJournalEntryActionHide            AdminJournalEntryAction = "hide"
+	AdminJournalEntryActionResolve         AdminJournalEntryAction = "resolve"
+	AdminJournalEntryActionRestore         AdminJournalEntryAction = "restore"
+	AdminJournalEntryActionCreate          AdminJournalEntryAction = "create"
+	AdminJournalEntryActionEdit            AdminJournalEntryAction = "edit"
+	AdminJournalEntryActionDelete          AdminJournalEntryAction = "delete"
+	AdminJournalEntryActionOrder           AdminJournalEntryAction = "order"
+	AdminJournalEntryActionPin             AdminJournalEntryAction = "pin"
+	AdminJournalEntryActionUnpin           AdminJournalEntryAction = "unpin"
+	AdminJournalEntryActionLock            AdminJournalEntryAction = "lock"
+	AdminJournalEntryActionUnlock          AdminJournalEntryAction = "unlock"
+	AdminJournalEntryActionMove            AdminJournalEntryAction = "move"
+	AdminJournalEntryActionConfigure       AdminJournalEntryAction = "configure"
+	AdminJournalEntryActionConfirm         AdminJournalEntryAction = "confirm"
+	AdminJournalEntryActionClear           AdminJournalEntryAction = "clear"
+	AdminJournalEntryActionBatchHide       AdminJournalEntryAction = "batch_hide"
+	AdminJournalEntryActionBatchRestore    AdminJournalEntryAction = "batch_restore"
+	AdminJournalEntryActionBatchDismiss    AdminJournalEntryAction = "batch_dismiss"
+	AdminJournalEntryActionSubmit          AdminJournalEntryAction = "submit"
+	AdminJournalEntryActionReview          AdminJournalEntryAction = "review"
+	AdminJournalEntryActionNote            AdminJournalEntryAction = "note"
+	AdminJournalEntryActionReverse         AdminJournalEntryAction = "reverse"
+	AdminJournalEntryActionShorten         AdminJournalEntryAction = "shorten"
+	AdminJournalEntryActionUphold          AdminJournalEntryAction = "uphold"
+	AdminJournalEntryActionTemplateCreate  AdminJournalEntryAction = "template_create"
+	AdminJournalEntryActionTemplateEdit    AdminJournalEntryAction = "template_edit"
+	AdminJournalEntryActionTemplateDelete  AdminJournalEntryAction = "template_delete"
+	AdminJournalEntryActionBlock           AdminJournalEntryAction = "block"
+	AdminJournalEntryActionQuarantine      AdminJournalEntryAction = "quarantine"
+	AdminJournalEntryActionRelease         AdminJournalEntryAction = "release"
+	AdminJournalEntryActionPurge           AdminJournalEntryAction = "purge"
+	AdminJournalEntryActionDeskAssign      AdminJournalEntryAction = "desk_assign"
+	AdminJournalEntryActionDeskPriority    AdminJournalEntryAction = "desk_priority"
+	AdminJournalEntryActionDeskNote        AdminJournalEntryAction = "desk_note"
+	AdminJournalEntryActionDeskDeadlines   AdminJournalEntryAction = "desk_deadlines"
+	AdminJournalEntryActionStaffRole       AdminJournalEntryAction = "staff_role"
+	AdminJournalEntryActionStaffGrant      AdminJournalEntryAction = "staff_grant"
+	AdminJournalEntryActionStaffEscalate   AdminJournalEntryAction = "staff_escalate"
+	AdminJournalEntryActionSupportUpdate   AdminJournalEntryAction = "support_update"
+	AdminJournalEntryActionSupportTemplate AdminJournalEntryAction = "support_template"
 )
 
 // AllValues returns all AdminJournalEntryAction values.
@@ -2629,6 +2631,8 @@ func (AdminJournalEntryAction) AllValues() []AdminJournalEntryAction {
 		AdminJournalEntryActionStaffRole,
 		AdminJournalEntryActionStaffGrant,
 		AdminJournalEntryActionStaffEscalate,
+		AdminJournalEntryActionSupportUpdate,
+		AdminJournalEntryActionSupportTemplate,
 	}
 }
 
@@ -2726,6 +2730,10 @@ func (s AdminJournalEntryAction) MarshalText() ([]byte, error) {
 	case AdminJournalEntryActionStaffGrant:
 		return []byte(s), nil
 	case AdminJournalEntryActionStaffEscalate:
+		return []byte(s), nil
+	case AdminJournalEntryActionSupportUpdate:
+		return []byte(s), nil
+	case AdminJournalEntryActionSupportTemplate:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -2873,6 +2881,12 @@ func (s *AdminJournalEntryAction) UnmarshalText(data []byte) error {
 	case AdminJournalEntryActionStaffEscalate:
 		*s = AdminJournalEntryActionStaffEscalate
 		return nil
+	case AdminJournalEntryActionSupportUpdate:
+		*s = AdminJournalEntryActionSupportUpdate
+		return nil
+	case AdminJournalEntryActionSupportTemplate:
+		*s = AdminJournalEntryActionSupportTemplate
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -2890,6 +2904,7 @@ const (
 	AdminJournalEntryScopeMedia      AdminJournalEntryScope = "media"
 	AdminJournalEntryScopeDesk       AdminJournalEntryScope = "desk"
 	AdminJournalEntryScopeStaff      AdminJournalEntryScope = "staff"
+	AdminJournalEntryScopeSupport    AdminJournalEntryScope = "support"
 )
 
 // AllValues returns all AdminJournalEntryScope values.
@@ -2904,6 +2919,7 @@ func (AdminJournalEntryScope) AllValues() []AdminJournalEntryScope {
 		AdminJournalEntryScopeMedia,
 		AdminJournalEntryScopeDesk,
 		AdminJournalEntryScopeStaff,
+		AdminJournalEntryScopeSupport,
 	}
 }
 
@@ -2927,6 +2943,8 @@ func (s AdminJournalEntryScope) MarshalText() ([]byte, error) {
 	case AdminJournalEntryScopeDesk:
 		return []byte(s), nil
 	case AdminJournalEntryScopeStaff:
+		return []byte(s), nil
+	case AdminJournalEntryScopeSupport:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -2963,6 +2981,9 @@ func (s *AdminJournalEntryScope) UnmarshalText(data []byte) error {
 	case AdminJournalEntryScopeStaff:
 		*s = AdminJournalEntryScopeStaff
 		return nil
+	case AdminJournalEntryScopeSupport:
+		*s = AdminJournalEntryScopeSupport
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -2983,6 +3004,7 @@ const (
 	AdminJournalEntrySubjectMedia    AdminJournalEntrySubject = "media"
 	AdminJournalEntrySubjectDesk     AdminJournalEntrySubject = "desk"
 	AdminJournalEntrySubjectStaff    AdminJournalEntrySubject = "staff"
+	AdminJournalEntrySubjectSupport  AdminJournalEntrySubject = "support"
 )
 
 // AllValues returns all AdminJournalEntrySubject values.
@@ -3000,6 +3022,7 @@ func (AdminJournalEntrySubject) AllValues() []AdminJournalEntrySubject {
 		AdminJournalEntrySubjectMedia,
 		AdminJournalEntrySubjectDesk,
 		AdminJournalEntrySubjectStaff,
+		AdminJournalEntrySubjectSupport,
 	}
 }
 
@@ -3029,6 +3052,8 @@ func (s AdminJournalEntrySubject) MarshalText() ([]byte, error) {
 	case AdminJournalEntrySubjectDesk:
 		return []byte(s), nil
 	case AdminJournalEntrySubjectStaff:
+		return []byte(s), nil
+	case AdminJournalEntrySubjectSupport:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -3074,6 +3099,9 @@ func (s *AdminJournalEntrySubject) UnmarshalText(data []byte) error {
 	case AdminJournalEntrySubjectStaff:
 		*s = AdminJournalEntrySubjectStaff
 		return nil
+	case AdminJournalEntrySubjectSupport:
+		*s = AdminJournalEntrySubjectSupport
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -3099,6 +3127,7 @@ const (
 	AdminJournalListScopeMedia      AdminJournalListScope = "media"
 	AdminJournalListScopeDesk       AdminJournalListScope = "desk"
 	AdminJournalListScopeStaff      AdminJournalListScope = "staff"
+	AdminJournalListScopeSupport    AdminJournalListScope = "support"
 )
 
 // AllValues returns all AdminJournalListScope values.
@@ -3113,6 +3142,7 @@ func (AdminJournalListScope) AllValues() []AdminJournalListScope {
 		AdminJournalListScopeMedia,
 		AdminJournalListScopeDesk,
 		AdminJournalListScopeStaff,
+		AdminJournalListScopeSupport,
 	}
 }
 
@@ -3136,6 +3166,8 @@ func (s AdminJournalListScope) MarshalText() ([]byte, error) {
 	case AdminJournalListScopeDesk:
 		return []byte(s), nil
 	case AdminJournalListScopeStaff:
+		return []byte(s), nil
+	case AdminJournalListScopeSupport:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -3171,6 +3203,9 @@ func (s *AdminJournalListScope) UnmarshalText(data []byte) error {
 		return nil
 	case AdminJournalListScopeStaff:
 		*s = AdminJournalListScopeStaff
+		return nil
+	case AdminJournalListScopeSupport:
+		*s = AdminJournalListScopeSupport
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -6584,6 +6619,51 @@ func (s *AdminStatsGetPeriod) UnmarshalText(data []byte) error {
 type AdminStatsGetUnauthorized ErrorStringMessage
 
 func (*AdminStatsGetUnauthorized) adminStatsGetRes() {}
+
+type AdminSupportActionBadRequest ErrorStringMessage
+
+func (*AdminSupportActionBadRequest) adminSupportActionRes() {}
+
+type AdminSupportActionConflict ErrorStringMessage
+
+func (*AdminSupportActionConflict) adminSupportActionRes() {}
+
+type AdminSupportActionForbidden ErrorStringMessage
+
+func (*AdminSupportActionForbidden) adminSupportActionRes() {}
+
+// AdminSupportActionNoContent is response for AdminSupportAction operation.
+type AdminSupportActionNoContent struct{}
+
+func (*AdminSupportActionNoContent) adminSupportActionRes() {}
+
+type AdminSupportActionUnauthorized ErrorStringMessage
+
+func (*AdminSupportActionUnauthorized) adminSupportActionRes() {}
+
+type AdminSupportGetBadRequest ErrorStringMessage
+
+func (*AdminSupportGetBadRequest) adminSupportGetRes() {}
+
+type AdminSupportGetForbidden ErrorStringMessage
+
+func (*AdminSupportGetForbidden) adminSupportGetRes() {}
+
+type AdminSupportGetUnauthorized ErrorStringMessage
+
+func (*AdminSupportGetUnauthorized) adminSupportGetRes() {}
+
+type AdminSupportListBadRequest ErrorStringMessage
+
+func (*AdminSupportListBadRequest) adminSupportListRes() {}
+
+type AdminSupportListForbidden ErrorStringMessage
+
+func (*AdminSupportListForbidden) adminSupportListRes() {}
+
+type AdminSupportListUnauthorized ErrorStringMessage
+
+func (*AdminSupportListUnauthorized) adminSupportListRes() {}
 
 // Ref: #/components/schemas/AdminTarget
 type AdminTarget struct {
@@ -10123,6 +10203,8 @@ const (
 	ForumNotificationKindContentHidden   ForumNotificationKind = "content_hidden"
 	ForumNotificationKindContentRestored ForumNotificationKind = "content_restored"
 	ForumNotificationKindAppealResult    ForumNotificationKind = "appeal_result"
+	ForumNotificationKindSupportUpdate   ForumNotificationKind = "support_update"
+	ForumNotificationKindSupportStaff    ForumNotificationKind = "support_staff"
 )
 
 // AllValues returns all ForumNotificationKind values.
@@ -10142,6 +10224,8 @@ func (ForumNotificationKind) AllValues() []ForumNotificationKind {
 		ForumNotificationKindContentHidden,
 		ForumNotificationKindContentRestored,
 		ForumNotificationKindAppealResult,
+		ForumNotificationKindSupportUpdate,
+		ForumNotificationKindSupportStaff,
 	}
 }
 
@@ -10175,6 +10259,10 @@ func (s ForumNotificationKind) MarshalText() ([]byte, error) {
 	case ForumNotificationKindContentRestored:
 		return []byte(s), nil
 	case ForumNotificationKindAppealResult:
+		return []byte(s), nil
+	case ForumNotificationKindSupportUpdate:
+		return []byte(s), nil
+	case ForumNotificationKindSupportStaff:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -10225,6 +10313,12 @@ func (s *ForumNotificationKind) UnmarshalText(data []byte) error {
 		return nil
 	case ForumNotificationKindAppealResult:
 		*s = ForumNotificationKindAppealResult
+		return nil
+	case ForumNotificationKindSupportUpdate:
+		*s = ForumNotificationKindSupportUpdate
+		return nil
+	case ForumNotificationKindSupportStaff:
+		*s = ForumNotificationKindSupportStaff
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -11631,6 +11725,51 @@ func (o NilDateTime) Get() (v time.Time, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilDateTime) Or(d time.Time) time.Time {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilFloat64 returns new NilFloat64 with value set to v.
+func NewNilFloat64(v float64) NilFloat64 {
+	return NilFloat64{
+		Value: v,
+	}
+}
+
+// NilFloat64 is nullable float64.
+type NilFloat64 struct {
+	Value float64
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilFloat64) SetTo(v float64) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilFloat64) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilFloat64) SetToNull() {
+	o.Null = true
+	var v float64
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilFloat64) Get() (v float64, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilFloat64) Or(d float64) float64 {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -13418,6 +13557,144 @@ func (o OptString) Get() (v string, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSupportCategory returns new OptSupportCategory with value set to v.
+func NewOptSupportCategory(v SupportCategory) OptSupportCategory {
+	return OptSupportCategory{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSupportCategory is optional SupportCategory.
+type OptSupportCategory struct {
+	Value SupportCategory
+	Set   bool
+}
+
+// IsSet returns true if OptSupportCategory was set.
+func (o OptSupportCategory) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSupportCategory) Reset() {
+	var v SupportCategory
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSupportCategory) SetTo(v SupportCategory) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSupportCategory) Get() (v SupportCategory, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSupportCategory) Or(d SupportCategory) SupportCategory {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSupportPriority returns new OptSupportPriority with value set to v.
+func NewOptSupportPriority(v SupportPriority) OptSupportPriority {
+	return OptSupportPriority{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSupportPriority is optional SupportPriority.
+type OptSupportPriority struct {
+	Value SupportPriority
+	Set   bool
+}
+
+// IsSet returns true if OptSupportPriority was set.
+func (o OptSupportPriority) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSupportPriority) Reset() {
+	var v SupportPriority
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSupportPriority) SetTo(v SupportPriority) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSupportPriority) Get() (v SupportPriority, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSupportPriority) Or(d SupportPriority) SupportPriority {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSupportStatus returns new OptSupportStatus with value set to v.
+func NewOptSupportStatus(v SupportStatus) OptSupportStatus {
+	return OptSupportStatus{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSupportStatus is optional SupportStatus.
+type OptSupportStatus struct {
+	Value SupportStatus
+	Set   bool
+}
+
+// IsSet returns true if OptSupportStatus was set.
+func (o OptSupportStatus) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSupportStatus) Reset() {
+	var v SupportStatus
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSupportStatus) SetTo(v SupportStatus) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSupportStatus) Get() (v SupportStatus, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSupportStatus) Or(d SupportStatus) SupportStatus {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -16182,6 +16459,1381 @@ func (*SubmitBanAppealConflict) submitBanAppealRes() {}
 type SubmitBanAppealForbidden ErrorStringMessage
 
 func (*SubmitBanAppealForbidden) submitBanAppealRes() {}
+
+// Ref: #/components/schemas/SupportAction
+type SupportAction struct {
+	Revision   int                 `json:"revision"`
+	Action     SupportActionAction `json:"action"`
+	Body       OptString           `json:"body"`
+	AssigneeId OptInt              `json:"assigneeId"`
+	Status     OptSupportStatus    `json:"status"`
+	Priority   OptSupportPriority  `json:"priority"`
+	Rating     OptInt              `json:"rating"`
+	ImageIds   []int               `json:"imageIds"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SupportAction) GetRevision() int {
+	return s.Revision
+}
+
+// GetAction returns the value of Action.
+func (s *SupportAction) GetAction() SupportActionAction {
+	return s.Action
+}
+
+// GetBody returns the value of Body.
+func (s *SupportAction) GetBody() OptString {
+	return s.Body
+}
+
+// GetAssigneeId returns the value of AssigneeId.
+func (s *SupportAction) GetAssigneeId() OptInt {
+	return s.AssigneeId
+}
+
+// GetStatus returns the value of Status.
+func (s *SupportAction) GetStatus() OptSupportStatus {
+	return s.Status
+}
+
+// GetPriority returns the value of Priority.
+func (s *SupportAction) GetPriority() OptSupportPriority {
+	return s.Priority
+}
+
+// GetRating returns the value of Rating.
+func (s *SupportAction) GetRating() OptInt {
+	return s.Rating
+}
+
+// GetImageIds returns the value of ImageIds.
+func (s *SupportAction) GetImageIds() []int {
+	return s.ImageIds
+}
+
+// SetRevision sets the value of Revision.
+func (s *SupportAction) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetAction sets the value of Action.
+func (s *SupportAction) SetAction(val SupportActionAction) {
+	s.Action = val
+}
+
+// SetBody sets the value of Body.
+func (s *SupportAction) SetBody(val OptString) {
+	s.Body = val
+}
+
+// SetAssigneeId sets the value of AssigneeId.
+func (s *SupportAction) SetAssigneeId(val OptInt) {
+	s.AssigneeId = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SupportAction) SetStatus(val OptSupportStatus) {
+	s.Status = val
+}
+
+// SetPriority sets the value of Priority.
+func (s *SupportAction) SetPriority(val OptSupportPriority) {
+	s.Priority = val
+}
+
+// SetRating sets the value of Rating.
+func (s *SupportAction) SetRating(val OptInt) {
+	s.Rating = val
+}
+
+// SetImageIds sets the value of ImageIds.
+func (s *SupportAction) SetImageIds(val []int) {
+	s.ImageIds = val
+}
+
+type SupportActionAction string
+
+const (
+	SupportActionActionReply    SupportActionAction = "reply"
+	SupportActionActionNote     SupportActionAction = "note"
+	SupportActionActionReopen   SupportActionAction = "reopen"
+	SupportActionActionRate     SupportActionAction = "rate"
+	SupportActionActionStatus   SupportActionAction = "status"
+	SupportActionActionAssign   SupportActionAction = "assign"
+	SupportActionActionEscalate SupportActionAction = "escalate"
+	SupportActionActionPriority SupportActionAction = "priority"
+)
+
+// AllValues returns all SupportActionAction values.
+func (SupportActionAction) AllValues() []SupportActionAction {
+	return []SupportActionAction{
+		SupportActionActionReply,
+		SupportActionActionNote,
+		SupportActionActionReopen,
+		SupportActionActionRate,
+		SupportActionActionStatus,
+		SupportActionActionAssign,
+		SupportActionActionEscalate,
+		SupportActionActionPriority,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SupportActionAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SupportActionActionReply:
+		return []byte(s), nil
+	case SupportActionActionNote:
+		return []byte(s), nil
+	case SupportActionActionReopen:
+		return []byte(s), nil
+	case SupportActionActionRate:
+		return []byte(s), nil
+	case SupportActionActionStatus:
+		return []byte(s), nil
+	case SupportActionActionAssign:
+		return []byte(s), nil
+	case SupportActionActionEscalate:
+		return []byte(s), nil
+	case SupportActionActionPriority:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SupportActionAction) UnmarshalText(data []byte) error {
+	switch SupportActionAction(data) {
+	case SupportActionActionReply:
+		*s = SupportActionActionReply
+		return nil
+	case SupportActionActionNote:
+		*s = SupportActionActionNote
+		return nil
+	case SupportActionActionReopen:
+		*s = SupportActionActionReopen
+		return nil
+	case SupportActionActionRate:
+		*s = SupportActionActionRate
+		return nil
+	case SupportActionActionStatus:
+		*s = SupportActionActionStatus
+		return nil
+	case SupportActionActionAssign:
+		*s = SupportActionActionAssign
+		return nil
+	case SupportActionActionEscalate:
+		*s = SupportActionActionEscalate
+		return nil
+	case SupportActionActionPriority:
+		*s = SupportActionActionPriority
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SupportActionBadRequest ErrorStringMessage
+
+func (*SupportActionBadRequest) supportActionRes() {}
+
+type SupportActionConflict ErrorStringMessage
+
+func (*SupportActionConflict) supportActionRes() {}
+
+type SupportActionForbidden ErrorStringMessage
+
+func (*SupportActionForbidden) supportActionRes() {}
+
+// SupportActionNoContent is response for SupportAction operation.
+type SupportActionNoContent struct{}
+
+func (*SupportActionNoContent) supportActionRes() {}
+
+type SupportActionUnauthorized ErrorStringMessage
+
+func (*SupportActionUnauthorized) supportActionRes() {}
+
+// Ref: #/components/schemas/SupportCategory
+type SupportCategory string
+
+const (
+	SupportCategoryTechnical SupportCategory = "technical"
+	SupportCategoryAccount   SupportCategory = "account"
+	SupportCategoryStaff     SupportCategory = "staff"
+	SupportCategoryIdea      SupportCategory = "idea"
+	SupportCategoryOther     SupportCategory = "other"
+)
+
+// AllValues returns all SupportCategory values.
+func (SupportCategory) AllValues() []SupportCategory {
+	return []SupportCategory{
+		SupportCategoryTechnical,
+		SupportCategoryAccount,
+		SupportCategoryStaff,
+		SupportCategoryIdea,
+		SupportCategoryOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SupportCategory) MarshalText() ([]byte, error) {
+	switch s {
+	case SupportCategoryTechnical:
+		return []byte(s), nil
+	case SupportCategoryAccount:
+		return []byte(s), nil
+	case SupportCategoryStaff:
+		return []byte(s), nil
+	case SupportCategoryIdea:
+		return []byte(s), nil
+	case SupportCategoryOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SupportCategory) UnmarshalText(data []byte) error {
+	switch SupportCategory(data) {
+	case SupportCategoryTechnical:
+		*s = SupportCategoryTechnical
+		return nil
+	case SupportCategoryAccount:
+		*s = SupportCategoryAccount
+		return nil
+	case SupportCategoryStaff:
+		*s = SupportCategoryStaff
+		return nil
+	case SupportCategoryIdea:
+		*s = SupportCategoryIdea
+		return nil
+	case SupportCategoryOther:
+		*s = SupportCategoryOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SupportCategoryStats
+type SupportCategoryStats struct {
+	Category string `json:"category"`
+	Count    int    `json:"count"`
+}
+
+// GetCategory returns the value of Category.
+func (s *SupportCategoryStats) GetCategory() string {
+	return s.Category
+}
+
+// GetCount returns the value of Count.
+func (s *SupportCategoryStats) GetCount() int {
+	return s.Count
+}
+
+// SetCategory sets the value of Category.
+func (s *SupportCategoryStats) SetCategory(val string) {
+	s.Category = val
+}
+
+// SetCount sets the value of Count.
+func (s *SupportCategoryStats) SetCount(val int) {
+	s.Count = val
+}
+
+// Ref: #/components/schemas/SupportCreate
+type SupportCreate struct {
+	Subject  string          `json:"subject"`
+	Category SupportCategory `json:"category"`
+	Body     string          `json:"body"`
+	Target   OptString       `json:"target"`
+	ImageIds []int           `json:"imageIds"`
+}
+
+// GetSubject returns the value of Subject.
+func (s *SupportCreate) GetSubject() string {
+	return s.Subject
+}
+
+// GetCategory returns the value of Category.
+func (s *SupportCreate) GetCategory() SupportCategory {
+	return s.Category
+}
+
+// GetBody returns the value of Body.
+func (s *SupportCreate) GetBody() string {
+	return s.Body
+}
+
+// GetTarget returns the value of Target.
+func (s *SupportCreate) GetTarget() OptString {
+	return s.Target
+}
+
+// GetImageIds returns the value of ImageIds.
+func (s *SupportCreate) GetImageIds() []int {
+	return s.ImageIds
+}
+
+// SetSubject sets the value of Subject.
+func (s *SupportCreate) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetCategory sets the value of Category.
+func (s *SupportCreate) SetCategory(val SupportCategory) {
+	s.Category = val
+}
+
+// SetBody sets the value of Body.
+func (s *SupportCreate) SetBody(val string) {
+	s.Body = val
+}
+
+// SetTarget sets the value of Target.
+func (s *SupportCreate) SetTarget(val OptString) {
+	s.Target = val
+}
+
+// SetImageIds sets the value of ImageIds.
+func (s *SupportCreate) SetImageIds(val []int) {
+	s.ImageIds = val
+}
+
+type SupportCreateBadRequest ErrorStringMessage
+
+func (*SupportCreateBadRequest) supportCreateRes() {}
+
+type SupportCreateConflict ErrorStringMessage
+
+func (*SupportCreateConflict) supportCreateRes() {}
+
+type SupportCreateForbidden ErrorStringMessage
+
+func (*SupportCreateForbidden) supportCreateRes() {}
+
+type SupportCreateUnauthorized ErrorStringMessage
+
+func (*SupportCreateUnauthorized) supportCreateRes() {}
+
+// Ref: #/components/schemas/SupportCreated
+type SupportCreated struct {
+	ID int `json:"id"`
+}
+
+// GetID returns the value of ID.
+func (s *SupportCreated) GetID() int {
+	return s.ID
+}
+
+// SetID sets the value of ID.
+func (s *SupportCreated) SetID(val int) {
+	s.ID = val
+}
+
+func (*SupportCreated) supportCreateRes() {}
+
+// Ref: #/components/schemas/SupportEvent
+type SupportEvent struct {
+	ID        int       `json:"id"`
+	Actor     string    `json:"actor"`
+	Action    string    `json:"action"`
+	Detail    string    `json:"detail"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SupportEvent) GetID() int {
+	return s.ID
+}
+
+// GetActor returns the value of Actor.
+func (s *SupportEvent) GetActor() string {
+	return s.Actor
+}
+
+// GetAction returns the value of Action.
+func (s *SupportEvent) GetAction() string {
+	return s.Action
+}
+
+// GetDetail returns the value of Detail.
+func (s *SupportEvent) GetDetail() string {
+	return s.Detail
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SupportEvent) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SupportEvent) SetID(val int) {
+	s.ID = val
+}
+
+// SetActor sets the value of Actor.
+func (s *SupportEvent) SetActor(val string) {
+	s.Actor = val
+}
+
+// SetAction sets the value of Action.
+func (s *SupportEvent) SetAction(val string) {
+	s.Action = val
+}
+
+// SetDetail sets the value of Detail.
+func (s *SupportEvent) SetDetail(val string) {
+	s.Detail = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SupportEvent) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+type SupportGetBadRequest ErrorStringMessage
+
+func (*SupportGetBadRequest) supportGetRes() {}
+
+type SupportGetForbidden ErrorStringMessage
+
+func (*SupportGetForbidden) supportGetRes() {}
+
+type SupportGetUnauthorized ErrorStringMessage
+
+func (*SupportGetUnauthorized) supportGetRes() {}
+
+type SupportImageGetBadRequest ErrorStringMessage
+
+func (*SupportImageGetBadRequest) supportImageGetRes() {}
+
+type SupportImageGetForbidden ErrorStringMessage
+
+func (*SupportImageGetForbidden) supportImageGetRes() {}
+
+type SupportImageGetOK struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s SupportImageGetOK) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+func (*SupportImageGetOK) supportImageGetRes() {}
+
+type SupportImageGetUnauthorized ErrorStringMessage
+
+func (*SupportImageGetUnauthorized) supportImageGetRes() {}
+
+// Ref: #/components/schemas/SupportImageId
+type SupportImageId struct {
+	ID int `json:"id"`
+}
+
+// GetID returns the value of ID.
+func (s *SupportImageId) GetID() int {
+	return s.ID
+}
+
+// SetID sets the value of ID.
+func (s *SupportImageId) SetID(val int) {
+	s.ID = val
+}
+
+func (*SupportImageId) supportImageUploadRes() {}
+
+type SupportImageUploadBadRequest ErrorStringMessage
+
+func (*SupportImageUploadBadRequest) supportImageUploadRes() {}
+
+type SupportImageUploadForbidden ErrorStringMessage
+
+func (*SupportImageUploadForbidden) supportImageUploadRes() {}
+
+type SupportImageUploadRequestEntityTooLarge ErrorStringMessage
+
+func (*SupportImageUploadRequestEntityTooLarge) supportImageUploadRes() {}
+
+type SupportImageUploadUnauthorized ErrorStringMessage
+
+func (*SupportImageUploadUnauthorized) supportImageUploadRes() {}
+
+type SupportListBadRequest ErrorStringMessage
+
+func (*SupportListBadRequest) supportListRes() {}
+
+type SupportListForbidden ErrorStringMessage
+
+func (*SupportListForbidden) supportListRes() {}
+
+type SupportListUnauthorized ErrorStringMessage
+
+func (*SupportListUnauthorized) supportListRes() {}
+
+// Ref: #/components/schemas/SupportMessage
+type SupportMessage struct {
+	ID        int       `json:"id"`
+	Body      string    `json:"body"`
+	Author    string    `json:"author"`
+	Staff     bool      `json:"staff"`
+	Private   bool      `json:"private"`
+	CreatedAt time.Time `json:"createdAt"`
+	ImageIds  []int     `json:"imageIds"`
+}
+
+// GetID returns the value of ID.
+func (s *SupportMessage) GetID() int {
+	return s.ID
+}
+
+// GetBody returns the value of Body.
+func (s *SupportMessage) GetBody() string {
+	return s.Body
+}
+
+// GetAuthor returns the value of Author.
+func (s *SupportMessage) GetAuthor() string {
+	return s.Author
+}
+
+// GetStaff returns the value of Staff.
+func (s *SupportMessage) GetStaff() bool {
+	return s.Staff
+}
+
+// GetPrivate returns the value of Private.
+func (s *SupportMessage) GetPrivate() bool {
+	return s.Private
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SupportMessage) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetImageIds returns the value of ImageIds.
+func (s *SupportMessage) GetImageIds() []int {
+	return s.ImageIds
+}
+
+// SetID sets the value of ID.
+func (s *SupportMessage) SetID(val int) {
+	s.ID = val
+}
+
+// SetBody sets the value of Body.
+func (s *SupportMessage) SetBody(val string) {
+	s.Body = val
+}
+
+// SetAuthor sets the value of Author.
+func (s *SupportMessage) SetAuthor(val string) {
+	s.Author = val
+}
+
+// SetStaff sets the value of Staff.
+func (s *SupportMessage) SetStaff(val bool) {
+	s.Staff = val
+}
+
+// SetPrivate sets the value of Private.
+func (s *SupportMessage) SetPrivate(val bool) {
+	s.Private = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SupportMessage) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetImageIds sets the value of ImageIds.
+func (s *SupportMessage) SetImageIds(val []int) {
+	s.ImageIds = val
+}
+
+// Ref: #/components/schemas/SupportPage
+type SupportPage struct {
+	Items []SupportTicket `json:"items"`
+	Total int             `json:"total"`
+}
+
+// GetItems returns the value of Items.
+func (s *SupportPage) GetItems() []SupportTicket {
+	return s.Items
+}
+
+// GetTotal returns the value of Total.
+func (s *SupportPage) GetTotal() int {
+	return s.Total
+}
+
+// SetItems sets the value of Items.
+func (s *SupportPage) SetItems(val []SupportTicket) {
+	s.Items = val
+}
+
+// SetTotal sets the value of Total.
+func (s *SupportPage) SetTotal(val int) {
+	s.Total = val
+}
+
+func (*SupportPage) adminSupportListRes() {}
+func (*SupportPage) supportListRes()      {}
+
+// Ref: #/components/schemas/SupportPriority
+type SupportPriority string
+
+const (
+	SupportPriorityLow    SupportPriority = "low"
+	SupportPriorityNormal SupportPriority = "normal"
+	SupportPriorityHigh   SupportPriority = "high"
+	SupportPriorityUrgent SupportPriority = "urgent"
+)
+
+// AllValues returns all SupportPriority values.
+func (SupportPriority) AllValues() []SupportPriority {
+	return []SupportPriority{
+		SupportPriorityLow,
+		SupportPriorityNormal,
+		SupportPriorityHigh,
+		SupportPriorityUrgent,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SupportPriority) MarshalText() ([]byte, error) {
+	switch s {
+	case SupportPriorityLow:
+		return []byte(s), nil
+	case SupportPriorityNormal:
+		return []byte(s), nil
+	case SupportPriorityHigh:
+		return []byte(s), nil
+	case SupportPriorityUrgent:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SupportPriority) UnmarshalText(data []byte) error {
+	switch SupportPriority(data) {
+	case SupportPriorityLow:
+		*s = SupportPriorityLow
+		return nil
+	case SupportPriorityNormal:
+		*s = SupportPriorityNormal
+		return nil
+	case SupportPriorityHigh:
+		*s = SupportPriorityHigh
+		return nil
+	case SupportPriorityUrgent:
+		*s = SupportPriorityUrgent
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SupportReviewer
+type SupportReviewer struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *SupportReviewer) GetID() int {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SupportReviewer) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *SupportReviewer) SetID(val int) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SupportReviewer) SetName(val string) {
+	s.Name = val
+}
+
+// Ref: #/components/schemas/SupportStaffStats
+type SupportStaffStats struct {
+	UserId        int        `json:"userId"`
+	Name          string     `json:"name"`
+	Assigned      int        `json:"assigned"`
+	Resolved      int        `json:"resolved"`
+	Overdue       int        `json:"overdue"`
+	AverageRating NilFloat64 `json:"averageRating"`
+	Ratings       int        `json:"ratings"`
+}
+
+// GetUserId returns the value of UserId.
+func (s *SupportStaffStats) GetUserId() int {
+	return s.UserId
+}
+
+// GetName returns the value of Name.
+func (s *SupportStaffStats) GetName() string {
+	return s.Name
+}
+
+// GetAssigned returns the value of Assigned.
+func (s *SupportStaffStats) GetAssigned() int {
+	return s.Assigned
+}
+
+// GetResolved returns the value of Resolved.
+func (s *SupportStaffStats) GetResolved() int {
+	return s.Resolved
+}
+
+// GetOverdue returns the value of Overdue.
+func (s *SupportStaffStats) GetOverdue() int {
+	return s.Overdue
+}
+
+// GetAverageRating returns the value of AverageRating.
+func (s *SupportStaffStats) GetAverageRating() NilFloat64 {
+	return s.AverageRating
+}
+
+// GetRatings returns the value of Ratings.
+func (s *SupportStaffStats) GetRatings() int {
+	return s.Ratings
+}
+
+// SetUserId sets the value of UserId.
+func (s *SupportStaffStats) SetUserId(val int) {
+	s.UserId = val
+}
+
+// SetName sets the value of Name.
+func (s *SupportStaffStats) SetName(val string) {
+	s.Name = val
+}
+
+// SetAssigned sets the value of Assigned.
+func (s *SupportStaffStats) SetAssigned(val int) {
+	s.Assigned = val
+}
+
+// SetResolved sets the value of Resolved.
+func (s *SupportStaffStats) SetResolved(val int) {
+	s.Resolved = val
+}
+
+// SetOverdue sets the value of Overdue.
+func (s *SupportStaffStats) SetOverdue(val int) {
+	s.Overdue = val
+}
+
+// SetAverageRating sets the value of AverageRating.
+func (s *SupportStaffStats) SetAverageRating(val NilFloat64) {
+	s.AverageRating = val
+}
+
+// SetRatings sets the value of Ratings.
+func (s *SupportStaffStats) SetRatings(val int) {
+	s.Ratings = val
+}
+
+// Ref: #/components/schemas/SupportStats
+type SupportStats struct {
+	Total                    int                    `json:"total"`
+	AverageFirstMinutes      NilFloat64             `json:"averageFirstMinutes"`
+	AverageResolutionMinutes NilFloat64             `json:"averageResolutionMinutes"`
+	Overdue                  int                    `json:"overdue"`
+	AverageRating            NilFloat64             `json:"averageRating"`
+	Ratings                  int                    `json:"ratings"`
+	Staff                    []SupportStaffStats    `json:"staff"`
+	Categories               []SupportCategoryStats `json:"categories"`
+}
+
+// GetTotal returns the value of Total.
+func (s *SupportStats) GetTotal() int {
+	return s.Total
+}
+
+// GetAverageFirstMinutes returns the value of AverageFirstMinutes.
+func (s *SupportStats) GetAverageFirstMinutes() NilFloat64 {
+	return s.AverageFirstMinutes
+}
+
+// GetAverageResolutionMinutes returns the value of AverageResolutionMinutes.
+func (s *SupportStats) GetAverageResolutionMinutes() NilFloat64 {
+	return s.AverageResolutionMinutes
+}
+
+// GetOverdue returns the value of Overdue.
+func (s *SupportStats) GetOverdue() int {
+	return s.Overdue
+}
+
+// GetAverageRating returns the value of AverageRating.
+func (s *SupportStats) GetAverageRating() NilFloat64 {
+	return s.AverageRating
+}
+
+// GetRatings returns the value of Ratings.
+func (s *SupportStats) GetRatings() int {
+	return s.Ratings
+}
+
+// GetStaff returns the value of Staff.
+func (s *SupportStats) GetStaff() []SupportStaffStats {
+	return s.Staff
+}
+
+// GetCategories returns the value of Categories.
+func (s *SupportStats) GetCategories() []SupportCategoryStats {
+	return s.Categories
+}
+
+// SetTotal sets the value of Total.
+func (s *SupportStats) SetTotal(val int) {
+	s.Total = val
+}
+
+// SetAverageFirstMinutes sets the value of AverageFirstMinutes.
+func (s *SupportStats) SetAverageFirstMinutes(val NilFloat64) {
+	s.AverageFirstMinutes = val
+}
+
+// SetAverageResolutionMinutes sets the value of AverageResolutionMinutes.
+func (s *SupportStats) SetAverageResolutionMinutes(val NilFloat64) {
+	s.AverageResolutionMinutes = val
+}
+
+// SetOverdue sets the value of Overdue.
+func (s *SupportStats) SetOverdue(val int) {
+	s.Overdue = val
+}
+
+// SetAverageRating sets the value of AverageRating.
+func (s *SupportStats) SetAverageRating(val NilFloat64) {
+	s.AverageRating = val
+}
+
+// SetRatings sets the value of Ratings.
+func (s *SupportStats) SetRatings(val int) {
+	s.Ratings = val
+}
+
+// SetStaff sets the value of Staff.
+func (s *SupportStats) SetStaff(val []SupportStaffStats) {
+	s.Staff = val
+}
+
+// SetCategories sets the value of Categories.
+func (s *SupportStats) SetCategories(val []SupportCategoryStats) {
+	s.Categories = val
+}
+
+func (*SupportStats) supportStatsRes() {}
+
+type SupportStatsBadRequest ErrorStringMessage
+
+func (*SupportStatsBadRequest) supportStatsRes() {}
+
+type SupportStatsDays int
+
+const (
+	SupportStatsDays7  SupportStatsDays = 7
+	SupportStatsDays30 SupportStatsDays = 30
+	SupportStatsDays90 SupportStatsDays = 90
+)
+
+// AllValues returns all SupportStatsDays values.
+func (SupportStatsDays) AllValues() []SupportStatsDays {
+	return []SupportStatsDays{
+		SupportStatsDays7,
+		SupportStatsDays30,
+		SupportStatsDays90,
+	}
+}
+
+type SupportStatsForbidden ErrorStringMessage
+
+func (*SupportStatsForbidden) supportStatsRes() {}
+
+type SupportStatsUnauthorized ErrorStringMessage
+
+func (*SupportStatsUnauthorized) supportStatsRes() {}
+
+// Ref: #/components/schemas/SupportStatus
+type SupportStatus string
+
+const (
+	SupportStatusNew      SupportStatus = "new"
+	SupportStatusWorking  SupportStatus = "working"
+	SupportStatusWaiting  SupportStatus = "waiting"
+	SupportStatusResolved SupportStatus = "resolved"
+	SupportStatusClosed   SupportStatus = "closed"
+)
+
+// AllValues returns all SupportStatus values.
+func (SupportStatus) AllValues() []SupportStatus {
+	return []SupportStatus{
+		SupportStatusNew,
+		SupportStatusWorking,
+		SupportStatusWaiting,
+		SupportStatusResolved,
+		SupportStatusClosed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SupportStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case SupportStatusNew:
+		return []byte(s), nil
+	case SupportStatusWorking:
+		return []byte(s), nil
+	case SupportStatusWaiting:
+		return []byte(s), nil
+	case SupportStatusResolved:
+		return []byte(s), nil
+	case SupportStatusClosed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SupportStatus) UnmarshalText(data []byte) error {
+	switch SupportStatus(data) {
+	case SupportStatusNew:
+		*s = SupportStatusNew
+		return nil
+	case SupportStatusWorking:
+		*s = SupportStatusWorking
+		return nil
+	case SupportStatusWaiting:
+		*s = SupportStatusWaiting
+		return nil
+	case SupportStatusResolved:
+		*s = SupportStatusResolved
+		return nil
+	case SupportStatusClosed:
+		*s = SupportStatusClosed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SupportTemplate
+type SupportTemplate struct {
+	ID       int    `json:"id"`
+	Revision int    `json:"revision"`
+	Title    string `json:"title"`
+	Body     string `json:"body"`
+}
+
+// GetID returns the value of ID.
+func (s *SupportTemplate) GetID() int {
+	return s.ID
+}
+
+// GetRevision returns the value of Revision.
+func (s *SupportTemplate) GetRevision() int {
+	return s.Revision
+}
+
+// GetTitle returns the value of Title.
+func (s *SupportTemplate) GetTitle() string {
+	return s.Title
+}
+
+// GetBody returns the value of Body.
+func (s *SupportTemplate) GetBody() string {
+	return s.Body
+}
+
+// SetID sets the value of ID.
+func (s *SupportTemplate) SetID(val int) {
+	s.ID = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SupportTemplate) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetTitle sets the value of Title.
+func (s *SupportTemplate) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetBody sets the value of Body.
+func (s *SupportTemplate) SetBody(val string) {
+	s.Body = val
+}
+
+// Ref: #/components/schemas/SupportTemplateInput
+type SupportTemplateInput struct {
+	ID       int     `json:"id"`
+	Revision int     `json:"revision"`
+	Title    string  `json:"title"`
+	Body     string  `json:"body"`
+	Remove   OptBool `json:"remove"`
+}
+
+// GetID returns the value of ID.
+func (s *SupportTemplateInput) GetID() int {
+	return s.ID
+}
+
+// GetRevision returns the value of Revision.
+func (s *SupportTemplateInput) GetRevision() int {
+	return s.Revision
+}
+
+// GetTitle returns the value of Title.
+func (s *SupportTemplateInput) GetTitle() string {
+	return s.Title
+}
+
+// GetBody returns the value of Body.
+func (s *SupportTemplateInput) GetBody() string {
+	return s.Body
+}
+
+// GetRemove returns the value of Remove.
+func (s *SupportTemplateInput) GetRemove() OptBool {
+	return s.Remove
+}
+
+// SetID sets the value of ID.
+func (s *SupportTemplateInput) SetID(val int) {
+	s.ID = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SupportTemplateInput) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetTitle sets the value of Title.
+func (s *SupportTemplateInput) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetBody sets the value of Body.
+func (s *SupportTemplateInput) SetBody(val string) {
+	s.Body = val
+}
+
+// SetRemove sets the value of Remove.
+func (s *SupportTemplateInput) SetRemove(val OptBool) {
+	s.Remove = val
+}
+
+// Ref: #/components/schemas/SupportTemplateList
+type SupportTemplateList struct {
+	Items []SupportTemplate `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *SupportTemplateList) GetItems() []SupportTemplate {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *SupportTemplateList) SetItems(val []SupportTemplate) {
+	s.Items = val
+}
+
+func (*SupportTemplateList) supportTemplatesRes() {}
+
+type SupportTemplateSaveBadRequest ErrorStringMessage
+
+func (*SupportTemplateSaveBadRequest) supportTemplateSaveRes() {}
+
+type SupportTemplateSaveConflict ErrorStringMessage
+
+func (*SupportTemplateSaveConflict) supportTemplateSaveRes() {}
+
+type SupportTemplateSaveForbidden ErrorStringMessage
+
+func (*SupportTemplateSaveForbidden) supportTemplateSaveRes() {}
+
+// SupportTemplateSaveNoContent is response for SupportTemplateSave operation.
+type SupportTemplateSaveNoContent struct{}
+
+func (*SupportTemplateSaveNoContent) supportTemplateSaveRes() {}
+
+type SupportTemplateSaveUnauthorized ErrorStringMessage
+
+func (*SupportTemplateSaveUnauthorized) supportTemplateSaveRes() {}
+
+type SupportTemplatesForbidden ErrorStringMessage
+
+func (*SupportTemplatesForbidden) supportTemplatesRes() {}
+
+type SupportTemplatesUnauthorized ErrorStringMessage
+
+func (*SupportTemplatesUnauthorized) supportTemplatesRes() {}
+
+// Ref: #/components/schemas/SupportThread
+type SupportThread struct {
+	Ticket    SupportTicket     `json:"ticket"`
+	Messages  []SupportMessage  `json:"messages"`
+	Events    []SupportEvent    `json:"events"`
+	Reviewers []SupportReviewer `json:"reviewers"`
+}
+
+// GetTicket returns the value of Ticket.
+func (s *SupportThread) GetTicket() SupportTicket {
+	return s.Ticket
+}
+
+// GetMessages returns the value of Messages.
+func (s *SupportThread) GetMessages() []SupportMessage {
+	return s.Messages
+}
+
+// GetEvents returns the value of Events.
+func (s *SupportThread) GetEvents() []SupportEvent {
+	return s.Events
+}
+
+// GetReviewers returns the value of Reviewers.
+func (s *SupportThread) GetReviewers() []SupportReviewer {
+	return s.Reviewers
+}
+
+// SetTicket sets the value of Ticket.
+func (s *SupportThread) SetTicket(val SupportTicket) {
+	s.Ticket = val
+}
+
+// SetMessages sets the value of Messages.
+func (s *SupportThread) SetMessages(val []SupportMessage) {
+	s.Messages = val
+}
+
+// SetEvents sets the value of Events.
+func (s *SupportThread) SetEvents(val []SupportEvent) {
+	s.Events = val
+}
+
+// SetReviewers sets the value of Reviewers.
+func (s *SupportThread) SetReviewers(val []SupportReviewer) {
+	s.Reviewers = val
+}
+
+func (*SupportThread) adminSupportGetRes() {}
+func (*SupportThread) supportGetRes()      {}
+
+// Ref: #/components/schemas/SupportTicket
+type SupportTicket struct {
+	ID          int             `json:"id"`
+	Subject     string          `json:"subject"`
+	Category    SupportCategory `json:"category"`
+	Status      SupportStatus   `json:"status"`
+	Priority    SupportPriority `json:"priority"`
+	Revision    int             `json:"revision"`
+	RequesterId int             `json:"requesterId"`
+	Requester   string          `json:"requester"`
+	Target      OptString       `json:"target"`
+	AssigneeId  OptInt          `json:"assigneeId"`
+	Assignee    OptString       `json:"assignee"`
+	Escalated   bool            `json:"escalated"`
+	CreatedAt   time.Time       `json:"createdAt"`
+	UpdatedAt   time.Time       `json:"updatedAt"`
+	DueAt       time.Time       `json:"dueAt"`
+	Overdue     bool            `json:"overdue"`
+	Rating      OptInt          `json:"rating"`
+}
+
+// GetID returns the value of ID.
+func (s *SupportTicket) GetID() int {
+	return s.ID
+}
+
+// GetSubject returns the value of Subject.
+func (s *SupportTicket) GetSubject() string {
+	return s.Subject
+}
+
+// GetCategory returns the value of Category.
+func (s *SupportTicket) GetCategory() SupportCategory {
+	return s.Category
+}
+
+// GetStatus returns the value of Status.
+func (s *SupportTicket) GetStatus() SupportStatus {
+	return s.Status
+}
+
+// GetPriority returns the value of Priority.
+func (s *SupportTicket) GetPriority() SupportPriority {
+	return s.Priority
+}
+
+// GetRevision returns the value of Revision.
+func (s *SupportTicket) GetRevision() int {
+	return s.Revision
+}
+
+// GetRequesterId returns the value of RequesterId.
+func (s *SupportTicket) GetRequesterId() int {
+	return s.RequesterId
+}
+
+// GetRequester returns the value of Requester.
+func (s *SupportTicket) GetRequester() string {
+	return s.Requester
+}
+
+// GetTarget returns the value of Target.
+func (s *SupportTicket) GetTarget() OptString {
+	return s.Target
+}
+
+// GetAssigneeId returns the value of AssigneeId.
+func (s *SupportTicket) GetAssigneeId() OptInt {
+	return s.AssigneeId
+}
+
+// GetAssignee returns the value of Assignee.
+func (s *SupportTicket) GetAssignee() OptString {
+	return s.Assignee
+}
+
+// GetEscalated returns the value of Escalated.
+func (s *SupportTicket) GetEscalated() bool {
+	return s.Escalated
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SupportTicket) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SupportTicket) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// GetDueAt returns the value of DueAt.
+func (s *SupportTicket) GetDueAt() time.Time {
+	return s.DueAt
+}
+
+// GetOverdue returns the value of Overdue.
+func (s *SupportTicket) GetOverdue() bool {
+	return s.Overdue
+}
+
+// GetRating returns the value of Rating.
+func (s *SupportTicket) GetRating() OptInt {
+	return s.Rating
+}
+
+// SetID sets the value of ID.
+func (s *SupportTicket) SetID(val int) {
+	s.ID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SupportTicket) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetCategory sets the value of Category.
+func (s *SupportTicket) SetCategory(val SupportCategory) {
+	s.Category = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SupportTicket) SetStatus(val SupportStatus) {
+	s.Status = val
+}
+
+// SetPriority sets the value of Priority.
+func (s *SupportTicket) SetPriority(val SupportPriority) {
+	s.Priority = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SupportTicket) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetRequesterId sets the value of RequesterId.
+func (s *SupportTicket) SetRequesterId(val int) {
+	s.RequesterId = val
+}
+
+// SetRequester sets the value of Requester.
+func (s *SupportTicket) SetRequester(val string) {
+	s.Requester = val
+}
+
+// SetTarget sets the value of Target.
+func (s *SupportTicket) SetTarget(val OptString) {
+	s.Target = val
+}
+
+// SetAssigneeId sets the value of AssigneeId.
+func (s *SupportTicket) SetAssigneeId(val OptInt) {
+	s.AssigneeId = val
+}
+
+// SetAssignee sets the value of Assignee.
+func (s *SupportTicket) SetAssignee(val OptString) {
+	s.Assignee = val
+}
+
+// SetEscalated sets the value of Escalated.
+func (s *SupportTicket) SetEscalated(val bool) {
+	s.Escalated = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SupportTicket) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SupportTicket) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+// SetDueAt sets the value of DueAt.
+func (s *SupportTicket) SetDueAt(val time.Time) {
+	s.DueAt = val
+}
+
+// SetOverdue sets the value of Overdue.
+func (s *SupportTicket) SetOverdue(val bool) {
+	s.Overdue = val
+}
+
+// SetRating sets the value of Rating.
+func (s *SupportTicket) SetRating(val OptInt) {
+	s.Rating = val
+}
 
 type TagsListOKApplicationJSON []PostTagCount
 

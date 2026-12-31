@@ -54,7 +54,7 @@ type StaffTeam struct {
 
 func superAccess() StaffAccess {
 	return StaffAccess{Rank: 4, RoleName: "superAdmin", AllCategories: true,
-		Permissions: []string{"reports", "hide", "warn", "mute", "banTemporary", "appeals", "banPermanent", "categories", "filters"},
+		Permissions: []string{"reports", "hide", "warn", "mute", "banTemporary", "appeals", "banPermanent", "categories", "filters", "supportTechnical", "supportAccount", "supportIdea", "supportOther"},
 		CategoryIDs: []int{}}
 }
 

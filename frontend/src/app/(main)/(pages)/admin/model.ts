@@ -25,7 +25,13 @@ import {
 } from '@/shared/api/generated';
 import { userMeQueryKey } from '@/shared/api/generated/@tanstack/react-query.gen';
 
+export type SupportTab =
+  | 'support'
+  | 'supportMine'
+  | 'supportTemplates'
+  | 'supportStats';
 export type Tab =
+  | SupportTab
   | 'dashboard'
   | 'desk'
   | 'team'
