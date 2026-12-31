@@ -24,6 +24,7 @@ export const AppRouter = {
   blog: routeGroup('/blog'),
 
   profile: routeGroup('/profile', {
+    moderation: '/moderation',
     notifications: '/notifications',
     messages: '/messages',
     settings: '/settings',

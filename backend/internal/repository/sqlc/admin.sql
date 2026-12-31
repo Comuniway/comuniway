@@ -11,7 +11,8 @@ SELECT (SELECT count(*) FROM post_reports) AS pending,
        (SELECT count(*) FROM report_decisions WHERE action = 'hide' AND restored_at IS NULL) AS hidden,
        (SELECT count(*) FROM reviewed_reports) AS history,
        (SELECT count(*) FROM users) AS users,
-       (SELECT count(*) FROM moderation_signals WHERE status = 'pending') AS automod_pending;
+       (SELECT count(*) FROM moderation_signals WHERE status = 'pending') AS automod_pending,
+       (SELECT count(*) FROM appeals WHERE resolved_at IS NULL) AS appeals_pending;
 
 -- name: AdminCategories :many
 SELECT c.id, c.name, c.description, c.revision, count(p.id) AS post_count
@@ -81,9 +82,9 @@ SELECT id, title, pinned, locked, category_id, moderation_revision,
 FROM posts WHERE id = $1 FOR UPDATE;
 
 -- name: AdminDecideReport :execrows
-INSERT INTO report_decisions (id, post_id, comment_id, profile_id, action, actor_id, note, account_action_id, batch_id)
+INSERT INTO report_decisions (id, post_id, comment_id, profile_id, action, actor_id, note, account_action_id, batch_id, public_reason)
 SELECT r.id, r.post_id, r.comment_id, r.profile_id, sqlc.arg(action)::text, sqlc.arg(actor_id)::int,
-       sqlc.arg(note)::text, sqlc.narg(account_action_id)::int, sqlc.narg(batch_id)::int
+       sqlc.arg(note)::text, sqlc.narg(account_action_id)::int, sqlc.narg(batch_id)::int, sqlc.narg(public_reason)::text
 FROM post_reports r WHERE r.id = sqlc.arg(report_id)::int FOR UPDATE OF r;
 
 -- name: AdminArchiveReports :execrows
@@ -155,8 +156,11 @@ ORDER BY ac.id DESC;
 -- name: AdminActionPage :many
 SELECT a.id, a.action, a.created_at, a.reason, a.expires_at, a.previous_role, a.new_role,
        a.ended_sessions, a.lifted_id, actor.id AS actor_id, actor.name AS actor,
+       r.id AS appeal_id, r.status AS appeal_status, r.reply AS appeal_reply,
+       r.resolution AS appeal_resolution, r.shortened_until,
        count(*) OVER () AS total
 FROM account_actions a JOIN users actor ON actor.id = a.actor_id
+LEFT JOIN appeals r ON r.id=(SELECT max(last_review.id) FROM appeals last_review WHERE last_review.account_action_id=a.id)
 WHERE a.user_id = sqlc.arg(user_id)::int
 ORDER BY a.id DESC LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
 

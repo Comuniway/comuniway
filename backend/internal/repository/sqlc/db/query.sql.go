@@ -12,7 +12,7 @@ import (
 )
 
 const accountRestriction = `-- name: AccountRestriction :one
-SELECT action, reason, expires_at FROM active_restrictions
+SELECT id, action, reason, expires_at FROM active_restrictions
 WHERE user_id = $1 AND (action = 'ban' OR $2::boolean)
 ORDER BY (action = 'ban') DESC LIMIT 1
 `
@@ -23,6 +23,7 @@ type AccountRestrictionParams struct {
 }
 
 type AccountRestrictionRow struct {
+	ID        int32
 	Action    string
 	Reason    string
 	ExpiresAt pgtype.Timestamptz
@@ -31,7 +32,12 @@ type AccountRestrictionRow struct {
 func (q *Queries) AccountRestriction(ctx context.Context, arg AccountRestrictionParams) (AccountRestrictionRow, error) {
 	row := q.db.QueryRow(ctx, accountRestriction, arg.UserID, arg.Publishing)
 	var i AccountRestrictionRow
-	err := row.Scan(&i.Action, &i.Reason, &i.ExpiresAt)
+	err := row.Scan(
+		&i.ID,
+		&i.Action,
+		&i.Reason,
+		&i.ExpiresAt,
+	)
 	return i, err
 }
 
@@ -1887,7 +1893,11 @@ func (q *Queries) PostTags(ctx context.Context, postID int32) ([]string, error) 
 }
 
 const readNotifications = `-- name: ReadNotifications :exec
-WITH notices AS (
+WITH system_notices AS (
+    UPDATE moderation_notices SET read_at = CURRENT_TIMESTAMP
+    WHERE user_id = $1::int AND read_at IS NULL
+      AND (id = $2::int OR ($3::boolean AND id < $2))
+), notices AS (
     UPDATE account_actions SET read_at = CURRENT_TIMESTAMP
     WHERE user_id = $1::int AND read_at IS NULL AND notice_id IS NOT NULL
       AND (notice_id = $2::int OR ($3::boolean AND notice_id < $2))

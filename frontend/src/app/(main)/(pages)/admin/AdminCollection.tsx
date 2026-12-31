@@ -26,9 +26,11 @@ type Search = ReturnType<typeof useListSearch>;
 export function SearchBox({
   search,
   placeholder,
+  label = placeholder,
 }: {
   search: Search;
   placeholder: string;
+  label?: string;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   return (
@@ -37,7 +39,8 @@ export function SearchBox({
       <input
         type='search'
         ref={ref}
-        aria-label={placeholder}
+        aria-label={label}
+        title={label}
         placeholder={placeholder}
         maxLength={100}
         value={search.term}

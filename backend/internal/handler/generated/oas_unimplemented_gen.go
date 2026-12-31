@@ -13,6 +13,24 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// AdminAppealReview implements adminAppealReview operation.
+//
+// Take an appeal, save a private note or resolve the decision.
+//
+// PUT /api/admin/appeals/{appealId}
+func (UnimplementedHandler) AdminAppealReview(ctx context.Context, req *AppealReview, params AdminAppealReviewParams) (r AdminAppealReviewRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminAppealsList implements adminAppealsList operation.
+//
+// Review and filter participant appeals.
+//
+// GET /api/admin/appeals
+func (UnimplementedHandler) AdminAppealsList(ctx context.Context, params AdminAppealsListParams) (r AdminAppealsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminBatchApply implements adminBatchApply operation.
 //
 // Confirm an unchanged preview once, with a reason.
@@ -184,6 +202,42 @@ func (UnimplementedHandler) AdminStatsGet(ctx context.Context, params AdminStats
 	return r, ht.ErrNotImplemented
 }
 
+// AdminTemplateCreate implements adminTemplateCreate operation.
+//
+// Create a reusable reply.
+//
+// POST /api/admin/templates
+func (UnimplementedHandler) AdminTemplateCreate(ctx context.Context, req *AdminTemplateInput) (r AdminTemplateCreateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminTemplateDelete implements adminTemplateDelete operation.
+//
+// Delete a reusable reply.
+//
+// DELETE /api/admin/templates/{templateId}
+func (UnimplementedHandler) AdminTemplateDelete(ctx context.Context, params AdminTemplateDeleteParams) (r AdminTemplateDeleteRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminTemplateUpdate implements adminTemplateUpdate operation.
+//
+// Edit a reusable reply.
+//
+// PUT /api/admin/templates/{templateId}
+func (UnimplementedHandler) AdminTemplateUpdate(ctx context.Context, req *AdminTemplateInput, params AdminTemplateUpdateParams) (r AdminTemplateUpdateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminTemplatesList implements adminTemplatesList operation.
+//
+// Reusable public replies and moderation reasons.
+//
+// GET /api/admin/templates
+func (UnimplementedHandler) AdminTemplatesList(ctx context.Context) (r AdminTemplatesListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminUserAct implements adminUserAct operation.
 //
 // Record a reasoned moderation decision, update a role or revoke sessions.
@@ -335,6 +389,15 @@ func (UnimplementedHandler) MembersList(ctx context.Context, params MembersListP
 //
 // GET /api/user/me/comments
 func (UnimplementedHandler) MyComments(ctx context.Context, params MyCommentsParams) (r MyCommentsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MyModeration implements myModeration operation.
+//
+// Personal moderation history and latest appeals.
+//
+// GET /api/user/me/moderation
+func (UnimplementedHandler) MyModeration(ctx context.Context, params MyModerationParams) (r MyModerationRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -496,6 +559,24 @@ func (UnimplementedHandler) ReadNotifications(ctx context.Context, req *ReadNoti
 //
 // PUT /api/user/me/post-draft
 func (UnimplementedHandler) SavePostDraft(ctx context.Context, req *PostDraftState) (r SavePostDraftRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SubmitAppeal implements submitAppeal operation.
+//
+// Appeal a decision affecting the current participant.
+//
+// POST /api/user/me/appeals
+func (UnimplementedHandler) SubmitAppeal(ctx context.Context, req *AppealInput) (r SubmitAppealRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SubmitBanAppeal implements submitBanAppeal operation.
+//
+// Appeal the verified ban without issuing a forum session.
+//
+// POST /api/auth/ban-appeal
+func (UnimplementedHandler) SubmitBanAppeal(ctx context.Context, req *BanAppealInput) (r SubmitBanAppealRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

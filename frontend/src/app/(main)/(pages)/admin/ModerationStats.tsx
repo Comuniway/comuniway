@@ -5,7 +5,11 @@ import { useAdminQueries } from './model';
 import { card, ruleNames } from './moderationModel';
 import { selectStyle, softButton } from './userModel';
 
-import { adminStatsGet, type AdminStatsGetData } from '@/shared/api/generated';
+import {
+  adminStatsGet,
+  type AdminStatsGetData,
+  type AppealStats,
+} from '@/shared/api/generated';
 import { Bone } from '@/shared/ui';
 
 const metrics = {
@@ -21,6 +25,58 @@ const metrics = {
   confirmed: 'Подтверждено',
   falsePositives: 'Ложные срабатывания',
 } as const;
+
+function reviewTime(seconds: number) {
+  if (seconds < 60) return seconds ? seconds + ' сек.' : 'Менее секунды';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return minutes + ' мин.';
+  if (minutes < 1440)
+    return Math.floor(minutes / 60) + ' ч ' + (minutes % 60) + ' мин.';
+  return (
+    Math.floor(minutes / 1440) +
+    ' дн. ' +
+    Math.floor((minutes % 1440) / 60) +
+    ' ч'
+  );
+}
+
+function AppealMetrics({ data }: { data: AppealStats }) {
+  const ratio = data.reviewedSanctions
+    ? Math.round((data.reversedSanctions / data.reviewedSanctions) * 100) + '%'
+    : '—';
+  const tiles = [
+    ['Поступило апелляций', data.submitted],
+    ['Рассмотрено апелляций', data.reviewed],
+    ['Одобрено апелляций', data.approved],
+    [
+      'Среднее время рассмотрения',
+      data.reviewed ? reviewTime(data.averageSeconds) : '—',
+    ],
+    ['Доля отменённых наказаний', ratio],
+    ['Повторные нарушения', data.repeatViolations],
+  ] as const;
+  return (
+    <section className='grid min-w-0 gap-4' aria-label='Статистика апелляций'>
+      <h3 className='text-lg font-semibold'>Апелляции и повторные нарушения</h3>
+      <dl className='grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3'>
+        {tiles.map(([name, value]) => (
+          <div key={name} className={card + ' grid-rows-[1fr_auto]'}>
+            <dt className='text-sm wrap-anywhere text-slate-400'>{name}</dt>
+            <dd className='text-xl font-semibold text-violet-200 tabular-nums sm:text-2xl'>
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className='text-xs leading-5 text-slate-400'>
+        Отменено {data.reversedSanctions} из {data.reviewedSanctions} наказаний,
+        пересмотренных за период. Сокращение срока учитывается как одобрение
+        апелляции. Повторным считается каждое следующее наказание участника,
+        исключая отменённые по апелляции.
+      </p>
+    </section>
+  );
+}
 
 export default function ModerationStats() {
   const { key, privateQuery } = useAdminQueries();
@@ -79,6 +135,7 @@ export default function ModerationStats() {
             по текущий момент, UTC. Решения по сигналам учитываются по дате
             поступления сигнала. В одной записи могут совпасть несколько правил.
           </p>
+          {data.appeals && <AppealMetrics data={data.appeals} />}
           <dl className='grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4'>
             {(Object.keys(metrics) as (keyof typeof metrics)[]).map((k) => (
               <div key={k} className={card + ' grid-rows-[1fr_auto]'}>

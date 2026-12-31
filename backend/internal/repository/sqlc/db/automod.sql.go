@@ -50,18 +50,19 @@ func (q *Queries) AdminCreatePreview(ctx context.Context, arg AdminCreatePreview
 }
 
 const adminDirectHide = `-- name: AdminDirectHide :one
-INSERT INTO report_decisions(id,post_id,comment_id,action,actor_id,note,batch_id)
+INSERT INTO report_decisions(id,post_id,comment_id,action,actor_id,note,batch_id,public_reason)
 VALUES (nextval('post_reports_id_seq'), NULLIF($1::int,0), NULLIF($2::int,0),
-        'hide',$3::int,$4::text,$5::int)
+        'hide',$3::int,$4::text,$5::int,$6::text)
 RETURNING id
 `
 
 type AdminDirectHideParams struct {
-	PostID    int32
-	CommentID int32
-	ActorID   int32
-	Note      string
-	BatchID   int32
+	PostID       int32
+	CommentID    int32
+	ActorID      int32
+	Note         string
+	BatchID      int32
+	PublicReason pgtype.Text
 }
 
 // Direct actions share the sequence with real reports to keep their IDs
@@ -73,6 +74,7 @@ func (q *Queries) AdminDirectHide(ctx context.Context, arg AdminDirectHideParams
 		arg.ActorID,
 		arg.Note,
 		arg.BatchID,
+		arg.PublicReason,
 	)
 	var id int32
 	err := row.Scan(&id)

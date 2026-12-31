@@ -44,6 +44,10 @@ it('hides a comment and warns only its author with a separate message', async ()
     dialog().getByLabelText('Причина решения'),
     '  Внутренняя запись ',
   );
+  await user.type(
+    dialog().getByLabelText('Объяснение для автора'),
+    'Не по теме',
+  );
   await user.selectOptions(
     dialog().getByRole('combobox', { name: /Действие с аккаунтом/ }),
     'warn',
@@ -59,6 +63,7 @@ it('hides a comment and warns only its author with a separate message', async ()
     expect(save).toHaveBeenCalledWith({
       action: 'hide',
       note: 'Внутренняя запись',
+      publicReason: 'Не по теме',
       sanction: {
         action: 'warn',
         reason: 'Нарушение правил',

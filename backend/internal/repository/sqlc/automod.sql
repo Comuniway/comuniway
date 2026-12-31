@@ -145,7 +145,7 @@ SELECT id FROM post_reports WHERE id=ANY(sqlc.arg(ids)::int[]) ORDER BY id FOR U
 -- Direct actions share the sequence with real reports to keep their IDs
 -- disjoint. They do not appear in the report history unless reports existed.
 -- name: AdminDirectHide :one
-INSERT INTO report_decisions(id,post_id,comment_id,action,actor_id,note,batch_id)
+INSERT INTO report_decisions(id,post_id,comment_id,action,actor_id,note,batch_id,public_reason)
 VALUES (nextval('post_reports_id_seq'), NULLIF(sqlc.arg(post_id)::int,0), NULLIF(sqlc.arg(comment_id)::int,0),
-        'hide',sqlc.arg(actor_id)::int,sqlc.arg(note)::text,sqlc.arg(batch_id)::int)
+        'hide',sqlc.arg(actor_id)::int,sqlc.arg(note)::text,sqlc.arg(batch_id)::int,sqlc.narg(public_reason)::text)
 RETURNING id;

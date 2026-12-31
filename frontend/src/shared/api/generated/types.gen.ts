@@ -4,10 +4,106 @@ export type ClientOptions = {
     baseUrl: 'https://comuniway.com/' | (string & {});
 };
 
+export type ModerationKind = 'warn' | 'mute' | 'ban' | 'post' | 'comment';
+
+export type Appeal = {
+    id: number;
+    status: 'new' | 'reviewing' | 'approved' | 'rejected';
+    message: string;
+    createdAt: string;
+    resolvedAt?: string;
+    resolution?: 'reverse' | 'shorten' | 'uphold';
+    reply?: string;
+    shortenedUntil?: string;
+};
+
+export type AppealInput = {
+    kind: ModerationKind;
+    decisionId: number;
+    message: string;
+};
+
+export type BanAppealInput = {
+    token: string;
+    message: string;
+};
+
+export type ModerationDecision = {
+    id: number;
+    kind: ModerationKind;
+    reason: string;
+    createdAt: string;
+    originalExpiry?: string;
+    expiresAt?: string;
+    state: 'active' | 'expired' | 'reversed';
+    itemId?: number;
+    title?: string;
+    excerpt?: string;
+    latestAppeal?: Appeal;
+};
+
+export type ModerationPage = {
+    items: Array<ModerationDecision>;
+    total: number;
+};
+
+export type AdminAppeal = {
+    appeal: Appeal;
+    decision: ModerationDecision;
+    authorId: number;
+    author: string;
+    decidedBy: string;
+    reviewer?: string;
+    privateReason?: string;
+    internalNote: string;
+    revision: number;
+};
+
+export type AdminAppealPage = {
+    items: Array<AdminAppeal>;
+    total: number;
+};
+
+export type AppealReview = {
+    revision: number;
+    action: 'review' | 'note' | 'reverse' | 'shorten' | 'uphold';
+    note?: string;
+    reply?: string;
+    durationMinutes?: number;
+};
+
+export type AdminTemplateInput = {
+    name: string;
+    body: string;
+};
+
+export type AdminTemplate = {
+    id: number;
+    revision: number;
+    name: string;
+    body: string;
+};
+
+export type AdminTemplates = {
+    items: Array<AdminTemplate>;
+};
+
+export type AppealStats = {
+    submitted: number;
+    reviewed: number;
+    approved: number;
+    reviewedSanctions: number;
+    reversedSanctions: number;
+    averageSeconds: number;
+    repeatViolations: number;
+};
+
 export type AccountRestriction = {
     kind: 'mute' | 'ban';
     reason: string;
     expiresAt?: string;
+    appealToken?: string;
+    appeal?: Appeal;
 };
 
 export type AdminUserSearch = {
@@ -74,6 +170,11 @@ export type AdminUserAction = {
     endedSessions: number;
     expiresAt?: string;
     liftedId?: number;
+    appealId?: number;
+    appealStatus?: 'new' | 'reviewing' | 'approved' | 'rejected';
+    appealResolution?: 'reverse' | 'shorten' | 'uphold';
+    appealReply?: string;
+    shortenedUntil?: string;
     previousRole?: UserRole;
     newRole?: UserRole;
 };
@@ -164,6 +265,7 @@ export type AdminStats = {
     confirmed: number;
     falsePositives: number;
     pending: number;
+    appeals?: AppealStats;
     rules: Array<AdminRuleStats>;
 };
 
@@ -227,6 +329,7 @@ export type AdminPreview = {
 export type AdminConfirmation = {
     token: string;
     note: string;
+    publicReason?: string;
     sanction?: AdminSanction;
 };
 
@@ -240,6 +343,7 @@ export type AdminOverview = {
     pending: number;
     hidden: number;
     automodPending?: number;
+    appealsPending?: number;
     history: number;
     users: number;
 };
@@ -293,12 +397,12 @@ export type AdminJournalEntry = {
     id: string;
     actorId: number;
     actor: string;
-    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod';
-    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch';
+    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals';
+    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch' | 'appeal' | 'template';
     targetId?: number;
     reportId?: number;
     label: string;
-    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss';
+    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss' | 'submit' | 'review' | 'note' | 'reverse' | 'shorten' | 'uphold' | 'template_create' | 'template_edit' | 'template_delete';
     note: string;
     at: string;
     expiresAt?: string;
@@ -313,6 +417,7 @@ export type AdminJournalPage = {
 
 export type AdminDecisionInput = {
     action: 'dismiss' | 'hide' | 'resolve';
+    publicReason?: string;
     sanction?: AdminSanction;
     note: string;
 };
@@ -457,7 +562,7 @@ export type NotificationPage = {
 
 export type ForumNotification = {
     id: number;
-    kind: 'like' | 'comment' | 'reply' | 'warn' | 'mute' | 'unmute' | 'ban' | 'unban';
+    kind: 'like' | 'comment' | 'reply' | 'warn' | 'mute' | 'unmute' | 'ban' | 'unban' | 'report_received' | 'report_accepted' | 'report_dismissed' | 'content_hidden' | 'content_restored' | 'appeal_result';
     expiresAt?: string;
     createdAt: string;
     actor: MessageAuthor;
@@ -1543,6 +1648,353 @@ export type AuthLogoutResponses = {
 
 export type AuthLogoutResponse = AuthLogoutResponses[keyof AuthLogoutResponses];
 
+export type MyModerationData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/user/me/moderation';
+};
+
+export type MyModerationErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type MyModerationError = MyModerationErrors[keyof MyModerationErrors];
+
+export type MyModerationResponses = {
+    /**
+     * OK
+     */
+    200: ModerationPage;
+};
+
+export type MyModerationResponse = MyModerationResponses[keyof MyModerationResponses];
+
+export type SubmitAppealData = {
+    body: AppealInput;
+    path?: never;
+    query?: never;
+    url: '/api/user/me/appeals';
+};
+
+export type SubmitAppealErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type SubmitAppealError = SubmitAppealErrors[keyof SubmitAppealErrors];
+
+export type SubmitAppealResponses = {
+    /**
+     * OK
+     */
+    200: Appeal;
+};
+
+export type SubmitAppealResponse = SubmitAppealResponses[keyof SubmitAppealResponses];
+
+export type SubmitBanAppealData = {
+    body: BanAppealInput;
+    path?: never;
+    query?: never;
+    url: '/api/auth/ban-appeal';
+};
+
+export type SubmitBanAppealErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type SubmitBanAppealError = SubmitBanAppealErrors[keyof SubmitBanAppealErrors];
+
+export type SubmitBanAppealResponses = {
+    /**
+     * OK
+     */
+    200: Appeal;
+};
+
+export type SubmitBanAppealResponse = SubmitBanAppealResponses[keyof SubmitBanAppealResponses];
+
+export type AdminAppealsListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        status?: 'open' | 'new' | 'reviewing' | 'approved' | 'rejected';
+        kind?: ModerationKind;
+    };
+    url: '/api/admin/appeals';
+};
+
+export type AdminAppealsListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminAppealsListError = AdminAppealsListErrors[keyof AdminAppealsListErrors];
+
+export type AdminAppealsListResponses = {
+    /**
+     * OK
+     */
+    200: AdminAppealPage;
+};
+
+export type AdminAppealsListResponse = AdminAppealsListResponses[keyof AdminAppealsListResponses];
+
+export type AdminAppealReviewData = {
+    body: AppealReview;
+    path: {
+        appealId: number;
+    };
+    query?: never;
+    url: '/api/admin/appeals/{appealId}';
+};
+
+export type AdminAppealReviewErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminAppealReviewError = AdminAppealReviewErrors[keyof AdminAppealReviewErrors];
+
+export type AdminAppealReviewResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminAppealReviewResponse = AdminAppealReviewResponses[keyof AdminAppealReviewResponses];
+
+export type AdminTemplatesListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/templates';
+};
+
+export type AdminTemplatesListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminTemplatesListError = AdminTemplatesListErrors[keyof AdminTemplatesListErrors];
+
+export type AdminTemplatesListResponses = {
+    /**
+     * OK
+     */
+    200: AdminTemplates;
+};
+
+export type AdminTemplatesListResponse = AdminTemplatesListResponses[keyof AdminTemplatesListResponses];
+
+export type AdminTemplateCreateData = {
+    body: AdminTemplateInput;
+    path?: never;
+    query?: never;
+    url: '/api/admin/templates';
+};
+
+export type AdminTemplateCreateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminTemplateCreateError = AdminTemplateCreateErrors[keyof AdminTemplateCreateErrors];
+
+export type AdminTemplateCreateResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminTemplateCreateResponse = AdminTemplateCreateResponses[keyof AdminTemplateCreateResponses];
+
+export type AdminTemplateDeleteData = {
+    body?: never;
+    path: {
+        templateId: number;
+    };
+    query: {
+        revision: number;
+    };
+    url: '/api/admin/templates/{templateId}';
+};
+
+export type AdminTemplateDeleteErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminTemplateDeleteError = AdminTemplateDeleteErrors[keyof AdminTemplateDeleteErrors];
+
+export type AdminTemplateDeleteResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminTemplateDeleteResponse = AdminTemplateDeleteResponses[keyof AdminTemplateDeleteResponses];
+
+export type AdminTemplateUpdateData = {
+    body: AdminTemplateInput;
+    path: {
+        templateId: number;
+    };
+    query: {
+        revision: number;
+    };
+    url: '/api/admin/templates/{templateId}';
+};
+
+export type AdminTemplateUpdateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminTemplateUpdateError = AdminTemplateUpdateErrors[keyof AdminTemplateUpdateErrors];
+
+export type AdminTemplateUpdateResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminTemplateUpdateResponse = AdminTemplateUpdateResponses[keyof AdminTemplateUpdateResponses];
+
 export type AdminUsersSearchData = {
     body: AdminUserSearch;
     path?: never;
@@ -2250,7 +2702,7 @@ export type AdminJournalListData = {
          * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
          */
         q?: string;
-        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod';
+        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals';
     };
     url: '/api/admin/journal';
 };

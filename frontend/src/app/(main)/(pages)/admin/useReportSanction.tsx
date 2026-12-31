@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { inputStyle } from './AdminModal';
 import { useAdminQueries } from './model';
 import SanctionDuration, { parseDuration } from './SanctionDuration';
+import { MessageField } from './Templates';
 import { selectStyle } from './userModel';
 
 import {
@@ -115,7 +116,7 @@ export default function useReportSanction(
               <label htmlFor='personal-reason' className='font-medium'>
                 Причина для участника
               </label>
-              <textarea
+              <MessageField
                 id='personal-reason'
                 name='personalReason'
                 required

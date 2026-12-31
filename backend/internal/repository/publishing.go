@@ -22,7 +22,7 @@ func CheckRestriction(ctx context.Context, q *db.Queries, userID int32, publishi
 	if err != nil {
 		return err
 	}
-	return &apperror.AccountRestriction{Kind: r.Action, Reason: r.Reason, ExpiresAt: r.ExpiresAt.Time}
+	return &apperror.AccountRestriction{ActionID: r.ID, Kind: r.Action, Reason: r.Reason, ExpiresAt: r.ExpiresAt.Time}
 }
 
 // Check after the author lock has been acquired, using a fresh read-committed

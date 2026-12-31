@@ -385,6 +385,217 @@ paths:
       responses:
         '204':
           description: No Content
+  /api/user/me/moderation:
+    get:
+      operationId: myModeration
+      summary: Personal moderation history and latest appeals
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerationPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/user/me/appeals:
+    post:
+      operationId: submitAppeal
+      summary: Appeal a decision affecting the current participant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppealInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appeal'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/ban-appeal:
+    post:
+      operationId: submitBanAppeal
+      summary: Appeal the verified ban without issuing a forum session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BanAppealInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appeal'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/admin/appeals:
+    get:
+      operationId: adminAppealsList
+      summary: Review and filter participant appeals
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          schema: { type: string, enum: [open, new, reviewing, approved, rejected] }
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/ModerationKind'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAppealPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/appeals/{appealId}:
+    put:
+      operationId: adminAppealReview
+      summary: Take an appeal, save a private note or resolve the decision
+      parameters:
+        - name: appealId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppealReview'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/templates:
+    get:
+      operationId: adminTemplatesList
+      summary: Reusable public replies and moderation reasons
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTemplates'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    post:
+      operationId: adminTemplateCreate
+      summary: Create a reusable reply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminTemplateInput'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/templates/{templateId}:
+    put:
+      operationId: adminTemplateUpdate
+      summary: Edit a reusable reply
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+        - $ref: '#/components/parameters/AdminRevision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminTemplateInput'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+    delete:
+      operationId: adminTemplateDelete
+      summary: Delete a reusable reply
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+        - $ref: '#/components/parameters/AdminRevision'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
   /api/admin/users/search:
     post:
       operationId: adminUsersSearch
@@ -828,7 +1039,7 @@ paths:
         - $ref: '#/components/parameters/Search'
         - name: scope
           in: query
-          schema: { type: string, enum: [categories, posts, accounts, reports, automod] }
+          schema: { type: string, enum: [categories, posts, accounts, reports, automod, appeals] }
       responses:
         '200':
           description: OK
@@ -1574,6 +1785,131 @@ components:
           schema:
             type: string
   schemas:
+    ModerationKind:
+      type: string
+      enum: [warn, mute, ban, post, comment]
+    Appeal:
+      type: object
+      required: [id, status, message, createdAt]
+      properties:
+        id: { type: integer }
+        status: { type: string, enum: [new, reviewing, approved, rejected] }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+        resolvedAt: { type: string, format: date-time }
+        resolution: { type: string, enum: [reverse, shorten, uphold] }
+        reply: { type: string }
+        shortenedUntil: { type: string, format: date-time }
+    AppealInput:
+      type: object
+      additionalProperties: false
+      required: [kind, decisionId, message]
+      properties:
+        kind:
+          $ref: '#/components/schemas/ModerationKind'
+        decisionId: { type: integer, minimum: 1, maximum: 2147483647 }
+        message: { type: string, minLength: 1, maxLength: 1000 }
+    BanAppealInput:
+      type: object
+      additionalProperties: false
+      required: [token, message]
+      properties:
+        token: { type: string, format: uuid }
+        message: { type: string, minLength: 1, maxLength: 1000 }
+    ModerationDecision:
+      type: object
+      required: [id, kind, reason, createdAt, state]
+      properties:
+        id: { type: integer }
+        kind:
+          $ref: '#/components/schemas/ModerationKind'
+        reason: { type: string }
+        createdAt: { type: string, format: date-time }
+        originalExpiry: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        state: { type: string, enum: [active, expired, reversed] }
+        itemId: { type: integer }
+        title: { type: string }
+        excerpt: { type: string }
+        latestAppeal:
+          $ref: '#/components/schemas/Appeal'
+    ModerationPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModerationDecision'
+        total: { type: integer }
+    AdminAppeal:
+      type: object
+      required: [appeal, decision, authorId, author, decidedBy, internalNote, revision]
+      properties:
+        appeal:
+          $ref: '#/components/schemas/Appeal'
+        decision:
+          $ref: '#/components/schemas/ModerationDecision'
+        authorId: { type: integer }
+        author: { type: string }
+        decidedBy: { type: string }
+        reviewer: { type: string }
+        privateReason: { type: string }
+        internalNote: { type: string }
+        revision: { type: integer }
+    AdminAppealPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminAppeal'
+        total: { type: integer }
+    AppealReview:
+      type: object
+      additionalProperties: false
+      required: [action, revision]
+      properties:
+        revision: { type: integer, minimum: 1, maximum: 2147483647 }
+        action: { type: string, enum: [review, note, reverse, shorten, uphold] }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+        reply: { type: string, minLength: 1, maxLength: 1000 }
+        durationMinutes: { type: integer, minimum: 1, maximum: 5256000 }
+    AdminTemplateInput:
+      type: object
+      additionalProperties: false
+      required: [name, body]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        body: { type: string, minLength: 1, maxLength: 1000 }
+    AdminTemplate:
+      type: object
+      required: [id, revision, name, body]
+      properties:
+        id: { type: integer }
+        revision: { type: integer }
+        name: { type: string }
+        body: { type: string }
+    AdminTemplates:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminTemplate'
+    AppealStats:
+      type: object
+      required: [submitted, reviewed, approved, reviewedSanctions, reversedSanctions, averageSeconds, repeatViolations]
+      properties:
+        submitted: { type: integer }
+        reviewed: { type: integer }
+        approved: { type: integer }
+        reviewedSanctions: { type: integer }
+        reversedSanctions: { type: integer }
+        averageSeconds: { type: integer }
+        repeatViolations: { type: integer }
     AccountRestriction:
       type: object
       required: [kind, reason]
@@ -1581,6 +1917,9 @@ components:
         kind: { type: string, enum: [mute, ban] }
         reason: { type: string }
         expiresAt: { type: string, format: date-time }
+        appealToken: { type: string, format: uuid }
+        appeal:
+          $ref: '#/components/schemas/Appeal'
     AdminUserSearch:
       type: object
       properties:
@@ -1664,6 +2003,11 @@ components:
         endedSessions: { type: integer }
         expiresAt: { type: string, format: date-time }
         liftedId: { type: integer }
+        appealId: { type: integer }
+        appealStatus: { type: string, enum: [new, reviewing, approved, rejected] }
+        appealResolution: { type: string, enum: [reverse, shorten, uphold] }
+        appealReply: { type: string }
+        shortenedUntil: { type: string, format: date-time }
         previousRole:
           $ref: '#/components/schemas/UserRole'
         newRole:
@@ -1775,6 +2119,8 @@ components:
         confirmed: { type: integer }
         falsePositives: { type: integer }
         pending: { type: integer }
+        appeals:
+          $ref: '#/components/schemas/AppealStats'
         rules:
           type: array
           items:
@@ -1867,6 +2213,7 @@ components:
       properties:
         token: { type: string, format: uuid }
         note: { type: string, minLength: 1, maxLength: 1000 }
+        publicReason: { type: string, minLength: 1, maxLength: 1000 }
         sanction:
           $ref: '#/components/schemas/AdminSanction'
     AdminBatchResult:
@@ -1886,6 +2233,7 @@ components:
         pending: { type: integer }
         hidden: { type: integer }
         automodPending: { type: integer }
+        appealsPending: { type: integer }
         history: { type: integer }
         users: { type: integer }
     AdminOrder:
@@ -1951,12 +2299,12 @@ components:
         id: { type: string }
         actorId: { type: integer }
         actor: { type: string }
-        scope: { type: string, enum: [categories, posts, accounts, reports, automod] }
-        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch] }
+        scope: { type: string, enum: [categories, posts, accounts, reports, automod, appeals] }
+        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch, appeal, template] }
         targetId: { type: integer }
         reportId: { type: integer }
         label: { type: string }
-        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss] }
+        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss, submit, review, note, reverse, shorten, uphold, template_create, template_edit, template_delete] }
         note: { type: string }
         at: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time }
@@ -1978,6 +2326,7 @@ components:
       required: [action, note]
       properties:
         action: { type: string, enum: [dismiss, hide, resolve] }
+        publicReason: { type: string, minLength: 1, maxLength: 1000 }
         sanction:
           $ref: '#/components/schemas/AdminSanction'
         note: { type: string, minLength: 1, maxLength: 1000 }
@@ -2147,7 +2496,7 @@ components:
       required: [id, kind, createdAt, actor, title, read]
       properties:
         id: { type: integer }
-        kind: { type: string, enum: [like, comment, reply, warn, mute, unmute, ban, unban] }
+        kind: { type: string, enum: [like, comment, reply, warn, mute, unmute, ban, unban, report_received, report_accepted, report_dismissed, content_hidden, content_restored, appeal_result] }
         expiresAt: { type: string, format: date-time }
         createdAt: { type: string, format: date-time }
         actor:

@@ -24,6 +24,18 @@ type AccountAction struct {
 	ReadAt        pgtype.Timestamptz
 }
 
+type AccountDecision struct {
+	ID             int32
+	UserID         int32
+	ActorID        int32
+	Action         string
+	Reason         string
+	CreatedAt      pgtype.Timestamptz
+	OriginalExpiry pgtype.Timestamptz
+	ExpiresAt      pgtype.Timestamptz
+	Lifted         pgtype.Bool
+}
+
 type AccountLogin struct {
 	UserID    int32
 	LastLogin pgtype.Timestamptz
@@ -128,10 +140,32 @@ type AnalyticsVisitBatch struct {
 	CreatedAt          pgtype.Timestamptz
 }
 
+type Appeal struct {
+	ID              int32
+	AccountActionID pgtype.Int4
+	HideID          pgtype.Int4
+	Message         string
+	CreatedAt       pgtype.Timestamptz
+	Status          string
+	Revision        int32
+	InternalNote    string
+	ReviewerID      pgtype.Int4
+	Resolution      pgtype.Text
+	Reply           pgtype.Text
+	ResolvedAt      pgtype.Timestamptz
+	ShortenedUntil  pgtype.Timestamptz
+}
+
 type AuthPassword struct {
 	UserID       int32
 	Login        string
 	PasswordHash string
+}
+
+type BanAppealTicket struct {
+	ActionID  int32
+	Token     pgtype.UUID
+	ExpiresAt pgtype.Timestamptz
 }
 
 type Category struct {
@@ -152,6 +186,13 @@ type Comment struct {
 	UpdatedAt          pgtype.Timestamptz
 	HiddenByReportID   pgtype.Int4
 	ModerationRevision int32
+}
+
+type DecisionTemplate struct {
+	ID       int32
+	Name     string
+	Body     string
+	Revision int32
 }
 
 type ForumChange struct {
@@ -197,6 +238,23 @@ type ForumNotification struct {
 	ReadAt      pgtype.Timestamptz
 }
 
+type ModerationDecision struct {
+	ID              int32
+	Kind            string
+	UserID          int32
+	ActorID         int32
+	Reason          string
+	CreatedAt       pgtype.Timestamptz
+	OriginalExpiry  pgtype.Timestamptz
+	ExpiresAt       pgtype.Timestamptz
+	State           string
+	ItemID          int32
+	Title           string
+	Excerpt         string
+	AccountActionID int32
+	HideID          pgtype.Int4
+}
+
 type ModerationEvent struct {
 	ID         int32
 	ActorID    int32
@@ -221,6 +279,15 @@ type ModerationItem struct {
 	ParentHidden bool
 	BatchID      pgtype.Int4
 	Available    bool
+}
+
+type ModerationNotice struct {
+	ID        int32
+	UserID    int32
+	Kind      string
+	Message   string
+	CreatedAt pgtype.Timestamptz
+	ReadAt    pgtype.Timestamptz
 }
 
 type ModerationPolicy struct {
@@ -323,6 +390,18 @@ type ReportDecision struct {
 	ProfileID       pgtype.Int4
 	AccountActionID pgtype.Int4
 	BatchID         pgtype.Int4
+	PublicReason    pgtype.Text
+}
+
+type ReviewEvent struct {
+	ID         int32
+	ActorID    int32
+	HappenedAt pgtype.Timestamptz
+	Subject    string
+	Action     string
+	TargetID   int32
+	Label      string
+	Note       string
 }
 
 type ReviewedReport struct {

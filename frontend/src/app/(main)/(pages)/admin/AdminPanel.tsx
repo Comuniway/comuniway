@@ -10,12 +10,14 @@ import {
   LuPlus,
   LuRadar,
   LuRefreshCw,
+  LuScale,
   LuScrollText,
   LuShieldCheck,
   LuUsers,
 } from 'react-icons/lu';
 
 import AdminDialog from './AdminDialog';
+import Appeals from './Appeals';
 import Automod from './Automod';
 import Categories from './Categories';
 import Journal from './Journal';
@@ -43,6 +45,7 @@ const tabs = [
   { id: 'users', label: 'Пользователи', Icon: LuUsers },
   { id: 'posts', label: 'Посты', Icon: LuFiles },
   { id: 'pending', label: 'Жалобы', Icon: LuFlag },
+  { id: 'appeals', label: 'Апелляции', Icon: LuScale },
   { id: 'hidden', label: 'Скрытые', Icon: LuEyeOff },
   { id: 'history', label: 'История жалоб', Icon: LuHistory },
   { id: 'automod', label: 'Автомодерация', Icon: LuRadar },
@@ -167,7 +170,7 @@ export default function AdminPanel() {
       </div>
       <nav
         aria-label='Управление форумом'
-        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 sm:mb-7 sm:grid-cols-4 xl:flex xl:flex-wrap xl:justify-between xl:gap-x-2'
+        className='mb-5 grid grid-cols-2 gap-1 border-b border-white/10 sm:mb-7 sm:grid-cols-3 xl:flex xl:flex-wrap xl:justify-between xl:gap-x-2'
       >
         {tabs.map(({ id, Icon, label }) => {
           const count =
@@ -175,9 +178,11 @@ export default function AdminPanel() {
               ? data?.categories.length
               : id === 'automod'
                 ? data?.automodPending
-                : id === 'posts' || id === 'journal'
-                  ? undefined
-                  : data?.[id];
+                : id === 'appeals'
+                  ? data?.appealsPending
+                  : id === 'posts' || id === 'journal'
+                    ? undefined
+                    : data?.[id];
           const active = tab === id;
           return (
             <button
@@ -192,7 +197,7 @@ export default function AdminPanel() {
                 setPage(1);
               }}
               className={cn(
-                'flex min-h-12 items-center justify-center gap-1.5 border-b-2 px-1 text-[13px] font-medium transition-colors min-[1440px]:gap-2 min-[1440px]:text-base sm:pb-2 sm:text-sm',
+                'flex min-h-12 items-center justify-center gap-1.5 border-b-2 px-1 text-[13px] font-medium transition-colors last:max-sm:col-span-2 min-[1440px]:gap-2 min-[1440px]:text-base sm:pb-2 sm:text-sm',
                 active
                   ? 'text-pink-d5 border-violet-500'
                   : 'border-transparent text-slate-400 hover:text-white',
@@ -210,7 +215,10 @@ export default function AdminPanel() {
                     'min-w-5 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums',
                     active
                       ? 'bg-violet-500/20 text-violet-200'
-                      : (id === 'pending' || id === 'automod') && count
+                      : (id === 'pending' ||
+                            id === 'automod' ||
+                            id === 'appeals') &&
+                          count
                         ? 'bg-amber-400/15 text-amber-200'
                         : 'bg-white/[0.07] text-slate-300',
                   )}
@@ -238,7 +246,11 @@ export default function AdminPanel() {
           key={reportAuthor?.id ?? 'list'}
           initialUserId={reportAuthor?.id}
           returnLabel={
-            reportAuthor?.from === 'automod' ? 'К автомодерации' : 'К жалобам'
+            reportAuthor?.from === 'automod'
+              ? 'К автомодерации'
+              : reportAuthor?.from === 'appeals'
+                ? 'К апелляциям'
+                : 'К жалобам'
           }
           returnToReports={
             reportAuthor
@@ -251,6 +263,15 @@ export default function AdminPanel() {
         />
       ) : tab === 'posts' ? (
         <PostManager categories={data.categories} />
+      ) : tab === 'appeals' ? (
+        <Appeals
+          notify={setNotice}
+          showAuthor={(id) => {
+            setReportAuthor({ id, from: 'appeals' });
+            setTab('users');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }}
+        />
       ) : tab === 'automod' ? (
         <Automod
           showAuthor={(id) => {

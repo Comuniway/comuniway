@@ -73,7 +73,7 @@ INSERT INTO account_logins (user_id, last_login) VALUES ($1, statement_timestamp
 ON CONFLICT (user_id) DO UPDATE SET last_login = EXCLUDED.last_login;
 
 -- name: AccountRestriction :one
-SELECT action, reason, expires_at FROM active_restrictions
+SELECT id, action, reason, expires_at FROM active_restrictions
 WHERE user_id = $1 AND (action = 'ban' OR sqlc.arg(publishing)::boolean)
 ORDER BY (action = 'ban') DESC LIMIT 1;
 
@@ -361,7 +361,11 @@ ORDER BY n.id DESC
 LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
 
 -- name: ReadNotifications :exec
-WITH notices AS (
+WITH system_notices AS (
+    UPDATE moderation_notices SET read_at = CURRENT_TIMESTAMP
+    WHERE user_id = sqlc.arg(user_id)::int AND read_at IS NULL
+      AND (id = sqlc.arg(notification_id)::int OR (sqlc.arg(through)::boolean AND id < sqlc.arg(notification_id)))
+), notices AS (
     UPDATE account_actions SET read_at = CURRENT_TIMESTAMP
     WHERE user_id = sqlc.arg(user_id)::int AND read_at IS NULL AND notice_id IS NOT NULL
       AND (notice_id = sqlc.arg(notification_id)::int OR (sqlc.arg(through)::boolean AND notice_id < sqlc.arg(notification_id)))

@@ -16,6 +16,7 @@ import {
   readNotificationsMutation,
   unreadNotificationsQueryKey,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
+import { moderationAvailable } from '@/shared/config/admin';
 import { AppRouter } from '@/shared/config/app-router';
 import {
   usePageNavigation,
@@ -35,6 +36,12 @@ const actions: Record<ForumNotification['kind'], string> = {
   unmute: 'Ограничение на публикации снято',
   ban: 'Блокировка аккаунта',
   unban: 'Блокировка аккаунта снята',
+  report_received: 'Жалоба принята',
+  report_accepted: 'По жалобе приняты меры',
+  report_dismissed: 'Нарушений не обнаружено',
+  content_hidden: 'Публикация скрыта',
+  content_restored: 'Публикация восстановлена',
+  appeal_result: 'Решение по апелляции',
 };
 const limit = 20;
 
@@ -147,13 +154,21 @@ export default function NotificationsPage() {
                       <div className='grid min-w-0 grow grid-cols-1 gap-1.5 wrap-anywhere'>
                         <p className='text-gray-9e text-sm'>
                           {!seen && <span className='sr-only'>Новое. </span>}
-                          <Link
-                            className='text-light font-medium hover:underline'
-                            href={AppRouter.user.getRoute(String(actor.id))}
-                          >
-                            {name}
-                          </Link>{' '}
-                          {postId ? actions[kind] : '· Администрация'}
+                          {actor.id > 0 ? (
+                            <Link
+                              className='text-light font-medium hover:underline'
+                              href={AppRouter.user.getRoute(String(actor.id))}
+                            >
+                              {name}
+                            </Link>
+                          ) : (
+                            <span className='font-medium text-violet-200'>
+                              Модерация
+                            </span>
+                          )}{' '}
+                          {postId
+                            ? actions[kind]
+                            : actor.id > 0 && '· Администрация'}
                         </p>
                         {!href ? (
                           <div className='grid gap-1.5'>
@@ -165,6 +180,18 @@ export default function NotificationsPage() {
                             <p className='whitespace-pre-line text-slate-300'>
                               {excerpt}
                             </p>
+                            {moderationAvailable() &&
+                              !kind.startsWith('report_') && (
+                                <Link
+                                  href={AppRouter.profile.moderation}
+                                  className='w-fit text-sm text-violet-300 hover:underline'
+                                  onClick={() => {
+                                    if (!seen && !markRead.isPending) read(id);
+                                  }}
+                                >
+                                  Мои решения и апелляции
+                                </Link>
+                              )}
                           </div>
                         ) : (
                           <Link

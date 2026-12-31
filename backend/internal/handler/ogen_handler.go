@@ -48,6 +48,7 @@ import (
 type OgenHandler struct {
 	admin             *admin.Store
 	reauth            *ratelimit.Limiter
+	appealAttempts    *ratelimit.Limiter
 	authHandler       *AuthHandler
 	userHandler       *UserHandler
 	postsHandler      *PostsHandler
@@ -70,6 +71,7 @@ func NewOgenHandler(
 
 	return &OgenHandler{
 		reauth:            ratelimit.New(5, time.Minute),
+		appealAttempts:    ratelimit.New(10, time.Minute),
 		postsHandler:      postsHandler,
 		userHandler:       userHandler,
 		authHandler:       authHandler,
@@ -374,7 +376,7 @@ func (h *OgenHandler) UserUpdate(ctx context.Context, req *api.UserUpdateRequest
 // Auth handlers
 
 func (h *OgenHandler) AuthLogin(ctx context.Context, req *api.AuthLoginRequest) (api.AuthLoginRes, error) {
-	return h.authHandler.AuthLogin(ctx, req)
+	return h.authHandler.AuthLogin(ctx, req, h.admin)
 }
 func (h *OgenHandler) AuthLogout(ctx context.Context) error {
 	return h.authHandler.AuthLogout(ctx)

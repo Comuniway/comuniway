@@ -31,6 +31,7 @@ export type Tab =
   | 'posts'
   | 'journal'
   | 'automod'
+  | 'appeals'
   | AdminReportsListData['query']['queue'];
 export type ReportQueue = AdminReportsListData['query']['queue'];
 export function isReportQueue(tab: Tab): tab is ReportQueue {
@@ -49,6 +50,7 @@ export type Command =
       kind: 'hide' | 'dismiss' | 'restore' | 'resolve';
       reportId: number;
       note: string;
+      publicReason?: string;
       sanction?: AdminSanction;
     };
 
@@ -66,6 +68,9 @@ export const successText: Record<Command['kind'], string> = {
 };
 
 const reasons: Record<string, string> = {
+  template_name_taken: 'Шаблон с таким названием уже есть.',
+  appeal_duration_invalid:
+    'Укажите срок меньше оставшегося. Если ограничение уже снято, обновите список.',
   category_name_taken: 'Такое название уже занято. Выберите другое.',
   category_not_empty:
     'В разделе есть посты. Удалять можно только пустые разделы.',
@@ -138,6 +143,7 @@ async function apply(command: Command) {
         body: {
           action: command.kind,
           note: command.note,
+          publicReason: command.publicReason,
           sanction: command.sanction,
         },
         throwOnError,
@@ -163,6 +169,7 @@ const forumReads = new Set([
   'myPostStats',
   'myComments',
   'myNotifications',
+  'myModeration',
   'unreadNotifications',
   'memberGet',
   'membersList',

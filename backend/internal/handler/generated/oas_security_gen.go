@@ -34,6 +34,8 @@ func findAuthorization(h http.Header, prefix string) (string, bool) {
 
 // operationRolesCookieAuth is a private map storing roles per operation.
 var operationRolesCookieAuth = map[string][]string{
+	AdminAppealReviewOperation:   []string{},
+	AdminAppealsListOperation:    []string{},
 	AdminBatchApplyOperation:     []string{},
 	AdminBatchPreviewOperation:   []string{},
 	AdminCategoryCreateOperation: []string{},
@@ -53,6 +55,10 @@ var operationRolesCookieAuth = map[string][]string{
 	AdminSignalReviewOperation:   []string{},
 	AdminSignalsListOperation:    []string{},
 	AdminStatsGetOperation:       []string{},
+	AdminTemplateCreateOperation: []string{},
+	AdminTemplateDeleteOperation: []string{},
+	AdminTemplateUpdateOperation: []string{},
+	AdminTemplatesListOperation:  []string{},
 	AdminUserActOperation:        []string{},
 	AdminUserGetOperation:        []string{},
 	AdminUsersSearchOperation:    []string{},
@@ -63,6 +69,7 @@ var operationRolesCookieAuth = map[string][]string{
 	CommentReportOperation:       []string{},
 	MediaUploadOperation:         []string{},
 	MyCommentsOperation:          []string{},
+	MyModerationOperation:        []string{},
 	MyNotificationsOperation:     []string{},
 	MyPostDraftOperation:         []string{},
 	MyPostStatsOperation:         []string{},
@@ -74,6 +81,7 @@ var operationRolesCookieAuth = map[string][]string{
 	ProfileUpdateOperation:       []string{},
 	ReadNotificationsOperation:   []string{},
 	SavePostDraftOperation:       []string{},
+	SubmitAppealOperation:        []string{},
 	UnreadNotificationsOperation: []string{},
 	UserDeleteOperation:          []string{},
 	UserGetOperation:             []string{},

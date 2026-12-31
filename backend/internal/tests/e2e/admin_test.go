@@ -248,8 +248,15 @@ func TestAdminModeration(t *testing.T) {
 	guest.GET(publicMemberPath, author.ID).Expect().Status(http.StatusOK).JSON().Object().Value("postsCount").IsEqual(0)
 	guest.GET(publicMemberPath, reporter.ID).Expect().Status(http.StatusOK).JSON().Object().Value("commentsCount").IsEqual(0)
 	reader.GET(commentsPath).Expect().Status(http.StatusOK).JSON().Object().Value("total").IsEqual(0)
-	owner.GET(notificationsPath).Expect().Status(http.StatusOK).JSON().Object().Value("total").IsEqual(0)
-	owner.GET(unreadPath).Expect().Status(http.StatusOK).JSON().Object().Value("unread").IsEqual(0)
+	// Likes and replies disappear while the post is hidden. Only the private
+	// notice about the hide itself remains; the staff note must not leak.
+	var inbox api.NotificationPage
+	owner.GET(notificationsPath).Expect().Status(http.StatusOK).JSON().Object().Decode(&inbox)
+	require.Equal(t, 1, inbox.Total)
+	require.Len(t, inbox.Notifications, 1)
+	require.Equal(t, "content_hidden", string(inbox.Notifications[0].Kind))
+	require.NotContains(t, inbox.Notifications[0].Excerpt.Value, "Реклама")
+	owner.GET(unreadPath).Expect().Status(http.StatusOK).JSON().Object().Value("unread").IsEqual(1)
 	reader.POST(postCommentsPath, post).WithJSON(map[string]string{"contentMd": "Недоступно"}).Expect().Status(http.StatusNotFound)
 	reader.POST("/api/posts/{id}/views", post).Expect().Status(http.StatusNotFound)
 	reader.PUT(reactionPath, post, "like").WithJSON(map[string]bool{"active": false}).Expect().Status(http.StatusNotFound)
@@ -268,7 +275,7 @@ func TestAdminModeration(t *testing.T) {
 	var restored api.PostStats
 	reader.GET("/api/posts/{id}", post).Expect().Status(http.StatusOK).JSON().Object().Value("postStats").Object().Decode(&restored)
 	require.Equal(t, api.PostStats{CommentsCount: 1, LikesCount: 1, Favorited: true, Liked: true}, restored)
-	owner.GET(notificationsPath).Expect().Status(http.StatusOK).JSON().Object().Value("total").IsEqual(2)
+	owner.GET(notificationsPath).Expect().Status(http.StatusOK).JSON().Object().Value("total").IsEqual(4)
 	submit(reader, "Новое нарушение")
 	latest := pending(1)
 	a.PUT(decide, latest.ID).WithJSON(map[string]string{"action": "hide", "note": "Новое решение"}).Expect().Status(http.StatusNoContent)

@@ -6,6 +6,8 @@ package api
 type OperationName = string
 
 const (
+	AdminAppealReviewOperation         OperationName = "AdminAppealReview"
+	AdminAppealsListOperation          OperationName = "AdminAppealsList"
 	AdminBatchApplyOperation           OperationName = "AdminBatchApply"
 	AdminBatchPreviewOperation         OperationName = "AdminBatchPreview"
 	AdminCategoryCreateOperation       OperationName = "AdminCategoryCreate"
@@ -25,6 +27,10 @@ const (
 	AdminSignalReviewOperation         OperationName = "AdminSignalReview"
 	AdminSignalsListOperation          OperationName = "AdminSignalsList"
 	AdminStatsGetOperation             OperationName = "AdminStatsGet"
+	AdminTemplateCreateOperation       OperationName = "AdminTemplateCreate"
+	AdminTemplateDeleteOperation       OperationName = "AdminTemplateDelete"
+	AdminTemplateUpdateOperation       OperationName = "AdminTemplateUpdate"
+	AdminTemplatesListOperation        OperationName = "AdminTemplatesList"
 	AdminUserActOperation              OperationName = "AdminUserAct"
 	AdminUserGetOperation              OperationName = "AdminUserGet"
 	AdminUsersSearchOperation          OperationName = "AdminUsersSearch"
@@ -42,6 +48,7 @@ const (
 	MemberGetOperation                 OperationName = "MemberGet"
 	MembersListOperation               OperationName = "MembersList"
 	MyCommentsOperation                OperationName = "MyComments"
+	MyModerationOperation              OperationName = "MyModeration"
 	MyNotificationsOperation           OperationName = "MyNotifications"
 	MyPostDraftOperation               OperationName = "MyPostDraft"
 	MyPostStatsOperation               OperationName = "MyPostStats"
@@ -56,6 +63,8 @@ const (
 	ProfileUpdateOperation             OperationName = "ProfileUpdate"
 	ReadNotificationsOperation         OperationName = "ReadNotifications"
 	SavePostDraftOperation             OperationName = "SavePostDraft"
+	SubmitAppealOperation              OperationName = "SubmitAppeal"
+	SubmitBanAppealOperation           OperationName = "SubmitBanAppeal"
 	TagsListOperation                  OperationName = "TagsList"
 	UnreadNotificationsOperation       OperationName = "UnreadNotifications"
 	UserCreateOperation                OperationName = "UserCreate"

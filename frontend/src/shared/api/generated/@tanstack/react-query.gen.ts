@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { adminBatchApply, adminBatchPreview, adminCategoryCreate, adminCategoryDelete, adminCategoryOrder, adminCategoryUpdate, adminItemsList, adminJournalList, adminOverviewGet, adminPolicyGet, adminPolicySave, adminPostEdit, adminPostsList, adminReportDecide, adminReportRestore, adminReportsList, adminSignalReview, adminSignalsList, adminStatsGet, adminUserAct, adminUserGet, adminUsersSearch, analyticsMetricsGet, analyticsVisitBatchSubmit, authChangePassword, authLogin, authLogout, authLogoutAll, categoriesList, commentReport, forumOverview, mediaGet, mediaUpload, memberGet, membersList, myComments, myNotifications, myPostDraft, myPostStats, type Options, postAddComment, postCreate, postGet, postReport, postSetReaction, postsList, postView, profileReport, profileUpdate, readNotifications, savePostDraft, tagsList, unreadNotifications, userCreate, userDelete, userGet, userMe, userUpdate, versionGet } from '../sdk.gen';
-import type { AdminBatchApplyData, AdminBatchApplyError, AdminBatchApplyResponse, AdminBatchPreviewData, AdminBatchPreviewError, AdminBatchPreviewResponse, AdminCategoryCreateData, AdminCategoryCreateError, AdminCategoryCreateResponse, AdminCategoryDeleteData, AdminCategoryDeleteError, AdminCategoryDeleteResponse, AdminCategoryOrderData, AdminCategoryOrderError, AdminCategoryOrderResponse, AdminCategoryUpdateData, AdminCategoryUpdateError, AdminCategoryUpdateResponse, AdminItemsListData, AdminItemsListError, AdminItemsListResponse, AdminJournalListData, AdminJournalListError, AdminJournalListResponse, AdminOverviewGetData, AdminOverviewGetError, AdminOverviewGetResponse, AdminPolicyGetData, AdminPolicyGetError, AdminPolicyGetResponse, AdminPolicySaveData, AdminPolicySaveError, AdminPolicySaveResponse, AdminPostEditData, AdminPostEditError, AdminPostEditResponse, AdminPostsListData, AdminPostsListError, AdminPostsListResponse, AdminReportDecideData, AdminReportDecideError, AdminReportDecideResponse, AdminReportRestoreData, AdminReportRestoreError, AdminReportRestoreResponse, AdminReportsListData, AdminReportsListError, AdminReportsListResponse, AdminSignalReviewData, AdminSignalReviewError, AdminSignalReviewResponse, AdminSignalsListData, AdminSignalsListError, AdminSignalsListResponse, AdminStatsGetData, AdminStatsGetError, AdminStatsGetResponse, AdminUserActData, AdminUserActError, AdminUserActResponse, AdminUserGetData, AdminUserGetError, AdminUserGetResponse, AdminUsersSearchData, AdminUsersSearchError, AdminUsersSearchResponse, AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthChangePasswordData, AuthChangePasswordError, AuthChangePasswordResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutAllData, AuthLogoutAllError, AuthLogoutAllResponse, AuthLogoutData, AuthLogoutResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, CommentReportData, CommentReportError, CommentReportResponse, ForumOverviewData, ForumOverviewError, ForumOverviewResponse, MediaGetData, MediaGetError, MediaGetResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, MemberGetData, MemberGetError, MemberGetResponse, MembersListData, MembersListResponse, MyCommentsData, MyCommentsError, MyCommentsResponse, MyNotificationsData, MyNotificationsError, MyNotificationsResponse, MyPostDraftData, MyPostDraftError, MyPostDraftResponse, MyPostStatsData, MyPostStatsError, MyPostStatsResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostReportData, PostReportError, PostReportResponse, PostSetReactionData, PostSetReactionError, PostSetReactionResponse, PostsListData, PostsListError, PostsListResponse, PostViewData, PostViewError, PostViewResponse, ProfileReportData, ProfileReportError, ProfileReportResponse, ProfileUpdateData, ProfileUpdateError, ProfileUpdateResponse, ReadNotificationsData, ReadNotificationsError, ReadNotificationsResponse, SavePostDraftData, SavePostDraftError, SavePostDraftResponse, TagsListData, TagsListError, TagsListResponse, UnreadNotificationsData, UnreadNotificationsError, UnreadNotificationsResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateError, UserUpdateResponse, VersionGetData, VersionGetError, VersionGetResponse } from '../types.gen';
+import { adminAppealReview, adminAppealsList, adminBatchApply, adminBatchPreview, adminCategoryCreate, adminCategoryDelete, adminCategoryOrder, adminCategoryUpdate, adminItemsList, adminJournalList, adminOverviewGet, adminPolicyGet, adminPolicySave, adminPostEdit, adminPostsList, adminReportDecide, adminReportRestore, adminReportsList, adminSignalReview, adminSignalsList, adminStatsGet, adminTemplateCreate, adminTemplateDelete, adminTemplatesList, adminTemplateUpdate, adminUserAct, adminUserGet, adminUsersSearch, analyticsMetricsGet, analyticsVisitBatchSubmit, authChangePassword, authLogin, authLogout, authLogoutAll, categoriesList, commentReport, forumOverview, mediaGet, mediaUpload, memberGet, membersList, myComments, myModeration, myNotifications, myPostDraft, myPostStats, type Options, postAddComment, postCreate, postGet, postReport, postSetReaction, postsList, postView, profileReport, profileUpdate, readNotifications, savePostDraft, submitAppeal, submitBanAppeal, tagsList, unreadNotifications, userCreate, userDelete, userGet, userMe, userUpdate, versionGet } from '../sdk.gen';
+import type { AdminAppealReviewData, AdminAppealReviewError, AdminAppealReviewResponse, AdminAppealsListData, AdminAppealsListError, AdminAppealsListResponse, AdminBatchApplyData, AdminBatchApplyError, AdminBatchApplyResponse, AdminBatchPreviewData, AdminBatchPreviewError, AdminBatchPreviewResponse, AdminCategoryCreateData, AdminCategoryCreateError, AdminCategoryCreateResponse, AdminCategoryDeleteData, AdminCategoryDeleteError, AdminCategoryDeleteResponse, AdminCategoryOrderData, AdminCategoryOrderError, AdminCategoryOrderResponse, AdminCategoryUpdateData, AdminCategoryUpdateError, AdminCategoryUpdateResponse, AdminItemsListData, AdminItemsListError, AdminItemsListResponse, AdminJournalListData, AdminJournalListError, AdminJournalListResponse, AdminOverviewGetData, AdminOverviewGetError, AdminOverviewGetResponse, AdminPolicyGetData, AdminPolicyGetError, AdminPolicyGetResponse, AdminPolicySaveData, AdminPolicySaveError, AdminPolicySaveResponse, AdminPostEditData, AdminPostEditError, AdminPostEditResponse, AdminPostsListData, AdminPostsListError, AdminPostsListResponse, AdminReportDecideData, AdminReportDecideError, AdminReportDecideResponse, AdminReportRestoreData, AdminReportRestoreError, AdminReportRestoreResponse, AdminReportsListData, AdminReportsListError, AdminReportsListResponse, AdminSignalReviewData, AdminSignalReviewError, AdminSignalReviewResponse, AdminSignalsListData, AdminSignalsListError, AdminSignalsListResponse, AdminStatsGetData, AdminStatsGetError, AdminStatsGetResponse, AdminTemplateCreateData, AdminTemplateCreateError, AdminTemplateCreateResponse, AdminTemplateDeleteData, AdminTemplateDeleteError, AdminTemplateDeleteResponse, AdminTemplatesListData, AdminTemplatesListError, AdminTemplatesListResponse, AdminTemplateUpdateData, AdminTemplateUpdateError, AdminTemplateUpdateResponse, AdminUserActData, AdminUserActError, AdminUserActResponse, AdminUserGetData, AdminUserGetError, AdminUserGetResponse, AdminUsersSearchData, AdminUsersSearchError, AdminUsersSearchResponse, AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthChangePasswordData, AuthChangePasswordError, AuthChangePasswordResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutAllData, AuthLogoutAllError, AuthLogoutAllResponse, AuthLogoutData, AuthLogoutResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, CommentReportData, CommentReportError, CommentReportResponse, ForumOverviewData, ForumOverviewError, ForumOverviewResponse, MediaGetData, MediaGetError, MediaGetResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, MemberGetData, MemberGetError, MemberGetResponse, MembersListData, MembersListResponse, MyCommentsData, MyCommentsError, MyCommentsResponse, MyModerationData, MyModerationError, MyModerationResponse, MyNotificationsData, MyNotificationsError, MyNotificationsResponse, MyPostDraftData, MyPostDraftError, MyPostDraftResponse, MyPostStatsData, MyPostStatsError, MyPostStatsResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostReportData, PostReportError, PostReportResponse, PostSetReactionData, PostSetReactionError, PostSetReactionResponse, PostsListData, PostsListError, PostsListResponse, PostViewData, PostViewError, PostViewResponse, ProfileReportData, ProfileReportError, ProfileReportResponse, ProfileUpdateData, ProfileUpdateError, ProfileUpdateResponse, ReadNotificationsData, ReadNotificationsError, ReadNotificationsResponse, SavePostDraftData, SavePostDraftError, SavePostDraftResponse, SubmitAppealData, SubmitAppealError, SubmitAppealResponse, SubmitBanAppealData, SubmitBanAppealError, SubmitBanAppealResponse, TagsListData, TagsListError, TagsListResponse, UnreadNotificationsData, UnreadNotificationsError, UnreadNotificationsResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateError, UserUpdateResponse, VersionGetData, VersionGetError, VersionGetResponse } from '../types.gen';
 
 /**
  * Create a new user
@@ -473,6 +473,216 @@ export const authLogoutMutation = (options?: Partial<Options<AuthLogoutData>>): 
     const mutationOptions: UseMutationOptions<AuthLogoutResponse, DefaultError, Options<AuthLogoutData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await authLogout({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const myModerationQueryKey = (options?: Options<MyModerationData>) => createQueryKey('myModeration', options);
+
+/**
+ * Personal moderation history and latest appeals
+ */
+export const myModerationOptions = (options?: Options<MyModerationData>) => queryOptions<MyModerationResponse, MyModerationError, MyModerationResponse, ReturnType<typeof myModerationQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await myModeration({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: myModerationQueryKey(options)
+});
+
+export const myModerationInfiniteQueryKey = (options?: Options<MyModerationData>): QueryKey<Options<MyModerationData>> => createQueryKey('myModeration', options, true);
+
+/**
+ * Personal moderation history and latest appeals
+ */
+export const myModerationInfiniteOptions = (options?: Options<MyModerationData>) => infiniteQueryOptions<MyModerationResponse, MyModerationError, InfiniteData<MyModerationResponse>, QueryKey<Options<MyModerationData>>, number | Pick<QueryKey<Options<MyModerationData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<MyModerationData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await myModeration({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: myModerationInfiniteQueryKey(options)
+});
+
+/**
+ * Appeal a decision affecting the current participant
+ */
+export const submitAppealMutation = (options?: Partial<Options<SubmitAppealData>>): UseMutationOptions<SubmitAppealResponse, SubmitAppealError, Options<SubmitAppealData>> => {
+    const mutationOptions: UseMutationOptions<SubmitAppealResponse, SubmitAppealError, Options<SubmitAppealData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await submitAppeal({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Appeal the verified ban without issuing a forum session
+ */
+export const submitBanAppealMutation = (options?: Partial<Options<SubmitBanAppealData>>): UseMutationOptions<SubmitBanAppealResponse, SubmitBanAppealError, Options<SubmitBanAppealData>> => {
+    const mutationOptions: UseMutationOptions<SubmitBanAppealResponse, SubmitBanAppealError, Options<SubmitBanAppealData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await submitBanAppeal({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminAppealsListQueryKey = (options?: Options<AdminAppealsListData>) => createQueryKey('adminAppealsList', options);
+
+/**
+ * Review and filter participant appeals
+ */
+export const adminAppealsListOptions = (options?: Options<AdminAppealsListData>) => queryOptions<AdminAppealsListResponse, AdminAppealsListError, AdminAppealsListResponse, ReturnType<typeof adminAppealsListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminAppealsList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminAppealsListQueryKey(options)
+});
+
+export const adminAppealsListInfiniteQueryKey = (options?: Options<AdminAppealsListData>): QueryKey<Options<AdminAppealsListData>> => createQueryKey('adminAppealsList', options, true);
+
+/**
+ * Review and filter participant appeals
+ */
+export const adminAppealsListInfiniteOptions = (options?: Options<AdminAppealsListData>) => infiniteQueryOptions<AdminAppealsListResponse, AdminAppealsListError, InfiniteData<AdminAppealsListResponse>, QueryKey<Options<AdminAppealsListData>>, number | Pick<QueryKey<Options<AdminAppealsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminAppealsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminAppealsList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminAppealsListInfiniteQueryKey(options)
+});
+
+/**
+ * Take an appeal, save a private note or resolve the decision
+ */
+export const adminAppealReviewMutation = (options?: Partial<Options<AdminAppealReviewData>>): UseMutationOptions<AdminAppealReviewResponse, AdminAppealReviewError, Options<AdminAppealReviewData>> => {
+    const mutationOptions: UseMutationOptions<AdminAppealReviewResponse, AdminAppealReviewError, Options<AdminAppealReviewData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminAppealReview({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminTemplatesListQueryKey = (options?: Options<AdminTemplatesListData>) => createQueryKey('adminTemplatesList', options);
+
+/**
+ * Reusable public replies and moderation reasons
+ */
+export const adminTemplatesListOptions = (options?: Options<AdminTemplatesListData>) => queryOptions<AdminTemplatesListResponse, AdminTemplatesListError, AdminTemplatesListResponse, ReturnType<typeof adminTemplatesListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminTemplatesList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminTemplatesListQueryKey(options)
+});
+
+/**
+ * Create a reusable reply
+ */
+export const adminTemplateCreateMutation = (options?: Partial<Options<AdminTemplateCreateData>>): UseMutationOptions<AdminTemplateCreateResponse, AdminTemplateCreateError, Options<AdminTemplateCreateData>> => {
+    const mutationOptions: UseMutationOptions<AdminTemplateCreateResponse, AdminTemplateCreateError, Options<AdminTemplateCreateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminTemplateCreate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a reusable reply
+ */
+export const adminTemplateDeleteMutation = (options?: Partial<Options<AdminTemplateDeleteData>>): UseMutationOptions<AdminTemplateDeleteResponse, AdminTemplateDeleteError, Options<AdminTemplateDeleteData>> => {
+    const mutationOptions: UseMutationOptions<AdminTemplateDeleteResponse, AdminTemplateDeleteError, Options<AdminTemplateDeleteData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminTemplateDelete({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Edit a reusable reply
+ */
+export const adminTemplateUpdateMutation = (options?: Partial<Options<AdminTemplateUpdateData>>): UseMutationOptions<AdminTemplateUpdateResponse, AdminTemplateUpdateError, Options<AdminTemplateUpdateData>> => {
+    const mutationOptions: UseMutationOptions<AdminTemplateUpdateResponse, AdminTemplateUpdateError, Options<AdminTemplateUpdateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminTemplateUpdate({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

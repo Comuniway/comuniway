@@ -4,6 +4,7 @@ import { LuCircleAlert } from 'react-icons/lu';
 import { AdminModal, inputStyle } from './AdminModal';
 import { errorCode, saveError } from './model';
 import SanctionDuration, { parseDuration } from './SanctionDuration';
+import { MessageField } from './Templates';
 import {
   type AccountDialog,
   assignableRoles,
@@ -211,7 +212,8 @@ export default function UserActionDialog({
           <label htmlFor='action-reason' className='text-sm font-medium'>
             Причина решения
           </label>
-          <textarea
+          <MessageField
+            templates={notice}
             id='action-reason'
             maxLength={1000}
             name='reason'

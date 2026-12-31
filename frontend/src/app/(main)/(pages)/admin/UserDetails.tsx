@@ -22,6 +22,7 @@ import {
   softButton,
 } from './userModel';
 
+import { StatusBadge } from '@/entities/appeal';
 import { RoleBadge } from '@/entities/user';
 
 import type {
@@ -334,6 +335,29 @@ export function UserDetails({
                   <p className='whitespace-pre-line text-slate-200'>
                     {event.reason}
                   </p>
+                  {event.appealId && event.appealStatus && (
+                    <div className='grid gap-2 rounded-xl bg-white/[0.03] p-3'>
+                      <div className='flex flex-wrap items-center gap-2'>
+                        <span>Апелляция №{event.appealId}</span>
+                        <StatusBadge status={event.appealStatus} />
+                        {event.appealResolution === 'reverse' && (
+                          <strong className='text-emerald-200'>
+                            Наказание отменено
+                          </strong>
+                        )}
+                        {event.shortenedUntil && (
+                          <strong className='text-emerald-200'>
+                            Срок сокращён до {accountDate(event.shortenedUntil)}
+                          </strong>
+                        )}
+                      </div>
+                      {event.appealReply && (
+                        <p className='whitespace-pre-line text-slate-300'>
+                          {event.appealReply}
+                        </p>
+                      )}
+                    </div>
+                  )}
                   <div className='flex flex-wrap gap-x-4 text-xs text-slate-400'>
                     <span>
                       @{event.actor} · ID {event.actorId}

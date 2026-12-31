@@ -143,13 +143,24 @@ it('requires a reason and retries a failed decision without losing the complaint
   expect(dialog().getByRole('alert')).toHaveTextContent('Укажите причину');
   await user.type(reason, 'Спам');
   await user.click(hide);
+  expect(decide).not.toHaveBeenCalled();
+  expect(dialog().getByRole('alert')).toHaveTextContent('Объясните автору');
+  await user.type(
+    dialog().getByLabelText('Объяснение для автора'),
+    'Слишком много повторов',
+  );
+  await user.click(hide);
   expect(await dialog().findByRole('alert')).toHaveTextContent(
     'Не удалось сохранить',
   );
   expect(reason).toHaveValue('  Спам');
   await user.click(hide);
   expect(await screen.findByText('Новых жалоб нет')).toBeInTheDocument();
-  expect(decide).toHaveBeenLastCalledWith({ action: 'hide', note: 'Спам' });
+  expect(decide).toHaveBeenLastCalledWith({
+    action: 'hide',
+    note: 'Спам',
+    publicReason: 'Слишком много повторов',
+  });
 });
 
 it('switches pages and returns to the previous page after dismissing its last report', async () => {

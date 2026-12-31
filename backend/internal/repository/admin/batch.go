@@ -229,7 +229,7 @@ func (snap snapshot) recheck(ctx context.Context, q *db.Queries) error {
 	return nil
 }
 
-func (s *Store) Apply(ctx context.Context, session Session, token [16]byte, note string, ban *AccountAction) (batchID int32, count int, err error) {
+func (s *Store) Apply(ctx context.Context, session Session, token [16]byte, note, publicReason string, ban *AccountAction) (batchID int32, count int, err error) {
 	err = s.authorized(ctx, session, writeReport, func(q *db.Queries) error {
 		note = strings.TrimSpace(note)
 		if !validNote(note) {
@@ -248,6 +248,10 @@ func (s *Store) Apply(ctx context.Context, session Session, token [16]byte, note
 			return e
 		}
 		count = len(snap.Items)
+		reason, e := authorReason(snap.Action, publicReason)
+		if e != nil {
+			return e
+		}
 		if count == 0 || count > maxBatch {
 			return ErrInvalid
 		}
@@ -279,7 +283,7 @@ func (s *Store) Apply(ctx context.Context, session Session, token [16]byte, note
 			return e
 		}
 		for _, item := range snap.Items {
-			if e = item.apply(ctx, q, session, snap.Action, note, batchID); e != nil {
+			if e = item.apply(ctx, q, session, snap.Action, note, batchID, reason); e != nil {
 				return e
 			}
 		}
@@ -288,7 +292,7 @@ func (s *Store) Apply(ctx context.Context, session Session, token [16]byte, note
 	return
 }
 
-func (item itemState) apply(ctx context.Context, q *db.Queries, session Session, action, note string, batchID int32) error {
+func (item itemState) apply(ctx context.Context, q *db.Queries, session Session, action, note string, batchID int32, reason pgtype.Text) error {
 	switch action {
 	case "restore":
 		return restoreMaterial(ctx, q, session, item.HiddenID, item.PostID, item.Kind == "comment", note)
@@ -300,7 +304,7 @@ func (item itemState) apply(ctx context.Context, q *db.Queries, session Session,
 		}
 		return changed(q.AdminArchiveReports(ctx, item.ID))
 	case "hide":
-		in := db.AdminDirectHideParams{ActorID: int32(session.UserID), Note: note, BatchID: batchID}
+		in := db.AdminDirectHideParams{ActorID: int32(session.UserID), Note: note, BatchID: batchID, PublicReason: reason}
 		if item.Kind == "comment" {
 			in.CommentID = item.ID
 		} else {

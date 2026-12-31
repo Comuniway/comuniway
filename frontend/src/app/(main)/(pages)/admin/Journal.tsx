@@ -4,6 +4,7 @@ import {
   LuFlag,
   LuLayers,
   LuRadar,
+  LuScale,
   LuUserCog,
 } from 'react-icons/lu';
 import { useQuery } from '@tanstack/react-query';
@@ -19,6 +20,7 @@ import {
 import { restrictionTime } from '@/shared/lib/helpers/accountRestriction';
 
 const scopes = {
+  appeals: ['Апелляции и шаблоны', LuScale],
   automod: ['Автомодерация', LuRadar],
   reports: ['Жалобы', LuFlag],
   accounts: ['Аккаунты', LuUserCog],
@@ -27,6 +29,15 @@ const scopes = {
 } as const;
 const titles: Record<AdminJournalEntry['action'], string> = {
   ...actionTitles,
+  submit: 'Апелляция подана',
+  review: 'Апелляция на рассмотрении',
+  note: 'Сохранена внутренняя заметка',
+  reverse: 'Решение отменено',
+  shorten: 'Срок ограничения сокращён',
+  uphold: 'Решение оставлено в силе',
+  template_create: 'Шаблон создан',
+  template_edit: 'Шаблон изменён',
+  template_delete: 'Шаблон удалён',
   configure: 'Обновлены правила наблюдения',
   confirm: 'Сигнал подтверждён',
   clear: 'Ложное срабатывание',
@@ -48,6 +59,8 @@ const titles: Record<AdminJournalEntry['action'], string> = {
   unlock: 'Обсуждение открыто',
 };
 const subjects = {
+  appeal: 'Апелляция',
+  template: 'Шаблон',
   batch: 'Операция',
   signal: 'Сигнал',
   settings: 'Версия',

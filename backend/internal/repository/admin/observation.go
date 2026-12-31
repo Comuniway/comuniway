@@ -190,9 +190,10 @@ func reviewSignal(ctx context.Context, q *db.Queries, p db.AdminReviewSignalPara
 }
 
 type Statistics struct {
-	Since  time.Time
-	Counts db.AdminStatsRow
-	Rules  []db.AdminRuleStatsRow
+	Since   time.Time
+	Counts  db.AdminStatsRow
+	Appeals db.AppealStatsRow
+	Rules   []db.AdminRuleStatsRow
 }
 
 func (s *Store) Stats(ctx context.Context, session Session, period string) (stats Statistics, err error) {
@@ -205,6 +206,10 @@ func (s *Store) Stats(ctx context.Context, session Session, period string) (stat
 		since := pgtype.Timestamptz{Time: stats.Since, Valid: true}
 		var e error
 		stats.Counts, e = q.AdminStats(ctx, since)
+		if e != nil {
+			return e
+		}
+		stats.Appeals, e = q.AppealStats(ctx, since)
 		if e != nil {
 			return e
 		}

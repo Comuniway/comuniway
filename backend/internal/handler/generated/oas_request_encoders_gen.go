@@ -14,6 +14,20 @@ import (
 	"github.com/ogen-go/ogen/uri"
 )
 
+func encodeAdminAppealReviewRequest(
+	req *AppealReview,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeAdminBatchApplyRequest(
 	req *AdminConfirmation,
 	r *http.Request,
@@ -142,6 +156,34 @@ func encodeAdminReportRestoreRequest(
 
 func encodeAdminSignalReviewRequest(
 	req *AdminVerdict,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeAdminTemplateCreateRequest(
+	req *AdminTemplateInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeAdminTemplateUpdateRequest(
+	req *AdminTemplateInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -359,6 +401,34 @@ func encodeReadNotificationsRequest(
 
 func encodeSavePostDraftRequest(
 	req *PostDraftState,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSubmitAppealRequest(
+	req *AppealInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSubmitBanAppealRequest(
+	req *BanAppealInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

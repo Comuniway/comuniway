@@ -52,6 +52,9 @@ func writeAdminError(w http.ResponseWriter, err error) bool {
 		{admin.ErrProtectedAccount, http.StatusForbidden},
 		{admin.ErrRestrictedRole, http.StatusConflict},
 		{admin.ErrPassword, http.StatusForbidden},
+		{admin.ErrTemplateName, http.StatusConflict},
+		{admin.ErrAppealConflict, http.StatusConflict},
+		{admin.ErrTerm, http.StatusBadRequest},
 	} {
 		if errors.Is(err, e.cause) {
 			sendErrorStringMessage(w, e.status, e.cause.Error())
@@ -72,6 +75,7 @@ func (h *OgenHandler) AdminOverviewGet(ctx context.Context) (api.AdminOverviewGe
 		Pending:    int(counts.Pending), Hidden: int(counts.Hidden), History: int(counts.History),
 	}
 	result.AutomodPending.SetTo(int(counts.AutomodPending))
+	result.AppealsPending.SetTo(int(counts.AppealsPending))
 	for i, c := range rows {
 		result.Categories[i] = api.AdminCategory{
 			ID: int(c.ID), Name: c.Name, Description: c.Description, PostCount: int(c.PostCount), Revision: int(c.Revision),
@@ -157,6 +161,7 @@ func (h *OgenHandler) AdminReportsList(ctx context.Context, p api.AdminReportsLi
 func (h *OgenHandler) AdminReportDecide(ctx context.Context, req *api.AdminDecisionInput, p api.AdminReportDecideParams) (api.AdminReportDecideRes, error) {
 	in := admin.Decision{ReportID: int32(p.ReportId), Action: string(req.Action), Note: req.Note}
 	in.Sanction = accountSanction(req.Sanction)
+	in.PublicReason = req.PublicReason.Value
 	if err := h.admin.Decide(ctx, adminSession(ctx), in); err != nil {
 		return nil, err
 	}

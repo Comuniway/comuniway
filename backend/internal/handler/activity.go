@@ -119,6 +119,10 @@ func (h *UserHandler) MyNotifications(ctx context.Context, params api.MyNotifica
 			ID: n.ID, Kind: api.ForumNotificationKind(n.Kind), Actor: apiAuthor(n.Actor),
 			Title: n.Title, Read: n.Read, CreatedAt: n.CreatedAt,
 		}
+		switch n.Kind {
+		case "report_received", "report_accepted", "report_dismissed", "appeal_result", "content_hidden", "content_restored":
+			item.Actor = api.MessageAuthor{Username: "forum", DisplayName: "Модерация", Role: "member"}
+		}
 		if n.PostID > 0 {
 			item.PostId.SetTo(n.PostID)
 		}

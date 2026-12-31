@@ -170,8 +170,11 @@ func (q *Queries) AdminActionCreate(ctx context.Context, arg AdminActionCreatePa
 const adminActionPage = `-- name: AdminActionPage :many
 SELECT a.id, a.action, a.created_at, a.reason, a.expires_at, a.previous_role, a.new_role,
        a.ended_sessions, a.lifted_id, actor.id AS actor_id, actor.name AS actor,
+       r.id AS appeal_id, r.status AS appeal_status, r.reply AS appeal_reply,
+       r.resolution AS appeal_resolution, r.shortened_until,
        count(*) OVER () AS total
 FROM account_actions a JOIN users actor ON actor.id = a.actor_id
+LEFT JOIN appeals r ON r.id=(SELECT max(last_review.id) FROM appeals last_review WHERE last_review.account_action_id=a.id)
 WHERE a.user_id = $1::int
 ORDER BY a.id DESC LIMIT $3 OFFSET $2
 `
@@ -183,18 +186,23 @@ type AdminActionPageParams struct {
 }
 
 type AdminActionPageRow struct {
-	ID            int32
-	Action        string
-	CreatedAt     pgtype.Timestamptz
-	Reason        string
-	ExpiresAt     pgtype.Timestamptz
-	PreviousRole  pgtype.Text
-	NewRole       pgtype.Text
-	EndedSessions int32
-	LiftedID      pgtype.Int4
-	ActorID       int32
-	Actor         string
-	Total         int64
+	ID               int32
+	Action           string
+	CreatedAt        pgtype.Timestamptz
+	Reason           string
+	ExpiresAt        pgtype.Timestamptz
+	PreviousRole     pgtype.Text
+	NewRole          pgtype.Text
+	EndedSessions    int32
+	LiftedID         pgtype.Int4
+	ActorID          int32
+	Actor            string
+	AppealID         pgtype.Int4
+	AppealStatus     pgtype.Text
+	AppealReply      pgtype.Text
+	AppealResolution pgtype.Text
+	ShortenedUntil   pgtype.Timestamptz
+	Total            int64
 }
 
 func (q *Queries) AdminActionPage(ctx context.Context, arg AdminActionPageParams) ([]AdminActionPageRow, error) {
@@ -218,6 +226,11 @@ func (q *Queries) AdminActionPage(ctx context.Context, arg AdminActionPageParams
 			&i.LiftedID,
 			&i.ActorID,
 			&i.Actor,
+			&i.AppealID,
+			&i.AppealStatus,
+			&i.AppealReply,
+			&i.AppealResolution,
+			&i.ShortenedUntil,
 			&i.Total,
 		); err != nil {
 			return nil, err
@@ -401,7 +414,8 @@ SELECT (SELECT count(*) FROM post_reports) AS pending,
        (SELECT count(*) FROM report_decisions WHERE action = 'hide' AND restored_at IS NULL) AS hidden,
        (SELECT count(*) FROM reviewed_reports) AS history,
        (SELECT count(*) FROM users) AS users,
-       (SELECT count(*) FROM moderation_signals WHERE status = 'pending') AS automod_pending
+       (SELECT count(*) FROM moderation_signals WHERE status = 'pending') AS automod_pending,
+       (SELECT count(*) FROM appeals WHERE resolved_at IS NULL) AS appeals_pending
 `
 
 type AdminCountsRow struct {
@@ -410,6 +424,7 @@ type AdminCountsRow struct {
 	History        int64
 	Users          int64
 	AutomodPending int64
+	AppealsPending int64
 }
 
 func (q *Queries) AdminCounts(ctx context.Context) (AdminCountsRow, error) {
@@ -421,15 +436,16 @@ func (q *Queries) AdminCounts(ctx context.Context) (AdminCountsRow, error) {
 		&i.History,
 		&i.Users,
 		&i.AutomodPending,
+		&i.AppealsPending,
 	)
 	return i, err
 }
 
 const adminDecideReport = `-- name: AdminDecideReport :execrows
-INSERT INTO report_decisions (id, post_id, comment_id, profile_id, action, actor_id, note, account_action_id, batch_id)
+INSERT INTO report_decisions (id, post_id, comment_id, profile_id, action, actor_id, note, account_action_id, batch_id, public_reason)
 SELECT r.id, r.post_id, r.comment_id, r.profile_id, $1::text, $2::int,
-       $3::text, $4::int, $5::int
-FROM post_reports r WHERE r.id = $6::int FOR UPDATE OF r
+       $3::text, $4::int, $5::int, $6::text
+FROM post_reports r WHERE r.id = $7::int FOR UPDATE OF r
 `
 
 type AdminDecideReportParams struct {
@@ -438,6 +454,7 @@ type AdminDecideReportParams struct {
 	Note            string
 	AccountActionID pgtype.Int4
 	BatchID         pgtype.Int4
+	PublicReason    pgtype.Text
 	ReportID        int32
 }
 
@@ -448,6 +465,7 @@ func (q *Queries) AdminDecideReport(ctx context.Context, arg AdminDecideReportPa
 		arg.Note,
 		arg.AccountActionID,
 		arg.BatchID,
+		arg.PublicReason,
 		arg.ReportID,
 	)
 	if err != nil {

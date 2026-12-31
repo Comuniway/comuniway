@@ -64,3 +64,46 @@ it.each([false, true])(
     });
   },
 );
+
+it('после проверки пароля отправляет апелляцию только с одноразовым кодом', async () => {
+  const token = '00000000-0000-4000-8000-000000000043';
+  let submitted: unknown;
+  server.use(
+    http.post('http://localhost/api/auth/login', () =>
+      HttpResponse.json(
+        { kind: 'ban', reason: 'Нарушение правил', appealToken: token },
+        { status: 403 },
+      ),
+    ),
+    http.post('http://localhost/api/auth/ban-appeal', async ({ request }) => {
+      submitted = await request.json();
+      return HttpResponse.json({
+        id: 9,
+        status: 'new',
+        message: 'Прошу проверить',
+        createdAt: '2026-03-01T10:00:00Z',
+      });
+    }),
+  );
+  const user = userEvent.setup();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <LoginForm />
+    </QueryClientProvider>,
+  );
+  expect(screen.queryByText('Обжаловать решение')).not.toBeInTheDocument();
+  await user.type(
+    screen.getByLabelText('Имя пользователя или почта'),
+    'reader',
+  );
+  await user.type(screen.getByLabelText('Пароль'), 'testpass1');
+  await user.click(screen.getByRole('button', { name: 'Войти' }));
+  await user.click(
+    await screen.findByRole('button', { name: 'Обжаловать решение' }),
+  );
+  await user.type(screen.getByLabelText(/Почему решение/), 'Прошу проверить');
+  await user.click(screen.getByRole('button', { name: 'Отправить апелляцию' }));
+  expect(await screen.findByText('Апелляция отправлена.')).toBeVisible();
+  expect(submitted).toEqual({ token, message: 'Прошу проверить' });
+  expect(screen.queryByText('Обжаловать решение')).not.toBeInTheDocument();
+});

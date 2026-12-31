@@ -186,6 +186,10 @@ it('requires a preview and fresh explicit confirmation to hide, sends no account
   expect(apply).not.toHaveBeenCalled();
   const execute = dialog().getByRole('button', { name: 'Скрыть материалы' });
   const note = dialog().getByLabelText('Причина для журнала');
+  await user.type(
+    dialog().getByLabelText('Объяснение для автора'),
+    'Повтор сообщения',
+  );
   await user.type(note, 'Отметка');
   expect(execute).toBeDisabled();
   const confirm = dialog().getByRole('checkbox');
@@ -199,6 +203,7 @@ it('requires a preview and fresh explicit confirmation to hide, sends no account
     expect(apply).toHaveBeenCalledWith({
       token: 'once',
       note: 'Отметка спама',
+      publicReason: 'Повтор сообщения',
     }),
   );
   await screen.findByRole('button', { name: 'Просмотреть восстановление' });
@@ -255,6 +260,10 @@ it('previews selected posts and comments together and refuses a stale confirmati
     ],
   });
   await user.type(dialog().getByLabelText('Причина для журнала'), 'Причина');
+  await user.type(
+    dialog().getByLabelText('Объяснение для автора'),
+    'Причина скрытия',
+  );
   await user.click(dialog().getByRole('checkbox'));
   const execute = dialog().getByRole('button', { name: 'Скрыть материалы' });
   await user.click(execute);
@@ -341,6 +350,7 @@ it('previews one author for a period and requires a separate private reason for 
     dialog().getByLabelText('Причина для журнала'),
     'Служебное решение',
   );
+  await user.type(dialog().getByLabelText('Объяснение для автора'), 'Реклама');
   await user.click(dialog().getByRole('checkbox'));
   await user.selectOptions(
     dialog().getByRole('combobox', { name: /Действие с аккаунтом/ }),
@@ -360,6 +370,7 @@ it('previews one author for a period and requires a separate private reason for 
     expect(apply).toHaveBeenCalledWith({
       token: 'once',
       note: 'Служебное решение',
+      publicReason: 'Реклама',
       sanction: {
         action: 'ban',
         expectedRole: 'member',

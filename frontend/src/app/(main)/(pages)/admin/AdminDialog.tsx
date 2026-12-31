@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react';
 
 import { AdminModal, inputStyle } from './AdminModal';
 import { type Command, type DialogAction } from './model';
+import { VisibilityReason } from './Templates';
 import useReportSanction from './useReportSanction';
 
 import { cn } from '@/shared/lib/classNames';
@@ -77,12 +78,15 @@ export default function AdminDialog({
     if ('report' in action) {
       const note = value('note');
       if (!note) return setValidation('Укажите причину решения.');
+      if (action.kind === 'hide' && !value('publicReason'))
+        return setValidation('Объясните автору причину скрытия.');
       const penalty = sanction.parse(form);
       if (typeof penalty === 'string') return setValidation(penalty);
       submit({
         kind: action.kind,
         reportId: action.report.id,
         note,
+        publicReason: value('publicReason') || undefined,
         sanction: penalty,
       });
       return;
@@ -138,6 +142,9 @@ export default function AdminDialog({
                 До 1 000 символов. Запись видна только суперадминам.
               </span>
             </div>
+            {action.kind === 'hide' && (
+              <VisibilityReason busy={busy || stale} />
+            )}
             {sanction.fields}
           </>
         ) : (

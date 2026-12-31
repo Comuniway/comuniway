@@ -1,7 +1,7 @@
 version: "2"
 sql:
   - engine:  "postgresql"
-    queries: ["query.sql", "admin.sql", "automod.sql"]
+    queries: ["query.sql", "admin.sql", "automod.sql", "appeals.sql"]
     schema: ["01_schema.sql", "../migrations/admin"]
     gen:
       go:

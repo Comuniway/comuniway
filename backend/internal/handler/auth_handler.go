@@ -9,9 +9,12 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/comuniway/comuniway/backend/internal/apperror"
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
 	urlencode "github.com/comuniway/comuniway/backend/internal/lib/urlEncode"
+	"github.com/comuniway/comuniway/backend/internal/repository/admin"
 	authService "github.com/comuniway/comuniway/backend/internal/service/auth"
 	"github.com/comuniway/comuniway/backend/internal/service/model"
 )
@@ -47,9 +50,21 @@ func restricted(ctx context.Context, err error) *api.AccountRestriction {
 	return result
 }
 
-func (u *AuthHandler) AuthLogin(ctx context.Context, req *api.AuthLoginRequest) (api.AuthLoginRes, error) {
+func (u *AuthHandler) AuthLogin(ctx context.Context, req *api.AuthLoginRequest, preview *admin.Store) (api.AuthLoginRes, error) {
 	user, session, err := u.authService.Login(ctx, req.Login, req.Password, req.RememberMe.Or(false))
 	if r := restricted(ctx, err); r != nil {
+		if ban, ok := errors.AsType[*apperror.AccountRestriction](err); ok && preview != nil && ban.Kind == "ban" {
+			latest, ticket, e := preview.BanAppeal(ctx, ban.ActionID)
+			if e != nil {
+				return nil, e
+			}
+			if latest.ID > 0 {
+				r.Appeal.SetTo(publicAppeal(latest))
+			}
+			if ticket != uuid.Nil {
+				r.AppealToken.SetTo(ticket)
+			}
+		}
 		return r, nil
 	}
 	if err != nil {

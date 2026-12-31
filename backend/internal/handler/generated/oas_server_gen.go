@@ -8,6 +8,18 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// AdminAppealReview implements adminAppealReview operation.
+	//
+	// Take an appeal, save a private note or resolve the decision.
+	//
+	// PUT /api/admin/appeals/{appealId}
+	AdminAppealReview(ctx context.Context, req *AppealReview, params AdminAppealReviewParams) (AdminAppealReviewRes, error)
+	// AdminAppealsList implements adminAppealsList operation.
+	//
+	// Review and filter participant appeals.
+	//
+	// GET /api/admin/appeals
+	AdminAppealsList(ctx context.Context, params AdminAppealsListParams) (AdminAppealsListRes, error)
 	// AdminBatchApply implements adminBatchApply operation.
 	//
 	// Confirm an unchanged preview once, with a reason.
@@ -122,6 +134,30 @@ type Handler interface {
 	//
 	// GET /api/admin/automod/stats
 	AdminStatsGet(ctx context.Context, params AdminStatsGetParams) (AdminStatsGetRes, error)
+	// AdminTemplateCreate implements adminTemplateCreate operation.
+	//
+	// Create a reusable reply.
+	//
+	// POST /api/admin/templates
+	AdminTemplateCreate(ctx context.Context, req *AdminTemplateInput) (AdminTemplateCreateRes, error)
+	// AdminTemplateDelete implements adminTemplateDelete operation.
+	//
+	// Delete a reusable reply.
+	//
+	// DELETE /api/admin/templates/{templateId}
+	AdminTemplateDelete(ctx context.Context, params AdminTemplateDeleteParams) (AdminTemplateDeleteRes, error)
+	// AdminTemplateUpdate implements adminTemplateUpdate operation.
+	//
+	// Edit a reusable reply.
+	//
+	// PUT /api/admin/templates/{templateId}
+	AdminTemplateUpdate(ctx context.Context, req *AdminTemplateInput, params AdminTemplateUpdateParams) (AdminTemplateUpdateRes, error)
+	// AdminTemplatesList implements adminTemplatesList operation.
+	//
+	// Reusable public replies and moderation reasons.
+	//
+	// GET /api/admin/templates
+	AdminTemplatesList(ctx context.Context) (AdminTemplatesListRes, error)
 	// AdminUserAct implements adminUserAct operation.
 	//
 	// Record a reasoned moderation decision, update a role or revoke sessions.
@@ -225,6 +261,12 @@ type Handler interface {
 	//
 	// GET /api/user/me/comments
 	MyComments(ctx context.Context, params MyCommentsParams) (MyCommentsRes, error)
+	// MyModeration implements myModeration operation.
+	//
+	// Personal moderation history and latest appeals.
+	//
+	// GET /api/user/me/moderation
+	MyModeration(ctx context.Context, params MyModerationParams) (MyModerationRes, error)
 	// MyNotifications implements myNotifications operation.
 	//
 	// Likes and comments on my posts and direct replies to my comments.
@@ -344,6 +386,18 @@ type Handler interface {
 	//
 	// PUT /api/user/me/post-draft
 	SavePostDraft(ctx context.Context, req *PostDraftState) (SavePostDraftRes, error)
+	// SubmitAppeal implements submitAppeal operation.
+	//
+	// Appeal a decision affecting the current participant.
+	//
+	// POST /api/user/me/appeals
+	SubmitAppeal(ctx context.Context, req *AppealInput) (SubmitAppealRes, error)
+	// SubmitBanAppeal implements submitBanAppeal operation.
+	//
+	// Appeal the verified ban without issuing a forum session.
+	//
+	// POST /api/auth/ban-appeal
+	SubmitBanAppeal(ctx context.Context, req *BanAppealInput) (SubmitBanAppealRes, error)
 	// TagsList implements tagsList operation.
 	//
 	// List tags by post count, optionally within a category or my favorites.

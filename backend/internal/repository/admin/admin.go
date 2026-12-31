@@ -30,6 +30,9 @@ var (
 	ErrProtectedAccount = errors.New("admin_protected_account")
 	ErrRestrictedRole   = errors.New("admin_restricted_role")
 	ErrPassword         = errors.New("admin_wrong_password")
+	ErrTemplateName     = errors.New("template_name_taken")
+	ErrAppealConflict   = errors.New("appeal_unavailable")
+	ErrTerm             = errors.New("appeal_duration_invalid")
 )
 
 type Session struct {
@@ -57,6 +60,10 @@ const (
 )
 
 func (s *Store) authorized(ctx context.Context, session Session, mode access, f func(*db.Queries) error) error {
+	return s.withSession(ctx, session, mode, true, f)
+}
+
+func (s *Store) withSession(ctx context.Context, session Session, mode access, adminOnly bool, f func(*db.Queries) error) error {
 	if s == nil {
 		return ErrForbidden
 	}
@@ -75,7 +82,7 @@ func (s *Store) authorized(ctx context.Context, session Session, mode access, f 
 		if err != nil {
 			return err
 		}
-		if role != "superAdmin" {
+		if adminOnly && role != "superAdmin" {
 			return ErrForbidden
 		}
 		if mode == writeCategories {

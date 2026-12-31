@@ -9,6 +9,7 @@ import {
   primaryButton,
   useModerationWrite,
 } from './moderationModel';
+import { VisibilityReason } from './Templates';
 import useReportSanction from './useReportSanction';
 import { accountDate, softButton } from './userModel';
 
@@ -53,13 +54,20 @@ function Confirm({
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!confirmed || apply.isPending || !note.trim() || stale) return;
-    const ban = sanction.parse(new FormData(e.currentTarget));
+    const form = new FormData(e.currentTarget);
+    const ban = sanction.parse(form);
+    const publicReason =
+      String(form.get('publicReason') ?? '').trim() || undefined;
+    if (action === 'hide' && !publicReason) {
+      setProblem('Объясните автору причину скрытия.');
+      return;
+    }
     if (typeof ban === 'string') {
       setProblem(ban);
       return;
     }
     apply.mutate(
-      { token: data.token, note: note.trim(), sanction: ban },
+      { token: data.token, note: note.trim(), publicReason, sanction: ban },
       { onSuccess: (result) => done(action, result) },
     );
   }
@@ -163,6 +171,9 @@ function Confirm({
             onChange={(e) => setNote(e.target.value)}
           />
         </label>
+        {action === 'hide' && (
+          <VisibilityReason busy={apply.isPending || stale} />
+        )}
         {sanction.fields}
         <label className='flex items-start gap-3 leading-6'>
           <input

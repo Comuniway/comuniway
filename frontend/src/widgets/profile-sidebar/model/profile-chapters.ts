@@ -4,6 +4,7 @@ import {
   LuBookmark,
   LuClipboardList,
   LuMessageSquare,
+  LuScale,
 } from 'react-icons/lu';
 
 import { AppRouter } from '@/shared/config/app-router';
@@ -39,5 +40,11 @@ export const profileChapters = [
     icon: LuBell,
     label: 'Уведомления',
     href: AppRouter.notification,
+  },
+  {
+    id: 'moderation',
+    icon: LuScale,
+    label: 'Модерация',
+    href: AppRouter.profile.moderation,
   },
 ] as const satisfies ListItemLinkWithIcon[];

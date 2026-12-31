@@ -63,7 +63,19 @@ func (s *Store) SubmitSubjectReport(ctx context.Context, userID, subjectID int, 
 type Decision struct {
 	ReportID     int32
 	Action, Note string
+	PublicReason string
 	Sanction     *AccountAction
+}
+
+func authorReason(action, text string) (pgtype.Text, error) {
+	if text == "" {
+		return pgtype.Text{}, nil
+	}
+	text = strings.TrimSpace(text)
+	if action != "hide" || !validNote(text) {
+		return pgtype.Text{}, ErrInvalid
+	}
+	return pgtype.Text{String: text, Valid: true}, nil
 }
 
 func (s *Store) Decide(ctx context.Context, session Session, in Decision) error {
@@ -84,6 +96,10 @@ func (s *Store) Decide(ctx context.Context, session Session, in Decision) error 
 			return ErrInvalid
 		}
 		decision := db.AdminDecideReportParams{ReportID: id, Action: in.Action, ActorID: int32(session.UserID), Note: in.Note}
+		decision.PublicReason, err = authorReason(in.Action, in.PublicReason)
+		if err != nil {
+			return err
+		}
 		if sanction := in.Sanction; sanction != nil {
 			// A report may only affect its own author. Role changes and session
 			// management are never available through the report endpoint.
@@ -133,19 +149,22 @@ func (s *Store) Restore(ctx context.Context, session Session, reportID int, note
 		if !validNote(note) {
 			return ErrInvalid
 		}
-		id := int32(reportID)
-		target, err := q.AdminRestoreTarget(ctx, id)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return ErrConflict
-		}
-		if err != nil {
-			return err
-		}
-		if _, err = q.AdminLockPost(ctx, target.PostID); err != nil {
-			return err
-		}
-		return restoreMaterial(ctx, q, session, id, target.PostID, target.IsComment, note)
+		return restoreDecision(ctx, q, session, int32(reportID), note)
 	})
+}
+
+func restoreDecision(ctx context.Context, q *db.Queries, session Session, id int32, note string) error {
+	target, err := q.AdminRestoreTarget(ctx, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrConflict
+	}
+	if err != nil {
+		return err
+	}
+	if _, err = q.AdminLockPost(ctx, target.PostID); err != nil {
+		return err
+	}
+	return restoreMaterial(ctx, q, session, id, target.PostID, target.IsComment, note)
 }
 
 func hideMaterial(ctx context.Context, q *db.Queries, id, postID, commentID int32) error {

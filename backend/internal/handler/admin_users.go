@@ -72,6 +72,17 @@ func (h *OgenHandler) AdminUserGet(ctx context.Context, p api.AdminUserGetParams
 		if r.LiftedID.Valid {
 			action.LiftedId.SetTo(int(r.LiftedID.Int32))
 		}
+		if r.AppealID.Valid {
+			action.AppealId.SetTo(int(r.AppealID.Int32))
+			action.AppealStatus.SetTo(api.AdminUserActionAppealStatus(r.AppealStatus.String))
+			if r.AppealResolution.Valid {
+				action.AppealResolution.SetTo(api.AdminUserActionAppealResolution(r.AppealResolution.String))
+				action.AppealReply.SetTo(r.AppealReply.String)
+			}
+			if r.ShortenedUntil.Valid {
+				action.ShortenedUntil.SetTo(r.ShortenedUntil.Time)
+			}
+		}
 		if r.NewRole.Valid {
 			action.PreviousRole.SetTo(api.UserRole(r.PreviousRole.String))
 			action.NewRole.SetTo(api.UserRole(r.NewRole.String))

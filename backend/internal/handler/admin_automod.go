@@ -92,6 +92,9 @@ func (h *OgenHandler) AdminStatsGet(ctx context.Context, p api.AdminStatsGetPara
 	res := &api.AdminStats{Since: stats.Since, Reports: int(c.Reports), Bans: int(c.Bans), Mutes: int(c.Mutes), Warnings: int(c.Warnings),
 		Hidden: int(c.Hidden), Restored: int(c.Restored), Signals: int(c.Signals), Matches: int(c.Matches), Confirmed: int(c.Confirmed),
 		FalsePositives: int(c.FalsePositives), Pending: int(c.Pending), Rules: make([]api.AdminRuleStats, len(stats.Rules))}
+	a := stats.Appeals
+	res.Appeals.SetTo(api.AppealStats{Submitted: int(a.Submitted), Reviewed: int(a.Reviewed), Approved: int(a.Approved),
+		ReviewedSanctions: int(a.ReviewedSanctions), ReversedSanctions: int(a.ReversedSanctions), AverageSeconds: int(a.AverageSeconds), RepeatViolations: int(a.RepeatViolations)})
 	for i, r := range stats.Rules {
 		res.Rules[i] = api.AdminRuleStats{Code: api.AdminRuleCode(r.Code), Matches: int(r.Matches), FalsePositives: int(r.FalsePositives)}
 	}
@@ -141,7 +144,7 @@ func (h *OgenHandler) AdminBatchPreview(ctx context.Context, req *api.AdminSelec
 }
 
 func (h *OgenHandler) AdminBatchApply(ctx context.Context, req *api.AdminConfirmation) (api.AdminBatchApplyRes, error) {
-	id, count, err := h.admin.Apply(ctx, adminSession(ctx), req.Token, req.Note, accountSanction(req.Sanction))
+	id, count, err := h.admin.Apply(ctx, adminSession(ctx), req.Token, req.Note, req.PublicReason.Value, accountSanction(req.Sanction))
 	if err != nil {
 		return nil, err
 	}

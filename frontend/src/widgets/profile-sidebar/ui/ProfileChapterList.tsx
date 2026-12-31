@@ -9,6 +9,7 @@ import { ProfileChapterItem } from './ProfileChapterItem';
 import { useViewerId } from '@/entities/session';
 import { useUnreadCount } from '@/entities/user';
 
+import { moderationAvailable } from '@/shared/config/admin';
 import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
 import { Tile } from '@/shared/ui';
@@ -24,8 +25,9 @@ export function ProfileChapterList(props: HTMLAttributes<HTMLDivElement>) {
         props.className,
       )}
     >
-      <ul className='max-sm:grid max-sm:grid-cols-2 max-sm:grid-rows-2 sm:flex xl:flex-col xl:gap-y-2.5'>
+      <ul className='grid grid-cols-2 sm:grid-cols-3 lg:flex xl:flex-col xl:gap-y-2.5'>
         {profileChapters.map((item) => {
+          if (item.id === 'moderation' && !moderationAvailable()) return null;
           const isNotificationTab = item.href === AppRouter.notification;
 
           return (
