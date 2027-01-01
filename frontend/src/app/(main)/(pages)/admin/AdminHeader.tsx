@@ -100,7 +100,7 @@ function AdminSearch({
       <div className='flex h-[42px] items-center gap-2 rounded-[10px] border border-[#9e9e9e] pl-2 focus-within:border-[#c1a1ff] sm:h-[46px]'>
         <LuSearch aria-hidden size={20} className='shrink-0 text-[#9e9e9e]' />
         <input
-          className='min-w-0 flex-1 pr-3 text-base outline-none placeholder:text-[#9e9e9e] md:text-[18px]'
+          className='peer min-w-0 flex-1 pr-3 text-base outline-none placeholder:text-transparent sm:placeholder:text-[#9e9e9e] md:text-[18px]'
           type='search'
           aria-label='Поиск по Comuniway'
           placeholder='Поиск по Comuniway'
@@ -131,6 +131,12 @@ function AdminSearch({
             }
           }}
         />
+        <span
+          aria-hidden
+          className='pointer-events-none absolute left-[37px] hidden text-base text-[#9e9e9e] max-sm:peer-placeholder-shown:block'
+        >
+          Поиск
+        </span>
       </div>
       {show && (
         <div

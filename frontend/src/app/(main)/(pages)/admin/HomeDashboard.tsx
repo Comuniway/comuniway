@@ -18,21 +18,17 @@ import {
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 
+import { type Period, periodText } from './AdminStatistics';
 import { Recent } from './Dashboard';
 import { type Tab, useAdminQueries } from './model';
 
 import { useUser } from '@/entities/user';
 
-import {
-  adminDashboardGet,
-  type AdminDashboardGetData,
-  type AdminOverview,
-} from '@/shared/api/generated';
+import { adminDashboardGet, type AdminOverview } from '@/shared/api/generated';
 import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
 import { Bone } from '@/shared/ui';
 
-type Period = AdminDashboardGetData['query']['period'];
 type TileData = {
   label: string;
   description?: string;
@@ -103,12 +99,6 @@ function ActionTile({
     </button>
   );
 }
-const date = new Intl.DateTimeFormat('ru-RU', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
 export default function HomeDashboard({
   navigate,
   overview,
@@ -228,13 +218,9 @@ export default function HomeDashboard({
             Центр управления платформой Comuniway
           </p>
         </div>
-        <label className='bg-dark-1b relative flex h-[46px] w-[281px] max-w-full items-center justify-between rounded-[10px] border border-[#9e9e9e]/10 px-3 text-[#b7bbd0]'>
+        <label className='bg-dark-1b relative flex h-[46px] w-[281px] max-w-full items-center justify-between gap-1 rounded-[10px] border border-[#9e9e9e]/10 px-3 text-sm text-[#b7bbd0]'>
           <LuCalendarDays size={21} aria-hidden />
-          <span>
-            {data
-              ? date.formatRange(Date.parse(data.since), Date.parse(data.until))
-              : 'Период обзора'}
-          </span>
+          <span>{data ? periodText(data) : 'Период обзора'}</span>
           <LuChevronDown size={17} aria-hidden />
           <select
             aria-label='Период обзора'

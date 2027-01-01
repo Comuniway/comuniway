@@ -87,13 +87,13 @@ const dateFormat = new Intl.DateTimeFormat('ru-RU', {
   year: 'numeric',
   timeZone: 'UTC',
 });
-const periodText = (d: AdminDashboard, prev = false) =>
+export const periodText = (d: AdminDashboard, prev = false) =>
   dateFormat
     .formatRange(
       Date.parse(prev ? d.previousSince : d.since),
       Date.parse(prev ? d.previousUntil : d.until),
     )
-    .replace(/\sг\.$/, '');
+    .replace(/\sг\./g, '');
 const units: Record<Period, string> = {
   today: 'Сегодня',
   week: '7 дней',
