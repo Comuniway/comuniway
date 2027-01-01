@@ -46,6 +46,4 @@ export const AppRouter = {
     privacy: '/privacy', // Конфиденциальность
     userAgreement: '/user-agreement', // Пользовательское соглашение
   }),
-
-  recovery: routeGroup('/recovery', { password: '/password' }),
 } as const;

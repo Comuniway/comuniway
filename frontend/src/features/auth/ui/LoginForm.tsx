@@ -2,7 +2,6 @@
 
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { LuAtSign, LuLock } from 'react-icons/lu';
-import Link from 'next/link';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
@@ -13,7 +12,6 @@ import { useLogin } from '../model/useLogin';
 
 import { AppealForm } from '@/entities/appeal';
 
-import { AppRouter } from '@/shared/config/app-router';
 import { getErrorMessage } from '@/shared/lib/helpers/getErrorMessage';
 import { Button, Checkbox, ErrorMessage, FormField, Label } from '@/shared/ui';
 
@@ -105,7 +103,7 @@ export function LoginForm() {
           />
         </section>
 
-        <section className='flex justify-between gap-x-2'>
+        <section>
           <Label
             htmlFor='remember-login'
             className='flex items-center gap-x-2.5'
@@ -118,12 +116,6 @@ export function LoginForm() {
             />
             <p className='text-sm font-normal'>Запомнить меня</p>
           </Label>
-          <Link
-            href={AppRouter.recovery.password}
-            className='text-purple-86 text-sm'
-          >
-            Забыли пароль?
-          </Link>
         </section>
 
         <p className='text-gray-9e -mt-4 text-sm' id='remember-login-hint'>

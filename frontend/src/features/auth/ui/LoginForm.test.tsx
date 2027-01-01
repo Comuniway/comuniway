@@ -6,8 +6,10 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 
 import { LoginForm } from './LoginForm';
+import { VerificationForm } from './VerificationForm';
 
 import { client } from '@/shared/api/generated/client.gen';
+import { AppRouter } from '@/shared/config/app-router';
 
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
@@ -106,4 +108,26 @@ it('после проверки пароля отправляет апелляц
   expect(await screen.findByText('Апелляция отправлена.')).toBeVisible();
   expect(submitted).toEqual({ token, message: 'Прошу проверить' });
   expect(screen.queryByText('Обжаловать решение')).not.toBeInTheDocument();
+});
+
+it('не отправляет на отсутствующую страницу восстановления пароля', () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <LoginForm />
+    </QueryClientProvider>,
+  );
+  expect(
+    screen.queryByRole('link', { name: 'Забыли пароль?' }),
+  ).not.toBeInTheDocument();
+});
+
+it('предлагает войти без обещания отправки письма', () => {
+  render(<VerificationForm />);
+  expect(screen.getByText(/Подтверждать почту пока не нужно/)).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: /отправить/i }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByRole('link', { name: 'Перейти ко входу' }),
+  ).toHaveAttribute('href', AppRouter.auth.login);
 });
