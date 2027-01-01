@@ -133,6 +133,10 @@ type AdminReportsListRes interface {
 	adminReportsListRes()
 }
 
+type AdminSecurityGetRes interface {
+	adminSecurityGetRes()
+}
+
 type AdminSignalReviewRes interface {
 	adminSignalReviewRes()
 }
@@ -239,6 +243,50 @@ type AuthLoginRes interface {
 
 type AuthLogoutAllRes interface {
 	authLogoutAllRes()
+}
+
+type AuthSecurityActivateRes interface {
+	authSecurityActivateRes()
+}
+
+type AuthSecurityActivityRes interface {
+	authSecurityActivityRes()
+}
+
+type AuthSecurityCodesRes interface {
+	authSecurityCodesRes()
+}
+
+type AuthSecurityConfirmRes interface {
+	authSecurityConfirmRes()
+}
+
+type AuthSecurityDisableRes interface {
+	authSecurityDisableRes()
+}
+
+type AuthSecurityGetRes interface {
+	authSecurityGetRes()
+}
+
+type AuthSecurityNoticeRes interface {
+	authSecurityNoticeRes()
+}
+
+type AuthSecurityReadRes interface {
+	authSecurityReadRes()
+}
+
+type AuthSecurityRecoverRes interface {
+	authSecurityRecoverRes()
+}
+
+type AuthSecurityRevokeRes interface {
+	authSecurityRevokeRes()
+}
+
+type AuthSecuritySetupRes interface {
+	authSecuritySetupRes()
 }
 
 type CategoriesListRes interface {

@@ -51,6 +51,7 @@ export type Tab =
   | 'posts'
   | 'media'
   | 'journal'
+  | 'security'
   | 'automod'
   | 'appeals'
   | AdminReportsListData['query']['queue'];

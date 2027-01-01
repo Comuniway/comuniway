@@ -71,7 +71,6 @@ func (s *AccountRestriction) SetAppeal(val OptAppeal) {
 	s.Appeal = val
 }
 
-func (*AccountRestriction) authLoginRes()      {}
 func (*AccountRestriction) postAddCommentRes() {}
 func (*AccountRestriction) postCreateRes()     {}
 
@@ -115,6 +114,100 @@ func (s *AccountRestrictionKind) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+// Ref: #/components/schemas/AccountSecurityState
+type AccountSecurityState struct {
+	Enabled        bool             `json:"enabled"`
+	Mandatory      bool             `json:"mandatory"`
+	Remaining      int              `json:"remaining"`
+	CodesExpireAt  OptDateTime      `json:"codesExpireAt"`
+	AdminSeconds   int              `json:"adminSeconds"`
+	ConfirmSeconds int              `json:"confirmSeconds"`
+	Sessions       []SecurityDevice `json:"sessions"`
+	Events         []SecurityEvent  `json:"events"`
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *AccountSecurityState) GetEnabled() bool {
+	return s.Enabled
+}
+
+// GetMandatory returns the value of Mandatory.
+func (s *AccountSecurityState) GetMandatory() bool {
+	return s.Mandatory
+}
+
+// GetRemaining returns the value of Remaining.
+func (s *AccountSecurityState) GetRemaining() int {
+	return s.Remaining
+}
+
+// GetCodesExpireAt returns the value of CodesExpireAt.
+func (s *AccountSecurityState) GetCodesExpireAt() OptDateTime {
+	return s.CodesExpireAt
+}
+
+// GetAdminSeconds returns the value of AdminSeconds.
+func (s *AccountSecurityState) GetAdminSeconds() int {
+	return s.AdminSeconds
+}
+
+// GetConfirmSeconds returns the value of ConfirmSeconds.
+func (s *AccountSecurityState) GetConfirmSeconds() int {
+	return s.ConfirmSeconds
+}
+
+// GetSessions returns the value of Sessions.
+func (s *AccountSecurityState) GetSessions() []SecurityDevice {
+	return s.Sessions
+}
+
+// GetEvents returns the value of Events.
+func (s *AccountSecurityState) GetEvents() []SecurityEvent {
+	return s.Events
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *AccountSecurityState) SetEnabled(val bool) {
+	s.Enabled = val
+}
+
+// SetMandatory sets the value of Mandatory.
+func (s *AccountSecurityState) SetMandatory(val bool) {
+	s.Mandatory = val
+}
+
+// SetRemaining sets the value of Remaining.
+func (s *AccountSecurityState) SetRemaining(val int) {
+	s.Remaining = val
+}
+
+// SetCodesExpireAt sets the value of CodesExpireAt.
+func (s *AccountSecurityState) SetCodesExpireAt(val OptDateTime) {
+	s.CodesExpireAt = val
+}
+
+// SetAdminSeconds sets the value of AdminSeconds.
+func (s *AccountSecurityState) SetAdminSeconds(val int) {
+	s.AdminSeconds = val
+}
+
+// SetConfirmSeconds sets the value of ConfirmSeconds.
+func (s *AccountSecurityState) SetConfirmSeconds(val int) {
+	s.ConfirmSeconds = val
+}
+
+// SetSessions sets the value of Sessions.
+func (s *AccountSecurityState) SetSessions(val []SecurityDevice) {
+	s.Sessions = val
+}
+
+// SetEvents sets the value of Events.
+func (s *AccountSecurityState) SetEvents(val []SecurityEvent) {
+	s.Events = val
+}
+
+func (*AccountSecurityState) authSecurityGetRes() {}
 
 // Ref: #/components/schemas/Achievement
 type Achievement struct {
@@ -7521,6 +7614,229 @@ func (s *AdminSchemaState) SetDirty(val OptBool) {
 	s.Dirty = val
 }
 
+type AdminSecurityGetBadRequest ErrorStringMessage
+
+func (*AdminSecurityGetBadRequest) adminSecurityGetRes() {}
+
+type AdminSecurityGetForbidden ErrorStringMessage
+
+func (*AdminSecurityGetForbidden) adminSecurityGetRes() {}
+
+type AdminSecurityGetGroup string
+
+const (
+	AdminSecurityGetGroupAll         AdminSecurityGetGroup = "all"
+	AdminSecurityGetGroupLogins      AdminSecurityGetGroup = "logins"
+	AdminSecurityGetGroupFactors     AdminSecurityGetGroup = "factors"
+	AdminSecurityGetGroupPermissions AdminSecurityGetGroup = "permissions"
+	AdminSecurityGetGroupRisk        AdminSecurityGetGroup = "risk"
+)
+
+// AllValues returns all AdminSecurityGetGroup values.
+func (AdminSecurityGetGroup) AllValues() []AdminSecurityGetGroup {
+	return []AdminSecurityGetGroup{
+		AdminSecurityGetGroupAll,
+		AdminSecurityGetGroupLogins,
+		AdminSecurityGetGroupFactors,
+		AdminSecurityGetGroupPermissions,
+		AdminSecurityGetGroupRisk,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminSecurityGetGroup) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminSecurityGetGroupAll:
+		return []byte(s), nil
+	case AdminSecurityGetGroupLogins:
+		return []byte(s), nil
+	case AdminSecurityGetGroupFactors:
+		return []byte(s), nil
+	case AdminSecurityGetGroupPermissions:
+		return []byte(s), nil
+	case AdminSecurityGetGroupRisk:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminSecurityGetGroup) UnmarshalText(data []byte) error {
+	switch AdminSecurityGetGroup(data) {
+	case AdminSecurityGetGroupAll:
+		*s = AdminSecurityGetGroupAll
+		return nil
+	case AdminSecurityGetGroupLogins:
+		*s = AdminSecurityGetGroupLogins
+		return nil
+	case AdminSecurityGetGroupFactors:
+		*s = AdminSecurityGetGroupFactors
+		return nil
+	case AdminSecurityGetGroupPermissions:
+		*s = AdminSecurityGetGroupPermissions
+		return nil
+	case AdminSecurityGetGroupRisk:
+		*s = AdminSecurityGetGroupRisk
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminSecurityGetPeriod string
+
+const (
+	AdminSecurityGetPeriodToday AdminSecurityGetPeriod = "today"
+	AdminSecurityGetPeriodWeek  AdminSecurityGetPeriod = "week"
+	AdminSecurityGetPeriodMonth AdminSecurityGetPeriod = "month"
+	AdminSecurityGetPeriodYear  AdminSecurityGetPeriod = "year"
+)
+
+// AllValues returns all AdminSecurityGetPeriod values.
+func (AdminSecurityGetPeriod) AllValues() []AdminSecurityGetPeriod {
+	return []AdminSecurityGetPeriod{
+		AdminSecurityGetPeriodToday,
+		AdminSecurityGetPeriodWeek,
+		AdminSecurityGetPeriodMonth,
+		AdminSecurityGetPeriodYear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminSecurityGetPeriod) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminSecurityGetPeriodToday:
+		return []byte(s), nil
+	case AdminSecurityGetPeriodWeek:
+		return []byte(s), nil
+	case AdminSecurityGetPeriodMonth:
+		return []byte(s), nil
+	case AdminSecurityGetPeriodYear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminSecurityGetPeriod) UnmarshalText(data []byte) error {
+	switch AdminSecurityGetPeriod(data) {
+	case AdminSecurityGetPeriodToday:
+		*s = AdminSecurityGetPeriodToday
+		return nil
+	case AdminSecurityGetPeriodWeek:
+		*s = AdminSecurityGetPeriodWeek
+		return nil
+	case AdminSecurityGetPeriodMonth:
+		*s = AdminSecurityGetPeriodMonth
+		return nil
+	case AdminSecurityGetPeriodYear:
+		*s = AdminSecurityGetPeriodYear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminSecurityGetUnauthorized ErrorStringMessage
+
+func (*AdminSecurityGetUnauthorized) adminSecurityGetRes() {}
+
+// Ref: #/components/schemas/AdminSecurityReport
+type AdminSecurityReport struct {
+	At              time.Time        `json:"at"`
+	Since           time.Time        `json:"since"`
+	Series          []SecurityBucket `json:"series"`
+	Events          []SecurityEvent  `json:"events"`
+	Total           int              `json:"total"`
+	Alerts          []SecurityAlert  `json:"alerts"`
+	Admins          int              `json:"admins"`
+	ProtectedAdmins int              `json:"protectedAdmins"`
+}
+
+// GetAt returns the value of At.
+func (s *AdminSecurityReport) GetAt() time.Time {
+	return s.At
+}
+
+// GetSince returns the value of Since.
+func (s *AdminSecurityReport) GetSince() time.Time {
+	return s.Since
+}
+
+// GetSeries returns the value of Series.
+func (s *AdminSecurityReport) GetSeries() []SecurityBucket {
+	return s.Series
+}
+
+// GetEvents returns the value of Events.
+func (s *AdminSecurityReport) GetEvents() []SecurityEvent {
+	return s.Events
+}
+
+// GetTotal returns the value of Total.
+func (s *AdminSecurityReport) GetTotal() int {
+	return s.Total
+}
+
+// GetAlerts returns the value of Alerts.
+func (s *AdminSecurityReport) GetAlerts() []SecurityAlert {
+	return s.Alerts
+}
+
+// GetAdmins returns the value of Admins.
+func (s *AdminSecurityReport) GetAdmins() int {
+	return s.Admins
+}
+
+// GetProtectedAdmins returns the value of ProtectedAdmins.
+func (s *AdminSecurityReport) GetProtectedAdmins() int {
+	return s.ProtectedAdmins
+}
+
+// SetAt sets the value of At.
+func (s *AdminSecurityReport) SetAt(val time.Time) {
+	s.At = val
+}
+
+// SetSince sets the value of Since.
+func (s *AdminSecurityReport) SetSince(val time.Time) {
+	s.Since = val
+}
+
+// SetSeries sets the value of Series.
+func (s *AdminSecurityReport) SetSeries(val []SecurityBucket) {
+	s.Series = val
+}
+
+// SetEvents sets the value of Events.
+func (s *AdminSecurityReport) SetEvents(val []SecurityEvent) {
+	s.Events = val
+}
+
+// SetTotal sets the value of Total.
+func (s *AdminSecurityReport) SetTotal(val int) {
+	s.Total = val
+}
+
+// SetAlerts sets the value of Alerts.
+func (s *AdminSecurityReport) SetAlerts(val []SecurityAlert) {
+	s.Alerts = val
+}
+
+// SetAdmins sets the value of Admins.
+func (s *AdminSecurityReport) SetAdmins(val int) {
+	s.Admins = val
+}
+
+// SetProtectedAdmins sets the value of ProtectedAdmins.
+func (s *AdminSecurityReport) SetProtectedAdmins(val int) {
+	s.ProtectedAdmins = val
+}
+
+func (*AdminSecurityReport) adminSecurityGetRes() {}
+
 // Ref: #/components/schemas/AdminSelection
 type AdminSelection struct {
 	Action   AdminSelectionAction `json:"action"`
@@ -11592,14 +11908,91 @@ type AuthLoginBadRequest ErrorStringMessage
 
 func (*AuthLoginBadRequest) authLoginRes() {}
 
+// AuthLoginForbidden represents sum type.
+type AuthLoginForbidden struct {
+	// Type selects the active sum variant, switch on this field.
+	Type               AuthLoginForbiddenType
+	AccountRestriction AccountRestriction
+	ErrorStringMessage ErrorStringMessage
+}
+
+// AuthLoginForbiddenType is oneOf type of AuthLoginForbidden.
+type AuthLoginForbiddenType string
+
+// Possible values for AuthLoginForbiddenType.
+const (
+	AccountRestrictionAuthLoginForbidden AuthLoginForbiddenType = "AccountRestriction"
+	ErrorStringMessageAuthLoginForbidden AuthLoginForbiddenType = "ErrorStringMessage"
+)
+
+// IsAccountRestriction reports whether AuthLoginForbidden is AccountRestriction.
+func (s AuthLoginForbidden) IsAccountRestriction() bool {
+	return s.Type == AccountRestrictionAuthLoginForbidden
+}
+
+// IsErrorStringMessage reports whether AuthLoginForbidden is ErrorStringMessage.
+func (s AuthLoginForbidden) IsErrorStringMessage() bool {
+	return s.Type == ErrorStringMessageAuthLoginForbidden
+}
+
+// SetAccountRestriction sets AuthLoginForbidden to AccountRestriction.
+func (s *AuthLoginForbidden) SetAccountRestriction(v AccountRestriction) {
+	s.Type = AccountRestrictionAuthLoginForbidden
+	s.AccountRestriction = v
+}
+
+// GetAccountRestriction returns AccountRestriction and true boolean if AuthLoginForbidden is AccountRestriction.
+func (s AuthLoginForbidden) GetAccountRestriction() (v AccountRestriction, ok bool) {
+	if !s.IsAccountRestriction() {
+		return v, false
+	}
+	return s.AccountRestriction, true
+}
+
+// NewAccountRestrictionAuthLoginForbidden returns new AuthLoginForbidden from AccountRestriction.
+func NewAccountRestrictionAuthLoginForbidden(v AccountRestriction) AuthLoginForbidden {
+	var s AuthLoginForbidden
+	s.SetAccountRestriction(v)
+	return s
+}
+
+// SetErrorStringMessage sets AuthLoginForbidden to ErrorStringMessage.
+func (s *AuthLoginForbidden) SetErrorStringMessage(v ErrorStringMessage) {
+	s.Type = ErrorStringMessageAuthLoginForbidden
+	s.ErrorStringMessage = v
+}
+
+// GetErrorStringMessage returns ErrorStringMessage and true boolean if AuthLoginForbidden is ErrorStringMessage.
+func (s AuthLoginForbidden) GetErrorStringMessage() (v ErrorStringMessage, ok bool) {
+	if !s.IsErrorStringMessage() {
+		return v, false
+	}
+	return s.ErrorStringMessage, true
+}
+
+// NewErrorStringMessageAuthLoginForbidden returns new AuthLoginForbidden from ErrorStringMessage.
+func NewErrorStringMessageAuthLoginForbidden(v ErrorStringMessage) AuthLoginForbidden {
+	var s AuthLoginForbidden
+	s.SetErrorStringMessage(v)
+	return s
+}
+
+func (*AuthLoginForbidden) authLoginRes() {}
+
 // Ref: #/components/schemas/AuthLoginRequest
 type AuthLoginRequest struct {
+	Code OptString `json:"code"`
 	// Account email or username.
 	Login string `json:"login"`
 	// When true, remember the session for 30 days. If false or omitted, use a browser-session cookie with
 	// a 24-hour server limit.
 	RememberMe OptBool `json:"rememberMe"`
 	Password   string  `json:"password"`
+}
+
+// GetCode returns the value of Code.
+func (s *AuthLoginRequest) GetCode() OptString {
+	return s.Code
 }
 
 // GetLogin returns the value of Login.
@@ -11615,6 +12008,11 @@ func (s *AuthLoginRequest) GetRememberMe() OptBool {
 // GetPassword returns the value of Password.
 func (s *AuthLoginRequest) GetPassword() string {
 	return s.Password
+}
+
+// SetCode sets the value of Code.
+func (s *AuthLoginRequest) SetCode(val OptString) {
+	s.Code = val
 }
 
 // SetLogin sets the value of Login.
@@ -11643,6 +12041,168 @@ func (*AuthLogoutAllNoContent) authLogoutAllRes() {}
 
 // AuthLogoutNoContent is response for AuthLogout operation.
 type AuthLogoutNoContent struct{}
+
+type AuthSecurityActivateBadRequest ErrorStringMessage
+
+func (*AuthSecurityActivateBadRequest) authSecurityActivateRes() {}
+
+type AuthSecurityActivateForbidden ErrorStringMessage
+
+func (*AuthSecurityActivateForbidden) authSecurityActivateRes() {}
+
+type AuthSecurityActivateUnauthorized ErrorStringMessage
+
+func (*AuthSecurityActivateUnauthorized) authSecurityActivateRes() {}
+
+type AuthSecurityActivityBadRequest ErrorStringMessage
+
+func (*AuthSecurityActivityBadRequest) authSecurityActivityRes() {}
+
+type AuthSecurityActivityForbidden ErrorStringMessage
+
+func (*AuthSecurityActivityForbidden) authSecurityActivityRes() {}
+
+// AuthSecurityActivityNoContent is response for AuthSecurityActivity operation.
+type AuthSecurityActivityNoContent struct{}
+
+func (*AuthSecurityActivityNoContent) authSecurityActivityRes() {}
+
+type AuthSecurityActivityUnauthorized ErrorStringMessage
+
+func (*AuthSecurityActivityUnauthorized) authSecurityActivityRes() {}
+
+type AuthSecurityCodesBadRequest ErrorStringMessage
+
+func (*AuthSecurityCodesBadRequest) authSecurityCodesRes() {}
+
+type AuthSecurityCodesForbidden ErrorStringMessage
+
+func (*AuthSecurityCodesForbidden) authSecurityCodesRes() {}
+
+type AuthSecurityCodesUnauthorized ErrorStringMessage
+
+func (*AuthSecurityCodesUnauthorized) authSecurityCodesRes() {}
+
+type AuthSecurityConfirmBadRequest ErrorStringMessage
+
+func (*AuthSecurityConfirmBadRequest) authSecurityConfirmRes() {}
+
+type AuthSecurityConfirmForbidden ErrorStringMessage
+
+func (*AuthSecurityConfirmForbidden) authSecurityConfirmRes() {}
+
+// AuthSecurityConfirmNoContent is response for AuthSecurityConfirm operation.
+type AuthSecurityConfirmNoContent struct{}
+
+func (*AuthSecurityConfirmNoContent) authSecurityConfirmRes() {}
+
+type AuthSecurityConfirmUnauthorized ErrorStringMessage
+
+func (*AuthSecurityConfirmUnauthorized) authSecurityConfirmRes() {}
+
+type AuthSecurityDisableBadRequest ErrorStringMessage
+
+func (*AuthSecurityDisableBadRequest) authSecurityDisableRes() {}
+
+type AuthSecurityDisableForbidden ErrorStringMessage
+
+func (*AuthSecurityDisableForbidden) authSecurityDisableRes() {}
+
+// AuthSecurityDisableNoContent is response for AuthSecurityDisable operation.
+type AuthSecurityDisableNoContent struct{}
+
+func (*AuthSecurityDisableNoContent) authSecurityDisableRes() {}
+
+type AuthSecurityDisableUnauthorized ErrorStringMessage
+
+func (*AuthSecurityDisableUnauthorized) authSecurityDisableRes() {}
+
+type AuthSecurityGetBadRequest ErrorStringMessage
+
+func (*AuthSecurityGetBadRequest) authSecurityGetRes() {}
+
+type AuthSecurityGetForbidden ErrorStringMessage
+
+func (*AuthSecurityGetForbidden) authSecurityGetRes() {}
+
+type AuthSecurityGetUnauthorized ErrorStringMessage
+
+func (*AuthSecurityGetUnauthorized) authSecurityGetRes() {}
+
+type AuthSecurityNoticeBadRequest ErrorStringMessage
+
+func (*AuthSecurityNoticeBadRequest) authSecurityNoticeRes() {}
+
+type AuthSecurityNoticeForbidden ErrorStringMessage
+
+func (*AuthSecurityNoticeForbidden) authSecurityNoticeRes() {}
+
+type AuthSecurityNoticeUnauthorized ErrorStringMessage
+
+func (*AuthSecurityNoticeUnauthorized) authSecurityNoticeRes() {}
+
+type AuthSecurityReadBadRequest ErrorStringMessage
+
+func (*AuthSecurityReadBadRequest) authSecurityReadRes() {}
+
+type AuthSecurityReadForbidden ErrorStringMessage
+
+func (*AuthSecurityReadForbidden) authSecurityReadRes() {}
+
+// AuthSecurityReadNoContent is response for AuthSecurityRead operation.
+type AuthSecurityReadNoContent struct{}
+
+func (*AuthSecurityReadNoContent) authSecurityReadRes() {}
+
+type AuthSecurityReadUnauthorized ErrorStringMessage
+
+func (*AuthSecurityReadUnauthorized) authSecurityReadRes() {}
+
+type AuthSecurityRecoverBadRequest ErrorStringMessage
+
+func (*AuthSecurityRecoverBadRequest) authSecurityRecoverRes() {}
+
+type AuthSecurityRecoverForbidden ErrorStringMessage
+
+func (*AuthSecurityRecoverForbidden) authSecurityRecoverRes() {}
+
+// AuthSecurityRecoverNoContent is response for AuthSecurityRecover operation.
+type AuthSecurityRecoverNoContent struct{}
+
+func (*AuthSecurityRecoverNoContent) authSecurityRecoverRes() {}
+
+type AuthSecurityRecoverUnauthorized ErrorStringMessage
+
+func (*AuthSecurityRecoverUnauthorized) authSecurityRecoverRes() {}
+
+type AuthSecurityRevokeBadRequest ErrorStringMessage
+
+func (*AuthSecurityRevokeBadRequest) authSecurityRevokeRes() {}
+
+type AuthSecurityRevokeForbidden ErrorStringMessage
+
+func (*AuthSecurityRevokeForbidden) authSecurityRevokeRes() {}
+
+// AuthSecurityRevokeNoContent is response for AuthSecurityRevoke operation.
+type AuthSecurityRevokeNoContent struct{}
+
+func (*AuthSecurityRevokeNoContent) authSecurityRevokeRes() {}
+
+type AuthSecurityRevokeUnauthorized ErrorStringMessage
+
+func (*AuthSecurityRevokeUnauthorized) authSecurityRevokeRes() {}
+
+type AuthSecuritySetupBadRequest ErrorStringMessage
+
+func (*AuthSecuritySetupBadRequest) authSecuritySetupRes() {}
+
+type AuthSecuritySetupForbidden ErrorStringMessage
+
+func (*AuthSecuritySetupForbidden) authSecuritySetupRes() {}
+
+type AuthSecuritySetupUnauthorized ErrorStringMessage
+
+func (*AuthSecuritySetupUnauthorized) authSecuritySetupRes() {}
 
 // Ref: #/components/schemas/BanAppealInput
 type BanAppealInput struct {
@@ -11712,9 +12272,15 @@ func (s *CategoriesListResponseItem) SetDescription(val OptString) {
 
 // Ref: #/components/schemas/ChangePasswordRequest
 type ChangePasswordRequest struct {
-	CurrentPassword string `json:"currentPassword"`
-	// Must differ from the current password and include a lowercase Latin letter and a digit.
+	Code            OptString `json:"code"`
+	CurrentPassword string    `json:"currentPassword"`
+	// A different passphrase of 15 to 128 characters.
 	NewPassword string `json:"newPassword"`
+}
+
+// GetCode returns the value of Code.
+func (s *ChangePasswordRequest) GetCode() OptString {
+	return s.Code
 }
 
 // GetCurrentPassword returns the value of CurrentPassword.
@@ -11725,6 +12291,11 @@ func (s *ChangePasswordRequest) GetCurrentPassword() string {
 // GetNewPassword returns the value of NewPassword.
 func (s *ChangePasswordRequest) GetNewPassword() string {
 	return s.NewPassword
+}
+
+// SetCode sets the value of Code.
+func (s *ChangePasswordRequest) SetCode(val OptString) {
+	s.Code = val
 }
 
 // SetCurrentPassword sets the value of CurrentPassword.
@@ -15395,6 +15966,52 @@ func (o OptAdminSanction) Or(d AdminSanction) AdminSanction {
 	return d
 }
 
+// NewOptAdminSecurityGetGroup returns new OptAdminSecurityGetGroup with value set to v.
+func NewOptAdminSecurityGetGroup(v AdminSecurityGetGroup) OptAdminSecurityGetGroup {
+	return OptAdminSecurityGetGroup{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminSecurityGetGroup is optional AdminSecurityGetGroup.
+type OptAdminSecurityGetGroup struct {
+	Value AdminSecurityGetGroup
+	Set   bool
+}
+
+// IsSet returns true if OptAdminSecurityGetGroup was set.
+func (o OptAdminSecurityGetGroup) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminSecurityGetGroup) Reset() {
+	var v AdminSecurityGetGroup
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminSecurityGetGroup) SetTo(v AdminSecurityGetGroup) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminSecurityGetGroup) Get() (v AdminSecurityGetGroup, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminSecurityGetGroup) Or(d AdminSecurityGetGroup) AdminSecurityGetGroup {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptAdminServerStats returns new OptAdminServerStats with value set to v.
 func NewOptAdminServerStats(v AdminServerStats) OptAdminServerStats {
 	return OptAdminServerStats{
@@ -16677,6 +17294,52 @@ func (o OptPostsListType) Get() (v PostsListType, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptPostsListType) Or(d PostsListType) PostsListType {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSecurityEvent returns new OptSecurityEvent with value set to v.
+func NewOptSecurityEvent(v SecurityEvent) OptSecurityEvent {
+	return OptSecurityEvent{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSecurityEvent is optional SecurityEvent.
+type OptSecurityEvent struct {
+	Value SecurityEvent
+	Set   bool
+}
+
+// IsSet returns true if OptSecurityEvent was set.
+func (o OptSecurityEvent) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSecurityEvent) Reset() {
+	var v SecurityEvent
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSecurityEvent) SetTo(v SecurityEvent) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSecurityEvent) Get() (v SecurityEvent, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSecurityEvent) Or(d SecurityEvent) SecurityEvent {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -18727,13 +19390,25 @@ func (s *RateLimitedHeaders) SetResponse(val RateLimitError) {
 	s.Response = val
 }
 
-func (*RateLimitedHeaders) adminUserActRes()       {}
-func (*RateLimitedHeaders) authChangePasswordRes() {}
-func (*RateLimitedHeaders) authLoginRes()          {}
-func (*RateLimitedHeaders) submitAppealRes()       {}
-func (*RateLimitedHeaders) submitBanAppealRes()    {}
-func (*RateLimitedHeaders) userCreateRes()         {}
-func (*RateLimitedHeaders) userUpdateRes()         {}
+func (*RateLimitedHeaders) adminSecurityGetRes()     {}
+func (*RateLimitedHeaders) adminUserActRes()         {}
+func (*RateLimitedHeaders) authChangePasswordRes()   {}
+func (*RateLimitedHeaders) authLoginRes()            {}
+func (*RateLimitedHeaders) authSecurityActivateRes() {}
+func (*RateLimitedHeaders) authSecurityActivityRes() {}
+func (*RateLimitedHeaders) authSecurityCodesRes()    {}
+func (*RateLimitedHeaders) authSecurityConfirmRes()  {}
+func (*RateLimitedHeaders) authSecurityDisableRes()  {}
+func (*RateLimitedHeaders) authSecurityGetRes()      {}
+func (*RateLimitedHeaders) authSecurityNoticeRes()   {}
+func (*RateLimitedHeaders) authSecurityReadRes()     {}
+func (*RateLimitedHeaders) authSecurityRecoverRes()  {}
+func (*RateLimitedHeaders) authSecurityRevokeRes()   {}
+func (*RateLimitedHeaders) authSecuritySetupRes()    {}
+func (*RateLimitedHeaders) submitAppealRes()         {}
+func (*RateLimitedHeaders) submitBanAppealRes()      {}
+func (*RateLimitedHeaders) userCreateRes()           {}
+func (*RateLimitedHeaders) userUpdateRes()           {}
 
 // ReadNotificationsNoContent is response for ReadNotifications operation.
 type ReadNotificationsNoContent struct{}
@@ -18778,6 +19453,487 @@ func (*SavePostDraftConflict) savePostDraftRes() {}
 type SavePostDraftUnauthorized ErrorStringMessage
 
 func (*SavePostDraftUnauthorized) savePostDraftRes() {}
+
+// Ref: #/components/schemas/SecurityAlert
+type SecurityAlert struct {
+	Kind    string    `json:"kind"`
+	Subject string    `json:"subject"`
+	Count   int64     `json:"count"`
+	At      time.Time `json:"at"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SecurityAlert) GetKind() string {
+	return s.Kind
+}
+
+// GetSubject returns the value of Subject.
+func (s *SecurityAlert) GetSubject() string {
+	return s.Subject
+}
+
+// GetCount returns the value of Count.
+func (s *SecurityAlert) GetCount() int64 {
+	return s.Count
+}
+
+// GetAt returns the value of At.
+func (s *SecurityAlert) GetAt() time.Time {
+	return s.At
+}
+
+// SetKind sets the value of Kind.
+func (s *SecurityAlert) SetKind(val string) {
+	s.Kind = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SecurityAlert) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetCount sets the value of Count.
+func (s *SecurityAlert) SetCount(val int64) {
+	s.Count = val
+}
+
+// SetAt sets the value of At.
+func (s *SecurityAlert) SetAt(val time.Time) {
+	s.At = val
+}
+
+// Ref: #/components/schemas/SecurityBucket
+type SecurityBucket struct {
+	At       time.Time `json:"at"`
+	Success  int64     `json:"success"`
+	Failures int64     `json:"failures"`
+	Limited  int64     `json:"limited"`
+}
+
+// GetAt returns the value of At.
+func (s *SecurityBucket) GetAt() time.Time {
+	return s.At
+}
+
+// GetSuccess returns the value of Success.
+func (s *SecurityBucket) GetSuccess() int64 {
+	return s.Success
+}
+
+// GetFailures returns the value of Failures.
+func (s *SecurityBucket) GetFailures() int64 {
+	return s.Failures
+}
+
+// GetLimited returns the value of Limited.
+func (s *SecurityBucket) GetLimited() int64 {
+	return s.Limited
+}
+
+// SetAt sets the value of At.
+func (s *SecurityBucket) SetAt(val time.Time) {
+	s.At = val
+}
+
+// SetSuccess sets the value of Success.
+func (s *SecurityBucket) SetSuccess(val int64) {
+	s.Success = val
+}
+
+// SetFailures sets the value of Failures.
+func (s *SecurityBucket) SetFailures(val int64) {
+	s.Failures = val
+}
+
+// SetLimited sets the value of Limited.
+func (s *SecurityBucket) SetLimited(val int64) {
+	s.Limited = val
+}
+
+// Ref: #/components/schemas/SecurityCodeList
+type SecurityCodeList struct {
+	Codes     []string  `json:"codes"`
+	ExpiresAt time.Time `json:"expiresAt"`
+}
+
+// GetCodes returns the value of Codes.
+func (s *SecurityCodeList) GetCodes() []string {
+	return s.Codes
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *SecurityCodeList) GetExpiresAt() time.Time {
+	return s.ExpiresAt
+}
+
+// SetCodes sets the value of Codes.
+func (s *SecurityCodeList) SetCodes(val []string) {
+	s.Codes = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *SecurityCodeList) SetExpiresAt(val time.Time) {
+	s.ExpiresAt = val
+}
+
+func (*SecurityCodeList) authSecurityActivateRes() {}
+func (*SecurityCodeList) authSecurityCodesRes()    {}
+
+// Ref: #/components/schemas/SecurityDevice
+type SecurityDevice struct {
+	Handle    uuid.UUID `json:"handle"`
+	Current   bool      `json:"current"`
+	Device    string    `json:"device"`
+	Network   string    `json:"network"`
+	CreatedAt time.Time `json:"createdAt"`
+	SeenAt    time.Time `json:"seenAt"`
+	ExpiresAt time.Time `json:"expiresAt"`
+}
+
+// GetHandle returns the value of Handle.
+func (s *SecurityDevice) GetHandle() uuid.UUID {
+	return s.Handle
+}
+
+// GetCurrent returns the value of Current.
+func (s *SecurityDevice) GetCurrent() bool {
+	return s.Current
+}
+
+// GetDevice returns the value of Device.
+func (s *SecurityDevice) GetDevice() string {
+	return s.Device
+}
+
+// GetNetwork returns the value of Network.
+func (s *SecurityDevice) GetNetwork() string {
+	return s.Network
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SecurityDevice) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetSeenAt returns the value of SeenAt.
+func (s *SecurityDevice) GetSeenAt() time.Time {
+	return s.SeenAt
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *SecurityDevice) GetExpiresAt() time.Time {
+	return s.ExpiresAt
+}
+
+// SetHandle sets the value of Handle.
+func (s *SecurityDevice) SetHandle(val uuid.UUID) {
+	s.Handle = val
+}
+
+// SetCurrent sets the value of Current.
+func (s *SecurityDevice) SetCurrent(val bool) {
+	s.Current = val
+}
+
+// SetDevice sets the value of Device.
+func (s *SecurityDevice) SetDevice(val string) {
+	s.Device = val
+}
+
+// SetNetwork sets the value of Network.
+func (s *SecurityDevice) SetNetwork(val string) {
+	s.Network = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SecurityDevice) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetSeenAt sets the value of SeenAt.
+func (s *SecurityDevice) SetSeenAt(val time.Time) {
+	s.SeenAt = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *SecurityDevice) SetExpiresAt(val time.Time) {
+	s.ExpiresAt = val
+}
+
+// Ref: #/components/schemas/SecurityEnrollment
+type SecurityEnrollment struct {
+	Secret string `json:"secret"`
+	// Base64 PNG rendered locally.
+	Qr        string    `json:"qr"`
+	ExpiresAt time.Time `json:"expiresAt"`
+}
+
+// GetSecret returns the value of Secret.
+func (s *SecurityEnrollment) GetSecret() string {
+	return s.Secret
+}
+
+// GetQr returns the value of Qr.
+func (s *SecurityEnrollment) GetQr() string {
+	return s.Qr
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *SecurityEnrollment) GetExpiresAt() time.Time {
+	return s.ExpiresAt
+}
+
+// SetSecret sets the value of Secret.
+func (s *SecurityEnrollment) SetSecret(val string) {
+	s.Secret = val
+}
+
+// SetQr sets the value of Qr.
+func (s *SecurityEnrollment) SetQr(val string) {
+	s.Qr = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *SecurityEnrollment) SetExpiresAt(val time.Time) {
+	s.ExpiresAt = val
+}
+
+func (*SecurityEnrollment) authSecuritySetupRes() {}
+
+// Ref: #/components/schemas/SecurityEvent
+type SecurityEvent struct {
+	ID        int64     `json:"id"`
+	At        time.Time `json:"at"`
+	Kind      string    `json:"kind"`
+	Device    string    `json:"device"`
+	Network   string    `json:"network"`
+	Subject   string    `json:"subject"`
+	Actor     string    `json:"actor"`
+	Previous  string    `json:"previous"`
+	Following string    `json:"following"`
+}
+
+// GetID returns the value of ID.
+func (s *SecurityEvent) GetID() int64 {
+	return s.ID
+}
+
+// GetAt returns the value of At.
+func (s *SecurityEvent) GetAt() time.Time {
+	return s.At
+}
+
+// GetKind returns the value of Kind.
+func (s *SecurityEvent) GetKind() string {
+	return s.Kind
+}
+
+// GetDevice returns the value of Device.
+func (s *SecurityEvent) GetDevice() string {
+	return s.Device
+}
+
+// GetNetwork returns the value of Network.
+func (s *SecurityEvent) GetNetwork() string {
+	return s.Network
+}
+
+// GetSubject returns the value of Subject.
+func (s *SecurityEvent) GetSubject() string {
+	return s.Subject
+}
+
+// GetActor returns the value of Actor.
+func (s *SecurityEvent) GetActor() string {
+	return s.Actor
+}
+
+// GetPrevious returns the value of Previous.
+func (s *SecurityEvent) GetPrevious() string {
+	return s.Previous
+}
+
+// GetFollowing returns the value of Following.
+func (s *SecurityEvent) GetFollowing() string {
+	return s.Following
+}
+
+// SetID sets the value of ID.
+func (s *SecurityEvent) SetID(val int64) {
+	s.ID = val
+}
+
+// SetAt sets the value of At.
+func (s *SecurityEvent) SetAt(val time.Time) {
+	s.At = val
+}
+
+// SetKind sets the value of Kind.
+func (s *SecurityEvent) SetKind(val string) {
+	s.Kind = val
+}
+
+// SetDevice sets the value of Device.
+func (s *SecurityEvent) SetDevice(val string) {
+	s.Device = val
+}
+
+// SetNetwork sets the value of Network.
+func (s *SecurityEvent) SetNetwork(val string) {
+	s.Network = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SecurityEvent) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetActor sets the value of Actor.
+func (s *SecurityEvent) SetActor(val string) {
+	s.Actor = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *SecurityEvent) SetPrevious(val string) {
+	s.Previous = val
+}
+
+// SetFollowing sets the value of Following.
+func (s *SecurityEvent) SetFollowing(val string) {
+	s.Following = val
+}
+
+// Ref: #/components/schemas/SecurityNotice
+type SecurityNotice struct {
+	Pending int              `json:"pending"`
+	Latest  OptSecurityEvent `json:"latest"`
+}
+
+// GetPending returns the value of Pending.
+func (s *SecurityNotice) GetPending() int {
+	return s.Pending
+}
+
+// GetLatest returns the value of Latest.
+func (s *SecurityNotice) GetLatest() OptSecurityEvent {
+	return s.Latest
+}
+
+// SetPending sets the value of Pending.
+func (s *SecurityNotice) SetPending(val int) {
+	s.Pending = val
+}
+
+// SetLatest sets the value of Latest.
+func (s *SecurityNotice) SetLatest(val OptSecurityEvent) {
+	s.Latest = val
+}
+
+func (*SecurityNotice) authSecurityNoticeRes() {}
+
+// Ref: #/components/schemas/SecurityProof
+type SecurityProof struct {
+	Password string    `json:"password"`
+	Code     OptString `json:"code"`
+}
+
+// GetPassword returns the value of Password.
+func (s *SecurityProof) GetPassword() string {
+	return s.Password
+}
+
+// GetCode returns the value of Code.
+func (s *SecurityProof) GetCode() OptString {
+	return s.Code
+}
+
+// SetPassword sets the value of Password.
+func (s *SecurityProof) SetPassword(val string) {
+	s.Password = val
+}
+
+// SetCode sets the value of Code.
+func (s *SecurityProof) SetCode(val OptString) {
+	s.Code = val
+}
+
+// Ref: #/components/schemas/SecurityReceipt
+type SecurityReceipt struct {
+	Through int64 `json:"through"`
+}
+
+// GetThrough returns the value of Through.
+func (s *SecurityReceipt) GetThrough() int64 {
+	return s.Through
+}
+
+// SetThrough sets the value of Through.
+func (s *SecurityReceipt) SetThrough(val int64) {
+	s.Through = val
+}
+
+// Ref: #/components/schemas/SecurityRecovery
+type SecurityRecovery struct {
+	Login        string    `json:"login"`
+	RecoveryCode string    `json:"recoveryCode"`
+	Code         OptString `json:"code"`
+	NewPassword  string    `json:"newPassword"`
+}
+
+// GetLogin returns the value of Login.
+func (s *SecurityRecovery) GetLogin() string {
+	return s.Login
+}
+
+// GetRecoveryCode returns the value of RecoveryCode.
+func (s *SecurityRecovery) GetRecoveryCode() string {
+	return s.RecoveryCode
+}
+
+// GetCode returns the value of Code.
+func (s *SecurityRecovery) GetCode() OptString {
+	return s.Code
+}
+
+// GetNewPassword returns the value of NewPassword.
+func (s *SecurityRecovery) GetNewPassword() string {
+	return s.NewPassword
+}
+
+// SetLogin sets the value of Login.
+func (s *SecurityRecovery) SetLogin(val string) {
+	s.Login = val
+}
+
+// SetRecoveryCode sets the value of RecoveryCode.
+func (s *SecurityRecovery) SetRecoveryCode(val string) {
+	s.RecoveryCode = val
+}
+
+// SetCode sets the value of Code.
+func (s *SecurityRecovery) SetCode(val OptString) {
+	s.Code = val
+}
+
+// SetNewPassword sets the value of NewPassword.
+func (s *SecurityRecovery) SetNewPassword(val string) {
+	s.NewPassword = val
+}
+
+// Ref: #/components/schemas/SecurityRevoke
+type SecurityRevoke struct {
+	Handle uuid.UUID `json:"handle"`
+}
+
+// GetHandle returns the value of Handle.
+func (s *SecurityRevoke) GetHandle() uuid.UUID {
+	return s.Handle
+}
+
+// SetHandle sets the value of Handle.
+func (s *SecurityRevoke) SetHandle(val uuid.UUID) {
+	s.Handle = val
+}
 
 // Ref: #/components/schemas/SeoMeta
 type SeoMeta struct {
@@ -22854,7 +24010,7 @@ type UserCreateRequest struct {
 	Policy OptBool `json:"policy"`
 	Name   string  `json:"name"`
 	Email  string  `json:"email"`
-	// Must include a lowercase Latin letter and a digit.
+	// New passphrase of 15 to 128 characters.
 	Password string `json:"password"`
 }
 
@@ -23104,10 +24260,22 @@ func (*UserUpdateForbidden) userUpdateRes() {}
 
 // Ref: #/components/schemas/UserUpdateRequest
 type UserUpdateRequest struct {
-	Name  string `json:"name"`
-	Email string `json:"email"`
+	Code         OptString `json:"code"`
+	ConfirmEmail OptString `json:"confirmEmail"`
+	Name         string    `json:"name"`
+	Email        string    `json:"email"`
 	// Current password for reauthentication.
 	Password string `json:"password"`
+}
+
+// GetCode returns the value of Code.
+func (s *UserUpdateRequest) GetCode() OptString {
+	return s.Code
+}
+
+// GetConfirmEmail returns the value of ConfirmEmail.
+func (s *UserUpdateRequest) GetConfirmEmail() OptString {
+	return s.ConfirmEmail
 }
 
 // GetName returns the value of Name.
@@ -23123,6 +24291,16 @@ func (s *UserUpdateRequest) GetEmail() string {
 // GetPassword returns the value of Password.
 func (s *UserUpdateRequest) GetPassword() string {
 	return s.Password
+}
+
+// SetCode sets the value of Code.
+func (s *UserUpdateRequest) SetCode(val OptString) {
+	s.Code = val
+}
+
+// SetConfirmEmail sets the value of ConfirmEmail.
+func (s *UserUpdateRequest) SetConfirmEmail(val OptString) {
+	s.ConfirmEmail = val
 }
 
 // SetName sets the value of Name.

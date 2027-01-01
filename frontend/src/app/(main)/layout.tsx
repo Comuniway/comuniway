@@ -7,6 +7,8 @@ import { Footer } from '@/widgets/footer';
 import { BurgerMenu, Header } from '@/widgets/header';
 import { SiteAnnouncements } from '@/widgets/site-announcements';
 
+import { SecurityNotice } from '@/features/account-security/SecurityNotice';
+
 import { AppRouter } from '@/shared/config/app-router';
 
 // import { selectStatus, useAuthStore } from '@/entities/session';
@@ -49,6 +51,7 @@ export default function HomeLayout({
       <BurgerMenu menuRef={menuRef} />
       <main className='flex-1'>
         <SiteAnnouncements />
+        <SecurityNotice />
         {children}
       </main>
       <Footer />

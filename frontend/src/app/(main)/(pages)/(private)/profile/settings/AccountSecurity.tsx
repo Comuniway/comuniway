@@ -19,6 +19,7 @@ const schema = z
   .object({
     currentPassword: z.string().min(1, 'Введите текущий пароль'),
     newPassword: passwordSchema,
+    code: z.string().optional(),
     confirmPassword: z.string().min(1, 'Повторите новый пароль'),
   })
   .refine(
@@ -41,7 +42,11 @@ type PasswordFields = z.infer<typeof schema>;
 export default function AccountSecurity({
   disabled,
   username,
+  enabled = false,
+  onChange,
 }: {
+  enabled?: boolean;
+  onChange?: () => void;
   disabled: boolean;
   username: string;
 }) {
@@ -67,18 +72,24 @@ export default function AccountSecurity({
   async function changePassword({
     currentPassword,
     newPassword,
+    code,
   }: PasswordFields) {
     if (busy) return;
     setChanged(false);
-    // Keep credentials out of the query cache and send only the two required fields.
+    // Credentials are submitted directly, outside the query cache.
     try {
       const { response, error } = await authChangePassword({
-        body: { currentPassword, newPassword },
+        body: {
+          currentPassword,
+          newPassword,
+          ...(enabled ? { code: code?.trim() } : {}),
+        },
         throwOnError: false,
       });
       if (response?.status === 204) {
         reset();
         setChanged(true);
+        onChange?.();
         return;
       }
       if (
@@ -161,6 +172,16 @@ export default function AccountSecurity({
               {...register('confirmPassword')}
               error={errors.confirmPassword}
             />
+            {enabled && (
+              <FormField
+                id='password-otp'
+                label='Код приложения или резервный код'
+                autoComplete='one-time-code'
+                maxLength={80}
+                required
+                {...register('code')}
+              />
+            )}
             <div className='flex flex-wrap items-center gap-4 md:col-span-2'>
               <Button
                 type='submit'

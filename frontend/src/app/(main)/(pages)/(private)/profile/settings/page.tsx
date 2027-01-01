@@ -11,6 +11,9 @@ import AccountSection from '../../AccountSection';
 
 import AccountSecurity from './AccountSecurity';
 
+import { AccountProtection } from '@/features/account-security/AccountProtection';
+import { useSecurityState } from '@/features/account-security/model';
+
 import { useViewerId } from '@/entities/session';
 import { invalidateMembers, useUser } from '@/entities/user';
 
@@ -55,6 +58,7 @@ const photoFields = [
 function SettingsForm({ profile }: { profile: MemberProfile }) {
   const client = useQueryClient();
   const { user } = useUser();
+  const security = useSecurityState(String(profile.author.id));
   const [values, setValues] = useState<ProfileUpdateRequest>(() => ({
     ...fields(profile),
     birthDate: user?.user.birthDate ?? '',
@@ -331,7 +335,39 @@ function SettingsForm({ profile }: { profile: MemberProfile }) {
   return (
     <div className='grid min-w-0 grid-cols-1 gap-6'>
       {profileForm}
-      <AccountSecurity disabled={busy} username={profile.author.username} />
+      {moderationAvailable() &&
+        (security.data && user?.user.email ? (
+          <AccountProtection
+            id={profile.author.id}
+            username={profile.author.username}
+            email={user.user.email}
+            state={security.data}
+            refresh={() => void security.refetch()}
+            disabled={busy}
+          />
+        ) : (
+          <Tile size='xl'>
+            {security.isError ? (
+              <p role='alert'>
+                Не удалось получить настройки безопасности.{' '}
+                <button
+                  className='text-violet-300 underline'
+                  onClick={() => void security.refetch()}
+                >
+                  Повторить
+                </button>
+              </p>
+            ) : (
+              <p role='status'>Загружаем настройки безопасности…</p>
+            )}
+          </Tile>
+        ))}
+      <AccountSecurity
+        disabled={busy}
+        username={profile.author.username}
+        enabled={security.data?.enabled}
+        onChange={() => void security.refetch()}
+      />
       {moderationAvailable() && (
         <Tile className='flex flex-wrap items-center justify-between gap-4'>
           <h2 className='text-xl font-semibold'>Поддержка</h2>

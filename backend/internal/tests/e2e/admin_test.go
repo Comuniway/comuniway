@@ -36,6 +36,9 @@ func administrator(t *testing.T) (ForumUser, *http.Cookie, *httpexpect.Expect) {
 	user := testUserCreateOk(t, globalConfig.URL)
 	cookie := testAuthLoginOk(t, globalConfig.URL, user)
 	setRole(t, user.ID, "superAdmin")
+	active, _, codes := enrollAuthenticator(t, user, cookie)
+	cookie = active
+	forumSession(t, cookie).POST(securityURL + "/confirm").WithJSON(map[string]string{"password": user.Password, "code": codes[0]}).Expect().Status(204)
 	// Other tests must not inherit eligible reviewers from this fixture.
 	db := accountDB(t)
 	t.Cleanup(func() {

@@ -106,6 +106,9 @@ func (r *UserRepo) Update(ctx context.Context, userID int, sessionID uuid.UUID, 
 			return err
 		}
 		var err error
+		if err := auth.ConfirmEmail(ctx, tx, userID, current, email); err != nil {
+			return err
+		}
 		row, err = q.UserUpdate(ctx, userDb.UserUpdateParams{ID: int32(userID), Name: name, Email: email})
 		if err != nil {
 			return err

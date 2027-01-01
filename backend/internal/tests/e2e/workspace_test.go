@@ -175,6 +175,9 @@ func TestAdminWorkspaceSanctions(t *testing.T) {
 	moderator.PUT(decide, item.ID).WithJSON(ban).Expect().Status(403)
 	delete(ban, "password")
 	senior.PUT(decide, item.ID).WithJSON(ban).Expect().Status(403)
+	ban["password"] = admin.Password
+	senior.PUT(decide, item.ID).WithJSON(ban).Expect().Status(403).JSON().Object().Value("message").IsEqual("admin_step_up")
+	senior.POST(securityURL + "/confirm").WithJSON(map[string]string{"password": admin.Password}).Expect().Status(204)
 	ban["password"] = "wrong"
 	senior.PUT(decide, item.ID).WithJSON(ban).Expect().Status(403)
 	require.Empty(t, adminDetails(a, author.ID).History)

@@ -2216,7 +2216,7 @@ func (q *Queries) UserGetByNameOrEmail(ctx context.Context, arg UserGetByNameOrE
 
 const userUpdate = `-- name: UserUpdate :one
 UPDATE users
-SET name = $1, display_name = $1, email = $2
+SET name = $1, display_name = CASE WHEN name = $1 THEN display_name ELSE $1 END, email = $2
 WHERE id = $3
 RETURNING id, name, display_name, email, avatar_url, rank, created_at, updated_at, role, description, city, country, website, banner_url, birth_date, policy_accepted_at
 `

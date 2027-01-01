@@ -33,6 +33,7 @@ import {
 } from './model';
 import PostManager from './PostManager';
 import Reports from './Reports';
+import SecurityCenter from './SecurityCenter';
 import SiteAnnouncements from './SiteAnnouncements';
 import SiteDocuments from './SiteDocuments';
 import SiteSettingsPanel from './SiteSettingsPanel';
@@ -41,6 +42,7 @@ import Support from './Support';
 import Users from './Users';
 import Workspace from './Workspace';
 
+import { SecurityNotice } from '@/features/account-security/SecurityNotice';
 import { useAdminAccess } from '@/features/admin-access';
 
 import type { StaffAccess } from '@/shared/api/generated';
@@ -209,6 +211,7 @@ function FullPanel({
       }}
     >
       <div className='min-w-0'>
+        <SecurityNotice />
         {tab === 'categories' && (
           <div className='mb-7'>
             <AdminTitle title='Разделы форума'>
@@ -405,6 +408,8 @@ function FullPanel({
             }}
             notify={setNotice}
           />
+        ) : tab === 'security' ? (
+          <SecurityCenter period={period} setPeriod={setPeriod} />
         ) : tab === 'journal' ? (
           <Journal />
         ) : !current ? (

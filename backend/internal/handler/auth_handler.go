@@ -15,6 +15,7 @@ import (
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
 	urlencode "github.com/comuniway/comuniway/backend/internal/lib/urlEncode"
 	"github.com/comuniway/comuniway/backend/internal/repository/admin"
+	authRepo "github.com/comuniway/comuniway/backend/internal/repository/auth"
 	authService "github.com/comuniway/comuniway/backend/internal/service/auth"
 	"github.com/comuniway/comuniway/backend/internal/service/model"
 )
@@ -65,12 +66,17 @@ func (u *AuthHandler) AuthLogin(ctx context.Context, req *api.AuthLoginRequest, 
 				r.AppealToken.SetTo(ticket)
 			}
 		}
-		return r, nil
+		denied := api.NewAccountRestrictionAuthLoginForbidden(*r)
+		return &denied, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	u.setSessionCookie(GlobalContextFromContext(ctx).ResponseWriter, session)
+	w := GlobalContextFromContext(ctx).ResponseWriter
+	u.setSessionCookie(w, session)
+	if c := authRepo.CurrentClient(ctx); c != nil && c.Marker != "" {
+		http.SetCookie(w, &http.Cookie{Name: deviceCookie, Value: c.Marker, Path: "/api/auth", HttpOnly: true, Secure: u.cookieSecure, SameSite: u.cookieSameSite, MaxAge: 180 * 24 * 3600})
+	}
 	return account(user), nil
 }
 

@@ -15,6 +15,7 @@ import (
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
 	"github.com/comuniway/comuniway/backend/internal/lib/config"
 	"github.com/comuniway/comuniway/backend/internal/lib/ratelimit"
+	"github.com/comuniway/comuniway/backend/internal/repository/auth"
 )
 
 func clientIP(r *http.Request) string {
@@ -48,7 +49,7 @@ func writeRateLimit(w http.ResponseWriter, err error) bool {
 	return true
 }
 
-func protectAccounts(cfg config.ServerConfig, next http.Handler) http.Handler {
+func protectAccounts(cfg config.ServerConfig, next http.Handler, accounts ...*auth.AuthRepo) http.Handler {
 	if cfg.LoginPerMinute <= 0 {
 		cfg.LoginPerMinute = 30
 	}
@@ -66,6 +67,15 @@ func protectAccounts(cfg config.ServerConfig, next http.Handler) http.Handler {
 		}
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		limited := func(err error) bool {
+			if !writeRateLimit(w, err) {
+				return false
+			}
+			if len(accounts) > 0 && accounts[0] != nil {
+				accounts[0].Count(r.Context(), "limited")
+			}
+			return true
+		}
 		path := strings.TrimSuffix(r.URL.Path, "/")
 		adminRoute := strings.HasPrefix(path, "/api/admin/") || path == "/api/analytics/metrics"
 		reportRoute := strings.HasSuffix(path, "/report")
@@ -94,11 +104,11 @@ func protectAccounts(cfg config.ServerConfig, next http.Handler) http.Handler {
 						return
 					}
 				case "/api/auth/login":
-					if writeRateLimit(w, logins.Take(clientIP(r))) {
+					if limited(logins.Take(clientIP(r))) {
 						return
 					}
 				case "/api/user":
-					if writeRateLimit(w, registrations.Take(clientIP(r))) {
+					if limited(registrations.Take(clientIP(r))) {
 						return
 					}
 				}

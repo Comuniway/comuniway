@@ -16,7 +16,7 @@ RETURNING *;
 
 -- name: UserUpdate :one
 UPDATE users
-SET name = $1, display_name = $1, email = $2
+SET name = $1, display_name = CASE WHEN name = $1 THEN display_name ELSE $1 END, email = $2
 WHERE id = $3
 RETURNING *;
 

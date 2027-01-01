@@ -1,6 +1,7 @@
 import type { AccountRestriction, UserCreateError } from '../../api/generated';
 
 import { restrictionMessage } from './accountRestriction';
+import { securityMessage } from './securityMessage';
 
 export const getErrorMessage = (
   error: UserCreateError | AccountRestriction,
@@ -19,8 +20,12 @@ export const getErrorMessage = (
     if (email) return 'На эту почту уже зарегистрирован аккаунт.';
   }
   if (error.code === 'ErrorStringMessage') {
-    if (error.message === 'Invalid new password')
-      return 'Проверьте требования к новому паролю.';
+    if (
+      error.message === 'Invalid new password' ||
+      error.message?.startsWith('mfa_') ||
+      error.message === 'weak_password'
+    )
+      return securityMessage(error);
     if (error.message === 'Invalid birth date')
       return 'Проверьте дату рождения.';
     if (error.message?.includes('incorrect login or password'))

@@ -1594,11 +1594,106 @@ export type RateLimitError = {
 };
 
 export type ChangePasswordRequest = {
+    code?: string;
     currentPassword: string;
     /**
-     * Must differ from the current password and include a lowercase Latin letter and a digit
+     * A different passphrase of 15 to 128 characters
      */
     newPassword: string;
+};
+
+export type SecurityProof = {
+    password: string;
+    code?: string;
+};
+
+export type SecurityRevoke = {
+    handle: string;
+};
+
+export type SecurityReceipt = {
+    through: number;
+};
+
+export type SecurityRecovery = {
+    login: string;
+};
+
+export type SecurityNotice = {
+    pending: number;
+    latest?: SecurityEvent;
+};
+
+export type SecurityEnrollment = {
+    secret: string;
+    /**
+     * Base64 PNG rendered locally
+     */
+    qr: string;
+    expiresAt: string;
+};
+
+export type SecurityCodeList = {
+    codes: Array<string>;
+    expiresAt: string;
+};
+
+export type AccountSecurityState = {
+    enabled: boolean;
+    mandatory: boolean;
+    remaining: number;
+    codesExpireAt?: string;
+    adminSeconds: number;
+    confirmSeconds: number;
+    sessions: Array<SecurityDevice>;
+    events: Array<SecurityEvent>;
+};
+
+export type SecurityDevice = {
+    handle: string;
+    current: boolean;
+    device: string;
+    network: string;
+    createdAt: string;
+    seenAt: string;
+    expiresAt: string;
+};
+
+export type SecurityEvent = {
+    id: number;
+    at: string;
+    kind: string;
+    device: string;
+    network: string;
+    subject: string;
+    actor: string;
+    previous: string;
+    following: string;
+};
+
+export type SecurityBucket = {
+    at: string;
+    success: number;
+    failures: number;
+    limited: number;
+};
+
+export type AdminSecurityReport = {
+    at: string;
+    since: string;
+    series: Array<SecurityBucket>;
+    events: Array<SecurityEvent>;
+    total: number;
+    alerts: Array<SecurityAlert>;
+    admins: number;
+    protectedAdmins: number;
+};
+
+export type SecurityAlert = {
+    kind: string;
+    subject: string;
+    count: number;
+    at: string;
 };
 
 export type AuthLoginRequest = {
@@ -2070,17 +2165,39 @@ export type UserCreateRequestWritable = {
     name: string;
     email: string;
     /**
-     * Must include a lowercase Latin letter and a digit
+     * New passphrase of 15 to 128 characters
      */
     password: string;
 };
 
 export type UserUpdateRequestWritable = {
+    code?: string;
+    confirmEmail?: string;
     name: string;
     email: string;
     /**
      * Current password for reauthentication
      */
+    password: string;
+};
+
+export type SecurityRecoveryWritable = {
+    login: string;
+    recoveryCode: string;
+    code?: string;
+    newPassword: string;
+};
+
+export type AuthLoginRequestWritable = {
+    code?: string;
+    /**
+     * Account email or username
+     */
+    login: string;
+    /**
+     * When true, remember the session for 30 days. If false or omitted, use a browser-session cookie with a 24-hour server limit.
+     */
+    rememberMe?: boolean;
     password: string;
 };
 
@@ -2561,8 +2678,456 @@ export type UserUpdateResponses = {
 
 export type UserUpdateResponse = UserUpdateResponses[keyof UserUpdateResponses];
 
+export type AuthSecurityGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security';
+};
+
+export type AuthSecurityGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityGetError = AuthSecurityGetErrors[keyof AuthSecurityGetErrors];
+
+export type AuthSecurityGetResponses = {
+    /**
+     * Private response
+     */
+    200: AccountSecurityState;
+};
+
+export type AuthSecurityGetResponse = AuthSecurityGetResponses[keyof AuthSecurityGetResponses];
+
+export type AuthSecurityNoticeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/notice';
+};
+
+export type AuthSecurityNoticeErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityNoticeError = AuthSecurityNoticeErrors[keyof AuthSecurityNoticeErrors];
+
+export type AuthSecurityNoticeResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityNotice;
+};
+
+export type AuthSecurityNoticeResponse = AuthSecurityNoticeResponses[keyof AuthSecurityNoticeResponses];
+
+export type AuthSecurityReadData = {
+    body: SecurityReceipt;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/read';
+};
+
+export type AuthSecurityReadErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityReadError = AuthSecurityReadErrors[keyof AuthSecurityReadErrors];
+
+export type AuthSecurityReadResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityReadResponse = AuthSecurityReadResponses[keyof AuthSecurityReadResponses];
+
+export type AuthSecuritySetupData = {
+    body: SecurityProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/setup';
+};
+
+export type AuthSecuritySetupErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecuritySetupError = AuthSecuritySetupErrors[keyof AuthSecuritySetupErrors];
+
+export type AuthSecuritySetupResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityEnrollment;
+};
+
+export type AuthSecuritySetupResponse = AuthSecuritySetupResponses[keyof AuthSecuritySetupResponses];
+
+export type AuthSecurityActivateData = {
+    body: SecurityProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/activate';
+};
+
+export type AuthSecurityActivateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityActivateError = AuthSecurityActivateErrors[keyof AuthSecurityActivateErrors];
+
+export type AuthSecurityActivateResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityCodeList;
+};
+
+export type AuthSecurityActivateResponse = AuthSecurityActivateResponses[keyof AuthSecurityActivateResponses];
+
+export type AuthSecurityCodesData = {
+    body: SecurityProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/codes';
+};
+
+export type AuthSecurityCodesErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityCodesError = AuthSecurityCodesErrors[keyof AuthSecurityCodesErrors];
+
+export type AuthSecurityCodesResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityCodeList;
+};
+
+export type AuthSecurityCodesResponse = AuthSecurityCodesResponses[keyof AuthSecurityCodesResponses];
+
+export type AuthSecurityDisableData = {
+    body: SecurityProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/disable';
+};
+
+export type AuthSecurityDisableErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityDisableError = AuthSecurityDisableErrors[keyof AuthSecurityDisableErrors];
+
+export type AuthSecurityDisableResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityDisableResponse = AuthSecurityDisableResponses[keyof AuthSecurityDisableResponses];
+
+export type AuthSecurityConfirmData = {
+    body: SecurityProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/confirm';
+};
+
+export type AuthSecurityConfirmErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityConfirmError = AuthSecurityConfirmErrors[keyof AuthSecurityConfirmErrors];
+
+export type AuthSecurityConfirmResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityConfirmResponse = AuthSecurityConfirmResponses[keyof AuthSecurityConfirmResponses];
+
+export type AuthSecurityActivityData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/activity';
+};
+
+export type AuthSecurityActivityErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityActivityError = AuthSecurityActivityErrors[keyof AuthSecurityActivityErrors];
+
+export type AuthSecurityActivityResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityActivityResponse = AuthSecurityActivityResponses[keyof AuthSecurityActivityResponses];
+
+export type AuthSecurityRevokeData = {
+    body: SecurityRevoke;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/revoke';
+};
+
+export type AuthSecurityRevokeErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityRevokeError = AuthSecurityRevokeErrors[keyof AuthSecurityRevokeErrors];
+
+export type AuthSecurityRevokeResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityRevokeResponse = AuthSecurityRevokeResponses[keyof AuthSecurityRevokeResponses];
+
+export type AuthSecurityRecoverData = {
+    body: SecurityRecoveryWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/recover';
+};
+
+export type AuthSecurityRecoverErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityRecoverError = AuthSecurityRecoverErrors[keyof AuthSecurityRecoverErrors];
+
+export type AuthSecurityRecoverResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityRecoverResponse = AuthSecurityRecoverResponses[keyof AuthSecurityRecoverResponses];
+
+export type AdminSecurityGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        period: 'today' | 'week' | 'month' | 'year';
+        page?: number;
+        group?: 'all' | 'logins' | 'factors' | 'permissions' | 'risk';
+    };
+    url: '/api/admin/security';
+};
+
+export type AdminSecurityGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AdminSecurityGetError = AdminSecurityGetErrors[keyof AdminSecurityGetErrors];
+
+export type AdminSecurityGetResponses = {
+    /**
+     * Private response
+     */
+    200: AdminSecurityReport;
+};
+
+export type AdminSecurityGetResponse = AdminSecurityGetResponses[keyof AdminSecurityGetResponses];
+
 export type AuthLoginData = {
-    body: AuthLoginRequest;
+    body: AuthLoginRequestWritable;
     path?: never;
     query?: never;
     url: '/api/auth/login';
@@ -2578,9 +3143,9 @@ export type AuthLoginErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Publishing or login is restricted for the authenticated account
+     * The account is restricted or requires a valid second factor. No session was issued.
      */
-    403: AccountRestriction;
+    403: AccountRestriction | ErrorStringMessage;
     /**
      * Too many attempts. Retry after the indicated number of seconds.
      */
@@ -2700,7 +3265,7 @@ export type MyModerationErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -2733,7 +3298,7 @@ export type SubmitAppealErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -2770,7 +3335,7 @@ export type SubmitBanAppealErrors = {
      */
     400: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -2811,7 +3376,7 @@ export type MediaReportErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -2840,7 +3405,7 @@ export type SiteSettingsData = {
 
 export type SiteSettingsErrors = {
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -2869,7 +3434,7 @@ export type AdminSiteSettingsErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -2902,7 +3467,7 @@ export type AdminSiteSettingsSaveErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -2939,7 +3504,7 @@ export type AdminSiteDocumentsErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -2972,7 +3537,7 @@ export type AdminSiteDocumentSaveErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -3011,7 +3576,7 @@ export type AdminSiteDocumentGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3044,7 +3609,7 @@ export type AdminSiteHelpCategorySaveErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -3079,7 +3644,7 @@ export type SiteDocumentGetErrors = {
      */
     400: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -3117,7 +3682,7 @@ export type SiteHelpListErrors = {
      */
     400: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3146,7 +3711,7 @@ export type SiteHelpSuggestErrors = {
      */
     400: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3177,7 +3742,7 @@ export type SiteHelpGetErrors = {
      */
     400: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -3216,7 +3781,7 @@ export type SiteHelpVoteErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -3251,7 +3816,7 @@ export type SiteAnnouncementsErrors = {
      */
     400: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3280,7 +3845,7 @@ export type SiteAnnouncementTrackErrors = {
      */
     400: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3316,7 +3881,7 @@ export type AdminSiteAnnouncementsErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3349,7 +3914,7 @@ export type AdminSiteAnnouncementSaveErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -3386,7 +3951,7 @@ export type SupportImageUploadErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -3425,7 +3990,7 @@ export type SupportImageGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3454,7 +4019,7 @@ export type SupportTemplatesErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3487,7 +4052,7 @@ export type SupportTemplateSaveErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -3529,7 +4094,7 @@ export type SupportStatsErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3565,7 +4130,7 @@ export type SupportListErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3598,7 +4163,7 @@ export type SupportCreateErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -3637,7 +4202,7 @@ export type SupportGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3672,7 +4237,7 @@ export type SupportActionErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -3722,7 +4287,7 @@ export type AdminSupportListErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3757,7 +4322,7 @@ export type AdminSupportGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3792,7 +4357,7 @@ export type AdminSupportActionErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -3825,7 +4390,7 @@ export type GetStaffQualityErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3854,7 +4419,7 @@ export type StaffAccessGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3883,7 +4448,7 @@ export type StaffTeamGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -3916,7 +4481,7 @@ export type StaffRolePutErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -3953,7 +4518,7 @@ export type StaffGrantPutErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -3993,7 +4558,7 @@ export type AdminWorkspaceErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -4026,7 +4591,7 @@ export type AdminEscalateErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4066,7 +4631,7 @@ export type AdminAlertsListErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -4099,7 +4664,7 @@ export type AdminAlertReadErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4136,7 +4701,7 @@ export type AdminAlertsConfigureErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4169,7 +4734,7 @@ export type AdminOperationsGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -4207,7 +4772,7 @@ export type AdminDashboardGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -4248,7 +4813,7 @@ export type AdminDashboardDetailsErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -4300,7 +4865,7 @@ export type AdminDeskGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -4333,7 +4898,7 @@ export type AdminDeskActionErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4370,7 +4935,7 @@ export type AdminDeskDeadlinesErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4422,7 +4987,7 @@ export type AdminMediaListErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -4455,7 +5020,7 @@ export type AdminMediaStatsErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -4490,7 +5055,7 @@ export type AdminMediaImageErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4527,7 +5092,7 @@ export type AdminMediaPreviewErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4564,7 +5129,7 @@ export type AdminMediaApplyErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4611,7 +5176,7 @@ export type AdminAppealsListErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -4646,7 +5211,7 @@ export type AdminAppealReviewErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4683,7 +5248,7 @@ export type AdminTemplatesListErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -4716,7 +5281,7 @@ export type AdminTemplateCreateErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4757,7 +5322,7 @@ export type AdminTemplateDeleteErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4798,7 +5363,7 @@ export type AdminTemplateUpdateErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4838,7 +5403,7 @@ export type AdminUsersSearchErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -4876,7 +5441,7 @@ export type AdminUserGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4915,7 +5480,7 @@ export type AdminUserActErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -4960,7 +5525,7 @@ export type AdminOverviewGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -4993,7 +5558,7 @@ export type AdminCategoryCreateErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -5034,7 +5599,7 @@ export type AdminCategoryDeleteErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -5075,7 +5640,7 @@ export type AdminCategoryUpdateErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -5112,7 +5677,7 @@ export type AdminCategoryOrderErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -5164,7 +5729,7 @@ export type AdminPostsListErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -5199,7 +5764,7 @@ export type AdminPostEditErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -5236,7 +5801,7 @@ export type AdminPolicyGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -5269,7 +5834,7 @@ export type AdminPolicySaveErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -5313,7 +5878,7 @@ export type AdminSignalsListErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -5348,7 +5913,7 @@ export type AdminSignalReviewErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -5390,7 +5955,7 @@ export type AdminStatsGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -5435,7 +6000,7 @@ export type AdminItemsListErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -5468,7 +6033,7 @@ export type AdminBatchPreviewErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -5505,7 +6070,7 @@ export type AdminBatchApplyErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -5550,7 +6115,7 @@ export type AdminJournalListErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -5588,7 +6153,7 @@ export type AdminReportsListErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
 };
@@ -5623,7 +6188,7 @@ export type AdminReportDecideErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -5662,7 +6227,7 @@ export type AdminReportRestoreErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**
@@ -6195,7 +6760,7 @@ export type AnalyticsMetricsGetErrors = {
      */
     401: ErrorStringMessage;
     /**
-     * Requires superAdmin
+     * Missing administrator permissions or recent verification
      */
     403: ErrorStringMessage;
     /**

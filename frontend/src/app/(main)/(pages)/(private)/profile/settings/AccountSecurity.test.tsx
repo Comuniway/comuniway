@@ -19,8 +19,8 @@ const server = setupServer();
 const original = client.getConfig().baseUrl;
 const endpoint = 'http://localhost/api/auth/';
 const change = endpoint + 'change-password';
-const currentPassword = 'current-123';
-const newPassword = 'new-secret-456';
+const currentPassword = 'original-current-123';
+const newPassword = 'revised-secret-456';
 
 beforeAll(() => {
   client.setConfig({ baseUrl: 'http://localhost' });
@@ -72,11 +72,7 @@ it.each([
     currentPassword,
     'Новый пароль должен отличаться от текущего',
   ],
-  [
-    'nodigitshere',
-    'nodigitshere',
-    'Пароль должен содержать хотя бы одну цифру',
-  ],
+  ['nodigitshere', 'nodigitshere', 'Пароль должен быть не короче 15 символов'],
   [newPassword, 'something-else', 'Пароли не совпадают'],
 ])('проверяет поля перед запросом (%s)', async (next, repeat, message) => {
   const submit = vi.fn(() => new HttpResponse(null, { status: 204 }));

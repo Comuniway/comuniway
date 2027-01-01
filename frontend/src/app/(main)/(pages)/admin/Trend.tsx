@@ -31,7 +31,7 @@ export default function TrendChart({
   priorValues,
   unit = '',
 }: {
-  data: AdminDashboard;
+  data: Pick<AdminDashboard, 'since' | 'previousSince'>;
   period: Period;
   compare: boolean;
   label: string;

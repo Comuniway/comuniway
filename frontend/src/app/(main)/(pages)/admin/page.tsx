@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 
 import AdminPanel from './AdminPanel';
 
-import { AdminAccess } from '@/features/admin-access';
+import { AdminGate } from '@/widgets/admin-gate';
 
 export const metadata: Metadata = {
   title: 'Управление форумом · Comuniway',
@@ -12,10 +12,10 @@ export const metadata: Metadata = {
 
 export default function AdminPage() {
   return (
-    <AdminAccess allowStaff>
+    <AdminGate allowStaff>
       <Suspense>
         <AdminPanel />
       </Suspense>
-    </AdminAccess>
+    </AdminGate>
   );
 }

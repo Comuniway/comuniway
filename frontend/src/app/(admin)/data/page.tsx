@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 
-import { AdminAccess } from '@/features/admin-access';
+import { AdminGate } from '@/widgets/admin-gate';
 
 import type { AnalyticsMetricsResponse } from '@/shared/api/generated';
 import { apiBaseUrl } from '@/shared/api/setup';
@@ -397,9 +397,9 @@ function PageSkeleton() {
 
 export default function DataPage() {
   return (
-    <AdminAccess>
+    <AdminGate>
       <MetricsPage />
-    </AdminAccess>
+    </AdminGate>
   );
 }
 

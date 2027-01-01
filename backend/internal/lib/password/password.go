@@ -56,18 +56,43 @@ func acquire(ctx context.Context) error {
 	}
 }
 
-// ValidNew applies only to new credentials. Existing passwords must remain usable.
+// ValidNew is never called when checking an existing credential. Keep the
+// exact input for hashing, including spaces, non-Latin letters and emoji.
 func ValidNew(value string) bool {
 	n := utf8.RuneCountInString(value)
-	if n < 8 || n > 128 {
+	if n < 15 || n > 128 || !utf8.ValidString(value) || strings.ContainsRune(value, 0) {
 		return false
 	}
-	var lower, digit bool
-	for _, c := range value {
-		lower = lower || (c >= 'a' && c <= 'z')
-		digit = digit || (c >= '0' && c <= '9')
+	normalized := strings.ToLower(strings.TrimSpace(value))
+	if normalized == "" || denied[normalized] {
+		return false
 	}
-	return lower && digit
+	// Single repeated characters and whole repeated keyboard sequences.
+	letters := []rune(normalized)
+	if len(letters) < 2 {
+		return false
+	}
+	for size := 1; size <= min(6, len(letters)/2); size++ {
+		if len(letters)%size == 0 && strings.Repeat(string(letters[:size]), len(letters)/size) == normalized {
+			return false
+		}
+	}
+	return true
+}
+
+// DeriveKey uses a salt independent from the stored login verifier. Knowing
+// the database password hash is not sufficient to decrypt a TOTP seed.
+func DeriveKey(ctx context.Context, value string, salt []byte) ([]byte, error) {
+	if len(salt) != 16 {
+		return nil, errors.New("invalid encryption salt")
+	}
+	if err := acquire(ctx); err != nil {
+		return nil, err
+	}
+	defer func() { <-workers }()
+	// Version 1 of the encrypted envelope fixes these parameters independently
+	// of future changes to the login hash.
+	return argon2.IDKey([]byte(value), salt, 1, 64*1024, 4, 32), nil
 }
 
 func Hash(ctx context.Context, password string) (string, error) {

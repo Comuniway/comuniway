@@ -60,6 +60,10 @@ func (h *OgenHandler) siteGate(next http.Handler) http.Handler {
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := strings.TrimRight(r.URL.Path, "/")
+		if strings.HasPrefix(p, "/api/auth/security") || p == "/api/admin/access" {
+			next.ServeHTTP(w, r)
+			return
+		}
 		switch p {
 		case "/api/version", "/api/site/settings", "/api/auth/login", "/api/auth/logout", "/api/auth/logout-all", "/api/user/me":
 			next.ServeHTTP(w, r)

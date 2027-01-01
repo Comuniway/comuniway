@@ -6,6 +6,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 
 import { LoginForm } from './LoginForm';
+import { RecoveryForm } from './RecoveryForm';
 import { VerificationForm } from './VerificationForm';
 
 import { client } from '@/shared/api/generated/client.gen';
@@ -130,4 +131,94 @@ it('предлагает войти без обещания отправки п�
   expect(
     screen.getByRole('link', { name: 'Перейти ко входу' }),
   ).toHaveAttribute('href', AppRouter.auth.login);
+});
+
+it('запрашивает второй фактор только после пароля и очищает отклонённый код', async () => {
+  const bodies: unknown[] = [];
+  server.use(
+    http.post('http://localhost/api/auth/login', async ({ request }) => {
+      bodies.push(await request.json());
+      return HttpResponse.json(
+        {
+          code: 'ErrorStringMessage',
+          message: bodies.length === 1 ? 'mfa_required' : 'mfa_invalid',
+        },
+        { status: 403 },
+      );
+    }),
+  );
+  const user = userEvent.setup();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <LoginForm />
+    </QueryClientProvider>,
+  );
+  const title = 'Код приложения или резервный код';
+  expect(screen.queryByLabelText(title)).not.toBeInTheDocument();
+  await user.type(
+    screen.getByLabelText('Имя пользователя или почта'),
+    'reader',
+  );
+  await user.type(screen.getByLabelText('Пароль'), 'testpass1');
+  const login = screen.getByRole('button', { name: 'Войти' });
+  await user.click(login);
+  const code = await screen.findByLabelText(title);
+  expect(bodies[0]).not.toHaveProperty('code');
+  await user.type(code, '123456');
+  await user.click(login);
+  await screen.findByText(/уже использован/);
+  expect(bodies[1]).toHaveProperty('code', '123456');
+  expect(code).toHaveValue('');
+  expect(screen.queryByText('Обжаловать решение')).not.toBeInTheDocument();
+});
+
+it('восстановление сверяет фразу, отправляет оба кода и не входит автоматически', async () => {
+  let body: unknown;
+  server.use(
+    http.post(
+      'http://localhost/api/auth/security/recover',
+      async ({ request }) => {
+        body = await request.json();
+        return new HttpResponse(null, { status: 204 });
+      },
+    ),
+  );
+  const user = userEvent.setup();
+  const back = vi.fn();
+  render(<RecoveryForm onBack={back} />);
+  const next = 'Утро над набережной в ноябре';
+  await user.type(
+    screen.getByLabelText('Имя пользователя или почта'),
+    'Reader@Example.org',
+  );
+  await user.type(
+    screen.getByLabelText('Резервный код'),
+    'ABCDEFGH-ABCDEFGH-ABCDEFGH-ABCDEFGH',
+  );
+  await user.type(screen.getByLabelText(/Код из приложения/), '123456');
+  await user.type(screen.getByLabelText('Новый пароль'), next);
+  const repeat = screen.getByLabelText('Повторите новый пароль');
+  await user.type(repeat, 'другая фраза');
+  const submit = screen.getByRole('button', {
+    name: 'Сменить пароль и завершить сеансы',
+  });
+  await user.click(submit);
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Пароли не совпадают',
+  );
+  expect(body).toBeUndefined();
+  await user.clear(repeat);
+  await user.type(repeat, next);
+  await user.click(submit);
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'прежние сеансы завершены',
+  );
+  expect(body).toEqual({
+    login: 'reader@example.org',
+    newPassword: next,
+    code: '123456',
+    recoveryCode: 'ABCDEFGH-ABCDEFGH-ABCDEFGH-ABCDEFGH',
+  });
+  expect(screen.queryByLabelText('Резервный код')).not.toBeInTheDocument();
+  expect(back).not.toHaveBeenCalled();
 });

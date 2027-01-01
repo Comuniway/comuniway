@@ -310,6 +310,15 @@ func (UnimplementedHandler) AdminReportsList(ctx context.Context, params AdminRe
 	return r, ht.ErrNotImplemented
 }
 
+// AdminSecurityGet implements adminSecurityGet operation.
+//
+// Security events, signals and activity for the selected period.
+//
+// GET /api/admin/security
+func (UnimplementedHandler) AdminSecurityGet(ctx context.Context, params AdminSecurityGetParams) (r AdminSecurityGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminSignalReview implements adminSignalReview operation.
 //
 // Record a verdict without changing the material or account.
@@ -560,6 +569,105 @@ func (UnimplementedHandler) AuthLogout(ctx context.Context) error {
 //
 // POST /api/auth/logout-all
 func (UnimplementedHandler) AuthLogoutAll(ctx context.Context) (r AuthLogoutAllRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityActivate implements authSecurityActivate operation.
+//
+// Verify the new authenticator and rotate sessions and recovery codes.
+//
+// POST /api/auth/security/activate
+func (UnimplementedHandler) AuthSecurityActivate(ctx context.Context, req *SecurityProof) (r AuthSecurityActivateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityActivity implements authSecurityActivity operation.
+//
+// Report active interaction in the unlocked panel.
+//
+// POST /api/auth/security/activity
+func (UnimplementedHandler) AuthSecurityActivity(ctx context.Context) (r AuthSecurityActivityRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityCodes implements authSecurityCodes operation.
+//
+// Replace all recovery codes.
+//
+// POST /api/auth/security/codes
+func (UnimplementedHandler) AuthSecurityCodes(ctx context.Context, req *SecurityProof) (r AuthSecurityCodesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityConfirm implements authSecurityConfirm operation.
+//
+// Confirm an administrative session or sensitive change.
+//
+// POST /api/auth/security/confirm
+func (UnimplementedHandler) AuthSecurityConfirm(ctx context.Context, req *SecurityProof) (r AuthSecurityConfirmRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityDisable implements authSecurityDisable operation.
+//
+// Remove an optional authenticator and revoke remaining sessions.
+//
+// POST /api/auth/security/disable
+func (UnimplementedHandler) AuthSecurityDisable(ctx context.Context, req *SecurityProof) (r AuthSecurityDisableRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityGet implements authSecurityGet operation.
+//
+// Own devices, second factor and recent login events.
+//
+// GET /api/auth/security
+func (UnimplementedHandler) AuthSecurityGet(ctx context.Context) (r AuthSecurityGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityNotice implements authSecurityNotice operation.
+//
+// Newest unseen account security notification.
+//
+// GET /api/auth/security/notice
+func (UnimplementedHandler) AuthSecurityNotice(ctx context.Context) (r AuthSecurityNoticeRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityRead implements authSecurityRead operation.
+//
+// Acknowledge displayed login notices.
+//
+// POST /api/auth/security/read
+func (UnimplementedHandler) AuthSecurityRead(ctx context.Context, req *SecurityReceipt) (r AuthSecurityReadRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityRecover implements authSecurityRecover operation.
+//
+// Reset a forgotten password with an offline code and TOTP if enrolled.
+//
+// POST /api/auth/security/recover
+func (UnimplementedHandler) AuthSecurityRecover(ctx context.Context, req *SecurityRecovery) (r AuthSecurityRecoverRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityRevoke implements authSecurityRevoke operation.
+//
+// End another session of the caller by its public handle.
+//
+// POST /api/auth/security/revoke
+func (UnimplementedHandler) AuthSecurityRevoke(ctx context.Context, req *SecurityRevoke) (r AuthSecurityRevokeRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecuritySetup implements authSecuritySetup operation.
+//
+// Start or replace an authenticator with a ten-minute challenge.
+//
+// POST /api/auth/security/setup
+func (UnimplementedHandler) AuthSecuritySetup(ctx context.Context, req *SecurityProof) (r AuthSecuritySetupRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

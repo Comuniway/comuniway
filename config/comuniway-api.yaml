@@ -305,6 +305,270 @@ paths:
       responses:
         '204':
           description: No Content
+  /api/auth/security:
+    get:
+      operationId: authSecurityGet
+      summary: Own devices, second factor and recent login events
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountSecurityState'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/notice:
+    get:
+      operationId: authSecurityNotice
+      summary: Newest unseen account security notification
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityNotice'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/read:
+    post:
+      operationId: authSecurityRead
+      summary: Acknowledge displayed login notices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityReceipt'
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/setup:
+    post:
+      operationId: authSecuritySetup
+      summary: Start or replace an authenticator with a ten-minute challenge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityProof'
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityEnrollment'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/activate:
+    post:
+      operationId: authSecurityActivate
+      summary: Verify the new authenticator and rotate sessions and recovery codes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityProof'
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityCodeList'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/codes:
+    post:
+      operationId: authSecurityCodes
+      summary: Replace all recovery codes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityProof'
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityCodeList'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/disable:
+    post:
+      operationId: authSecurityDisable
+      summary: Remove an optional authenticator and revoke remaining sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityProof'
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/confirm:
+    post:
+      operationId: authSecurityConfirm
+      summary: Confirm an administrative session or sensitive change
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityProof'
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/activity:
+    post:
+      operationId: authSecurityActivity
+      summary: Report active interaction in the unlocked panel
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/revoke:
+    post:
+      operationId: authSecurityRevoke
+      summary: End another session of the caller by its public handle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityRevoke'
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/recover:
+    post:
+      operationId: authSecurityRecover
+      summary: Reset a forgotten password with an offline code and TOTP if enrolled
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityRecovery'
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/admin/security:
+    get:
+      operationId: adminSecurityGet
+      summary: Security events, signals and activity for the selected period
+      parameters:
+        - name: period
+          in: query
+          required: true
+          schema: { type: string, enum: [today, week, month, year] }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000000, default: 1 }
+        - name: group
+          in: query
+          schema: { type: string, enum: [all, logins, factors, permissions, risk], default: all }
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSecurityReport'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/auth/login:
     post:
       operationId: authLogin
@@ -319,7 +583,13 @@ paths:
               $ref: '#/components/schemas/AuthLoginRequest'
       responses:
         '403':
-          $ref: '#/components/responses/AccountRestricted'
+          description: The account is restricted or requires a valid second factor. No session was issued.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AccountRestriction'
+                  - $ref: '#/components/schemas/ErrorStringMessage'
         '200':
           description: Authenticated account and HTTP-only session cookie
           content:
@@ -2853,8 +3123,14 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/AccountRestriction'
+    SecurityDenied:
+      description: Access denied, second factor required, or verification failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorStringMessage'
     AdminForbidden:
-      description: Requires superAdmin
+      description: Missing administrator permissions or recent verification
       content:
         application/json:
           schema:
@@ -4739,10 +5015,10 @@ components:
         password:
           type: string
           format: password
-          minLength: 8
+          minLength: 15
           maxLength: 128
           writeOnly: true
-          description: Must include a lowercase Latin letter and a digit
+          description: New passphrase of 15 to 128 characters
       required:
         - name
         - email
@@ -4809,6 +5085,8 @@ components:
     UserUpdateRequest:
       type: object
       properties:
+        code: { type: string, maxLength: 80, writeOnly: true }
+        confirmEmail: { type: string, format: email, writeOnly: true }
         name:
           type: string
         email:
@@ -4838,17 +5116,126 @@ components:
       type: object
       required: [currentPassword, newPassword]
       properties:
+        code: { type: string, maxLength: 80, writeOnly: true }
         currentPassword: { type: string, format: password, minLength: 1, writeOnly: true }
         newPassword:
           type: string
           format: password
-          minLength: 8
+          minLength: 15
           maxLength: 128
           writeOnly: true
-          description: Must differ from the current password and include a lowercase Latin letter and a digit
+          description: A different passphrase of 15 to 128 characters
+    SecurityProof:
+      type: object
+      required: [password]
+      properties:
+        password: { type: string, format: password, minLength: 1, maxLength: 256, writeOnly: true }
+        code: { type: string, maxLength: 80, writeOnly: true }
+    SecurityRevoke:
+      type: object
+      required: [handle]
+      properties:
+        handle: { type: string, format: uuid }
+    SecurityReceipt:
+      type: object
+      required: [through]
+      properties:
+        through: { type: integer, format: int64, minimum: 1 }
+    SecurityRecovery:
+      type: object
+      required: [login, recoveryCode, newPassword]
+      properties:
+        login: { type: string, minLength: 1, maxLength: 256 }
+        recoveryCode: { type: string, minLength: 1, maxLength: 80, writeOnly: true }
+        code: { type: string, maxLength: 8, writeOnly: true }
+        newPassword: { type: string, format: password, minLength: 15, maxLength: 128, writeOnly: true }
+    SecurityNotice:
+      type: object
+      required: [pending]
+      properties:
+        pending: { type: integer }
+        latest: { $ref: '#/components/schemas/SecurityEvent' }
+    SecurityEnrollment:
+      type: object
+      required: [secret, qr, expiresAt]
+      properties:
+        secret: { type: string }
+        qr: { type: string, description: Base64 PNG rendered locally }
+        expiresAt: { type: string, format: date-time }
+    SecurityCodeList:
+      type: object
+      required: [codes, expiresAt]
+      properties:
+        codes: { type: array, items: { type: string } }
+        expiresAt: { type: string, format: date-time }
+    AccountSecurityState:
+      type: object
+      required: [enabled, mandatory, remaining, sessions, events, adminSeconds, confirmSeconds]
+      properties:
+        enabled: { type: boolean }
+        mandatory: { type: boolean }
+        remaining: { type: integer }
+        codesExpireAt: { type: string, format: date-time }
+        adminSeconds: { type: integer }
+        confirmSeconds: { type: integer }
+        sessions: { type: array, items: { $ref: '#/components/schemas/SecurityDevice' } }
+        events: { type: array, items: { $ref: '#/components/schemas/SecurityEvent' } }
+    SecurityDevice:
+      type: object
+      required: [handle, current, device, network, createdAt, seenAt, expiresAt]
+      properties:
+        handle: { type: string, format: uuid }
+        current: { type: boolean }
+        device: { type: string }
+        network: { type: string }
+        createdAt: { type: string, format: date-time }
+        seenAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+    SecurityEvent:
+      type: object
+      required: [id, at, kind, device, network, subject, actor, previous, following]
+      properties:
+        id: { type: integer, format: int64 }
+        at: { type: string, format: date-time }
+        kind: { type: string }
+        device: { type: string }
+        network: { type: string }
+        subject: { type: string }
+        actor: { type: string }
+        previous: { type: string }
+        following: { type: string }
+    SecurityBucket:
+      type: object
+      required: [at, success, failures, limited]
+      properties:
+        at: { type: string, format: date-time }
+        success: { type: integer, format: int64 }
+        failures: { type: integer, format: int64 }
+        limited: { type: integer, format: int64 }
+    AdminSecurityReport:
+      type: object
+      required: [at, since, series, events, total, alerts, admins, protectedAdmins]
+      properties:
+        at: { type: string, format: date-time }
+        since: { type: string, format: date-time }
+        series: { type: array, items: { $ref: '#/components/schemas/SecurityBucket' } }
+        events: { type: array, items: { $ref: '#/components/schemas/SecurityEvent' } }
+        total: { type: integer }
+        alerts: { type: array, items: { $ref: '#/components/schemas/SecurityAlert' } }
+        admins: { type: integer }
+        protectedAdmins: { type: integer }
+    SecurityAlert:
+      type: object
+      required: [kind, subject, count, at]
+      properties:
+        kind: { type: string }
+        subject: { type: string }
+        count: { type: integer, format: int64 }
+        at: { type: string, format: date-time }
     AuthLoginRequest:
       type: object
       properties:
+        code: { type: string, maxLength: 80, writeOnly: true }
         login:
           type: string
           description: Account email or username

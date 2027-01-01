@@ -206,6 +206,12 @@ type Handler interface {
 	//
 	// GET /api/admin/reports
 	AdminReportsList(ctx context.Context, params AdminReportsListParams) (AdminReportsListRes, error)
+	// AdminSecurityGet implements adminSecurityGet operation.
+	//
+	// Security events, signals and activity for the selected period.
+	//
+	// GET /api/admin/security
+	AdminSecurityGet(ctx context.Context, params AdminSecurityGetParams) (AdminSecurityGetRes, error)
 	// AdminSignalReview implements adminSignalReview operation.
 	//
 	// Record a verdict without changing the material or account.
@@ -375,6 +381,72 @@ type Handler interface {
 	//
 	// POST /api/auth/logout-all
 	AuthLogoutAll(ctx context.Context) (AuthLogoutAllRes, error)
+	// AuthSecurityActivate implements authSecurityActivate operation.
+	//
+	// Verify the new authenticator and rotate sessions and recovery codes.
+	//
+	// POST /api/auth/security/activate
+	AuthSecurityActivate(ctx context.Context, req *SecurityProof) (AuthSecurityActivateRes, error)
+	// AuthSecurityActivity implements authSecurityActivity operation.
+	//
+	// Report active interaction in the unlocked panel.
+	//
+	// POST /api/auth/security/activity
+	AuthSecurityActivity(ctx context.Context) (AuthSecurityActivityRes, error)
+	// AuthSecurityCodes implements authSecurityCodes operation.
+	//
+	// Replace all recovery codes.
+	//
+	// POST /api/auth/security/codes
+	AuthSecurityCodes(ctx context.Context, req *SecurityProof) (AuthSecurityCodesRes, error)
+	// AuthSecurityConfirm implements authSecurityConfirm operation.
+	//
+	// Confirm an administrative session or sensitive change.
+	//
+	// POST /api/auth/security/confirm
+	AuthSecurityConfirm(ctx context.Context, req *SecurityProof) (AuthSecurityConfirmRes, error)
+	// AuthSecurityDisable implements authSecurityDisable operation.
+	//
+	// Remove an optional authenticator and revoke remaining sessions.
+	//
+	// POST /api/auth/security/disable
+	AuthSecurityDisable(ctx context.Context, req *SecurityProof) (AuthSecurityDisableRes, error)
+	// AuthSecurityGet implements authSecurityGet operation.
+	//
+	// Own devices, second factor and recent login events.
+	//
+	// GET /api/auth/security
+	AuthSecurityGet(ctx context.Context) (AuthSecurityGetRes, error)
+	// AuthSecurityNotice implements authSecurityNotice operation.
+	//
+	// Newest unseen account security notification.
+	//
+	// GET /api/auth/security/notice
+	AuthSecurityNotice(ctx context.Context) (AuthSecurityNoticeRes, error)
+	// AuthSecurityRead implements authSecurityRead operation.
+	//
+	// Acknowledge displayed login notices.
+	//
+	// POST /api/auth/security/read
+	AuthSecurityRead(ctx context.Context, req *SecurityReceipt) (AuthSecurityReadRes, error)
+	// AuthSecurityRecover implements authSecurityRecover operation.
+	//
+	// Reset a forgotten password with an offline code and TOTP if enrolled.
+	//
+	// POST /api/auth/security/recover
+	AuthSecurityRecover(ctx context.Context, req *SecurityRecovery) (AuthSecurityRecoverRes, error)
+	// AuthSecurityRevoke implements authSecurityRevoke operation.
+	//
+	// End another session of the caller by its public handle.
+	//
+	// POST /api/auth/security/revoke
+	AuthSecurityRevoke(ctx context.Context, req *SecurityRevoke) (AuthSecurityRevokeRes, error)
+	// AuthSecuritySetup implements authSecuritySetup operation.
+	//
+	// Start or replace an authenticator with a ten-minute challenge.
+	//
+	// POST /api/auth/security/setup
+	AuthSecuritySetup(ctx context.Context, req *SecurityProof) (AuthSecuritySetupRes, error)
 	// CategoriesList implements categoriesList operation.
 	//
 	// Get list of all categories.

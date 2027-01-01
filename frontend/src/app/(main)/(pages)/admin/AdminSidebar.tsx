@@ -24,6 +24,7 @@ import {
   LuScale,
   LuServer,
   LuSettings,
+  LuShieldAlert,
   LuShieldCheck,
   LuSlidersHorizontal,
   LuUsers,
@@ -300,6 +301,7 @@ function Navigation({ tab, access, overview, busy, navigate }: Props) {
         <>
           {item({ id: 'team', label: 'Модераторы', Icon: LuUsers })}
           {item({ id: 'roles', label: 'Роли и права', Icon: LuShieldCheck })}
+          {item({ id: 'security', label: 'Безопасность', Icon: LuShieldAlert })}
           {item({ id: 'journal', label: 'Журнал действий', Icon: LuHistory })}
           <Branch
             key={'site' + siteActive}

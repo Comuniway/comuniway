@@ -39,13 +39,20 @@ func TestAdminBrowser(t *testing.T) {
 	browser.Start()
 	defer browser.Close()
 
-	_, root, _ := administrator(t)
+	// Start with an unverified session just like an administrator after the upgrade.
+	onboarding := testUserCreateOk(t, globalConfig.URL)
+	pending := testAuthLoginOk(t, globalConfig.URL, onboarding)
+	setRole(t, onboarding.ID, "superAdmin")
+	defer setRole(t, onboarding.ID, "member")
 	owner := testUserCreateOk(t, globalConfig.URL)
 	member := testAuthLoginOk(t, globalConfig.URL, owner)
 	_, reporter := memberSession(t)
 	id := taggedPost(forumSession(t, member), "default", "browser")
 	reporter.PUT(reportPost, id).WithJSON(map[string]string{"reason": "Повторяющаяся публикация"}).Expect().Status(http.StatusNoContent)
-	fixture, err := json.Marshal(map[string]any{"admin": root.Value, "member": member.Value, "author": owner.Name, "post": id})
+	fixture, err := json.Marshal(map[string]any{
+		"member": member.Value, "author": owner.Name, "post": id,
+		"pending": pending.Value, "login": onboarding.Name, "password": onboarding.Password,
+	})
 	require.NoError(t, err)
 	cmd := exec.CommandContext(t.Context(), "node", "e2e/admin.browser.mjs")
 	cmd.Dir = frontend

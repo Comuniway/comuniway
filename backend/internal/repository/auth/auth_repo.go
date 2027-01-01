@@ -60,6 +60,7 @@ func (r *AuthRepo) Login(ctx context.Context, login, secret string, remember boo
 		if _, err := password.Hash(ctx, secret); err != nil {
 			return model.Session{}, err
 		}
+		r.Attempt(ctx, 0, "failed")
 		return model.Session{}, unauthorized()
 	}
 	if err != nil {
@@ -76,6 +77,7 @@ func (r *AuthRepo) Login(ctx context.Context, login, secret string, remember boo
 		return model.Session{}, err
 	}
 	if !ok {
+		r.Attempt(ctx, int(row.UserID), "failed")
 		return model.Session{}, unauthorized()
 	}
 
@@ -96,6 +98,14 @@ func (r *AuthRepo) Login(ctx context.Context, login, secret string, remember boo
 			(current.Login != login && (strings.Contains(login, "@") || current.Name != login)) {
 			return unauthorized()
 		}
+		verified := false
+		if c := CurrentClient(ctx); c != nil {
+			seed, e := prove(ctx, tx, int(row.UserID), secret, c.Code)
+			if e != nil {
+				return e
+			}
+			verified = seed != ""
+		}
 		// Revocation and bans use this same credential lock.
 		if err := repository.CheckRestriction(ctx, q, row.UserID, false); err != nil {
 			return err
@@ -107,6 +117,9 @@ func (r *AuthRepo) Login(ctx context.Context, login, secret string, remember boo
 		if err != nil {
 			return err
 		}
+		if err := recordLogin(ctx, tx, int(row.UserID), id, verified); err != nil {
+			return err
+		}
 		if err := q.RecordLogin(ctx, row.UserID); err != nil {
 			return err
 		}
@@ -114,6 +127,9 @@ func (r *AuthRepo) Login(ctx context.Context, login, secret string, remember boo
 		return err
 	})
 	if err != nil {
+		if errors.Is(err, ErrCode) {
+			r.Attempt(ctx, int(row.UserID), "factor_failed")
+		}
 		return model.Session{}, err
 	}
 	r.attempts.Reset(key)
@@ -121,6 +137,9 @@ func (r *AuthRepo) Login(ctx context.Context, login, secret string, remember boo
 }
 
 func (r *AuthRepo) GetUserIDBySessionID(ctx context.Context, id uuid.UUID) (int, error) {
+	if c := CurrentClient(ctx); c != nil {
+		return r.securityOwner(ctx, id, c)
+	}
 	userID, err := r.queries.AuthGetUserIDBySessionID(ctx, sessionID(id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return 0, unauthorized()
@@ -139,6 +158,9 @@ func (r *AuthRepo) LogoutAll(ctx context.Context, userID int, id uuid.UUID) erro
 			return err
 		}
 		if err := requireSession(ctx, q, userID, id); err != nil {
+			return err
+		}
+		if err := audit(ctx, tx, userID, "logout_all"); err != nil {
 			return err
 		}
 		return q.AuthDeleteAllUserSessions(ctx, int32(userID))
@@ -199,6 +221,9 @@ func (r *AuthRepo) ChangePassword(ctx context.Context, userID int, id uuid.UUID,
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		q := r.queries.WithTx(tx)
 		if err := LockVerifiedSession(ctx, q, userID, id, verified); err != nil {
+			return err
+		}
+		if err := changeFactorPassword(ctx, tx, userID, current, next); err != nil {
 			return err
 		}
 		rotated, err = q.AuthRotateSession(ctx, db.AuthRotateSessionParams{

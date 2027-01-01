@@ -5,10 +5,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useAuthStore } from '@/entities/session';
 
+import { authSecurityGet } from '@/shared/api/generated';
 import {
   authLoginMutation,
   userMeOptions,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
+import { moderationAvailable } from '@/shared/config/admin';
 import { AppRouter } from '@/shared/config/app-router';
 import { authReturn } from '@/shared/lib/helpers/authReturn';
 import { completeGuestTransfer } from '@/shared/lib/helpers/guestDraft';
@@ -36,6 +38,15 @@ export const useLogin = () => {
         queryKey: userMeOptions().queryKey,
       });
 
+      if (account.role === 'superAdmin' && moderationAvailable()) {
+        const state = await authSecurityGet({ cache: 'no-store' }).catch(
+          () => null,
+        );
+        if (!state?.data?.enabled) {
+          router.replace(AppRouter.admin);
+          return;
+        }
+      }
       router.replace(route);
     },
 

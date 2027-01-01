@@ -86,6 +86,10 @@ func authorReason(action, text string) (pgtype.Text, error) {
 }
 
 func (s *Store) Decide(ctx context.Context, session Session, in Decision) error {
+	// A permanent ban has the same proof requirement regardless of entry point.
+	if in.Sanction != nil && in.Sanction.Permanent {
+		ctx = PanelRequest(ctx, true)
+	}
 	verified, err := s.verifyBan(ctx, session, in.Sanction, in.Password)
 	if err != nil {
 		return err

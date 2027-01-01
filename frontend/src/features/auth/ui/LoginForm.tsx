@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { LuAtSign, LuLock } from 'react-icons/lu';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,9 +11,13 @@ import {
 } from '../model/login-form.schema';
 import { useLogin } from '../model/useLogin';
 
+import { RecoveryForm } from './RecoveryForm';
+
 import { AppealForm } from '@/entities/appeal';
 
+import { moderationAvailable } from '@/shared/config/admin';
 import { getErrorMessage } from '@/shared/lib/helpers/getErrorMessage';
+import { securityReason } from '@/shared/lib/helpers/securityMessage';
 import { Button, Checkbox, ErrorMessage, FormField, Label } from '@/shared/ui';
 
 const defaultValues = {
@@ -22,6 +27,9 @@ const defaultValues = {
 };
 
 export function LoginForm() {
+  const [recover, setRecover] = useState(false);
+  const [prompt, setPrompt] = useState(false);
+  const [code, setCode] = useState('');
   const {
     register,
     handleSubmit,
@@ -51,12 +59,18 @@ export function LoginForm() {
 
   const onSubmit: SubmitHandler<LoginFormTypes> = (data) => {
     loginMutate(
-      { body: data },
+      { body: code.trim() ? { ...data, code: code.trim() } : data },
       {
         onSuccess: () => {
           reset(defaultValues);
+          setPrompt(false);
+          setCode('');
         },
         onError: (error) => {
+          if (['mfa_invalid', 'mfa_required'].includes(securityReason(error))) {
+            setPrompt(true);
+            setCode('');
+          }
           if (
             typeof error === 'object' &&
             error &&
@@ -69,6 +83,7 @@ export function LoginForm() {
     );
   };
 
+  if (recover) return <RecoveryForm onBack={() => setRecover(false)} />;
   return (
     <>
       <form
@@ -101,6 +116,18 @@ export function LoginForm() {
             error={errors.password}
             disabled={isPending}
           />
+          {prompt && (
+            <FormField
+              id='login-otp'
+              label='Код приложения или резервный код'
+              autoComplete='one-time-code'
+              maxLength={80}
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              disabled={isPending}
+              required
+            />
+          )}
         </section>
 
         <section>
@@ -133,6 +160,22 @@ export function LoginForm() {
           {isPending ? 'Загрузка...' : 'Войти'}
         </Button>
       </form>
+      {moderationAvailable() && (
+        <button
+          type='button'
+          disabled={isPending}
+          className='mt-4 min-h-11 w-full text-violet-300'
+          onClick={() => {
+            clearLogin();
+            reset(defaultValues);
+            setCode('');
+            setPrompt(false);
+            setRecover(true);
+          }}
+        >
+          Восстановить доступ по резервному коду
+        </button>
+      )}
       {ban && (ban.appealToken || ban.appeal) && (
         <section
           aria-label='Обжалование блокировки'

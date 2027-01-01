@@ -77,9 +77,16 @@ func TestAdminAlertPreferencesAndAccess(t *testing.T) {
 	a.PUT(alertsURL + "/preferences").WithJSON(&disabled).Expect().Status(204)
 	a.PUT(alertsURL + "/preferences").WithJSON(&defaults).Expect().Status(409)
 	page := readAlerts(a)
-	require.Empty(t, page.Items)
-	require.Zero(t, page.Total)
-	require.Zero(t, page.Unread)
+	// Staff safety warnings are mandatory, even if all optional alerts are off.
+	// Other cases in the shared test database may have generated such warnings.
+	var mandatory int
+	require.NoError(t, accountDB(t).QueryRow(t.Context(), "SELECT count(*) FROM admin_staff_warnings").Scan(&mandatory))
+	require.Len(t, page.Items, min(100, mandatory))
+	require.Equal(t, mandatory, page.Total)
+	require.Equal(t, mandatory, page.Unread)
+	for _, item := range page.Items {
+		require.Equal(t, "staff", string(item.Kind))
+	}
 	require.Equal(t, 1, page.Settings.Revision)
 	require.Equal(t, defaults, readAlerts(b).Settings)
 	defaults.Revision = 1

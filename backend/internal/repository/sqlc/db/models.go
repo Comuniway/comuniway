@@ -97,6 +97,18 @@ type AdminAlertSetting struct {
 	Disk       bool
 }
 
+type AdminBackupCheck struct {
+	ID          pgtype.UUID
+	StartedAt   pgtype.Timestamptz
+	CompletedAt pgtype.Timestamptz
+	State       string
+	DbBytes     int64
+	MediaBytes  int64
+	Files       int64
+	CheckedAt   pgtype.Timestamptz
+	Restored    pgtype.Bool
+}
+
 type AdminCaseAlert struct {
 	CaseKey   string
 	Title     string
@@ -183,6 +195,12 @@ type AdminJournal struct {
 	ReportID   pgtype.Int4
 }
 
+type AdminMonitorIncident struct {
+	Kind       string
+	StartedAt  pgtype.Timestamptz
+	ResolvedAt pgtype.Timestamptz
+}
+
 type AdminQueueItem struct {
 	ID              pgtype.Int4
 	ReporterID      int32
@@ -196,6 +214,13 @@ type AdminQueueItem struct {
 	DecisionID      pgtype.Int4
 	SortAt          pgtype.Timestamptz
 	MediaLinkID     pgtype.Int4
+}
+
+type AdminReleaseHistory struct {
+	StartedAt    pgtype.Timestamptz
+	Revision     string
+	CoreVersion  int64
+	AdminVersion int64
 }
 
 type AdminReportItem struct {
@@ -295,6 +320,12 @@ type AdminStaffWarning struct {
 	Latest  interface{}
 }
 
+type AdminStorageDaily struct {
+	Day          pgtype.Date
+	RelationName string
+	TotalBytes   int64
+}
+
 type AnalyticsPostMinute struct {
 	MinuteAt  pgtype.Timestamptz
 	PostID    int32
@@ -318,6 +349,14 @@ type AnalyticsSessionEntry struct {
 	UtmSource      pgtype.Text
 	UtmMedium      pgtype.Text
 	UtmCampaign    pgtype.Text
+}
+
+type AnalyticsSessionRollup struct {
+	SessionID pgtype.UUID
+	FirstID   int64
+	StartedAt pgtype.Timestamptz
+	EndedAt   pgtype.Timestamptz
+	ActiveMs  int64
 }
 
 type AnalyticsTrackingStart struct {
@@ -818,6 +857,67 @@ type ReviewedReport struct {
 	Reason          string
 	CreatedAt       pgtype.Timestamptz
 	ProfileSnapshot pgtype.Text
+}
+
+type SecurityCode struct {
+	UserID    int32
+	Digest    []byte
+	Wrapped   []byte
+	ExpiresAt pgtype.Timestamptz
+}
+
+type SecurityCount struct {
+	Minute pgtype.Timestamptz
+	Kind   string
+	Hits   int64
+}
+
+type SecurityEnrollment struct {
+	SessionID pgtype.UUID
+	Sealed    []byte
+	ExpiresAt pgtype.Timestamptz
+}
+
+type SecurityEvent struct {
+	ID        int64
+	At        pgtype.Timestamptz
+	Kind      string
+	SubjectID pgtype.Int4
+	ActorID   pgtype.Int4
+	Device    string
+	Network   string
+	Previous  []byte
+	Following []byte
+}
+
+type SecurityFactor struct {
+	UserID    int32
+	Sealed    []byte
+	LastStep  int64
+	ChangedAt pgtype.Timestamptz
+}
+
+type SecurityKnownDevice struct {
+	UserID    int32
+	Marker    []byte
+	LastLogin pgtype.Timestamptz
+}
+
+type SecurityReceipt struct {
+	UserID   int32
+	LastSeen int64
+}
+
+type SecuritySession struct {
+	SessionID     pgtype.UUID
+	Handle        pgtype.UUID
+	Device        string
+	Network       string
+	SeenAt        pgtype.Timestamptz
+	Verified      bool
+	NoticeThrough int64
+	AdminUntil    pgtype.Timestamptz
+	StepUntil     pgtype.Timestamptz
 }
 
 type Session struct {

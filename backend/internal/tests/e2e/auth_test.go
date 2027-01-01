@@ -80,12 +80,14 @@ func testAuthLoginOk(t *testing.T, baseURL string, user ForumUser) *http.Cookie 
 		cookie.Path().IsEqual("/")
 
 		httpCookie = res.Cookie(sessionCookieName).Raw()
+		require.NotNil(t, httpCookie)
 		require.True(t, httpCookie.HttpOnly)
 		require.NotEqual(t, time.Time{}, httpCookie.Expires) // Expires should be set
 
 		res.JSON().Object().Keys().ContainsAny("id", "name", "displayName", "email", "avatarUrl")
 	})
 
+	require.NotNil(t, httpCookie)
 	return httpCookie
 }
 func testAuthLogoutOk(t *testing.T, baseURL string, sessionCookie *http.Cookie) {

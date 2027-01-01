@@ -50,6 +50,9 @@ import (
 type OgenHandler struct {
 	devServer         bool
 	admin             *admin.Store
+	accounts          *authRepo.AuthRepo
+	proofs            *ratelimit.Limiter
+	recovery          *ratelimit.Limiter
 	reauth            *ratelimit.Limiter
 	appealAttempts    *ratelimit.Limiter
 	authHandler       *AuthHandler
@@ -73,7 +76,8 @@ func NewOgenHandler(
 ) *OgenHandler {
 
 	return &OgenHandler{
-		reauth:            ratelimit.New(5, time.Minute),
+		reauth: ratelimit.New(5, time.Minute),
+		proofs: ratelimit.New(5, time.Minute), recovery: ratelimit.New(5, time.Minute),
 		appealAttempts:    ratelimit.New(10, time.Minute),
 		postsHandler:      postsHandler,
 		userHandler:       userHandler,
@@ -115,15 +119,15 @@ func optionalCookieSession(authR *authRepo.AuthRepo, next http.Handler) http.Han
 type securityHandler struct{}
 
 // The same lookup in optionalCookieSession serves public and protected routes.
-func (*securityHandler) HandleCookieAuth(ctx context.Context, _ api.OperationName, t api.CookieAuth) (context.Context, error) {
+func (*securityHandler) HandleCookieAuth(ctx context.Context, op api.OperationName, t api.CookieAuth) (context.Context, error) {
 	gc := GlobalContextFromContext(ctx)
 	if gc == nil || !gc.UserIDIsSet || t.APIKey != urlencode.Encode(gc.SessionID[:]) {
 		return ctx, apperror.NewAuthenticationError("cookie", nil, "invalid or expired session")
 	}
-	return ctx, nil
+	return securityScope(ctx, op)
 }
 
-type errorHandler struct{}
+type errorHandler struct{ accounts *authRepo.AuthRepo }
 
 func sendErrorStringMessage(w http.ResponseWriter, httpCode int, errMessage string) {
 	e := api.ErrorStringMessage{
@@ -144,10 +148,13 @@ func (h *errorHandler) handler(ctx context.Context, w http.ResponseWriter, r *ht
 		sendErrorStringMessage(w, http.StatusConflict, "media_unavailable")
 		return
 	}
-	if writeAdminError(w, err) {
+	if writeSecurityError(w, err) || writeAdminError(w, err) {
 		return
 	}
 	if writeRateLimit(w, err) {
+		if h.accounts != nil {
+			h.accounts.Count(ctx, "limited")
+		}
 		return
 	}
 	if _, ok := errors.AsType[*apperror.AuthenticationError](err); ok {
@@ -232,6 +239,7 @@ func RegisterOgenRoutes(mux *http.ServeMux, cfg *config.AppConfig) {
 
 	ogenHandler := NewOgenHandler(authH, userH, categoriesH, postsH, mediaH, analyticsH, versionH)
 	if adminEnabled(cfg.Server.BaseURL) {
+		ogenHandler.accounts = authR
 		analyticsH.sessions = true
 		base, _ := url.Parse(cfg.Server.BaseURL)
 		ogenHandler.devServer = base.Hostname() == "dev.comuniway.com"
@@ -248,12 +256,16 @@ func RegisterOgenRoutes(mux *http.ServeMux, cfg *config.AppConfig) {
 	}
 	secHandler := &securityHandler{}
 
-	errHandler := &errorHandler{}
+	errHandler := &errorHandler{accounts: ogenHandler.accounts}
 	srv, err := api.NewServer(ogenHandler, secHandler, api.WithErrorHandler(errHandler.handler))
 	if err != nil {
 		panic(err)
 	}
-	apiHandler := protectAccounts(cfg.Server, WithGlobalContext(optionalCookieSession(authR, ogenHandler.siteGate(srv))))
+	baseHandler := WithGlobalContext(optionalCookieSession(authR, ogenHandler.siteGate(srv)))
+	if ogenHandler.accounts != nil {
+		baseHandler = attachClient(baseHandler)
+	}
+	apiHandler := protectAccounts(cfg.Server, baseHandler, ogenHandler.accounts)
 
 	if len(cfg.Server.PermittedOrigin) > 0 {
 		fmt.Printf("cors enabled for origins %s\n", cfg.Server.PermittedOrigin)
@@ -386,12 +398,26 @@ func (h *OgenHandler) UserUpdate(ctx context.Context, req *api.UserUpdateRequest
 	if err := h.reauth.Take(strconv.Itoa(GlobalContextFromContext(ctx).UserID)); err != nil {
 		return nil, err
 	}
-	return h.userHandler.UserUpdate(ctx, req, params)
+	if c := authRepo.CurrentClient(ctx); c != nil {
+		c.Code = req.Code.Value
+		c.ConfirmEmail = req.ConfirmEmail.Value
+	}
+	result, err := h.userHandler.UserUpdate(ctx, req, params)
+	if h.accounts != nil && params.UserId == securityOwner(ctx).ID {
+		_, denied := result.(*api.UserUpdateForbidden)
+		if denied || errors.Is(err, authRepo.ErrCode) {
+			h.accounts.Attempt(ctx, params.UserId, "factor_failed")
+		}
+	}
+	return result, err
 }
 
 // Auth handlers
 
 func (h *OgenHandler) AuthLogin(ctx context.Context, req *api.AuthLoginRequest) (api.AuthLoginRes, error) {
+	if c := authRepo.CurrentClient(ctx); c != nil {
+		c.Code = req.Code.Value
+	}
 	return h.authHandler.AuthLogin(ctx, req, h.admin)
 }
 func (h *OgenHandler) AuthLogout(ctx context.Context) error {
@@ -405,7 +431,14 @@ func (h *OgenHandler) AuthChangePassword(ctx context.Context, req *api.ChangePas
 	if err := h.reauth.Take(strconv.Itoa(GlobalContextFromContext(ctx).UserID)); err != nil {
 		return nil, err
 	}
-	return h.authHandler.AuthChangePassword(ctx, req)
+	if c := authRepo.CurrentClient(ctx); c != nil {
+		c.Code = req.Code.Value
+	}
+	result, err := h.authHandler.AuthChangePassword(ctx, req)
+	if _, denied := result.(*api.AuthChangePasswordForbidden); h.accounts != nil && (denied || errors.Is(err, authRepo.ErrCode)) {
+		h.accounts.Attempt(ctx, securityOwner(ctx).ID, "factor_failed")
+	}
+	return result, err
 }
 
 func (h *OgenHandler) MediaUpload(ctx context.Context, req *api.MediaUploadRequestMultipart) (api.MediaUploadRes, error) {

@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 
 import AdminPanel from './AdminPanel';
 
-import { AdminAccess } from '@/features/admin-access';
+import { AdminGate } from '@/widgets/admin-gate';
 
 import { ViewerIdContext } from '@/entities/session';
 
@@ -74,6 +74,26 @@ beforeEach(() => {
     signals: 0,
   };
   server.use(
+    http.get(base + '/api/auth/security/notice', () =>
+      HttpResponse.json({ pending: 0 }),
+    ),
+    http.get(base + '/api/auth/security', () =>
+      HttpResponse.json({
+        enabled: true,
+        mandatory: true,
+        remaining: 9,
+        adminSeconds: 900,
+        confirmSeconds: 175,
+        events: [],
+        sessions: [
+          { current: true, handle: '00000000-0000-4000-8000-000000000033' },
+        ],
+      }),
+    ),
+    http.post(
+      base + '/api/auth/security/activity',
+      () => new HttpResponse(null, { status: 204 }),
+    ),
     http.get(admin + '/overview', () => HttpResponse.json(overview)),
     http.get(admin + '/dashboard', () =>
       HttpResponse.json({
@@ -161,9 +181,9 @@ export function mount(
     <AppRouterContext.Provider value={router}>
       <QueryClientProvider client={cache}>
         <ViewerIdContext.Provider value={role ? '4' : null}>
-          <AdminAccess allowStaff>
+          <AdminGate allowStaff>
             <AdminPanel />
-          </AdminAccess>
+          </AdminGate>
         </ViewerIdContext.Provider>
       </QueryClientProvider>
     </AppRouterContext.Provider>,

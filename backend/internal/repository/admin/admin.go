@@ -124,6 +124,14 @@ func (s *Store) transaction(ctx context.Context, session Session, mode access, a
 		if adminOnly && role != "superAdmin" {
 			return ErrForbidden
 		}
+		if err := requireWindow(ctx, tx, session, role, adminOnly); err != nil {
+			return err
+		}
+		if mode != read {
+			if _, err := tx.Exec(ctx, "SELECT set_config('forum.security_actor',$1::int::text,true)", session.UserID); err != nil {
+				return err
+			}
+		}
 		return f(tx, role)
 	})
 }
