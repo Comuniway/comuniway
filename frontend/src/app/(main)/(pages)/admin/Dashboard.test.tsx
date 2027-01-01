@@ -330,6 +330,7 @@ it('отличает начало сбора от нулей и показыва
     ],
   });
   expect(await screen.findByText('1 мин 23 с')).toBeVisible();
+  expect(screen.getByText('сеансов')).toBeVisible();
   expect(screen.getByText('example.org')).toBeVisible();
   expect(screen.getByText('blog / social / launch')).toBeVisible();
   expect(screen.getByText('Планшет').parentElement).toHaveTextContent('10 %');
@@ -365,6 +366,7 @@ it('отличает начало сбора от нулей и показыва
   );
 
   await user.click(screen.getByRole('button', { name: 'Модерация' }));
+  expect(screen.getByText('решения')).toBeVisible();
   expect(screen.getByText('Подтверждены').parentElement).toHaveTextContent(
     '50 %',
   );
@@ -372,4 +374,54 @@ it('отличает начало сбора от нулей и показыва
     screen.getByText('Ограничение сокращено').parentElement,
   ).toHaveTextContent('1');
   expect(screen.getByText('Модератор 1')).toBeVisible();
+});
+
+it('согласует подписи диаграмм с одним сеансом и одним участником', async () => {
+  const { user } = setup(false, {
+    traffic: {
+      since: now,
+      visitors: 1,
+      members: 1,
+      guests: 0,
+      online: 1,
+      onlineMembers: 1,
+      onlineGuests: 0,
+      averageSeconds: 1,
+      desktop: 1,
+      smartphone: 0,
+      tablet: 0,
+      search: 0,
+      direct: 1,
+      social: 0,
+      referral: 0,
+      domains: [],
+      campaigns: [],
+    },
+    audience: {
+      since: now,
+      dau: 1,
+      wau: 1,
+      mau: 1,
+      readers: 1,
+      writers: 0,
+      reactors: 0,
+      postAuthors: 0,
+      commentAuthors: 0,
+      converted: 0,
+      eligible1: 0,
+      returned1: 0,
+      eligible7: 0,
+      returned7: 0,
+      eligible30: 0,
+      returned30: 0,
+      underMonth: 1,
+      underYear: 0,
+      overYear: 0,
+      topPosts: [],
+    },
+    current: { ...counts, active: 1, visits: 1 },
+  });
+  expect(await screen.findByText('сеанс')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Участники' }));
+  expect(screen.getByText('участник')).toBeVisible();
 });

@@ -262,7 +262,10 @@ function Services({ server }: { server: AdminServerStats }) {
           </thead>
           <tbody>
             {services.map((service) => (
-              <tr key={service.name} className='h-14 border-t border-[#292d3f]'>
+              <tr
+                key={service.name}
+                className='h-[55px] border-t border-[#292d3f]'
+              >
                 <th scope='row' className='text-left font-medium'>
                   {service.name}
                 </th>

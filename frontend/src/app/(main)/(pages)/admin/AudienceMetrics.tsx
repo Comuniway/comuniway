@@ -7,6 +7,7 @@ import type {
   AdminDashboardRank,
 } from '@/shared/api/generated';
 import { cn } from '@/shared/lib/classNames';
+import { countNoun } from '@/shared/lib/helpers/formatCount';
 
 type Props = { data: AdminDashboard; section: Section };
 type Entry = [string, number];
@@ -87,7 +88,7 @@ function Ring({
   entries,
 }: {
   title: string;
-  unit: string;
+  unit: [string, string, string];
   entries: Entry[];
 }) {
   const total = entries.reduce((s, [, v]) => s + v, 0);
@@ -96,9 +97,9 @@ function Ring({
     return (
       colors[i] +
       ' ' +
-      (start * 100) / total +
+      (start * 100) / (total || 1) +
       '% ' +
-      ((start + v) * 100) / total +
+      ((start + v) * 100) / (total || 1) +
       '%'
     );
   });
@@ -123,7 +124,9 @@ function Ring({
             >
               {entries.length ? num(total) : '—'}
             </b>
-            <span className='text-sm text-[#b7bbd0]'>{unit}</span>
+            <span className='text-sm text-[#b7bbd0]'>
+              {countNoun(total, ...unit)}
+            </span>
           </div>
         </div>
         <dl className='grid min-w-0 basis-[220px] gap-5'>
@@ -164,7 +167,7 @@ export function Distribution({ data, section }: Props) {
     return (
       <Ring
         title='Решения по жалобам'
-        unit='решения'
+        unit={['решение', 'решения', 'решений']}
         entries={
           m
             ? [
@@ -187,7 +190,7 @@ export function Distribution({ data, section }: Props) {
     return (
       <Ring
         title='Стаж активных участников'
-        unit='участников'
+        unit={['участник', 'участника', 'участников']}
         entries={
           a
             ? [
@@ -202,7 +205,7 @@ export function Distribution({ data, section }: Props) {
   return (
     <Ring
       title='Устройства'
-      unit='сеансов'
+      unit={['сеанс', 'сеанса', 'сеансов']}
       entries={
         t
           ? [
