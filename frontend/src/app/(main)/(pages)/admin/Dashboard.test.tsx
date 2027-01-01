@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -6,6 +7,7 @@ import { expect, it, vi } from 'vitest';
 
 import { admin, mount, report, server } from './adminTestUtils';
 import Dashboard from './Dashboard';
+import type { Period } from './DashboardPeriod';
 
 import { ViewerIdContext } from '@/entities/session';
 
@@ -42,6 +44,13 @@ const summary: AdminDashboard = {
   ],
 };
 
+function DashboardWithPeriod({ navigate }: { navigate: () => void }) {
+  const [period, setPeriod] = useState<Period>('week');
+  return (
+    <Dashboard navigate={navigate} period={period} setPeriod={setPeriod} />
+  );
+}
+
 function setup(failure = false) {
   const navigate = vi.fn();
   const client = new QueryClient({
@@ -76,7 +85,7 @@ function setup(failure = false) {
   render(
     <QueryClientProvider client={client}>
       <ViewerIdContext.Provider value='4'>
-        <Dashboard navigate={navigate} />
+        <DashboardWithPeriod navigate={navigate} />
       </ViewerIdContext.Provider>
     </QueryClientProvider>,
   );
@@ -110,7 +119,7 @@ it('сравнивает равные интервалы и раскрывает
   expect(posts).toHaveTextContent('-2 · было 9');
   expect(posts).toHaveAttribute('aria-pressed', 'true');
   await user.click(screen.getByText('Данные графика'));
-  const table = within(screen.getByRole('table'));
+  const table = within(await screen.findByRole('table'));
   expect(table.getByText('7')).toBeInTheDocument();
   expect(table.getByText(/23.02 · 9/)).toBeInTheDocument();
   await user.click(screen.getByRole('checkbox', { name: 'Сравнить периоды' }));
@@ -190,4 +199,59 @@ it('сохраняет независимые блоки при ошибке с�
       name: 'Динамика · Активные участники',
     }),
   ).toBeInTheDocument();
+});
+
+it('сравнивает все 365 дней и запрашивает подробности и решения за год', async () => {
+  const { user, requests } = setup();
+  const moderation = vi.fn();
+  const annual = {
+    ...summary,
+    since: '2025-03-09T00:00:00Z',
+    previousSince: '2024-03-09T00:00:00Z',
+    previousUntil: '2025-03-08T11:25:00Z',
+    series: Array.from({ length: 365 }, () => counts),
+    comparison: Array.from({ length: 365 }, () => prior),
+    topAuthors: [{ name: 'Автор года', count: 40 }],
+    topTags: [{ name: 'тег', count: 37 }],
+  };
+  await screen.findByRole('figure');
+  server.use(
+    http.get(admin + '/dashboard', ({ request }) =>
+      HttpResponse.json(
+        new URL(request.url).searchParams.get('period') === 'year'
+          ? annual
+          : summary,
+      ),
+    ),
+    http.get(admin + '/automod/stats', ({ request }) => {
+      moderation(new URL(request.url).searchParams.get('period'));
+      return HttpResponse.json({
+        warnings: 7,
+        bans: 0,
+        mutes: 0,
+        hidden: 1,
+        restored: 1,
+      });
+    }),
+  );
+  await user.click(screen.getByRole('button', { name: 'Год' }));
+  await screen.findByText('Предыдущие 365 дней');
+  await user.click(screen.getByRole('button', { name: /Публикации/ }));
+  await screen.findByText(/Пример posts 1/);
+  expect(requests.at(-1)?.get('period')).toBe('year');
+  await user.click(screen.getByText('Данные графика'));
+  const table = await screen.findByRole<HTMLTableElement>('table');
+  expect(table.rows).toHaveLength(366);
+  expect(table.rows[1].cells[0]).toHaveTextContent('09.03.2025');
+  expect(table.rows[1].cells[2]).toHaveTextContent('09.03.2024 · 9');
+  expect(table.rows[365]).toHaveTextContent('08.03.2026');
+  expect(table.rows[365]).toHaveTextContent('08.03.2025 · 9');
+  await user.click(screen.getByText('Данные графика'));
+  await user.click(screen.getByRole('button', { name: 'Участники' }));
+  expect(await screen.findByText('Автор года')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Контент' }));
+  expect(await screen.findByText('#тег')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Модерация' }));
+  await screen.findByText('Предупреждения');
+  expect(moderation).toHaveBeenLastCalledWith('year');
 });

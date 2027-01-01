@@ -2,7 +2,6 @@ import { type IconType } from 'react-icons';
 import {
   LuActivity,
   LuArrowLeftRight,
-  LuCalendarDays,
   LuClock,
   LuEye,
   LuFiles,
@@ -16,6 +15,11 @@ import {
 } from 'react-icons/lu';
 
 import { AdminTabs } from './AdminTitle';
+import {
+  DashboardPeriod,
+  type PeriodSelection,
+  periodText,
+} from './DashboardPeriod';
 import { Disk } from './MediaStats';
 
 import { categoryLabel } from '@/entities/category';
@@ -23,11 +27,9 @@ import { categoryLabel } from '@/entities/category';
 import {
   type AdminDashboard,
   type AdminDashboardCounts,
-  type AdminDashboardGetData,
 } from '@/shared/api/generated';
 import { cn } from '@/shared/lib/classNames';
 
-export type Period = AdminDashboardGetData['query']['period'];
 export const tabs = [
   'Обзор',
   'Участники',
@@ -81,24 +83,6 @@ const labels: Record<Indicator, [string, IconType, string?]> = {
   visits: ['Сеансы', LuActivity],
 };
 export const titleFor = (m: Indicator) => labels[m][0];
-const dateFormat = new Intl.DateTimeFormat('ru-RU', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-export const periodText = (d: AdminDashboard, prev = false) =>
-  dateFormat
-    .formatRange(
-      Date.parse(prev ? d.previousSince : d.since),
-      Date.parse(prev ? d.previousUntil : d.until),
-    )
-    .replace(/\sг\./g, '');
-const units: Record<Period, string> = {
-  today: 'Сегодня',
-  week: '7 дней',
-  month: '30 дней',
-};
 const num = (n: number) =>
   n.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
 export const panel =
@@ -112,14 +96,12 @@ export function StatsHeader({
   setCompare,
   period,
   setPeriod,
-}: {
+}: PeriodSelection & {
   data?: AdminDashboard;
   section: Section;
   change: (n: Section) => void;
   compare: boolean;
   setCompare: (c: boolean) => void;
-  period: Period;
-  setPeriod: (p: Period) => void;
 }) {
   return (
     <>
@@ -145,40 +127,7 @@ export function StatsHeader({
           )}
         </div>
         {section !== 'Сервер' && (
-          <div className='flex flex-wrap items-center gap-3 xl:gap-6'>
-            <label className='relative flex items-center gap-3 text-[#b7bbd0] has-focus-visible:outline lg:text-[17px]'>
-              <LuCalendarDays aria-hidden size={19} />
-              {data ? periodText(data) : units[period]}
-              <select
-                className='absolute inset-0 w-full cursor-pointer opacity-0'
-                aria-label='Период обзора'
-                value={period}
-                onChange={(e) => setPeriod(e.target.value as Period)}
-              >
-                <option value='today'>Сегодня</option>
-                <option value='week'>Последние 7 дней</option>
-                <option value='month'>Последние 30 дней</option>
-              </select>
-            </label>
-            <div className='flex rounded-[10px] border border-[#292d3f] bg-[#151925] p-[3px]'>
-              {(['week', 'month'] as const).map((item) => (
-                <button
-                  type='button'
-                  className={cn(
-                    'h-[38px] w-24 rounded-lg font-semibold hover:bg-white/5 xl:w-[126px]',
-                    period === item
-                      ? 'bg-purple-86 hover:bg-purple-86'
-                      : 'text-[#b7bbd0]',
-                  )}
-                  key={item}
-                  aria-pressed={period === item}
-                  onClick={() => setPeriod(item)}
-                >
-                  {units[item]}
-                </button>
-              ))}
-            </div>
-          </div>
+          <DashboardPeriod data={data} period={period} setPeriod={setPeriod} />
         )}
       </div>
       <AdminTabs

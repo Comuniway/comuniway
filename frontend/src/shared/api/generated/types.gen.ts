@@ -513,6 +513,11 @@ export type AdminDashboardCounts = {
     medianSeconds?: number;
 };
 
+export type AdminDashboardRank = {
+    name: string;
+    count: number;
+};
+
 export type AdminDashboardCategory = {
     id: number;
     name: string;
@@ -545,6 +550,14 @@ export type AdminDashboard = {
     series: Array<AdminDashboardCounts>;
     comparison: Array<AdminDashboardCounts>;
     sections?: Array<AdminDashboardCategory>;
+    /**
+     * Up to five authors by number of posts created in the selected UTC period
+     */
+    topAuthors?: Array<AdminDashboardRank>;
+    /**
+     * Up to five tags by number of posts created in the selected UTC period
+     */
+    topTags?: Array<AdminDashboardRank>;
     openTickets?: number;
     pendingReports: number;
     pendingAppeals: number;
@@ -3329,7 +3342,10 @@ export type SupportStatsData = {
     body?: never;
     path?: never;
     query: {
-        days: 7 | 30 | 90;
+        /**
+         * UTC days up to now, including today
+         */
+        days: 1 | 7 | 30 | 90 | 365;
     };
     url: '/api/admin/support/stats';
 };
@@ -3975,7 +3991,10 @@ export type AdminDashboardGetData = {
     body?: never;
     path?: never;
     query: {
-        period: 'today' | 'week' | 'month';
+        /**
+         * UTC days up to now, including today (1, 7, 30 or 365 days respectively)
+         */
+        period: 'today' | 'week' | 'month' | 'year';
     };
     url: '/api/admin/dashboard';
 };
@@ -4010,7 +4029,10 @@ export type AdminDashboardDetailsData = {
     body?: never;
     path?: never;
     query: {
-        period: 'today' | 'week' | 'month';
+        /**
+         * UTC days up to now, including today (1, 7, 30 or 365 days respectively)
+         */
+        period: 'today' | 'week' | 'month' | 'year';
         metric: 'registrations' | 'active' | 'posts' | 'comments' | 'signals';
         page?: number;
         limit?: number;
@@ -5152,7 +5174,10 @@ export type AdminStatsGetData = {
     body?: never;
     path?: never;
     query: {
-        period: 'today' | 'week' | 'month';
+        /**
+         * UTC days up to now, including today (1, 7, 30 or 365 days respectively)
+         */
+        period: 'today' | 'week' | 'month' | 'year';
     };
     url: '/api/admin/automod/stats';
 };

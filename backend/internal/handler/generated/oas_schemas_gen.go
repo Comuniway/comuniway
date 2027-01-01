@@ -1105,15 +1105,19 @@ type AdminDashboard struct {
 	Current       AdminDashboardCounts `json:"current"`
 	Previous      AdminDashboardCounts `json:"previous"`
 	// Consecutive UTC buckets from since, hourly for today and daily otherwise.
-	Series         []AdminDashboardCounts   `json:"series"`
-	Comparison     []AdminDashboardCounts   `json:"comparison"`
-	Sections       []AdminDashboardCategory `json:"sections"`
-	OpenTickets    OptInt                   `json:"openTickets"`
-	PendingReports int                      `json:"pendingReports"`
-	PendingAppeals int                      `json:"pendingAppeals"`
-	DiskTotal      OptInt64                 `json:"diskTotal"`
-	DiskAvailable  OptInt64                 `json:"diskAvailable"`
-	Latest         []AdminDashboardEvent    `json:"latest"`
+	Series     []AdminDashboardCounts   `json:"series"`
+	Comparison []AdminDashboardCounts   `json:"comparison"`
+	Sections   []AdminDashboardCategory `json:"sections"`
+	// Up to five authors by number of posts created in the selected UTC period.
+	TopAuthors []AdminDashboardRank `json:"topAuthors"`
+	// Up to five tags by number of posts created in the selected UTC period.
+	TopTags        []AdminDashboardRank  `json:"topTags"`
+	OpenTickets    OptInt                `json:"openTickets"`
+	PendingReports int                   `json:"pendingReports"`
+	PendingAppeals int                   `json:"pendingAppeals"`
+	DiskTotal      OptInt64              `json:"diskTotal"`
+	DiskAvailable  OptInt64              `json:"diskAvailable"`
+	Latest         []AdminDashboardEvent `json:"latest"`
 }
 
 // GetSince returns the value of Since.
@@ -1159,6 +1163,16 @@ func (s *AdminDashboard) GetComparison() []AdminDashboardCounts {
 // GetSections returns the value of Sections.
 func (s *AdminDashboard) GetSections() []AdminDashboardCategory {
 	return s.Sections
+}
+
+// GetTopAuthors returns the value of TopAuthors.
+func (s *AdminDashboard) GetTopAuthors() []AdminDashboardRank {
+	return s.TopAuthors
+}
+
+// GetTopTags returns the value of TopTags.
+func (s *AdminDashboard) GetTopTags() []AdminDashboardRank {
+	return s.TopTags
 }
 
 // GetOpenTickets returns the value of OpenTickets.
@@ -1234,6 +1248,16 @@ func (s *AdminDashboard) SetComparison(val []AdminDashboardCounts) {
 // SetSections sets the value of Sections.
 func (s *AdminDashboard) SetSections(val []AdminDashboardCategory) {
 	s.Sections = val
+}
+
+// SetTopAuthors sets the value of TopAuthors.
+func (s *AdminDashboard) SetTopAuthors(val []AdminDashboardRank) {
+	s.TopAuthors = val
+}
+
+// SetTopTags sets the value of TopTags.
+func (s *AdminDashboard) SetTopTags(val []AdminDashboardRank) {
+	s.TopTags = val
 }
 
 // SetOpenTickets sets the value of OpenTickets.
@@ -1650,6 +1674,7 @@ const (
 	AdminDashboardDetailsPeriodToday AdminDashboardDetailsPeriod = "today"
 	AdminDashboardDetailsPeriodWeek  AdminDashboardDetailsPeriod = "week"
 	AdminDashboardDetailsPeriodMonth AdminDashboardDetailsPeriod = "month"
+	AdminDashboardDetailsPeriodYear  AdminDashboardDetailsPeriod = "year"
 )
 
 // AllValues returns all AdminDashboardDetailsPeriod values.
@@ -1658,6 +1683,7 @@ func (AdminDashboardDetailsPeriod) AllValues() []AdminDashboardDetailsPeriod {
 		AdminDashboardDetailsPeriodToday,
 		AdminDashboardDetailsPeriodWeek,
 		AdminDashboardDetailsPeriodMonth,
+		AdminDashboardDetailsPeriodYear,
 	}
 }
 
@@ -1669,6 +1695,8 @@ func (s AdminDashboardDetailsPeriod) MarshalText() ([]byte, error) {
 	case AdminDashboardDetailsPeriodWeek:
 		return []byte(s), nil
 	case AdminDashboardDetailsPeriodMonth:
+		return []byte(s), nil
+	case AdminDashboardDetailsPeriodYear:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1686,6 +1714,9 @@ func (s *AdminDashboardDetailsPeriod) UnmarshalText(data []byte) error {
 		return nil
 	case AdminDashboardDetailsPeriodMonth:
 		*s = AdminDashboardDetailsPeriodMonth
+		return nil
+	case AdminDashboardDetailsPeriodYear:
+		*s = AdminDashboardDetailsPeriodYear
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -1769,6 +1800,7 @@ const (
 	AdminDashboardGetPeriodToday AdminDashboardGetPeriod = "today"
 	AdminDashboardGetPeriodWeek  AdminDashboardGetPeriod = "week"
 	AdminDashboardGetPeriodMonth AdminDashboardGetPeriod = "month"
+	AdminDashboardGetPeriodYear  AdminDashboardGetPeriod = "year"
 )
 
 // AllValues returns all AdminDashboardGetPeriod values.
@@ -1777,6 +1809,7 @@ func (AdminDashboardGetPeriod) AllValues() []AdminDashboardGetPeriod {
 		AdminDashboardGetPeriodToday,
 		AdminDashboardGetPeriodWeek,
 		AdminDashboardGetPeriodMonth,
+		AdminDashboardGetPeriodYear,
 	}
 }
 
@@ -1788,6 +1821,8 @@ func (s AdminDashboardGetPeriod) MarshalText() ([]byte, error) {
 	case AdminDashboardGetPeriodWeek:
 		return []byte(s), nil
 	case AdminDashboardGetPeriodMonth:
+		return []byte(s), nil
+	case AdminDashboardGetPeriodYear:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1806,6 +1841,9 @@ func (s *AdminDashboardGetPeriod) UnmarshalText(data []byte) error {
 	case AdminDashboardGetPeriodMonth:
 		*s = AdminDashboardGetPeriodMonth
 		return nil
+	case AdminDashboardGetPeriodYear:
+		*s = AdminDashboardGetPeriodYear
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -1814,6 +1852,32 @@ func (s *AdminDashboardGetPeriod) UnmarshalText(data []byte) error {
 type AdminDashboardGetUnauthorized ErrorStringMessage
 
 func (*AdminDashboardGetUnauthorized) adminDashboardGetRes() {}
+
+// Ref: #/components/schemas/AdminDashboardRank
+type AdminDashboardRank struct {
+	Name  string `json:"name"`
+	Count int    `json:"count"`
+}
+
+// GetName returns the value of Name.
+func (s *AdminDashboardRank) GetName() string {
+	return s.Name
+}
+
+// GetCount returns the value of Count.
+func (s *AdminDashboardRank) GetCount() int {
+	return s.Count
+}
+
+// SetName sets the value of Name.
+func (s *AdminDashboardRank) SetName(val string) {
+	s.Name = val
+}
+
+// SetCount sets the value of Count.
+func (s *AdminDashboardRank) SetCount(val int) {
+	s.Count = val
+}
 
 // Ref: #/components/schemas/AdminDecisionInput
 type AdminDecisionInput struct {
@@ -7332,6 +7396,7 @@ const (
 	AdminStatsGetPeriodToday AdminStatsGetPeriod = "today"
 	AdminStatsGetPeriodWeek  AdminStatsGetPeriod = "week"
 	AdminStatsGetPeriodMonth AdminStatsGetPeriod = "month"
+	AdminStatsGetPeriodYear  AdminStatsGetPeriod = "year"
 )
 
 // AllValues returns all AdminStatsGetPeriod values.
@@ -7340,6 +7405,7 @@ func (AdminStatsGetPeriod) AllValues() []AdminStatsGetPeriod {
 		AdminStatsGetPeriodToday,
 		AdminStatsGetPeriodWeek,
 		AdminStatsGetPeriodMonth,
+		AdminStatsGetPeriodYear,
 	}
 }
 
@@ -7351,6 +7417,8 @@ func (s AdminStatsGetPeriod) MarshalText() ([]byte, error) {
 	case AdminStatsGetPeriodWeek:
 		return []byte(s), nil
 	case AdminStatsGetPeriodMonth:
+		return []byte(s), nil
+	case AdminStatsGetPeriodYear:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -7368,6 +7436,9 @@ func (s *AdminStatsGetPeriod) UnmarshalText(data []byte) error {
 		return nil
 	case AdminStatsGetPeriodMonth:
 		*s = AdminStatsGetPeriodMonth
+		return nil
+	case AdminStatsGetPeriodYear:
+		*s = AdminStatsGetPeriodYear
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -20218,17 +20289,21 @@ func (*SupportStatsBadRequest) supportStatsRes() {}
 type SupportStatsDays int
 
 const (
-	SupportStatsDays7  SupportStatsDays = 7
-	SupportStatsDays30 SupportStatsDays = 30
-	SupportStatsDays90 SupportStatsDays = 90
+	SupportStatsDays1   SupportStatsDays = 1
+	SupportStatsDays7   SupportStatsDays = 7
+	SupportStatsDays30  SupportStatsDays = 30
+	SupportStatsDays90  SupportStatsDays = 90
+	SupportStatsDays365 SupportStatsDays = 365
 )
 
 // AllValues returns all SupportStatsDays values.
 func (SupportStatsDays) AllValues() []SupportStatsDays {
 	return []SupportStatsDays{
+		SupportStatsDays1,
 		SupportStatsDays7,
 		SupportStatsDays30,
 		SupportStatsDays90,
+		SupportStatsDays365,
 	}
 }
 

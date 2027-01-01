@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
+import { periodLabels } from './DashboardPeriod';
 import { useAdminQueries } from './model';
 import { card } from './moderationModel';
 import { selectStyle, softButton } from './userModel';
 
 import { supportCategories } from '@/entities/support';
 
-import { supportStats } from '@/shared/api/generated';
+import { supportStats, type SupportStatsData } from '@/shared/api/generated';
 
 function duration(minutes: number | null) {
   if (minutes == null) return '—';
@@ -28,7 +29,7 @@ function score(average: number | null, total: number) {
 }
 
 export default function SupportStats() {
-  const [days, setDays] = useState<7 | 30 | 90>(30);
+  const [days, setDays] = useState<SupportStatsData['query']['days']>(30);
   const { key, privateQuery } = useAdminQueries();
   const stats = useQuery({
     ...privateQuery,
@@ -48,7 +49,8 @@ export default function SupportStats() {
     <section className='grid min-w-0 gap-5' aria-label='Статистика поддержки'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <p className='text-sm text-slate-300'>
-          Учитываются обращения, созданные за выбранный период.
+          Учитываются обращения, созданные{' '}
+          {days === 1 ? 'сегодня' : 'за последние ' + days + ' дней'} по UTC.
         </p>
         <select
           aria-label='Период статистики'
@@ -59,9 +61,11 @@ export default function SupportStats() {
             setDays(Number(event.target.value) as typeof days)
           }
         >
-          <option value={7}>Последние 7 дней</option>
-          <option value={30}>Последние 30 дней</option>
-          <option value={90}>Последние 90 дней</option>
+          <option value={1}>{periodLabels.today}</option>
+          <option value={7}>{periodLabels.week}</option>
+          <option value={30}>{periodLabels.month}</option>
+          <option value={90}>90 дней</option>
+          <option value={365}>{periodLabels.year}</option>
         </select>
       </div>
       {stats.error ? (

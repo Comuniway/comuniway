@@ -263,8 +263,12 @@ it('uses the creation period and displays per-staff response metrics', async () 
   expect(await screen.findByText('@Marina')).toBeVisible();
   expect(screen.getByText('1 ч 40 мин')).toBeVisible();
   expect(screen.getByText('Техническая проблема')).toBeVisible();
-  await user.selectOptions(screen.getByLabelText('Период статистики'), '7');
-  await waitFor(() => expect(requestDays).toHaveBeenLastCalledWith('7'));
+  expect(requestDays).toHaveBeenLastCalledWith('30');
+  for (const value of ['1', '7', '90', '365']) {
+    await user.selectOptions(screen.getByLabelText('Период статистики'), value);
+    await waitFor(() => expect(requestDays).toHaveBeenLastCalledWith(value));
+  }
+  expect(screen.getByText(/за последние 365 дней по UTC/)).toBeVisible();
 });
 
 it('saves versioned template changes', async () => {

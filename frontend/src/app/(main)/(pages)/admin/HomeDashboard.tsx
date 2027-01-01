@@ -1,8 +1,6 @@
-import { type CSSProperties, useState } from 'react';
+import { type CSSProperties } from 'react';
 import { type IconType } from 'react-icons';
 import {
-  LuCalendarDays,
-  LuChevronDown,
   LuFlag,
   LuHeadphones,
   LuHistory,
@@ -16,15 +14,18 @@ import {
   LuUsers,
 } from 'react-icons/lu';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
 
-import { type Period, periodText } from './AdminStatistics';
 import { Recent } from './Dashboard';
-import { type Tab, useAdminQueries } from './model';
+import {
+  DashboardPeriod,
+  type PeriodSelection,
+  useDashboard,
+} from './DashboardPeriod';
+import type { Tab } from './model';
 
 import { useUser } from '@/entities/user';
 
-import { adminDashboardGet, type AdminOverview } from '@/shared/api/generated';
+import type { AdminOverview } from '@/shared/api/generated';
 import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
 import { Bone } from '@/shared/ui';
@@ -103,27 +104,15 @@ export default function HomeDashboard({
   navigate,
   overview,
   createAnnouncement,
-}: {
+  period,
+  setPeriod,
+}: PeriodSelection & {
   navigate: (tab: Tab) => void;
   overview: AdminOverview;
   createAnnouncement: () => void;
 }) {
   const { user } = useUser();
-  const [period, setPeriod] = useState<Period>('week');
-  const { key, privateQuery } = useAdminQueries();
-  const summary = useQuery({
-    ...privateQuery,
-    queryKey: [...key, 'dashboard', period],
-    queryFn: async ({ signal }) =>
-      (
-        await adminDashboardGet({
-          query: { period },
-          signal,
-          throwOnError: true,
-          cache: 'no-store',
-        })
-      ).data,
-  });
+  const summary = useDashboard(period);
   const data = summary.data;
   const attention: TileData[] = [
     {
@@ -218,21 +207,7 @@ export default function HomeDashboard({
             Центр управления платформой Comuniway
           </p>
         </div>
-        <label className='bg-dark-1b relative flex h-[46px] w-[281px] max-w-full items-center justify-between gap-1 rounded-[10px] border border-[#9e9e9e]/10 px-3 text-sm text-[#b7bbd0]'>
-          <LuCalendarDays size={21} aria-hidden />
-          <span>{data ? periodText(data) : 'Период обзора'}</span>
-          <LuChevronDown size={17} aria-hidden />
-          <select
-            aria-label='Период обзора'
-            className='absolute inset-0 w-full cursor-pointer opacity-0'
-            value={period}
-            onChange={(event) => setPeriod(event.target.value as Period)}
-          >
-            <option value='today'>Сегодня</option>
-            <option value='week'>Последние 7 дней</option>
-            <option value='month'>Последние 30 дней</option>
-          </select>
-        </label>
+        <DashboardPeriod data={data} period={period} setPeriod={setPeriod} />
       </div>
       <section className='bg-dark-1b/50 rounded-[10px] p-2.5'>
         <h2 className='mb-2.5 text-lg leading-[22px] font-bold'>

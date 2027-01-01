@@ -1031,6 +1031,7 @@ func decodeAdminCategoryUpdateParams(args [1]string, argsEscaped bool, r *http.R
 
 // AdminDashboardDetailsParams is parameters of adminDashboardDetails operation.
 type AdminDashboardDetailsParams struct {
+	// UTC days up to now, including today (1, 7, 30 or 365 days respectively).
 	Period AdminDashboardDetailsPeriod
 	Metric AdminDashboardDetailsMetric
 	Page   OptInt `json:",omitempty,omitzero"`
@@ -1310,6 +1311,7 @@ func decodeAdminDashboardDetailsParams(args [0]string, argsEscaped bool, r *http
 
 // AdminDashboardGetParams is parameters of adminDashboardGet operation.
 type AdminDashboardGetParams struct {
+	// UTC days up to now, including today (1, 7, 30 or 365 days respectively).
 	Period AdminDashboardGetPeriod
 }
 
@@ -5732,6 +5734,7 @@ func decodeAdminSiteDocumentGetParams(args [1]string, argsEscaped bool, r *http.
 
 // AdminStatsGetParams is parameters of adminStatsGet operation.
 type AdminStatsGetParams struct {
+	// UTC days up to now, including today (1, 7, 30 or 365 days respectively).
 	Period AdminStatsGetPeriod
 }
 
@@ -11398,6 +11401,7 @@ func decodeSupportListParams(args [0]string, argsEscaped bool, r *http.Request) 
 
 // SupportStatsParams is parameters of supportStats operation.
 type SupportStatsParams struct {
+	// UTC days up to now, including today.
 	Days SupportStatsDays
 }
 

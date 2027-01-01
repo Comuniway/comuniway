@@ -899,7 +899,8 @@ paths:
         - name: days
           in: query
           required: true
-          schema: { type: integer, enum: [7, 30, 90] }
+          description: UTC days up to now, including today
+          schema: { type: integer, enum: [1, 7, 30, 90, 365] }
       responses:
         '200':
           description: Support activity
@@ -1283,7 +1284,8 @@ paths:
         - name: period
           in: query
           required: true
-          schema: { type: string, enum: [today, week, month] }
+          description: UTC days up to now, including today (1, 7, 30 or 365 days respectively)
+          schema: { type: string, enum: [today, week, month, year] }
       responses:
         '200':
           description: Current activity, comparison and open cases
@@ -1305,7 +1307,8 @@ paths:
         - name: period
           in: query
           required: true
-          schema: { type: string, enum: [today, week, month] }
+          description: UTC days up to now, including today (1, 7, 30 or 365 days respectively)
+          schema: { type: string, enum: [today, week, month, year] }
         - name: metric
           in: query
           required: true
@@ -2025,7 +2028,8 @@ paths:
         - name: period
           in: query
           required: true
-          schema: { type: string, enum: [today, week, month] }
+          description: UTC days up to now, including today (1, 7, 30 or 365 days respectively)
+          schema: { type: string, enum: [today, week, month, year] }
       responses:
         '200':
           description: OK
@@ -3470,6 +3474,12 @@ components:
         decisions: { type: integer }
         appeals: { type: integer }
         medianSeconds: { type: integer }
+    AdminDashboardRank:
+      type: object
+      required: [name, count]
+      properties:
+        name: { type: string }
+        count: { type: integer }
     AdminDashboardCategory:
       type: object
       required: [id, name, posts, comments, views]
@@ -3510,6 +3520,14 @@ components:
         sections:
           type: array
           items: { $ref: '#/components/schemas/AdminDashboardCategory' }
+        topAuthors:
+          description: Up to five authors by number of posts created in the selected UTC period
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardRank' }
+        topTags:
+          description: Up to five tags by number of posts created in the selected UTC period
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardRank' }
         openTickets: { type: integer }
         pendingReports: { type: integer }
         pendingAppeals: { type: integer }

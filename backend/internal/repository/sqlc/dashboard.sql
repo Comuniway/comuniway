@@ -93,6 +93,25 @@ SELECT k.id, k.name, sum(a.posts)::bigint AS posts,
 FROM activity a JOIN categories k ON k.id=a.category_id
 GROUP BY k.id, k.name ORDER BY count(*) DESC,k.id LIMIT 10;
 
+-- Use the same publication window as the dashboard, including hidden posts.
+-- name: DashboardRankings :many
+WITH selected AS (
+    SELECT p.id, p.user_id FROM posts p
+    WHERE p.created_at >= sqlc.arg(start_time)::timestamptz AND p.created_at < sqlc.arg(end_time)::timestamptz
+), authors AS (
+    SELECT u.name, count(*) AS post_count
+    FROM selected p JOIN users u ON u.id=p.user_id
+    GROUP BY u.name ORDER BY post_count DESC, u.name LIMIT 5
+), tags AS (
+    SELECT t.tag, count(*) AS post_count
+    FROM selected p JOIN post_tags t ON t.post_id=p.id
+    GROUP BY t.tag ORDER BY post_count DESC, t.tag LIMIT 5
+)
+SELECT true::boolean AS is_author, a.name::text AS name, a.post_count::bigint AS post_count FROM authors a
+UNION ALL
+SELECT false, t.tag, t.post_count FROM tags t
+ORDER BY is_author DESC, post_count DESC, name;
+
 -- name: DashboardDetails :many
 WITH activity AS (
     SELECT p.user_id, p.created_at, true AS published FROM posts p

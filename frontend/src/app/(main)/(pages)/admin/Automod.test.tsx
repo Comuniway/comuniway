@@ -299,8 +299,11 @@ it('calculates the false positive rate over reviewed signals and changes the per
   const user = await open([]);
   await user.click(button('Статистика'));
   await screen.findByText('25%');
-  await user.selectOptions(select('Период статистики'), 'month');
-  await waitFor(() => expect(period).toHaveBeenLastCalledWith('month'));
+  expect(period).toHaveBeenLastCalledWith('today');
+  for (const value of ['week', 'month', 'year']) {
+    await user.selectOptions(select('Период статистики'), value);
+    await waitFor(() => expect(period).toHaveBeenLastCalledWith(value));
+  }
 });
 
 it('previews one author for a period and requires a separate private reason for a manual ban', async () => {

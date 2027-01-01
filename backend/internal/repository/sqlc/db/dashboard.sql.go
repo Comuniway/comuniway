@@ -217,6 +217,57 @@ func (q *Queries) DashboardOpen(ctx context.Context) (DashboardOpenRow, error) {
 	return i, err
 }
 
+const dashboardRankings = `-- name: DashboardRankings :many
+WITH selected AS (
+    SELECT p.id, p.user_id FROM posts p
+    WHERE p.created_at >= $1::timestamptz AND p.created_at < $2::timestamptz
+), authors AS (
+    SELECT u.name, count(*) AS post_count
+    FROM selected p JOIN users u ON u.id=p.user_id
+    GROUP BY u.name ORDER BY post_count DESC, u.name LIMIT 5
+), tags AS (
+    SELECT t.tag, count(*) AS post_count
+    FROM selected p JOIN post_tags t ON t.post_id=p.id
+    GROUP BY t.tag ORDER BY post_count DESC, t.tag LIMIT 5
+)
+SELECT true::boolean AS is_author, a.name::text AS name, a.post_count::bigint AS post_count FROM authors a
+UNION ALL
+SELECT false, t.tag, t.post_count FROM tags t
+ORDER BY is_author DESC, post_count DESC, name
+`
+
+type DashboardRankingsParams struct {
+	StartTime pgtype.Timestamptz
+	EndTime   pgtype.Timestamptz
+}
+
+type DashboardRankingsRow struct {
+	IsAuthor  bool
+	Name      string
+	PostCount int64
+}
+
+// Use the same publication window as the dashboard, including hidden posts.
+func (q *Queries) DashboardRankings(ctx context.Context, arg DashboardRankingsParams) ([]DashboardRankingsRow, error) {
+	rows, err := q.db.Query(ctx, dashboardRankings, arg.StartTime, arg.EndTime)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DashboardRankingsRow
+	for rows.Next() {
+		var i DashboardRankingsRow
+		if err := rows.Scan(&i.IsAuthor, &i.Name, &i.PostCount); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const dashboardTrend = `-- name: DashboardTrend :many
 WITH events AS (
     SELECT 'registrations'::text AS kind, NULL::int AS author, u.created_at AS instant, NULL::int AS post_id, NULL::float8 AS delay

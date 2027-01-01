@@ -43,6 +43,16 @@ func (h *OgenHandler) AdminDashboardGet(ctx context.Context, p api.AdminDashboar
 	for i, row := range data.Sections {
 		out.Sections[i] = api.AdminDashboardCategory{ID: int(row.ID), Name: row.Name, Posts: int(row.Posts), Comments: int(row.Comments), Views: int(row.Views)}
 	}
+	out.TopAuthors = make([]api.AdminDashboardRank, 0, 5)
+	out.TopTags = make([]api.AdminDashboardRank, 0, 5)
+	for _, row := range data.Rankings {
+		item := api.AdminDashboardRank{Name: row.Name, Count: int(row.PostCount)}
+		if row.IsAuthor {
+			out.TopAuthors = append(out.TopAuthors, item)
+		} else {
+			out.TopTags = append(out.TopTags, item)
+		}
+	}
 	if data.Capacity > 0 {
 		out.DiskTotal.SetTo(data.Capacity)
 		out.DiskAvailable.SetTo(data.Available)

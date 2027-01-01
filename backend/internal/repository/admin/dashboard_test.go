@@ -15,7 +15,7 @@ func TestDashboardWindow(t *testing.T) {
 		period  string
 		days    int
 		seconds int32
-	}{{"today", 1, 3600}, {"week", 7, 86400}, {"month", 30, 86400}} {
+	}{{"today", 1, 3600}, {"week", 7, 86400}, {"month", 30, 86400}, {"year", 365, 86400}} {
 		t.Run(tc.period, func(t *testing.T) {
 			w, err := dashboardWindow(tc.period, now)
 			require.NoError(t, err)
@@ -26,6 +26,6 @@ func TestDashboardWindow(t *testing.T) {
 			require.Equal(t, tc.seconds, w.BucketSeconds)
 		})
 	}
-	_, err := dashboardWindow("year", now)
+	_, err := dashboardWindow("quarter", now)
 	require.ErrorIs(t, err, ErrInvalid)
 }

@@ -3783,6 +3783,26 @@ func (s *AdminDashboard) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.TopAuthors != nil {
+			e.FieldStart("topAuthors")
+			e.ArrStart()
+			for _, elem := range s.TopAuthors {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.TopTags != nil {
+			e.FieldStart("topTags")
+			e.ArrStart()
+			for _, elem := range s.TopTags {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
 		if s.OpenTickets.Set {
 			e.FieldStart("openTickets")
 			s.OpenTickets.Encode(e)
@@ -3818,7 +3838,7 @@ func (s *AdminDashboard) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfAdminDashboard = [15]string{
+var jsonFieldsNameOfAdminDashboard = [17]string{
 	0:  "since",
 	1:  "until",
 	2:  "previousSince",
@@ -3828,12 +3848,14 @@ var jsonFieldsNameOfAdminDashboard = [15]string{
 	6:  "series",
 	7:  "comparison",
 	8:  "sections",
-	9:  "openTickets",
-	10: "pendingReports",
-	11: "pendingAppeals",
-	12: "diskTotal",
-	13: "diskAvailable",
-	14: "latest",
+	9:  "topAuthors",
+	10: "topTags",
+	11: "openTickets",
+	12: "pendingReports",
+	13: "pendingAppeals",
+	14: "diskTotal",
+	15: "diskAvailable",
+	16: "latest",
 }
 
 // Decode decodes AdminDashboard from json.
@@ -3841,7 +3863,7 @@ func (s *AdminDashboard) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode AdminDashboard to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [3]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -3966,6 +3988,40 @@ func (s *AdminDashboard) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"sections\"")
 			}
+		case "topAuthors":
+			if err := func() error {
+				s.TopAuthors = make([]AdminDashboardRank, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem AdminDashboardRank
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.TopAuthors = append(s.TopAuthors, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topAuthors\"")
+			}
+		case "topTags":
+			if err := func() error {
+				s.TopTags = make([]AdminDashboardRank, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem AdminDashboardRank
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.TopTags = append(s.TopTags, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topTags\"")
+			}
 		case "openTickets":
 			if err := func() error {
 				s.OpenTickets.Reset()
@@ -3977,7 +4033,7 @@ func (s *AdminDashboard) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"openTickets\"")
 			}
 		case "pendingReports":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := d.Int()
 				s.PendingReports = int(v)
@@ -3989,7 +4045,7 @@ func (s *AdminDashboard) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"pendingReports\"")
 			}
 		case "pendingAppeals":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int()
 				s.PendingAppeals = int(v)
@@ -4021,7 +4077,7 @@ func (s *AdminDashboard) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"diskAvailable\"")
 			}
 		case "latest":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				s.Latest = make([]AdminDashboardEvent, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -4047,9 +4103,10 @@ func (s *AdminDashboard) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
+	for i, mask := range [3]uint8{
 		0b11111111,
-		0b01001100,
+		0b00110000,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -5252,6 +5309,119 @@ func (s *AdminDashboardGetUnauthorized) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *AdminDashboardGetUnauthorized) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *AdminDashboardRank) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AdminDashboardRank) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("name")
+		e.Str(s.Name)
+	}
+	{
+		e.FieldStart("count")
+		e.Int(s.Count)
+	}
+}
+
+var jsonFieldsNameOfAdminDashboardRank = [2]string{
+	0: "name",
+	1: "count",
+}
+
+// Decode decodes AdminDashboardRank from json.
+func (s *AdminDashboardRank) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AdminDashboardRank to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "name":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Name = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "count":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int()
+				s.Count = int(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"count\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AdminDashboardRank")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAdminDashboardRank) {
+					name = jsonFieldsNameOfAdminDashboardRank[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AdminDashboardRank) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AdminDashboardRank) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

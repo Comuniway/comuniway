@@ -17,13 +17,14 @@ type Dashboard struct {
 	Open                db.DashboardOpenRow
 	Latest              []db.DashboardLatestRow
 	Sections            []db.DashboardCategoriesRow
+	Rankings            []db.DashboardRankingsRow
 	Capacity, Available int64
 }
 
 // Compare exactly the elapsed part of the current UTC calendar period with
 // the same part of the preceding period. At noon today, compare to noon yesterday.
 func dashboardWindow(period string, now time.Time) (db.DashboardTrendParams, error) {
-	days := map[string]int{"today": 1, "week": 7, "month": 30}[period]
+	days := map[string]int{"today": 1, "week": 7, "month": 30, "year": 365}[period]
 	if days == 0 {
 		return db.DashboardTrendParams{}, ErrInvalid
 	}
@@ -73,6 +74,10 @@ func (s *Store) Dashboard(ctx context.Context, session Session, period string) (
 			return e
 		}
 		out.Sections, e = q.DashboardCategories(ctx, db.DashboardCategoriesParams{StartTime: window.CurrentStart, EndTime: window.EndTime})
+		if e != nil {
+			return e
+		}
+		out.Rankings, e = q.DashboardRankings(ctx, db.DashboardRankingsParams{StartTime: window.CurrentStart, EndTime: window.EndTime})
 		if e != nil {
 			return e
 		}

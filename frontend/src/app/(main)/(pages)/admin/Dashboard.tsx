@@ -15,6 +15,12 @@ import {
   StatsHeader,
   titleFor,
 } from './AdminStatistics';
+import {
+  type Period,
+  type PeriodSelection,
+  units,
+  useDashboard,
+} from './DashboardPeriod';
 import { titles } from './Journal';
 import { Disk } from './MediaStats';
 import { pageSize, useAdminQueries } from './model';
@@ -25,16 +31,13 @@ import {
   type AdminDashboard,
   adminDashboardDetails,
   type AdminDashboardDetailsData,
-  adminDashboardGet,
   adminStatsGet,
-  analyticsMetricsGet,
 } from '@/shared/api/generated';
 import { cn } from '@/shared/lib/classNames';
 import { Bone } from '@/shared/ui';
 
 type Query = AdminDashboardDetailsData['query'];
 type Metric = Query['metric'];
-type Period = Query['period'];
 type Props = {
   navigate: (
     tab: 'pending' | 'appeals' | 'automod' | 'media' | 'journal' | 'posts',
@@ -52,6 +55,12 @@ const day = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'UTC',
   day: '2-digit',
   month: '2-digit',
+});
+const fullDay = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: 'UTC',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
 });
 const clock = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'UTC',
@@ -88,15 +97,24 @@ function Trend({
   period: Period;
   compare: boolean;
 }) {
+  const [tableOpen, setTableOpen] = useState(false);
   const hourly = period === 'today';
+  const annual = period === 'year';
   const step = (hourly ? 1 : 24) * 3600000;
-  const stamp = hourly ? clock : day;
+  const stamp = hourly ? clock : annual ? fullDay : day;
+  const start = Date.parse(data.since);
+  const previous = Date.parse(data.previousSince);
   const rows = data.series.map((point, i) => ({
     value: point[metric] ?? 0,
     prior: data.comparison[i]?.[metric] ?? 0,
-    date: stamp.format(Date.parse(data.since) + step * i),
-    priorDate: stamp.format(Date.parse(data.previousSince) + step * i),
+    date: stamp.format(start + step * i),
+    priorDate: stamp.format(previous + step * i),
   }));
+  const ticks = new Set(
+    Array.from({ length: 7 }, (_, i) =>
+      Math.round(((rows.length - 1) * i) / 6),
+    ),
+  );
   const max = Math.max(
     1,
     ...rows.map(({ value, prior }) =>
@@ -122,14 +140,12 @@ function Trend({
         <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-[#b7bbd0]'>
           <span className='flex items-center gap-2'>
             <span className='h-1 w-[22px] rounded bg-[#a26aff]' />
-            {hourly ? 'Сегодня' : period === 'week' ? '7 дней' : '30 дней'}
+            {units[period]}
           </span>
           {compare && (
             <span className='flex items-center gap-2'>
               <span className='w-[22px] border-t-[3px] border-dashed border-[#828ca8]' />
-              {hourly
-                ? 'Вчера'
-                : 'Предыдущие ' + (period === 'week' ? '7 дней' : '30 дней')}
+              {hourly ? 'Вчера' : 'Предыдущие ' + units[period]}
             </span>
           )}
         </div>
@@ -184,24 +200,28 @@ function Trend({
               points={line('value')}
             />
           </svg>
-          {rows.map((row, i) => (
-            <span
-              key={row.date}
-              className='absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#151925] bg-[#a26aff]'
-              style={{ left: x(i) / 9 + '%', top: y(row.value) / 2 + '%' }}
-              title={
-                row.date +
-                ' · ' +
-                count(row.value) +
-                (compare ? ' / ' + count(row.prior) : '')
-              }
-            />
-          ))}
+          {rows.map(
+            (row, i) =>
+              (!annual || ticks.has(i)) && (
+                <span
+                  key={row.date}
+                  className='absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#151925] bg-[#a26aff]'
+                  style={{ left: x(i) / 9 + '%', top: y(row.value) / 2 + '%' }}
+                  title={
+                    row.date +
+                    ' · ' +
+                    count(row.value) +
+                    (compare
+                      ? ' / ' + row.priorDate + ' · ' + count(row.prior)
+                      : '')
+                  }
+                />
+              ),
+          )}
         </div>
         <div className='relative col-start-2 h-4'>
           {rows.map((row, i) =>
-            i === rows.length - 1 ||
-            i % Math.max(1, Math.ceil((rows.length - 1) / 6)) === 0 ? (
+            ticks.has(i) ? (
               <span
                 key={row.date}
                 className={cn(
@@ -210,41 +230,53 @@ function Trend({
                 )}
                 style={{ left: x(i) / 9 + '%' }}
               >
-                {row.date}
+                {annual ? day.format(start + step * i) : row.date}
               </span>
             ) : null,
           )}
         </div>
       </div>
-      <details className='text-sm text-slate-300'>
+      <details
+        className='text-sm text-slate-300'
+        onToggle={(event) => setTableOpen(event.currentTarget.open)}
+      >
         <summary className='cursor-pointer py-2 text-violet-300'>
           Данные графика
         </summary>
-        <table className='w-full text-left text-xs wrap-anywhere tabular-nums sm:text-sm'>
-          <thead>
-            <tr>
-              <th className='py-2'>UTC</th>
-              <th>Текущий период</th>
-              {compare && <th>Предыдущий период</th>}
-            </tr>
-          </thead>
-          <tbody className='divide-y divide-white/5'>
-            {rows.map(({ value, prior, date, priorDate }) => (
-              <tr key={date}>
-                <th scope='row' className='py-2 pr-2 font-normal'>
-                  {date}
-                </th>
-                <td>{count(value)}</td>
-                {compare && (
-                  <td>
-                    {hourly ? '' : priorDate + ' · '}
-                    {count(prior)}
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        {tableOpen && (
+          <div
+            className='max-h-80 overflow-y-auto'
+            role='region'
+            aria-label='Значения графика'
+            tabIndex={0}
+          >
+            <table className='w-full text-left text-xs wrap-anywhere tabular-nums sm:text-sm'>
+              <thead className='sticky top-0 bg-[#151925]'>
+                <tr>
+                  <th className='py-2'>UTC</th>
+                  <th>Текущий период</th>
+                  {compare && <th>Предыдущий период</th>}
+                </tr>
+              </thead>
+              <tbody className='divide-y divide-white/5'>
+                {rows.map(({ value, prior, date, priorDate }) => (
+                  <tr key={date}>
+                    <th scope='row' className='py-2 pr-2 font-normal'>
+                      {date}
+                    </th>
+                    <td>{count(value)}</td>
+                    {compare && (
+                      <td>
+                        {hourly ? '' : priorDate + ' · '}
+                        {count(prior)}
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </details>
     </figure>
   );
@@ -334,26 +366,16 @@ function Drilldown({
   );
 }
 
-export default function Dashboard({ navigate }: Props) {
-  const { key, privateQuery } = useAdminQueries();
-  const [period, setPeriod] = useState<Period>('week');
+export default function Dashboard({
+  navigate,
+  period,
+  setPeriod,
+}: Props & PeriodSelection) {
   const [section, setSection] = useState<Section>('Обзор');
   const [metric, setMetric] = useState<Indicator>('active');
   const [compare, setCompare] = useState(true);
   const [expanded, setExpanded] = useState(false);
-  const summary = useQuery({
-    ...privateQuery,
-    queryKey: [...key, 'dashboard', period],
-    queryFn: async ({ signal }) =>
-      (
-        await adminDashboardGet({
-          query: { period },
-          signal,
-          throwOnError: true,
-          cache: 'no-store',
-        })
-      ).data,
-  });
+  const summary = useDashboard(period);
   const data = summary.data;
   const details = (m: Indicator): m is Metric => Object.hasOwn(metrics, m);
   function select(m: Indicator) {
@@ -410,7 +432,7 @@ export default function Dashboard({ navigate }: Props) {
             {section === 'Обзор' ? (
               <Devices data={data} />
             ) : (
-              <Breakdown section={section} period={period} />
+              <Breakdown section={section} period={period} data={data} />
             )}
           </div>
           <div className='grid min-w-0 gap-5 min-[90rem]:grid-cols-[minmax(0,1.9fr)_minmax(350px,1fr)]'>
@@ -476,39 +498,42 @@ export default function Dashboard({ navigate }: Props) {
   );
 }
 
-function Breakdown({ section, period }: { section: Section; period: Period }) {
+function Breakdown({
+  section,
+  period,
+  data,
+}: {
+  section: Section;
+  period: Period;
+  data: AdminDashboard;
+}) {
   const { key, privateQuery } = useAdminQueries();
   const moderation = section === 'Модерация';
   const summary = useQuery({
     ...privateQuery,
+    enabled: moderation,
     queryKey: [...key, 'breakdown', section, period],
     queryFn: async ({ signal }) => {
-      const options = {
+      const { data: stats } = await adminStatsGet({
+        query: { period },
         signal,
-        throwOnError: true,
         cache: 'no-store',
-      } as const;
-      if (moderation) {
-        const { data } = await adminStatsGet({ ...options, query: { period } });
-        return [
-          { name: 'Предупреждения', count: data.warnings },
-          { name: 'Блокировки', count: data.bans },
-          { name: 'Ограничения общения', count: data.mutes },
-          { name: 'Скрыто', count: data.hidden },
-          { name: 'Восстановлено', count: data.restored },
-        ];
-      }
-      const { data } = await analyticsMetricsGet(options);
-      return (
-        section === 'Участники'
-          ? data.topUsersByPosts
-          : data.popularTags.map((row) => ({
-              name: '#' + row.tag,
-              count: row.postsCount,
-            }))
-      ).slice(0, 5);
+        throwOnError: true,
+      });
+      return [
+        { name: 'Предупреждения', count: stats.warnings },
+        { name: 'Блокировки', count: stats.bans },
+        { name: 'Ограничения общения', count: stats.mutes },
+        { name: 'Скрыто', count: stats.hidden },
+        { name: 'Восстановлено', count: stats.restored },
+      ];
     },
   });
+  const rows = moderation
+    ? summary.data
+    : section === 'Участники'
+      ? (data.topAuthors ?? [])
+      : (data.topTags ?? []);
   return (
     <section className={cn(panel, 'min-h-[349px]')}>
       <h2 className='text-xl leading-8 font-semibold'>
@@ -519,20 +544,23 @@ function Breakdown({ section, period }: { section: Section; period: Period }) {
             : 'Популярные теги'}
       </h2>
       {!moderation && (
-        <p className='text-sm text-[#a2a9c0]'>Публикации за всё время</p>
+        <p className='text-sm text-[#a2a9c0]'>Публикации за выбранный период</p>
       )}
-      {summary.isError ? (
+      {moderation && summary.isError ? (
         <LoadError label='показатели' retry={() => void summary.refetch()} />
-      ) : !summary.data ? (
+      ) : !rows ? (
         <Bone className='mt-5 h-40 rounded-xl' />
-      ) : summary.data.length ? (
+      ) : rows.length ? (
         <dl className='mt-4 divide-y divide-[#292d3f]'>
-          {summary.data.map((row) => (
+          {rows.map((row) => (
             <div
               key={row.name}
               className='flex items-center justify-between gap-3 py-3'
             >
-              <dt className='truncate text-[#b7bbd0]'>{row.name}</dt>
+              <dt className='truncate text-[#b7bbd0]'>
+                {section === 'Контент' && '#'}
+                {row.name}
+              </dt>
               <dd className='font-semibold'>{count(row.count)}</dd>
             </div>
           ))}

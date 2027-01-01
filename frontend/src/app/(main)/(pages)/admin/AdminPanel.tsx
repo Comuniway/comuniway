@@ -13,6 +13,7 @@ import Appeals from './Appeals';
 import Automod from './Automod';
 import Categories from './Categories';
 import Dashboard from './Dashboard';
+import type { Period } from './DashboardPeriod';
 import DelegatedPanel from './DelegatedPanel';
 import Desk, { type DeskFilter } from './Desk';
 import HomeDashboard from './HomeDashboard';
@@ -96,6 +97,7 @@ function FullPanel({
   ticket?: number;
 }) {
   const [tab, setTab] = useState<Tab>(ticket ? 'support' : 'dashboard');
+  const [period, setPeriod] = useState<Period>('week');
   const [target, setTarget] = useState<SearchTarget>();
   const [newAnnouncement, setNewAnnouncement] = useState(false);
   const [initialTicket, setInitialTicket] = useState(ticket);
@@ -287,6 +289,8 @@ function FullPanel({
           <Workspace access={access} />
         ) : tab === 'dashboard' ? (
           <HomeDashboard
+            period={period}
+            setPeriod={setPeriod}
             navigate={navigate}
             overview={data}
             createAnnouncement={() => {
@@ -295,7 +299,11 @@ function FullPanel({
             }}
           />
         ) : tab === 'statistics' ? (
-          <Dashboard navigate={navigate} />
+          <Dashboard
+            navigate={navigate}
+            period={period}
+            setPeriod={setPeriod}
+          />
         ) : tab === 'alerts' ? (
           <Alerts
             feed={alerts}

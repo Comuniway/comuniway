@@ -965,6 +965,8 @@ func (s AdminDashboardDetailsPeriod) Validate() error {
 		return nil
 	case "month":
 		return nil
+	case "year":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -1001,6 +1003,8 @@ func (s AdminDashboardGetPeriod) Validate() error {
 	case "week":
 		return nil
 	case "month":
+		return nil
+	case "year":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -4662,6 +4666,8 @@ func (s AdminStatsGetPeriod) Validate() error {
 	case "week":
 		return nil
 	case "month":
+		return nil
+	case "year":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -12388,11 +12394,15 @@ func (s *SupportStatsBadRequest) Validate() error {
 
 func (s SupportStatsDays) Validate() error {
 	switch s {
+	case 1:
+		return nil
 	case 7:
 		return nil
 	case 30:
 		return nil
 	case 90:
+		return nil
+	case 365:
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

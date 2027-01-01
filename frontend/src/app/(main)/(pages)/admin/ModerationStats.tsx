@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
+import { periodLabels, periods } from './DashboardPeriod';
 import { useAdminQueries } from './model';
 import { card, ruleNames } from './moderationModel';
 import { selectStyle, softButton } from './userModel';
@@ -107,9 +108,11 @@ export default function ModerationStats() {
           value={period}
           onChange={(e) => setPeriod(e.target.value as typeof period)}
         >
-          <option value='today'>Сегодня</option>
-          <option value='week'>Последние 7 дней</option>
-          <option value='month'>Последние 30 дней</option>
+          {periods.map((item) => (
+            <option key={item} value={item}>
+              {periodLabels[item]}
+            </option>
+          ))}
         </select>
       </div>
       {stats.isError ? (

@@ -167,6 +167,9 @@ func TestAdminAutoObservation(t *testing.T) {
 	require.NotEmpty(t, current.Rules)
 	require.GreaterOrEqual(t, stats(a, "week").Signals, current.Signals)
 	require.GreaterOrEqual(t, stats(a, "month").Signals, current.Signals)
+	year := stats(a, "year")
+	require.GreaterOrEqual(t, year.Signals, current.Signals)
+	require.True(t, year.Since.Equal(current.Since.AddDate(0, 0, -364)))
 	require.Equal(t, 3, journalFor(a, "automod", admin.Name).Total)
 
 	// Only the reporter can trigger the complaint frequency rule.

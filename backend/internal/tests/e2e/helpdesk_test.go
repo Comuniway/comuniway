@@ -149,3 +149,36 @@ func TestHelpDeskStats(t *testing.T) {
 	}
 	t.Fatalf("missing support worker %d", worker.ID)
 }
+
+func TestHelpDeskStatsPeriods(t *testing.T) {
+	_, _, a := administrator(t)
+	_, c := memberSession(t)
+	total := func(days int) int {
+		t.Helper()
+		var stats api.SupportStats
+		a.GET(supportSummary).WithQuery("days", days).Expect().Status(200).JSON().Object().Decode(&stats)
+		return stats.Total
+	}
+	a.GET(supportSummary).WithQuery("days", 366).Expect().Status(400)
+	before := map[int]int{}
+	for _, days := range []int{1, 7, 30, 90, 365} {
+		before[days] = total(days)
+	}
+	id := newHelpTicket(c, "technical", "")
+	require.Equal(t, before[1]+1, total(1))
+	db := accountDB(t)
+	// A ticket filed immediately before UTC midnight is outside today's cohort.
+	_, err := db.Exec(t.Context(), "UPDATE support_tickets SET created_at=date_trunc('day',now(),'UTC') - interval '1 microsecond' WHERE id=$1", id)
+	require.NoError(t, err)
+	require.Equal(t, before[1], total(1))
+	require.Equal(t, before[7]+1, total(7))
+	// The first instant of the 365-day window still contributes to the annual total.
+	_, err = db.Exec(t.Context(), "UPDATE support_tickets SET created_at=date_trunc('day',now(),'UTC') - 364 * interval '24 hours' WHERE id=$1", id)
+	require.NoError(t, err)
+	require.Equal(t, before[30], total(30))
+	require.Equal(t, before[90], total(90))
+	require.Equal(t, before[365]+1, total(365))
+	_, err = db.Exec(t.Context(), "UPDATE support_tickets SET created_at=created_at - interval '1 microsecond' WHERE id=$1", id)
+	require.NoError(t, err)
+	require.Equal(t, before[365], total(365))
+}

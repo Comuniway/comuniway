@@ -98,14 +98,15 @@ type SupportStats struct {
 // solved tickets and ratings to the resolver rather than a later assignee.
 // A complaint against the viewer never contributes to their statistics.
 const supportPeriod = `WITH tickets AS (
- SELECT *,status IN ('new','working') AND due_at<statement_timestamp() AS overdue
- FROM support_tickets WHERE created_at>=statement_timestamp()-$1::int*interval '1 day'
- AND target_id IS DISTINCT FROM $2::integer
+ SELECT *,status IN ('new','working') AND due_at<now() AS overdue
+ FROM support_tickets
+ WHERE created_at >= date_trunc('day', now(), 'UTC') - ($1::int - 1) * interval '24 hours'
+   AND created_at < now() AND target_id IS DISTINCT FROM $2::integer
 ) `
 
 func (s *Store) SupportStats(ctx context.Context, session Session, days int) (out SupportStats, err error) {
 	err = s.withStaffSession(ctx, session, read, true, func(tx pgx.Tx, _ string) error {
-		if days != 7 && days != 30 && days != 90 {
+		if days != 1 && days != 7 && days != 30 && days != 90 && days != 365 {
 			return ErrInvalid
 		}
 		args := []any{days, session.UserID}

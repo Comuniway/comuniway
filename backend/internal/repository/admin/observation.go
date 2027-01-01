@@ -200,13 +200,12 @@ type Statistics struct {
 
 func (s *Store) Stats(ctx context.Context, session Session, period string) (stats Statistics, err error) {
 	err = s.authorized(ctx, session, read, func(q *db.Queries) error {
-		days := map[string]int{"today": 1, "week": 7, "month": 30}[period]
-		if days == 0 {
-			return ErrInvalid
+		window, e := dashboardWindow(period, time.Now())
+		if e != nil {
+			return e
 		}
-		stats.Since = time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, 1-days)
-		since := pgtype.Timestamptz{Time: stats.Since, Valid: true}
-		var e error
+		since := window.CurrentStart
+		stats.Since = since.Time
 		stats.Counts, e = q.AdminStats(ctx, since)
 		if e != nil {
 			return e

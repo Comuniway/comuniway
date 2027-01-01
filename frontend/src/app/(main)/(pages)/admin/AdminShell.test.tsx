@@ -67,14 +67,34 @@ it('does not send an email address to the post search or a URL', async () => {
 });
 it('switches real statistics by period and opens server resources', async () => {
   const user = mount();
+  const switchPeriod = async (label: string) => {
+    const button = await screen.findByRole('button', { name: label });
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+  };
+  await switchPeriod('Сегодня');
+  await switchPeriod('Неделя');
+  await switchPeriod('Год');
   await user.click(
-    await screen.findByRole('button', { name: 'Статистика форума' }),
+    await screen.findByRole('button', { name: /Перейти к статистике/ }),
   );
-  await user.click(await screen.findByRole('button', { name: '30 дней' }));
+  expect(await screen.findByRole('button', { name: 'Год' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await switchPeriod('Месяц');
   expect(screen.getByRole('combobox', { name: 'Период обзора' })).toHaveValue(
     'month',
   );
   await user.click(screen.getByRole('button', { name: 'Сервер' }));
   await screen.findByRole('heading', { name: 'Ресурсы сервера сейчас' });
   expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '10');
+  const menu = within(
+    screen.getByRole('navigation', { name: 'Управление форумом' }),
+  );
+  await user.click(menu.getByRole('button', { name: 'Обзор' }));
+  expect(await screen.findByRole('button', { name: 'Месяц' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });

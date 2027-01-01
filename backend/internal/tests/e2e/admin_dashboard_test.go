@@ -35,7 +35,8 @@ func TestAdminDashboardAccess(t *testing.T) {
 		setRole(t, member.ID, role)
 		check(client, 403)
 	}
-	a.GET(dashboardPath).WithQuery("period", "year").Expect().Status(400)
+	a.GET(dashboardPath).WithQuery("period", "quarter").Expect().Status(400)
+	a.GET(dashboardDetailsPath).WithQuery("period", "quarter").WithQuery("metric", "active").Expect().Status(400)
 	a.GET(dashboardDetailsPath).WithQuery("period", "week").WithQuery("metric", "private").Expect().Status(400)
 }
 
@@ -98,6 +99,62 @@ func TestAdminDashboardMetrics(t *testing.T) {
 	today := loadDashboard(a, "today")
 	require.Len(t, today.Series, today.Until.UTC().Hour()+1)
 	require.Len(t, today.Comparison, len(today.Series))
+}
+
+func TestAdminDashboardYear(t *testing.T) {
+	_, _, a := administrator(t)
+	member, _ := memberSession(t)
+	before := loadDashboard(a, "year")
+	require.Len(t, before.Series, 365)
+	require.Len(t, before.Comparison, 365)
+	require.Equal(t, before.Since.AddDate(0, 0, -365), before.PreviousSince)
+	require.Equal(t, before.Until.AddDate(0, 0, -365), before.PreviousUntil)
+
+	// Make a distinct top author and tag even when other tests already populated the forum.
+	n := 1
+	for _, list := range [][]api.AdminDashboardRank{before.TopAuthors, before.TopTags} {
+		for _, row := range list {
+			n = max(n, row.Count+1)
+		}
+	}
+	db := accountDB(t)
+	const tag = "year-window"
+	_, err := db.Exec(t.Context(), `WITH fixture AS (
+        INSERT INTO posts (user_id,title,content,created_at)
+        SELECT $1,'Annual fixture','Window boundary',$2 FROM generate_series(1,$3::int)
+        RETURNING id
+    ) INSERT INTO post_tags(post_id,tag) SELECT id,$4 FROM fixture`, member.ID, before.Since, n, tag)
+	require.NoError(t, err)
+	defer func() {
+		_, err := db.Exec(t.Context(), "DELETE FROM posts WHERE user_id=$1", member.ID)
+		require.NoError(t, err)
+	}()
+
+	current := loadDashboard(a, "year")
+	require.Equal(t, before.Current.Posts+n, current.Current.Posts)
+	require.Equal(t, before.Series[0].Posts+n, current.Series[0].Posts)
+	require.Equal(t, before.Current.Active+1, current.Current.Active)
+	author := api.AdminDashboardRank{Name: member.Name, Count: n}
+	rank := api.AdminDashboardRank{Name: tag, Count: n}
+	require.NotEmpty(t, current.TopAuthors)
+	require.NotEmpty(t, current.TopTags)
+	require.Equal(t, author, current.TopAuthors[0])
+	require.Equal(t, rank, current.TopTags[0])
+	month := loadDashboard(a, "month")
+	require.NotContains(t, month.TopAuthors, author)
+	require.NotContains(t, month.TopTags, rank)
+	var details api.AdminDashboardDetailsPage
+	a.GET(dashboardDetailsPath).WithQuery("period", "year").WithQuery("metric", "posts").WithQuery("limit", 1).
+		Expect().Status(200).JSON().Object().Decode(&details)
+	require.Equal(t, current.Current.Posts, details.Total)
+
+	_, err = db.Exec(t.Context(), "UPDATE posts SET created_at=$1 WHERE user_id=$2", before.PreviousSince, member.ID)
+	require.NoError(t, err)
+	previous := loadDashboard(a, "year")
+	require.Equal(t, before.Current.Posts, previous.Current.Posts)
+	require.Equal(t, before.Previous.Posts+n, previous.Previous.Posts)
+	require.Equal(t, before.Comparison[0].Posts+n, previous.Comparison[0].Posts)
+	require.NotContains(t, previous.TopTags, rank)
 }
 
 func TestAdminDashboardVisitsAndRecentEvents(t *testing.T) {
