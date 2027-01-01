@@ -1,6 +1,8 @@
 'use client';
 import { type FormEvent, useState } from 'react';
 
+import { FactorForm } from '@/entities/account-protection';
+
 import { authSecurityRecover } from '@/shared/api/generated';
 import { securityMessage } from '@/shared/lib/helpers/securityMessage';
 import {
@@ -13,6 +15,16 @@ export function RecoveryForm({ onBack }: { onBack: () => void }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  const [rescue, setRescue] = useState(false);
+  if (rescue)
+    return (
+      <FactorForm
+        enabled={false}
+        action='rescue'
+        onDone={onBack}
+        onCancel={() => setRescue(false)}
+      />
+    );
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
@@ -56,15 +68,17 @@ export function RecoveryForm({ onBack }: { onBack: () => void }) {
       {done ? (
         <p role='status' className='text-green-81'>
           Пароль изменён, прежние сеансы завершены. После входа создайте новые
-          резервные коды. Привязанное приложение продолжит работать.
+          резервные коды. Привязанное приложение продолжит работать. Ключи
+          доступа отозваны.
         </p>
       ) : (
         <form method='post' onSubmit={submit}>
           <fieldset className='grid gap-4' disabled={pending}>
             <p className='text-sm text-slate-300'>
               Нужен сохранённый заранее резервный код. Если подключена 2FA,
-              потребуется и свежий код приложения. После смены пароля все сеансы
-              и старые резервные коды станут недействительными.
+              потребуется и свежий код приложения. После смены пароля все
+              сеансы, старые резервные коды и ключи доступа станут
+              недействительными.
             </p>
             <FormField
               id='recovery-login'
@@ -117,6 +131,16 @@ export function RecoveryForm({ onBack }: { onBack: () => void }) {
             </Button>
           </fieldset>
         </form>
+      )}
+      {!done && (
+        <button
+          className='min-h-11 text-sm text-violet-200'
+          type='button'
+          disabled={pending}
+          onClick={() => setRescue(true)}
+        >
+          Потеряны все устройства и коды главного администратора
+        </button>
       )}
       <button
         type='button'

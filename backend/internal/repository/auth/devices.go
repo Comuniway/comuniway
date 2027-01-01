@@ -19,12 +19,20 @@ type Device struct {
 	CreatedAt, SeenAt, ExpiresAt time.Time
 }
 type Event struct {
-	ID                                                         int64
-	At                                                         time.Time
-	Kind, Device, Network, Subject, Actor, Previous, Following string
+	ID                                                                           int64
+	At                                                                           time.Time
+	Kind, Device, Network, Subject, Actor, Previous, Following, Operation, Level string
 }
 
+type KeyInfo struct {
+	Handle    uuid.UUID
+	Label     string
+	CreatedAt time.Time
+	UsedAt    *time.Time
+}
 type State struct {
+	Keys                                    []KeyInfo
+	InviteRequired                          bool
 	Enabled, Mandatory                      bool
 	Remaining, AdminSeconds, ConfirmSeconds int
 	Expires                                 *time.Time
@@ -61,13 +69,14 @@ func (r *AuthRepo) SecurityState(ctx context.Context, o Owner) (s State, err err
       greatest(0,floor(extract(epoch FROM ss.admin_until-statement_timestamp())))::int,
       greatest(0,floor(extract(epoch FROM ss.step_until-statement_timestamp())))::int,
       (SELECT count(*) FROM security_codes WHERE user_id=u.id AND expires_at>statement_timestamp()),
-      (SELECT min(expires_at) FROM security_codes WHERE user_id=u.id AND expires_at>statement_timestamp())
+      (SELECT min(expires_at) FROM security_codes WHERE user_id=u.id AND expires_at>statement_timestamp()),
+ u.role='superAdmin' AND NOT EXISTS(SELECT FROM security_admin_admissions a WHERE a.user_id=u.id)
       FROM users u LEFT JOIN security_factors f ON u.id=f.user_id LEFT JOIN security_sessions ss ON ss.session_id=$2
-      WHERE u.id=$1`, o.ID, o.Session).Scan(&s.Mandatory, &s.Enabled, &s.AdminSeconds, &s.ConfirmSeconds, &s.Remaining, &s.Expires)
+      WHERE u.id=$1`, o.ID, o.Session).Scan(&s.Mandatory, &s.Enabled, &s.AdminSeconds, &s.ConfirmSeconds, &s.Remaining, &s.Expires, &s.InviteRequired)
 		if e != nil {
 			return e
 		}
-		if s.Mandatory && !s.Enabled {
+		if s.Mandatory && (!s.Enabled || s.InviteRequired) {
 			s.AdminSeconds = 0
 			s.Remaining = 0
 			s.Expires = nil
@@ -83,7 +92,17 @@ func (r *AuthRepo) SecurityState(ctx context.Context, o Owner) (s State, err err
 		if e != nil {
 			return e
 		}
-		rows, e = tx.Query(ctx, `SELECT id,at,kind,device,network,'','','','' FROM security_events
+		if s.Mandatory {
+			rows, e = tx.Query(ctx, "SELECT handle,label,created_at,used_at FROM security_keys WHERE user_id=$1 ORDER BY created_at", o.ID)
+			if e != nil {
+				return e
+			}
+			s.Keys, e = pgx.CollectRows(rows, pgx.RowToStructByPos[KeyInfo])
+			if e != nil {
+				return e
+			}
+		}
+		rows, e = tx.Query(ctx, `SELECT id,at,kind,device,network,'','','','',operation,level FROM security_events
         WHERE subject_id=$1 AND kind NOT IN ('staff_grant','staff_scope','forum_role') ORDER BY id DESC LIMIT 25`, o.ID)
 		if e != nil {
 			return e
@@ -94,14 +113,14 @@ func (r *AuthRepo) SecurityState(ctx context.Context, o Owner) (s State, err err
 	return
 }
 
-const noticeKinds = `('new_device','password_recovered','factor_disabled','factor_enabled','backup_used','email_changed')`
+const noticeKinds = `('new_device','password_recovered','factor_disabled','factor_enabled','backup_used','email_changed','invite_issued','rescue_issued','rescue_started','rescue_completed','key_added','key_revoked','factor_replaced','password_changed','codes_issued')`
 
 func (r *AuthRepo) Notice(ctx context.Context, o Owner) (n Notice, err error) {
 	err = r.own(ctx, o, false, func(tx pgx.Tx) error {
-		e := tx.QueryRow(ctx, `SELECT count(*) OVER(),id,at,kind,device,network FROM security_events
+		e := tx.QueryRow(ctx, `SELECT count(*) OVER(),id,at,kind,device,network,operation,level FROM security_events
       WHERE subject_id=$1 AND kind IN `+noticeKinds+`
       AND id>(SELECT notice_through FROM security_sessions WHERE session_id=$2)
-      ORDER BY id DESC LIMIT 1`, o.ID, o.Session).Scan(&n.Pending, &n.Latest.ID, &n.Latest.At, &n.Latest.Kind, &n.Latest.Device, &n.Latest.Network)
+      ORDER BY id DESC LIMIT 1`, o.ID, o.Session).Scan(&n.Pending, &n.Latest.ID, &n.Latest.At, &n.Latest.Kind, &n.Latest.Device, &n.Latest.Network, &n.Latest.Operation, &n.Latest.Level)
 		if errors.Is(e, pgx.ErrNoRows) {
 			return nil
 		}

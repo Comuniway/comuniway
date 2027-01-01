@@ -2,7 +2,14 @@ import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { expect, it, vi } from 'vitest';
 
-import { admin, dialog, mount, ok, server } from './adminTestUtils';
+import {
+  admin,
+  confirmAction,
+  dialog,
+  mount,
+  ok,
+  server,
+} from './adminTestUtils';
 import { ruleNames } from './moderationModel';
 
 import type {
@@ -133,6 +140,7 @@ it('only saves observation settings and checks domain conflicts', async () => {
     'block',
   );
   await user.click(button('Сохранить настройки'));
+  await confirmAction(user);
   await waitFor(() =>
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -200,6 +208,7 @@ it('requires a preview and fresh explicit confirmation to hide, sends no account
   expect(execute).toBeDisabled();
   await user.click(confirm);
   await user.click(execute);
+  await confirmAction(user);
   await waitFor(() =>
     expect(apply).toHaveBeenCalledWith({
       token: 'once',
@@ -268,6 +277,7 @@ it('previews selected posts and comments together and refuses a stale confirmati
   await user.click(dialog().getByRole('checkbox'));
   const execute = dialog().getByRole('button', { name: 'Скрыть материалы' });
   await user.click(execute);
+  await confirmAction(user);
   expect(await dialog().findByRole('alert')).toHaveTextContent(
     'новый предпросмотр',
   );
@@ -370,6 +380,7 @@ it('previews one author for a period and requires a separate private reason for 
   await user.click(
     dialog().getByRole('button', { name: 'Скрыть и заблокировать' }),
   );
+  await confirmAction(user);
   await waitFor(() =>
     expect(apply).toHaveBeenCalledWith({
       token: 'once',

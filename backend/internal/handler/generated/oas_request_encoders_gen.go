@@ -448,6 +448,20 @@ func encodeAuthSecurityActivateRequest(
 	return nil
 }
 
+func encodeAuthSecurityAuthorizeRequest(
+	req *ActionProof,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeAuthSecurityCodesRequest(
 	req *SecurityProof,
 	r *http.Request,
@@ -490,6 +504,90 @@ func encodeAuthSecurityDisableRequest(
 	return nil
 }
 
+func encodeAuthSecurityKeyCheckRequest(
+	req *KeySelection,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeAuthSecurityKeyFinishRequest(
+	req *KeyRegistration,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeAuthSecurityKeyLoginRequest(
+	req *KeyAssertion,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeAuthSecurityKeyRegisterRequest(
+	req *SecurityProof,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeAuthSecurityKeyRevokeRequest(
+	req *KeyRevocation,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeAuthSecurityKeyVerifyRequest(
+	req *KeyVerification,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeAuthSecurityReadRequest(
 	req *SecurityReceipt,
 	r *http.Request,
@@ -506,6 +604,34 @@ func encodeAuthSecurityReadRequest(
 
 func encodeAuthSecurityRecoverRequest(
 	req *SecurityRecovery,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeAuthSecurityRescueFinishRequest(
+	req *RescueProof,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeAuthSecurityRescueStartRequest(
+	req *RescueRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

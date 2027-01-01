@@ -12,8 +12,8 @@ import AccountSection from '../../AccountSection';
 import AccountSecurity from './AccountSecurity';
 
 import { AccountProtection } from '@/features/account-security/AccountProtection';
-import { useSecurityState } from '@/features/account-security/model';
 
+import { useSecurityState } from '@/entities/account-protection';
 import { useViewerId } from '@/entities/session';
 import { invalidateMembers, useUser } from '@/entities/user';
 

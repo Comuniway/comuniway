@@ -253,6 +253,10 @@ type AuthSecurityActivityRes interface {
 	authSecurityActivityRes()
 }
 
+type AuthSecurityAuthorizeRes interface {
+	authSecurityAuthorizeRes()
+}
+
 type AuthSecurityCodesRes interface {
 	authSecurityCodesRes()
 }
@@ -269,6 +273,34 @@ type AuthSecurityGetRes interface {
 	authSecurityGetRes()
 }
 
+type AuthSecurityKeyCheckRes interface {
+	authSecurityKeyCheckRes()
+}
+
+type AuthSecurityKeyFinishRes interface {
+	authSecurityKeyFinishRes()
+}
+
+type AuthSecurityKeyLoginRes interface {
+	authSecurityKeyLoginRes()
+}
+
+type AuthSecurityKeyOptionsRes interface {
+	authSecurityKeyOptionsRes()
+}
+
+type AuthSecurityKeyRegisterRes interface {
+	authSecurityKeyRegisterRes()
+}
+
+type AuthSecurityKeyRevokeRes interface {
+	authSecurityKeyRevokeRes()
+}
+
+type AuthSecurityKeyVerifyRes interface {
+	authSecurityKeyVerifyRes()
+}
+
 type AuthSecurityNoticeRes interface {
 	authSecurityNoticeRes()
 }
@@ -279,6 +311,14 @@ type AuthSecurityReadRes interface {
 
 type AuthSecurityRecoverRes interface {
 	authSecurityRecoverRes()
+}
+
+type AuthSecurityRescueFinishRes interface {
+	authSecurityRescueFinishRes()
+}
+
+type AuthSecurityRescueStartRes interface {
+	authSecurityRescueStartRes()
 }
 
 type AuthSecurityRevokeRes interface {

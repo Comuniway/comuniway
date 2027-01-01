@@ -5,6 +5,8 @@ package handler
 import (
 	"log"
 	"net/http"
+	"net/url"
+	"os"
 
 	"github.com/comuniway/comuniway/backend/internal/lib/config"
 	"github.com/comuniway/comuniway/backend/internal/repository"
@@ -21,5 +23,11 @@ func MonitorServer(next http.Handler, cfg *config.AppConfig) (http.Handler, func
 		log.Printf("server monitoring disabled (%T)", err)
 		return next, func() {}
 	}
-	return admin.MonitorServer(pool, next)
+	handler, stop := admin.MonitorServer(pool, next)
+	base, _ := url.Parse(cfg.Server.BaseURL)
+	if base.Hostname() != "dev.comuniway.com" {
+		return handler, stop
+	}
+	stopJournal := admin.StartJournal(pool, os.Stdout)
+	return handler, func() { stopJournal(); stop() }
 }

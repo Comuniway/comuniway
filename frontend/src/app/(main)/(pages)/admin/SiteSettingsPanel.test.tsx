@@ -2,7 +2,14 @@ import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { admin, dialog, mount, ok, server } from './adminTestUtils';
+import {
+  admin,
+  confirmAction,
+  dialog,
+  mount,
+  ok,
+  server,
+} from './adminTestUtils';
 
 import { siteDefaults } from '@/shared/config/site-settings';
 
@@ -52,6 +59,7 @@ it('previews changes, requires a password and sends the original version', async
   await user.click(
     dialog().getByRole('button', { name: 'Применить изменения' }),
   );
+  await confirmAction(user);
   await waitFor(() =>
     expect(send).toHaveBeenCalledWith({
       revision: 2,
@@ -72,6 +80,7 @@ it('restores a stored revision without trusting values from the browser', async 
   );
   await user.type(dialog().getByLabelText('Ваш текущий пароль'), 'demo');
   await user.click(dialog().getByRole('button', { name: 'Восстановить' }));
+  await confirmAction(user);
   await waitFor(() =>
     expect(send).toHaveBeenCalledWith({
       revision: 2,

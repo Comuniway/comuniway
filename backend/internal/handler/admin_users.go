@@ -8,6 +8,7 @@ import (
 
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
 	"github.com/comuniway/comuniway/backend/internal/repository/admin"
+	"github.com/comuniway/comuniway/backend/internal/repository/auth"
 	"github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
 )
 
@@ -109,6 +110,9 @@ func (h *OgenHandler) AdminUserGet(ctx context.Context, p api.AdminUserGetParams
 func (h *OgenHandler) AdminUserAct(ctx context.Context, req *api.AdminUserActionInput, p api.AdminUserActParams) (api.AdminUserActRes, error) {
 	session := adminSession(ctx)
 	if req.Action == "role" || req.Permanent.Value {
+		if err := auth.RequireApproval(ctx); err != nil {
+			return nil, err
+		}
 		if err := h.reauth.Take(strconv.Itoa(session.UserID)); err != nil {
 			return nil, err
 		}

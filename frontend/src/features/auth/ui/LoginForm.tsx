@@ -13,6 +13,7 @@ import { useLogin } from '../model/useLogin';
 
 import { RecoveryForm } from './RecoveryForm';
 
+import { PasskeyLogin } from '@/entities/account-protection';
 import { AppealForm } from '@/entities/appeal';
 
 import { moderationAvailable } from '@/shared/config/admin';
@@ -33,6 +34,7 @@ export function LoginForm() {
   const {
     register,
     handleSubmit,
+    getValues,
     reset,
     resetField,
     formState: { errors },
@@ -160,6 +162,12 @@ export function LoginForm() {
           {isPending ? 'Загрузка...' : 'Войти'}
         </Button>
       </form>
+      {moderationAvailable() && (
+        <PasskeyLogin
+          disabled={isPending}
+          remember={() => getValues('rememberMe') ?? false}
+        />
+      )}
       {moderationAvailable() && (
         <button
           type='button'

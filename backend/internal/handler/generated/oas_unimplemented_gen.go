@@ -590,6 +590,15 @@ func (UnimplementedHandler) AuthSecurityActivity(ctx context.Context) (r AuthSec
 	return r, ht.ErrNotImplemented
 }
 
+// AuthSecurityAuthorize implements authSecurityAuthorize operation.
+//
+// Approve one exact request for the current administrator session.
+//
+// POST /api/auth/security/authorize
+func (UnimplementedHandler) AuthSecurityAuthorize(ctx context.Context, req *ActionProof) (r AuthSecurityAuthorizeRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AuthSecurityCodes implements authSecurityCodes operation.
 //
 // Replace all recovery codes.
@@ -626,6 +635,69 @@ func (UnimplementedHandler) AuthSecurityGet(ctx context.Context) (r AuthSecurity
 	return r, ht.ErrNotImplemented
 }
 
+// AuthSecurityKeyCheck implements authSecurityKeyCheck operation.
+//
+// Start a session-bound readiness test for one registered passkey.
+//
+// POST /api/auth/security/keys/check
+func (UnimplementedHandler) AuthSecurityKeyCheck(ctx context.Context, req *KeySelection) (r AuthSecurityKeyCheckRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyFinish implements authSecurityKeyFinish operation.
+//
+// Bind a verified public key to the current administrator.
+//
+// POST /api/auth/security/keys/finish
+func (UnimplementedHandler) AuthSecurityKeyFinish(ctx context.Context, req *KeyRegistration) (r AuthSecurityKeyFinishRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyLogin implements authSecurityKeyLogin operation.
+//
+// Verify the signed assertion and issue a new administrator session.
+//
+// POST /api/auth/security/keys/login
+func (UnimplementedHandler) AuthSecurityKeyLogin(ctx context.Context, req *KeyAssertion) (r AuthSecurityKeyLoginRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyOptions implements authSecurityKeyOptions operation.
+//
+// Start account-independent WebAuthn sign-in.
+//
+// POST /api/auth/security/keys/options
+func (UnimplementedHandler) AuthSecurityKeyOptions(ctx context.Context) (r AuthSecurityKeyOptionsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyRegister implements authSecurityKeyRegister operation.
+//
+// Begin adding a discoverable credential after a fresh password and factor check.
+//
+// POST /api/auth/security/keys/register
+func (UnimplementedHandler) AuthSecurityKeyRegister(ctx context.Context, req *SecurityProof) (r AuthSecurityKeyRegisterRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyRevoke implements authSecurityKeyRevoke operation.
+//
+// Remove one of the signed-in administrator credentials.
+//
+// POST /api/auth/security/keys/revoke
+func (UnimplementedHandler) AuthSecurityKeyRevoke(ctx context.Context, req *KeyRevocation) (r AuthSecurityKeyRevokeRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyVerify implements authSecurityKeyVerify operation.
+//
+// Verify the selected backup key without starting or extending a session.
+//
+// POST /api/auth/security/keys/verify
+func (UnimplementedHandler) AuthSecurityKeyVerify(ctx context.Context, req *KeyVerification) (r AuthSecurityKeyVerifyRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AuthSecurityNotice implements authSecurityNotice operation.
 //
 // Newest unseen account security notification.
@@ -650,6 +722,24 @@ func (UnimplementedHandler) AuthSecurityRead(ctx context.Context, req *SecurityR
 //
 // POST /api/auth/security/recover
 func (UnimplementedHandler) AuthSecurityRecover(ctx context.Context, req *SecurityRecovery) (r AuthSecurityRecoverRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityRescueFinish implements authSecurityRescueFinish operation.
+//
+// Replace lost factors after verifying the new TOTP device.
+//
+// POST /api/auth/security/rescue/finish
+func (UnimplementedHandler) AuthSecurityRescueFinish(ctx context.Context, req *RescueProof) (r AuthSecurityRescueFinishRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityRescueStart implements authSecurityRescueStart operation.
+//
+// Verify an operator-issued ticket and current password to start recovery.
+//
+// POST /api/auth/security/rescue/start
+func (UnimplementedHandler) AuthSecurityRescueStart(ctx context.Context, req *RescueRequest) (r AuthSecurityRescueStartRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

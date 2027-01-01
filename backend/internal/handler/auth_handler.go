@@ -72,12 +72,16 @@ func (u *AuthHandler) AuthLogin(ctx context.Context, req *api.AuthLoginRequest, 
 	if err != nil {
 		return nil, err
 	}
+	u.setLoginCookies(ctx, session)
+	return account(user), nil
+}
+
+func (u *AuthHandler) setLoginCookies(ctx context.Context, session model.Session) {
 	w := GlobalContextFromContext(ctx).ResponseWriter
 	u.setSessionCookie(w, session)
 	if c := authRepo.CurrentClient(ctx); c != nil && c.Marker != "" {
 		http.SetCookie(w, &http.Cookie{Name: deviceCookie, Value: c.Marker, Path: "/api/auth", HttpOnly: true, Secure: u.cookieSecure, SameSite: u.cookieSameSite, MaxAge: 180 * 24 * 3600})
 	}
-	return account(user), nil
 }
 
 func (u *AuthHandler) AuthLogout(ctx context.Context) error {

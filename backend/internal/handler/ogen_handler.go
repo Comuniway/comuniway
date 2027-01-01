@@ -52,6 +52,8 @@ type OgenHandler struct {
 	admin             *admin.Store
 	accounts          *authRepo.AuthRepo
 	proofs            *ratelimit.Limiter
+	keys              *authRepo.Passkeys
+	keyAttempts       *ratelimit.Limiter
 	recovery          *ratelimit.Limiter
 	reauth            *ratelimit.Limiter
 	appealAttempts    *ratelimit.Limiter
@@ -106,6 +108,9 @@ func optionalCookieSession(authR *authRepo.AuthRepo, next http.Handler) http.Han
 				userID, err := authR.GetUserIDBySessionID(r.Context(), id)
 				if err == nil {
 					gc.SessionID, gc.UserID, gc.UserIDIsSet = id, userID, true
+					if c := authRepo.CurrentClient(r.Context()); c != nil {
+						c.Actor = userID
+					}
 				} else if _, invalid := errors.AsType[*apperror.AuthenticationError](err); !invalid {
 					sendErrorStringMessage(w, http.StatusServiceUnavailable, "Session lookup unavailable")
 					return
@@ -116,15 +121,18 @@ func optionalCookieSession(authR *authRepo.AuthRepo, next http.Handler) http.Han
 	})
 }
 
-type securityHandler struct{}
+type securityHandler struct{ accounts *authRepo.AuthRepo }
 
 // The same lookup in optionalCookieSession serves public and protected routes.
-func (*securityHandler) HandleCookieAuth(ctx context.Context, op api.OperationName, t api.CookieAuth) (context.Context, error) {
+func (h *securityHandler) HandleCookieAuth(ctx context.Context, op api.OperationName, t api.CookieAuth) (context.Context, error) {
 	gc := GlobalContextFromContext(ctx)
+	if c := authRepo.CurrentClient(ctx); c != nil {
+		c.Operation = string(op)
+	}
 	if gc == nil || !gc.UserIDIsSet || t.APIKey != urlencode.Encode(gc.SessionID[:]) {
 		return ctx, apperror.NewAuthenticationError("cookie", nil, "invalid or expired session")
 	}
-	return securityScope(ctx, op)
+	return securityScope(ctx, h.accounts, op)
 }
 
 type errorHandler struct{ accounts *authRepo.AuthRepo }
@@ -243,6 +251,11 @@ func RegisterOgenRoutes(mux *http.ServeMux, cfg *config.AppConfig) {
 		analyticsH.sessions = true
 		base, _ := url.Parse(cfg.Server.BaseURL)
 		ogenHandler.devServer = base.Hostname() == "dev.comuniway.com"
+		ogenHandler.keyAttempts = ratelimit.New(20, time.Minute)
+		ogenHandler.keys, err = authRepo.NewPasskeys(base)
+		if err != nil {
+			panic(fmt.Errorf("passkey configuration: %w", err))
+		}
 		ogenHandler.admin, err = admin.New(cfg.Database.DSN())
 		if err != nil {
 			panic(err)
@@ -254,7 +267,7 @@ func RegisterOgenRoutes(mux *http.ServeMux, cfg *config.AppConfig) {
 			return ogenHandler.admin.RegisterMedia(ctx, adminSession(ctx), name, GlobalContextFromContext(ctx).UploadBytes, size, save)
 		}
 	}
-	secHandler := &securityHandler{}
+	secHandler := &securityHandler{accounts: ogenHandler.accounts}
 
 	errHandler := &errorHandler{accounts: ogenHandler.accounts}
 	srv, err := api.NewServer(ogenHandler, secHandler, api.WithErrorHandler(errHandler.handler))
@@ -263,16 +276,19 @@ func RegisterOgenRoutes(mux *http.ServeMux, cfg *config.AppConfig) {
 	}
 	baseHandler := WithGlobalContext(optionalCookieSession(authR, ogenHandler.siteGate(srv)))
 	if ogenHandler.accounts != nil {
-		baseHandler = attachClient(baseHandler)
+		baseHandler = captureAction(baseHandler)
 	}
 	apiHandler := protectAccounts(cfg.Server, baseHandler, ogenHandler.accounts)
+	if ogenHandler.accounts != nil {
+		apiHandler = attachClient(ogenHandler.accounts, apiHandler)
+	}
 
 	if len(cfg.Server.PermittedOrigin) > 0 {
 		fmt.Printf("cors enabled for origins %s\n", cfg.Server.PermittedOrigin)
 		corsHandler := cors.New(cors.Options{
 			AllowedOrigins:   []string{cfg.Server.PermittedOrigin},
 			AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-			AllowedHeaders:   []string{"Authorization", "Content-Type"},
+			AllowedHeaders:   []string{"Authorization", "Content-Type", "X-Action-Proof"},
 			ExposedHeaders:   []string{"Retry-After"},
 			AllowCredentials: true,
 		})

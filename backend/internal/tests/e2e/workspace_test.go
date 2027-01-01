@@ -3,6 +3,7 @@
 package e2e
 
 import (
+	"fmt"
 	"testing"
 
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
@@ -176,14 +177,15 @@ func TestAdminWorkspaceSanctions(t *testing.T) {
 	delete(ban, "password")
 	senior.PUT(decide, item.ID).WithJSON(ban).Expect().Status(403)
 	ban["password"] = admin.Password
-	senior.PUT(decide, item.ID).WithJSON(ban).Expect().Status(403).JSON().Object().Value("message").IsEqual("admin_step_up")
+	senior.PUT(decide, item.ID).WithJSON(ban).Expect().Status(403).JSON().Object().Value("message").IsEqual("action_proof_required")
 	senior.POST(securityURL + "/confirm").WithJSON(map[string]string{"password": admin.Password}).Expect().Status(204)
+	path := fmt.Sprintf("%s/%d/decision", reports, item.ID)
 	ban["password"] = "wrong"
-	senior.PUT(decide, item.ID).WithJSON(ban).Expect().Status(403)
+	approvedDecision(t, senior, admin.Password, path, ban).Status(403)
 	require.Empty(t, adminDetails(a, author.ID).History)
 	require.Len(t, workspacePage(senior).Items, 1)
 	ban["password"] = admin.Password
-	senior.PUT(decide, item.ID).WithJSON(ban).Expect().Status(204)
+	approvedDecision(t, senior, admin.Password, path, ban).Status(204)
 	account := adminDetails(a, author.ID).Account
 	require.True(t, account.Ban.Set)
 	require.False(t, account.Ban.Value.ExpiresAt.Set)

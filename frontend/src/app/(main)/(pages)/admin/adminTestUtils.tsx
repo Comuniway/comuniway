@@ -1,9 +1,10 @@
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
+import { webcrypto } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 
 import AdminPanel from './AdminPanel';
@@ -57,6 +58,7 @@ beforeAll(() => {
 });
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_API_URL', base);
+  vi.stubGlobal('crypto', webcrypto);
   // jsdom versions without a top layer still need the native dialog state.
   if (!HTMLDialogElement.prototype.showModal) {
     HTMLDialogElement.prototype.showModal = function () {
@@ -74,6 +76,23 @@ beforeEach(() => {
     signals: 0,
   };
   server.use(
+    http.post(base + '/api/auth/security/authorize', async ({ request }) => {
+      const input = (await request.json()) as {
+        password?: string;
+        code?: string;
+        fingerprint?: string;
+      };
+      if (
+        input.password !== 'example' ||
+        input.code !== '658041' ||
+        !/^[a-f0-9]{64}$/.test(input.fingerprint ?? '')
+      )
+        return new HttpResponse(null, { status: 403 });
+      return HttpResponse.json({
+        token: 'test-action',
+        expiresAt: new Date(Date.now() + 90000).toISOString(),
+      });
+    }),
     http.get(base + '/api/auth/security/notice', () =>
       HttpResponse.json({ pending: 0 }),
     ),
@@ -84,6 +103,8 @@ beforeEach(() => {
         remaining: 9,
         adminSeconds: 900,
         confirmSeconds: 175,
+        keys: [],
+        inviteRequired: false,
         events: [],
         sessions: [
           { current: true, handle: '00000000-0000-4000-8000-000000000033' },
@@ -133,11 +154,28 @@ beforeEach(() => {
 afterEach(() => {
   server.resetHandlers();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 afterAll(() => {
   client.setConfig({ baseUrl: original });
   server.close();
 });
+
+export async function confirmAction(user: ReturnType<typeof userEvent.setup>) {
+  const modal = await screen.findByRole('dialog', {
+    name: 'Подтверждение важного действия',
+  });
+  const form = within(modal);
+  await user.type(form.getByLabelText('Текущий пароль'), 'example');
+  await user.type(
+    form.getByLabelText('Код приложения или резервный код'),
+    '658041',
+  );
+  await user.click(form.getByRole('button', { name: 'Подтвердить действие' }));
+  await waitFor(() => {
+    if (modal.isConnected) throw Error('Approval did not complete');
+  });
+}
 
 export function mount(
   role: UserRole | null = 'superAdmin',

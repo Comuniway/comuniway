@@ -2,9 +2,8 @@
 import { Activity, type ReactNode, useEffect, useRef, useState } from 'react';
 import { LuShieldCheck } from 'react-icons/lu';
 
-import { FactorForm } from './FactorForm';
-import { minorAction } from './model';
-
+import { FactorForm, minorAction } from '@/entities/account-protection';
+import { type ActionIntent, actionIntent } from '@/entities/account-protection';
 import { useLogoutMutation } from '@/entities/session';
 
 import {
@@ -16,28 +15,7 @@ import { client } from '@/shared/api/generated/client.gen';
 import { securityReason } from '@/shared/lib/helpers/securityMessage';
 import { FormDialog } from '@/shared/ui';
 
-// A convenience before sending the request. PostgreSQL independently checks
-// the permission, session, idle deadline and recent proof on each operation.
-export async function important(request: Request) {
-  const path = new URL(request.url).pathname;
-  if (request.method === 'GET' || request.method === 'HEAD') return false;
-  if (
-    request.method === 'DELETE' &&
-    /^\/api\/admin\/categories\/\d+$/.test(path)
-  )
-    return true;
-  if (/^\/api\/admin\/reports\/\d+\/decision$/.test(path)) {
-    const input: { sanction?: { permanent?: boolean } } | undefined =
-      await request
-        .clone()
-        .json()
-        .catch(() => undefined);
-    return input?.sanction?.permanent === true;
-  }
-  return /^\/api\/admin\/(staff\/(roles|grants)|media\/apply|site\/(settings|documents|help\/categories|announcements)|automod(?:\/batch)?|users\/\d+\/actions)$/.test(
-    path,
-  );
-}
+type Decision = boolean | string;
 type Screen = 'checking' | 'offline' | 'setup' | 'open' | 'locked';
 
 function Card({ children }: { children: ReactNode }) {
@@ -60,18 +38,21 @@ export function PanelGate({ children }: { children: ReactNode }) {
   const [screen, setScreen] = useState<Screen>('checking');
   const [generation, setGeneration] = useState(0);
   const [enabled, setEnabled] = useState(false);
-  const [ask, setAsk] = useState(false);
+  const [ask, setAsk] = useState<ActionIntent | 'window'>();
+  const [inviteRequired, setInviteRequired] = useState(false);
   const [recheck, setRecheck] = useState(false);
   const mounted = useRef(false);
   const session = useRef<string | undefined>(undefined);
   const idle = useRef(0);
   const proof = useRef(0);
-  const decision = useRef<((accepted: boolean) => void) | undefined>(undefined);
+  const decision = useRef<((accepted: Decision) => void) | undefined>(
+    undefined,
+  );
   const logout = useLogoutMutation();
-  function closeProof(accepted: boolean) {
+  function closeProof(accepted: Decision) {
     decision.current?.(accepted);
     decision.current = undefined;
-    setAsk(false);
+    setAsk(undefined);
   }
   function unlock(v: AccountSecurityState) {
     const handle = v.sessions.find((d) => d.current)?.handle;
@@ -81,10 +62,11 @@ export function PanelGate({ children }: { children: ReactNode }) {
     }
     session.current = handle;
     setEnabled(v.enabled);
+    setInviteRequired(v.inviteRequired);
     idle.current = Date.now() + v.adminSeconds * 1000;
     proof.current = Date.now() + v.confirmSeconds * 1000;
     setScreen(
-      v.mandatory && !v.enabled
+      v.mandatory && (!v.enabled || v.inviteRequired)
         ? 'setup'
         : v.adminSeconds > 0
           ? 'open'
@@ -153,19 +135,31 @@ export function PanelGate({ children }: { children: ReactNode }) {
     );
     document.addEventListener('visibilitychange', check);
     const before = client.interceptors.request.use(async (request) => {
-      if (!(await important(request))) return request;
+      const intent = await actionIntent(request);
+      if (!intent) return request;
       if (Date.now() >= idle.current) {
         lock();
         throw new Error('admin_reauth');
       }
-      if (proof.current > Date.now() + 2000) return request;
+      if (intent === 'window' && proof.current > Date.now() + 2000)
+        return request;
       if (decision.current) throw new Error('admin_step_up');
-      const accepted = await new Promise<boolean>((resolve) => {
+      const accepted = await new Promise<Decision>((resolve) => {
         decision.current = resolve;
-        setAsk(true);
+        setAsk(intent);
       });
-      if (!active || !accepted || request.signal.aborted)
+      if (
+        !active ||
+        !accepted ||
+        request.signal.aborted ||
+        Date.now() >= idle.current
+      )
         throw new Error('admin_step_up');
+      if (intent !== 'window') {
+        if (typeof accepted !== 'string')
+          throw new Error('action_proof_required');
+        request.headers.set('X-Action-Proof', accepted);
+      }
       return request;
     });
     const after = client.interceptors.response.use(async (response) => {
@@ -197,7 +191,7 @@ export function PanelGate({ children }: { children: ReactNode }) {
     };
   }, [screen]);
 
-  async function confirmed() {
+  async function confirmed(token?: string) {
     setRecheck(true);
     try {
       const { data } = await authSecurityGet({
@@ -209,7 +203,9 @@ export function PanelGate({ children }: { children: ReactNode }) {
         !!session.current &&
         session.current === data.sessions.find((v) => v.current)?.handle;
       closeProof(
-        unmodified && data.confirmSeconds > 0 && data.adminSeconds > 0,
+        unmodified &&
+          data.adminSeconds > 0 &&
+          (token || data.confirmSeconds > 0),
       );
       unlock(data);
     } catch {
@@ -259,7 +255,8 @@ export function PanelGate({ children }: { children: ReactNode }) {
           Настройте её перед первым входом в панель.
         </p>
         <FactorForm
-          enabled={false}
+          enabled={enabled}
+          inviteRequired={inviteRequired}
           action='setup'
           onDone={() => {
             setScreen('checking');
@@ -293,6 +290,7 @@ export function PanelGate({ children }: { children: ReactNode }) {
           <FactorForm
             enabled={enabled}
             action='confirm'
+            intent={ask === 'window' ? undefined : ask}
             onCancel={() => closeProof(false)}
             onDone={confirmed}
           />

@@ -407,6 +407,12 @@ type Invoker interface {
 	//
 	// POST /api/auth/security/activity
 	AuthSecurityActivity(ctx context.Context) (AuthSecurityActivityRes, error)
+	// AuthSecurityAuthorize invokes authSecurityAuthorize operation.
+	//
+	// Approve one exact request for the current administrator session.
+	//
+	// POST /api/auth/security/authorize
+	AuthSecurityAuthorize(ctx context.Context, request *ActionProof) (AuthSecurityAuthorizeRes, error)
 	// AuthSecurityCodes invokes authSecurityCodes operation.
 	//
 	// Replace all recovery codes.
@@ -431,6 +437,48 @@ type Invoker interface {
 	//
 	// GET /api/auth/security
 	AuthSecurityGet(ctx context.Context) (AuthSecurityGetRes, error)
+	// AuthSecurityKeyCheck invokes authSecurityKeyCheck operation.
+	//
+	// Start a session-bound readiness test for one registered passkey.
+	//
+	// POST /api/auth/security/keys/check
+	AuthSecurityKeyCheck(ctx context.Context, request *KeySelection) (AuthSecurityKeyCheckRes, error)
+	// AuthSecurityKeyFinish invokes authSecurityKeyFinish operation.
+	//
+	// Bind a verified public key to the current administrator.
+	//
+	// POST /api/auth/security/keys/finish
+	AuthSecurityKeyFinish(ctx context.Context, request *KeyRegistration) (AuthSecurityKeyFinishRes, error)
+	// AuthSecurityKeyLogin invokes authSecurityKeyLogin operation.
+	//
+	// Verify the signed assertion and issue a new administrator session.
+	//
+	// POST /api/auth/security/keys/login
+	AuthSecurityKeyLogin(ctx context.Context, request *KeyAssertion) (AuthSecurityKeyLoginRes, error)
+	// AuthSecurityKeyOptions invokes authSecurityKeyOptions operation.
+	//
+	// Start account-independent WebAuthn sign-in.
+	//
+	// POST /api/auth/security/keys/options
+	AuthSecurityKeyOptions(ctx context.Context) (AuthSecurityKeyOptionsRes, error)
+	// AuthSecurityKeyRegister invokes authSecurityKeyRegister operation.
+	//
+	// Begin adding a discoverable credential after a fresh password and factor check.
+	//
+	// POST /api/auth/security/keys/register
+	AuthSecurityKeyRegister(ctx context.Context, request *SecurityProof) (AuthSecurityKeyRegisterRes, error)
+	// AuthSecurityKeyRevoke invokes authSecurityKeyRevoke operation.
+	//
+	// Remove one of the signed-in administrator credentials.
+	//
+	// POST /api/auth/security/keys/revoke
+	AuthSecurityKeyRevoke(ctx context.Context, request *KeyRevocation) (AuthSecurityKeyRevokeRes, error)
+	// AuthSecurityKeyVerify invokes authSecurityKeyVerify operation.
+	//
+	// Verify the selected backup key without starting or extending a session.
+	//
+	// POST /api/auth/security/keys/verify
+	AuthSecurityKeyVerify(ctx context.Context, request *KeyVerification) (AuthSecurityKeyVerifyRes, error)
 	// AuthSecurityNotice invokes authSecurityNotice operation.
 	//
 	// Newest unseen account security notification.
@@ -449,6 +497,18 @@ type Invoker interface {
 	//
 	// POST /api/auth/security/recover
 	AuthSecurityRecover(ctx context.Context, request *SecurityRecovery) (AuthSecurityRecoverRes, error)
+	// AuthSecurityRescueFinish invokes authSecurityRescueFinish operation.
+	//
+	// Replace lost factors after verifying the new TOTP device.
+	//
+	// POST /api/auth/security/rescue/finish
+	AuthSecurityRescueFinish(ctx context.Context, request *RescueProof) (AuthSecurityRescueFinishRes, error)
+	// AuthSecurityRescueStart invokes authSecurityRescueStart operation.
+	//
+	// Verify an operator-issued ticket and current password to start recovery.
+	//
+	// POST /api/auth/security/rescue/start
+	AuthSecurityRescueStart(ctx context.Context, request *RescueRequest) (AuthSecurityRescueStartRes, error)
 	// AuthSecurityRevoke invokes authSecurityRevoke operation.
 	//
 	// End another session of the caller by its public handle.
@@ -4647,6 +4707,57 @@ func (c *Client) sendAdminSecurityGet(ctx context.Context, params AdminSecurityG
 			return res, errors.Wrap(err, "encode query")
 		}
 	}
+	{
+		// Encode "actor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "actor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Actor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "operation" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "operation",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Operation.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "level" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "level",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Level.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
 	u.RawQuery = q.Values().Encode()
 
 	r, err := ht.NewRequest(ctx, "GET", u)
@@ -7604,6 +7715,85 @@ func (c *Client) sendAuthSecurityActivity(ctx context.Context) (res AuthSecurity
 	return result, nil
 }
 
+// AuthSecurityAuthorize invokes authSecurityAuthorize operation.
+//
+// Approve one exact request for the current administrator session.
+//
+// POST /api/auth/security/authorize
+func (c *Client) AuthSecurityAuthorize(ctx context.Context, request *ActionProof) (AuthSecurityAuthorizeRes, error) {
+	res, err := c.sendAuthSecurityAuthorize(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAuthSecurityAuthorize(ctx context.Context, request *ActionProof) (res AuthSecurityAuthorizeRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/security/authorize"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAuthSecurityAuthorizeRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AuthSecurityAuthorizeOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthSecurityAuthorizeResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // AuthSecurityCodes invokes authSecurityCodes operation.
 //
 // Replace all recovery codes.
@@ -7917,6 +8107,490 @@ func (c *Client) sendAuthSecurityGet(ctx context.Context) (res AuthSecurityGetRe
 	return result, nil
 }
 
+// AuthSecurityKeyCheck invokes authSecurityKeyCheck operation.
+//
+// Start a session-bound readiness test for one registered passkey.
+//
+// POST /api/auth/security/keys/check
+func (c *Client) AuthSecurityKeyCheck(ctx context.Context, request *KeySelection) (AuthSecurityKeyCheckRes, error) {
+	res, err := c.sendAuthSecurityKeyCheck(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAuthSecurityKeyCheck(ctx context.Context, request *KeySelection) (res AuthSecurityKeyCheckRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/security/keys/check"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAuthSecurityKeyCheckRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AuthSecurityKeyCheckOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthSecurityKeyCheckResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AuthSecurityKeyFinish invokes authSecurityKeyFinish operation.
+//
+// Bind a verified public key to the current administrator.
+//
+// POST /api/auth/security/keys/finish
+func (c *Client) AuthSecurityKeyFinish(ctx context.Context, request *KeyRegistration) (AuthSecurityKeyFinishRes, error) {
+	res, err := c.sendAuthSecurityKeyFinish(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAuthSecurityKeyFinish(ctx context.Context, request *KeyRegistration) (res AuthSecurityKeyFinishRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/security/keys/finish"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAuthSecurityKeyFinishRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AuthSecurityKeyFinishOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthSecurityKeyFinishResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AuthSecurityKeyLogin invokes authSecurityKeyLogin operation.
+//
+// Verify the signed assertion and issue a new administrator session.
+//
+// POST /api/auth/security/keys/login
+func (c *Client) AuthSecurityKeyLogin(ctx context.Context, request *KeyAssertion) (AuthSecurityKeyLoginRes, error) {
+	res, err := c.sendAuthSecurityKeyLogin(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAuthSecurityKeyLogin(ctx context.Context, request *KeyAssertion) (res AuthSecurityKeyLoginRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/security/keys/login"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAuthSecurityKeyLoginRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthSecurityKeyLoginResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AuthSecurityKeyOptions invokes authSecurityKeyOptions operation.
+//
+// Start account-independent WebAuthn sign-in.
+//
+// POST /api/auth/security/keys/options
+func (c *Client) AuthSecurityKeyOptions(ctx context.Context) (AuthSecurityKeyOptionsRes, error) {
+	res, err := c.sendAuthSecurityKeyOptions(ctx)
+	return res, err
+}
+
+func (c *Client) sendAuthSecurityKeyOptions(ctx context.Context) (res AuthSecurityKeyOptionsRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/security/keys/options"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthSecurityKeyOptionsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AuthSecurityKeyRegister invokes authSecurityKeyRegister operation.
+//
+// Begin adding a discoverable credential after a fresh password and factor check.
+//
+// POST /api/auth/security/keys/register
+func (c *Client) AuthSecurityKeyRegister(ctx context.Context, request *SecurityProof) (AuthSecurityKeyRegisterRes, error) {
+	res, err := c.sendAuthSecurityKeyRegister(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAuthSecurityKeyRegister(ctx context.Context, request *SecurityProof) (res AuthSecurityKeyRegisterRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/security/keys/register"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAuthSecurityKeyRegisterRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AuthSecurityKeyRegisterOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthSecurityKeyRegisterResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AuthSecurityKeyRevoke invokes authSecurityKeyRevoke operation.
+//
+// Remove one of the signed-in administrator credentials.
+//
+// POST /api/auth/security/keys/revoke
+func (c *Client) AuthSecurityKeyRevoke(ctx context.Context, request *KeyRevocation) (AuthSecurityKeyRevokeRes, error) {
+	res, err := c.sendAuthSecurityKeyRevoke(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAuthSecurityKeyRevoke(ctx context.Context, request *KeyRevocation) (res AuthSecurityKeyRevokeRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/security/keys/revoke"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAuthSecurityKeyRevokeRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AuthSecurityKeyRevokeOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthSecurityKeyRevokeResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AuthSecurityKeyVerify invokes authSecurityKeyVerify operation.
+//
+// Verify the selected backup key without starting or extending a session.
+//
+// POST /api/auth/security/keys/verify
+func (c *Client) AuthSecurityKeyVerify(ctx context.Context, request *KeyVerification) (AuthSecurityKeyVerifyRes, error) {
+	res, err := c.sendAuthSecurityKeyVerify(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAuthSecurityKeyVerify(ctx context.Context, request *KeyVerification) (res AuthSecurityKeyVerifyRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/security/keys/verify"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAuthSecurityKeyVerifyRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AuthSecurityKeyVerifyOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthSecurityKeyVerifyResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // AuthSecurityNotice invokes authSecurityNotice operation.
 //
 // Newest unseen account security notification.
@@ -8111,6 +8785,98 @@ func (c *Client) sendAuthSecurityRecover(ctx context.Context, request *SecurityR
 	}()
 
 	result, err := decodeAuthSecurityRecoverResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AuthSecurityRescueFinish invokes authSecurityRescueFinish operation.
+//
+// Replace lost factors after verifying the new TOTP device.
+//
+// POST /api/auth/security/rescue/finish
+func (c *Client) AuthSecurityRescueFinish(ctx context.Context, request *RescueProof) (AuthSecurityRescueFinishRes, error) {
+	res, err := c.sendAuthSecurityRescueFinish(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAuthSecurityRescueFinish(ctx context.Context, request *RescueProof) (res AuthSecurityRescueFinishRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/security/rescue/finish"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAuthSecurityRescueFinishRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthSecurityRescueFinishResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AuthSecurityRescueStart invokes authSecurityRescueStart operation.
+//
+// Verify an operator-issued ticket and current password to start recovery.
+//
+// POST /api/auth/security/rescue/start
+func (c *Client) AuthSecurityRescueStart(ctx context.Context, request *RescueRequest) (AuthSecurityRescueStartRes, error) {
+	res, err := c.sendAuthSecurityRescueStart(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAuthSecurityRescueStart(ctx context.Context, request *RescueRequest) (res AuthSecurityRescueStartRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/security/rescue/start"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAuthSecurityRescueStartRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthSecurityRescueStartResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

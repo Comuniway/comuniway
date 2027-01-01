@@ -9,7 +9,13 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { admin, dialog, mount as mountPanel, server } from './adminTestUtils';
+import {
+  admin,
+  confirmAction,
+  dialog,
+  mount as mountPanel,
+  server,
+} from './adminTestUtils';
 import SiteDocuments from './SiteDocuments';
 import SupportThreadView from './SupportThread';
 
@@ -275,6 +281,7 @@ it('keeps unsaved text, selection and the revision on cancel and on a failed sav
   await user.click(
     dialog().getByRole('button', { name: 'Сохранить черновик и выйти' }),
   );
+  await confirmAction(user);
   expect(
     await screen.findByText(/Не удалось сохранить изменения/),
   ).toBeVisible();
@@ -284,6 +291,7 @@ it('keeps unsaved text, selection and the revision on cancel and on a failed sav
   await user.click(
     dialog().getByRole('button', { name: 'Сохранить черновик и выйти' }),
   );
+  await confirmAction(user);
   await waitFor(() => expect(box).not.toBeInTheDocument());
   expect(send).toHaveBeenCalledTimes(2);
   expect(send).toHaveBeenLastCalledWith(

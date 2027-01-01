@@ -25,7 +25,7 @@ func (h *OgenHandler) checkProof(ctx context.Context, p *api.SecurityProof) (aut
 	if err := h.proofs.Take(strconv.Itoa(securityOwner(ctx).ID)); err != nil {
 		return auth.Proof{}, err
 	}
-	return auth.Proof{Password: p.Password, Code: p.Code.Value}, nil
+	return auth.Proof{Password: p.Password, Code: p.Code.Value, Invitation: p.Invitation.Value}, nil
 }
 
 func (h *OgenHandler) AuthSecuritySetup(ctx context.Context, p *api.SecurityProof) (api.AuthSecuritySetupRes, error) {
@@ -154,9 +154,16 @@ func (h *OgenHandler) AuthSecurityGet(ctx context.Context) (api.AuthSecurityGetR
 		return nil, e
 	}
 	out := &api.AccountSecurityState{Enabled: v.Enabled, Mandatory: v.Mandatory, Remaining: v.Remaining, AdminSeconds: v.AdminSeconds, ConfirmSeconds: v.ConfirmSeconds,
-		Sessions: make([]api.SecurityDevice, 0, len(v.Devices)), Events: make([]api.SecurityEvent, 0, len(v.Events))}
+		InviteRequired: v.InviteRequired, Keys: make([]api.SecurityKey, 0, len(v.Keys)), Sessions: make([]api.SecurityDevice, 0, len(v.Devices)), Events: make([]api.SecurityEvent, 0, len(v.Events))}
 	if v.Expires != nil {
 		out.CodesExpireAt.SetTo(*v.Expires)
+	}
+	for _, k := range v.Keys {
+		key := api.SecurityKey{Handle: uuid.UUID(k.Handle), Label: k.Label, CreatedAt: k.CreatedAt}
+		if k.UsedAt != nil {
+			key.UsedAt.SetTo(*k.UsedAt)
+		}
+		out.Keys = append(out.Keys, key)
 	}
 	for _, item := range v.Devices {
 		out.Sessions = append(out.Sessions, api.SecurityDevice{Handle: uuid.UUID(item.Handle), Current: item.Current, Device: item.Device, Network: item.Network, CreatedAt: item.CreatedAt, SeenAt: item.SeenAt, ExpiresAt: item.ExpiresAt})
@@ -168,12 +175,14 @@ func (h *OgenHandler) AuthSecurityGet(ctx context.Context) (api.AuthSecurityGetR
 }
 
 func (h *OgenHandler) AdminSecurityGet(ctx context.Context, p api.AdminSecurityGetParams) (api.AdminSecurityGetRes, error) {
-	v, e := h.admin.Security(ctx, adminSession(ctx), string(p.Period), string(p.Group.Or("all")), p.Page.Or(1))
+	v, e := h.admin.Security(ctx, adminSession(ctx), string(p.Period), string(p.Group.Or("all")), p.Page.Or(1), admin.SecurityFilter{Actor: p.Actor.Value, Operation: p.Operation.Value, Level: string(p.Level.Or("all"))})
 	if e != nil {
 		return nil, e
 	}
 	out := &api.AdminSecurityReport{At: v.At, Since: v.Since, Admins: v.Admins, ProtectedAdmins: v.ProtectedAdmins, Total: v.Total,
 		Alerts: make([]api.SecurityAlert, 0, len(v.Alerts)), Events: make([]api.SecurityEvent, 0, len(v.Events)), Series: make([]api.SecurityBucket, 0, len(v.Series))}
+	out.Integrity = api.SecurityIntegrity{Archived: v.Integrity.Archived, Pending: v.Integrity.Pending, Problems: v.Integrity.Problems, Head: v.Integrity.Head}
+	out.Integrity.CheckedAt.SetTo(v.Integrity.CheckedAt)
 	for _, item := range v.Alerts {
 		out.Alerts = append(out.Alerts, api.SecurityAlert(item))
 	}

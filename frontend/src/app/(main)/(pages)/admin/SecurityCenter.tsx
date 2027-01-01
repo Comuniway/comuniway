@@ -17,7 +17,7 @@ import { DashboardPeriod, type PeriodSelection } from './DashboardPeriod';
 import { useAdminQueries } from './model';
 import TrendChart from './Trend';
 
-import { eventLabel, timeLabel } from '@/features/account-security/model';
+import { eventLabel, timeLabel } from '@/entities/account-protection';
 
 import {
   adminSecurityGet,
@@ -32,8 +32,20 @@ const groups = {
   factors: 'Защита аккаунта',
   permissions: 'Изменения прав',
   risk: 'Требуют внимания',
+  denied: 'Отказы в доступе',
 };
 type Group = keyof typeof groups;
+const levels = {
+  all: 'Все уровни',
+  info: 'Информация',
+  warning: 'Предупреждение',
+  high: 'Высокая важность',
+};
+type Level = keyof typeof levels;
+const filterField =
+  'mt-1 min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-[#151925] px-3 text-sm text-white focus:ring-2 focus:ring-violet-400';
+type Filters = { actor: string; operation: string; level: Level };
+const defaults: Filters = { actor: '', operation: '', level: 'all' };
 const risks: Record<string, string> = {
   repeated: 'Не менее пяти ошибок подтверждения или входа',
   networks: 'Входы из трёх и более сетей',
@@ -113,15 +125,7 @@ function description(raw: string) {
 }
 
 function Row({ item }: { item: SecurityEvent }) {
-  const risk = [
-    'failed',
-    'factor_failed',
-    'recovery_failed',
-    'new_device',
-    'factor_disabled',
-    'password_recovered',
-    'backup_used',
-  ].includes(item.kind);
+  const risk = item.level === 'warning' || item.level === 'high';
   return (
     <li className='grid gap-2 py-4 text-sm'>
       <div className='flex flex-wrap items-center justify-between gap-2'>
@@ -134,6 +138,24 @@ function Row({ item }: { item: SecurityEvent }) {
         <time dateTime={item.at} className='text-slate-400 tabular-nums'>
           {timeLabel(item.at)}
         </time>
+      </div>
+      <div className='flex flex-wrap items-center gap-2 text-xs'>
+        <span
+          className={cn(
+            'rounded-md bg-white/5 px-2 py-1',
+            item.level === 'high'
+              ? 'text-rose-200'
+              : risk
+                ? 'text-amber-200'
+                : 'text-slate-300',
+          )}
+        >
+          {levels[item.level as Level] ?? levels.info}
+        </span>
+        {item.actor && <span className='break-all'>@{item.actor}</span>}
+        {item.operation && (
+          <code className='break-all text-slate-400'>{item.operation}</code>
+        )}
       </div>
       {(item.device || item.network) && (
         <p className='text-slate-300'>
@@ -158,6 +180,84 @@ function Row({ item }: { item: SecurityEvent }) {
         </details>
       )}
     </li>
+  );
+}
+
+function IntegrityPanel({
+  value,
+}: {
+  value: AdminSecurityReport['integrity'];
+}) {
+  const [saved, setSaved] = useState('');
+  const point = value.archived + ':' + value.head;
+  return (
+    <section
+      aria-label='Целостность журнала'
+      className={cn(panel, 'grid min-w-0 gap-3')}
+    >
+      <div className='flex flex-wrap items-center justify-between gap-3'>
+        <h2 className='flex items-center gap-2 text-lg font-bold'>
+          <LuShieldCheck aria-hidden className='text-violet-300' />
+          Целостность журнала
+        </h2>
+        {value.checkedAt && (
+          <span className='text-sm text-slate-400'>
+            Проверено {timeLabel(value.checkedAt)}
+          </span>
+        )}
+      </div>
+      {value.problems > 0 ? (
+        <p role='alert' className='text-rose-300'>
+          Нарушена целостность журнала. Расхождений — {value.problems}. Сверьте
+          события с системным журналом dev.
+        </p>
+      ) : (
+        <p className='text-emerald-300'>
+          Расхождений в цепочке БД не обнаружено.
+        </p>
+      )}
+      <p className='text-sm leading-6 text-slate-300'>
+        Передано в системный журнал dev — {value.archived}.{' '}
+        <span className={value.pending ? 'text-amber-200' : ''}>
+          Ожидают передачи — {value.pending}.
+        </span>{' '}
+        Доставка и сохранность копии проверяются отдельно оператором.
+      </p>
+      <details className='min-w-0 text-sm'>
+        <summary className='cursor-pointer text-violet-200'>
+          Ручная сверка и экспорт
+        </summary>
+        <p className='my-3 leading-6 text-slate-300'>
+          Передайте оператору dev номер записи и контрольную сумму. Для проверки
+          и выгрузки он запускает <code>dev_audit_verify.py</code> на сервере с
+          этой контрольной точкой.
+        </p>
+        <code className='block rounded-xl bg-[#10121e] p-3 break-all select-all'>
+          {point}
+        </code>
+        <button
+          type='button'
+          className='mt-2 min-h-11 text-violet-200 underline'
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(point);
+              setSaved(point);
+            } catch {
+              setSaved('error');
+            }
+          }}
+        >
+          Скопировать контрольную точку
+        </button>
+        <span role='status' className='ml-3 text-slate-300'>
+          {saved === point
+            ? 'Скопировано'
+            : saved === 'error'
+              ? 'Выделите строку и скопируйте вручную.'
+              : ''}
+        </span>
+      </details>
+    </section>
   );
 }
 
@@ -279,14 +379,23 @@ function Summary({
 export default function SecurityCenter({ period, setPeriod }: PeriodSelection) {
   const { key, privateQuery } = useAdminQueries();
   const [group, setGroup] = useState<Group>('all');
+  const [filters, setFilters] = useState(defaults);
+  const [draft, setDraft] = useState(defaults);
   const [page, setPage] = useState(1);
   const result = useQuery({
     ...privateQuery,
-    queryKey: [...key, 'security', period, group, page],
+    queryKey: [...key, 'security', period, group, page, filters],
     queryFn: async ({ signal }) =>
       (
         await adminSecurityGet({
-          query: { period, page, group },
+          query: {
+            period,
+            page,
+            group,
+            actor: filters.actor || undefined,
+            operation: filters.operation || undefined,
+            level: filters.level,
+          },
           signal,
           throwOnError: true,
           cache: 'no-store',
@@ -318,6 +427,7 @@ export default function SecurityCenter({ period, setPeriod }: PeriodSelection) {
       ) : data ? (
         <>
           <Summary data={data} period={period} />
+          {data.integrity && <IntegrityPanel value={data.integrity} />}
           <section className={panel}>
             <div className='flex flex-wrap items-center justify-between gap-3'>
               <h2 className='text-lg font-bold'>
@@ -349,6 +459,80 @@ export default function SecurityCenter({ period, setPeriod }: PeriodSelection) {
                 </button>
               </div>
             </div>
+            <form
+              aria-label='Отбор событий'
+              className='mt-4 grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4'
+              onSubmit={(event) => {
+                event.preventDefault();
+                setPage(1);
+                setFilters({
+                  ...draft,
+                  actor: draft.actor.trim().replace(/^@/, ''),
+                  operation: draft.operation.trim(),
+                });
+              }}
+            >
+              <label className='min-w-0 text-sm text-slate-300'>
+                Администратор
+                <input
+                  className={filterField}
+                  value={draft.actor}
+                  maxLength={40}
+                  placeholder='Имя пользователя'
+                  onChange={(e) =>
+                    setDraft({ ...draft, actor: e.target.value })
+                  }
+                />
+              </label>
+              <label className='min-w-0 text-sm text-slate-300'>
+                Операция
+                <input
+                  className={filterField}
+                  value={draft.operation}
+                  maxLength={80}
+                  placeholder='Например, StaffGrantPut'
+                  onChange={(e) =>
+                    setDraft({ ...draft, operation: e.target.value })
+                  }
+                />
+              </label>
+              <label className='min-w-0 text-sm text-slate-300'>
+                Важность
+                <select
+                  className={filterField}
+                  value={draft.level}
+                  onChange={(e) =>
+                    setDraft({ ...draft, level: e.target.value as Level })
+                  }
+                >
+                  {Object.entries(levels).map(([k, label]) => (
+                    <option key={k} value={k}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className='flex flex-wrap items-end gap-3'>
+                <button
+                  type='submit'
+                  className='min-h-11 rounded-xl bg-violet-700 px-4 text-sm text-white hover:bg-violet-600'
+                >
+                  Применить
+                </button>
+                <button
+                  type='button'
+                  className='min-h-11 text-sm text-violet-200'
+                  onClick={() => {
+                    setFilters(defaults);
+                    setDraft(defaults);
+                    setGroup('all');
+                    setPage(1);
+                  }}
+                >
+                  Сбросить
+                </button>
+              </div>
+            </form>
             <p className='mt-3 text-sm text-slate-400'>
               Только чтение. Время событий указано по вашему часовому поясу.
             </p>

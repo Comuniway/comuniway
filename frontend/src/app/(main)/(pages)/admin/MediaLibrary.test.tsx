@@ -2,7 +2,15 @@ import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { expect, it } from 'vitest';
 
-import { admin, dialog, mount, ok, report, server } from './adminTestUtils';
+import {
+  admin,
+  confirmAction,
+  dialog,
+  mount,
+  ok,
+  report,
+  server,
+} from './adminTestUtils';
 
 import type {
   AdminMediaItem,
@@ -159,6 +167,7 @@ it('скрывает только выбранное размещение и р�
   await user.type(dialog().getByLabelText('Заметка для журнала'), 'Закрыто');
   await user.click(dialog().getByRole('checkbox'));
   await user.click(button);
+  await confirmAction(user);
   await screen.findByText('Изображение скрыто в выбранном месте.');
   expect(writes).toEqual([{ token, note: 'Закрыто', publicReason: 'Правила' }]);
 });
@@ -182,6 +191,7 @@ it('после нового использования файла отклоня
   await user.click(dialog().getByRole('checkbox'));
   const submit = dialog().getByRole('button', { name: 'Перенести в карантин' });
   await user.click(submit);
+  await confirmAction(user);
   await screen.findByText(/Файл изменился/);
   expect(submit).toBeDisabled();
   expect(previews).toEqual([{ action: 'quarantine', ids: [24] }]);
@@ -229,6 +239,7 @@ it.each([false, true])(
     await user.click(
       dialog().getByRole('button', { name: 'Удалить навсегда' }),
     );
+    await confirmAction(user);
     await screen.findByText('Файл удалён с диска.');
     expect(writes).toEqual([
       { token, note: 'Проверено', password: 'local-proof' },

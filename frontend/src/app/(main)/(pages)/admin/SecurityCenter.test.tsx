@@ -94,6 +94,13 @@ it('отображает изменения прав, позволяет фил�
         since: at,
         admins: 2,
         protectedAdmins: 1,
+        integrity: {
+          archived: 5,
+          pending: 1,
+          problems: 2,
+          checkedAt: at,
+          head: 'a'.repeat(64),
+        },
         total: 1,
         series: [{ at, success: 4, failures: 8, limited: 1 }],
         alerts: [{ kind: 'repeated', count: 5, at, subject: 'reader' }],
@@ -104,6 +111,8 @@ it('отображает изменения прав, позволяет фил�
             subject: 'reader',
             actor: 'editor',
             kind: 'forum_role',
+            operation: 'StaffGrantPut',
+            level: 'high',
             network: '',
             device: '',
             previous: '{"role":"member"}',
@@ -126,4 +135,17 @@ it('отображает изменения прав, позволяет фил�
   );
   await waitFor(() => expect(queries.at(-1)?.get('group')).toBe('permissions'));
   expect(queries.at(-1)?.get('page')).toBe('1');
+  expect(await screen.findByText(/Нарушена целостность/)).toBeVisible();
+  await user.click(screen.getByText('Ручная сверка и экспорт'));
+  expect(screen.getByText('5:' + 'a'.repeat(64))).toBeVisible();
+  await user.type(screen.getByLabelText('Администратор'), '@editor');
+  await user.type(screen.getByLabelText('Операция'), 'StaffGrantPut');
+  await user.selectOptions(screen.getByLabelText('Важность'), 'high');
+  await user.click(screen.getByRole('button', { name: 'Применить' }));
+  await waitFor(() => expect(queries.at(-1)?.get('actor')).toBe('editor'));
+  expect(queries.at(-1)?.get('level')).toBe('high');
+  expect(queries.at(-1)?.get('operation')).toBe('StaffGrantPut');
+  await user.click(await screen.findByRole('button', { name: 'Сбросить' }));
+  await waitFor(() => expect(queries.at(-1)?.get('actor')).toBeNull());
+  expect(queries.at(-1)?.get('group')).toBe('all');
 });

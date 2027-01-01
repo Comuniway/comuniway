@@ -106,24 +106,7 @@ func (r *AuthRepo) Login(ctx context.Context, login, secret string, remember boo
 			}
 			verified = seed != ""
 		}
-		// Revocation and bans use this same credential lock.
-		if err := repository.CheckRestriction(ctx, q, row.UserID, false); err != nil {
-			return err
-		}
-		created, err = q.AuthCreateSession(ctx, db.AuthCreateSessionParams{
-			UserID: row.UserID, SessionID: sessionID(id), RememberMe: remember,
-			TtlSeconds: int32(model.SessionTTL(remember) / time.Second),
-		})
-		if err != nil {
-			return err
-		}
-		if err := recordLogin(ctx, tx, int(row.UserID), id, verified); err != nil {
-			return err
-		}
-		if err := q.RecordLogin(ctx, row.UserID); err != nil {
-			return err
-		}
-		_, err = q.AuthCleanupExpired(ctx)
+		created, err = createSession(ctx, tx, q, row.UserID, id, remember, verified)
 		return err
 	})
 	if err != nil {
@@ -134,6 +117,29 @@ func (r *AuthRepo) Login(ctx context.Context, login, secret string, remember boo
 	}
 	r.attempts.Reset(key)
 	return session(created), nil
+}
+
+// Both login methods hold AuthLockCredentials until the session commits.
+func createSession(ctx context.Context, tx pgx.Tx, q *db.Queries, uid int32, id uuid.UUID, remember, verified bool) (db.Session, error) {
+	// Revocation and bans use this same credential lock.
+	if err := repository.CheckRestriction(ctx, q, uid, false); err != nil {
+		return db.Session{}, err
+	}
+	created, err := q.AuthCreateSession(ctx, db.AuthCreateSessionParams{
+		UserID: uid, SessionID: sessionID(id), RememberMe: remember,
+		TtlSeconds: int32(model.SessionTTL(remember) / time.Second),
+	})
+	if err != nil {
+		return db.Session{}, err
+	}
+	if err := recordLogin(ctx, tx, int(uid), id, verified); err != nil {
+		return db.Session{}, err
+	}
+	if err := q.RecordLogin(ctx, uid); err != nil {
+		return db.Session{}, err
+	}
+	_, err = q.AuthCleanupExpired(ctx)
+	return created, err
 }
 
 func (r *AuthRepo) GetUserIDBySessionID(ctx context.Context, id uuid.UUID) (int, error) {

@@ -94,7 +94,7 @@ func protectAccounts(cfg config.ServerConfig, next http.Handler, accounts ...*au
 				r.Body = http.MaxBytesReader(w, r.Body, 256<<10)
 			} else if path == "/api/support/images" {
 				r.Body = http.MaxBytesReader(w, r.Body, maxMediaSize+(1<<20))
-			} else if siteRoute || adminRoute || reportRoute || supportRoute {
+			} else if siteRoute || adminRoute || reportRoute || supportRoute || path == "/api/auth/security/keys/finish" || path == "/api/auth/security/keys/login" || path == "/api/auth/security/keys/verify" {
 				r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
 			} else if r.Method == http.MethodPost && path != "/api/media" {
 				r.Body = http.MaxBytesReader(w, r.Body, 16<<10)

@@ -393,6 +393,12 @@ type Handler interface {
 	//
 	// POST /api/auth/security/activity
 	AuthSecurityActivity(ctx context.Context) (AuthSecurityActivityRes, error)
+	// AuthSecurityAuthorize implements authSecurityAuthorize operation.
+	//
+	// Approve one exact request for the current administrator session.
+	//
+	// POST /api/auth/security/authorize
+	AuthSecurityAuthorize(ctx context.Context, req *ActionProof) (AuthSecurityAuthorizeRes, error)
 	// AuthSecurityCodes implements authSecurityCodes operation.
 	//
 	// Replace all recovery codes.
@@ -417,6 +423,48 @@ type Handler interface {
 	//
 	// GET /api/auth/security
 	AuthSecurityGet(ctx context.Context) (AuthSecurityGetRes, error)
+	// AuthSecurityKeyCheck implements authSecurityKeyCheck operation.
+	//
+	// Start a session-bound readiness test for one registered passkey.
+	//
+	// POST /api/auth/security/keys/check
+	AuthSecurityKeyCheck(ctx context.Context, req *KeySelection) (AuthSecurityKeyCheckRes, error)
+	// AuthSecurityKeyFinish implements authSecurityKeyFinish operation.
+	//
+	// Bind a verified public key to the current administrator.
+	//
+	// POST /api/auth/security/keys/finish
+	AuthSecurityKeyFinish(ctx context.Context, req *KeyRegistration) (AuthSecurityKeyFinishRes, error)
+	// AuthSecurityKeyLogin implements authSecurityKeyLogin operation.
+	//
+	// Verify the signed assertion and issue a new administrator session.
+	//
+	// POST /api/auth/security/keys/login
+	AuthSecurityKeyLogin(ctx context.Context, req *KeyAssertion) (AuthSecurityKeyLoginRes, error)
+	// AuthSecurityKeyOptions implements authSecurityKeyOptions operation.
+	//
+	// Start account-independent WebAuthn sign-in.
+	//
+	// POST /api/auth/security/keys/options
+	AuthSecurityKeyOptions(ctx context.Context) (AuthSecurityKeyOptionsRes, error)
+	// AuthSecurityKeyRegister implements authSecurityKeyRegister operation.
+	//
+	// Begin adding a discoverable credential after a fresh password and factor check.
+	//
+	// POST /api/auth/security/keys/register
+	AuthSecurityKeyRegister(ctx context.Context, req *SecurityProof) (AuthSecurityKeyRegisterRes, error)
+	// AuthSecurityKeyRevoke implements authSecurityKeyRevoke operation.
+	//
+	// Remove one of the signed-in administrator credentials.
+	//
+	// POST /api/auth/security/keys/revoke
+	AuthSecurityKeyRevoke(ctx context.Context, req *KeyRevocation) (AuthSecurityKeyRevokeRes, error)
+	// AuthSecurityKeyVerify implements authSecurityKeyVerify operation.
+	//
+	// Verify the selected backup key without starting or extending a session.
+	//
+	// POST /api/auth/security/keys/verify
+	AuthSecurityKeyVerify(ctx context.Context, req *KeyVerification) (AuthSecurityKeyVerifyRes, error)
 	// AuthSecurityNotice implements authSecurityNotice operation.
 	//
 	// Newest unseen account security notification.
@@ -435,6 +483,18 @@ type Handler interface {
 	//
 	// POST /api/auth/security/recover
 	AuthSecurityRecover(ctx context.Context, req *SecurityRecovery) (AuthSecurityRecoverRes, error)
+	// AuthSecurityRescueFinish implements authSecurityRescueFinish operation.
+	//
+	// Replace lost factors after verifying the new TOTP device.
+	//
+	// POST /api/auth/security/rescue/finish
+	AuthSecurityRescueFinish(ctx context.Context, req *RescueProof) (AuthSecurityRescueFinishRes, error)
+	// AuthSecurityRescueStart implements authSecurityRescueStart operation.
+	//
+	// Verify an operator-issued ticket and current password to start recovery.
+	//
+	// POST /api/auth/security/rescue/start
+	AuthSecurityRescueStart(ctx context.Context, req *RescueRequest) (AuthSecurityRescueStartRes, error)
 	// AuthSecurityRevoke implements authSecurityRevoke operation.
 	//
 	// End another session of the caller by its public handle.

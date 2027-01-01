@@ -2,7 +2,14 @@ import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { expect, it, vi } from 'vitest';
 
-import { admin, dialog, mount, ok, server } from './adminTestUtils';
+import {
+  admin,
+  confirmAction,
+  dialog,
+  mount,
+  ok,
+  server,
+} from './adminTestUtils';
 
 import type { StaffAccess, WorkspaceItem } from '@/shared/api/generated';
 
@@ -248,6 +255,7 @@ it('requires explicit confirmation and a password for a permanent ban', async ()
     'test-password',
   );
   await user.click(confirm);
+  await confirmAction(user);
   await waitFor(() =>
     expect(send).toHaveBeenCalledWith({
       action: 'resolve',

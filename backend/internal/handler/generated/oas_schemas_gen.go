@@ -123,6 +123,8 @@ type AccountSecurityState struct {
 	CodesExpireAt  OptDateTime      `json:"codesExpireAt"`
 	AdminSeconds   int              `json:"adminSeconds"`
 	ConfirmSeconds int              `json:"confirmSeconds"`
+	InviteRequired bool             `json:"inviteRequired"`
+	Keys           []SecurityKey    `json:"keys"`
 	Sessions       []SecurityDevice `json:"sessions"`
 	Events         []SecurityEvent  `json:"events"`
 }
@@ -155,6 +157,16 @@ func (s *AccountSecurityState) GetAdminSeconds() int {
 // GetConfirmSeconds returns the value of ConfirmSeconds.
 func (s *AccountSecurityState) GetConfirmSeconds() int {
 	return s.ConfirmSeconds
+}
+
+// GetInviteRequired returns the value of InviteRequired.
+func (s *AccountSecurityState) GetInviteRequired() bool {
+	return s.InviteRequired
+}
+
+// GetKeys returns the value of Keys.
+func (s *AccountSecurityState) GetKeys() []SecurityKey {
+	return s.Keys
 }
 
 // GetSessions returns the value of Sessions.
@@ -195,6 +207,16 @@ func (s *AccountSecurityState) SetAdminSeconds(val int) {
 // SetConfirmSeconds sets the value of ConfirmSeconds.
 func (s *AccountSecurityState) SetConfirmSeconds(val int) {
 	s.ConfirmSeconds = val
+}
+
+// SetInviteRequired sets the value of InviteRequired.
+func (s *AccountSecurityState) SetInviteRequired(val bool) {
+	s.InviteRequired = val
+}
+
+// SetKeys sets the value of Keys.
+func (s *AccountSecurityState) SetKeys(val []SecurityKey) {
+	s.Keys = val
 }
 
 // SetSessions sets the value of Sessions.
@@ -255,6 +277,73 @@ func (s *Achievement) SetDescription(val string) {
 // SetEarned sets the value of Earned.
 func (s *Achievement) SetEarned(val bool) {
 	s.Earned = val
+}
+
+// Ref: #/components/schemas/ActionPermit
+type ActionPermit struct {
+	// Single-use X-Action-Proof header.
+	Token     string    `json:"token"`
+	ExpiresAt time.Time `json:"expiresAt"`
+}
+
+// GetToken returns the value of Token.
+func (s *ActionPermit) GetToken() string {
+	return s.Token
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *ActionPermit) GetExpiresAt() time.Time {
+	return s.ExpiresAt
+}
+
+// SetToken sets the value of Token.
+func (s *ActionPermit) SetToken(val string) {
+	s.Token = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *ActionPermit) SetExpiresAt(val time.Time) {
+	s.ExpiresAt = val
+}
+
+func (*ActionPermit) authSecurityAuthorizeRes() {}
+
+// Ref: #/components/schemas/ActionProof
+type ActionProof struct {
+	Password string    `json:"password"`
+	Code     OptString `json:"code"`
+	// SHA256 in hex of the method and origin-relative request URI and raw body joined with LF.
+	Fingerprint string `json:"fingerprint"`
+}
+
+// GetPassword returns the value of Password.
+func (s *ActionProof) GetPassword() string {
+	return s.Password
+}
+
+// GetCode returns the value of Code.
+func (s *ActionProof) GetCode() OptString {
+	return s.Code
+}
+
+// GetFingerprint returns the value of Fingerprint.
+func (s *ActionProof) GetFingerprint() string {
+	return s.Fingerprint
+}
+
+// SetPassword sets the value of Password.
+func (s *ActionProof) SetPassword(val string) {
+	s.Password = val
+}
+
+// SetCode sets the value of Code.
+func (s *ActionProof) SetCode(val OptString) {
+	s.Code = val
+}
+
+// SetFingerprint sets the value of Fingerprint.
+func (s *ActionProof) SetFingerprint(val string) {
+	s.Fingerprint = val
 }
 
 // Ref: #/components/schemas/AdminAlert
@@ -7630,6 +7719,7 @@ const (
 	AdminSecurityGetGroupFactors     AdminSecurityGetGroup = "factors"
 	AdminSecurityGetGroupPermissions AdminSecurityGetGroup = "permissions"
 	AdminSecurityGetGroupRisk        AdminSecurityGetGroup = "risk"
+	AdminSecurityGetGroupDenied      AdminSecurityGetGroup = "denied"
 )
 
 // AllValues returns all AdminSecurityGetGroup values.
@@ -7640,6 +7730,7 @@ func (AdminSecurityGetGroup) AllValues() []AdminSecurityGetGroup {
 		AdminSecurityGetGroupFactors,
 		AdminSecurityGetGroupPermissions,
 		AdminSecurityGetGroupRisk,
+		AdminSecurityGetGroupDenied,
 	}
 }
 
@@ -7655,6 +7746,8 @@ func (s AdminSecurityGetGroup) MarshalText() ([]byte, error) {
 	case AdminSecurityGetGroupPermissions:
 		return []byte(s), nil
 	case AdminSecurityGetGroupRisk:
+		return []byte(s), nil
+	case AdminSecurityGetGroupDenied:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -7678,6 +7771,64 @@ func (s *AdminSecurityGetGroup) UnmarshalText(data []byte) error {
 		return nil
 	case AdminSecurityGetGroupRisk:
 		*s = AdminSecurityGetGroupRisk
+		return nil
+	case AdminSecurityGetGroupDenied:
+		*s = AdminSecurityGetGroupDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminSecurityGetLevel string
+
+const (
+	AdminSecurityGetLevelAll     AdminSecurityGetLevel = "all"
+	AdminSecurityGetLevelInfo    AdminSecurityGetLevel = "info"
+	AdminSecurityGetLevelWarning AdminSecurityGetLevel = "warning"
+	AdminSecurityGetLevelHigh    AdminSecurityGetLevel = "high"
+)
+
+// AllValues returns all AdminSecurityGetLevel values.
+func (AdminSecurityGetLevel) AllValues() []AdminSecurityGetLevel {
+	return []AdminSecurityGetLevel{
+		AdminSecurityGetLevelAll,
+		AdminSecurityGetLevelInfo,
+		AdminSecurityGetLevelWarning,
+		AdminSecurityGetLevelHigh,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminSecurityGetLevel) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminSecurityGetLevelAll:
+		return []byte(s), nil
+	case AdminSecurityGetLevelInfo:
+		return []byte(s), nil
+	case AdminSecurityGetLevelWarning:
+		return []byte(s), nil
+	case AdminSecurityGetLevelHigh:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminSecurityGetLevel) UnmarshalText(data []byte) error {
+	switch AdminSecurityGetLevel(data) {
+	case AdminSecurityGetLevelAll:
+		*s = AdminSecurityGetLevelAll
+		return nil
+	case AdminSecurityGetLevelInfo:
+		*s = AdminSecurityGetLevelInfo
+		return nil
+	case AdminSecurityGetLevelWarning:
+		*s = AdminSecurityGetLevelWarning
+		return nil
+	case AdminSecurityGetLevelHigh:
+		*s = AdminSecurityGetLevelHigh
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -7745,14 +7896,20 @@ func (*AdminSecurityGetUnauthorized) adminSecurityGetRes() {}
 
 // Ref: #/components/schemas/AdminSecurityReport
 type AdminSecurityReport struct {
-	At              time.Time        `json:"at"`
-	Since           time.Time        `json:"since"`
-	Series          []SecurityBucket `json:"series"`
-	Events          []SecurityEvent  `json:"events"`
-	Total           int              `json:"total"`
-	Alerts          []SecurityAlert  `json:"alerts"`
-	Admins          int              `json:"admins"`
-	ProtectedAdmins int              `json:"protectedAdmins"`
+	Integrity       SecurityIntegrity `json:"integrity"`
+	At              time.Time         `json:"at"`
+	Since           time.Time         `json:"since"`
+	Series          []SecurityBucket  `json:"series"`
+	Events          []SecurityEvent   `json:"events"`
+	Total           int               `json:"total"`
+	Alerts          []SecurityAlert   `json:"alerts"`
+	Admins          int               `json:"admins"`
+	ProtectedAdmins int               `json:"protectedAdmins"`
+}
+
+// GetIntegrity returns the value of Integrity.
+func (s *AdminSecurityReport) GetIntegrity() SecurityIntegrity {
+	return s.Integrity
 }
 
 // GetAt returns the value of At.
@@ -7793,6 +7950,11 @@ func (s *AdminSecurityReport) GetAdmins() int {
 // GetProtectedAdmins returns the value of ProtectedAdmins.
 func (s *AdminSecurityReport) GetProtectedAdmins() int {
 	return s.ProtectedAdmins
+}
+
+// SetIntegrity sets the value of Integrity.
+func (s *AdminSecurityReport) SetIntegrity(val SecurityIntegrity) {
+	s.Integrity = val
 }
 
 // SetAt sets the value of At.
@@ -12071,6 +12233,18 @@ type AuthSecurityActivityUnauthorized ErrorStringMessage
 
 func (*AuthSecurityActivityUnauthorized) authSecurityActivityRes() {}
 
+type AuthSecurityAuthorizeBadRequest ErrorStringMessage
+
+func (*AuthSecurityAuthorizeBadRequest) authSecurityAuthorizeRes() {}
+
+type AuthSecurityAuthorizeForbidden ErrorStringMessage
+
+func (*AuthSecurityAuthorizeForbidden) authSecurityAuthorizeRes() {}
+
+type AuthSecurityAuthorizeUnauthorized ErrorStringMessage
+
+func (*AuthSecurityAuthorizeUnauthorized) authSecurityAuthorizeRes() {}
+
 type AuthSecurityCodesBadRequest ErrorStringMessage
 
 func (*AuthSecurityCodesBadRequest) authSecurityCodesRes() {}
@@ -12129,6 +12303,110 @@ type AuthSecurityGetUnauthorized ErrorStringMessage
 
 func (*AuthSecurityGetUnauthorized) authSecurityGetRes() {}
 
+type AuthSecurityKeyCheckBadRequest ErrorStringMessage
+
+func (*AuthSecurityKeyCheckBadRequest) authSecurityKeyCheckRes() {}
+
+type AuthSecurityKeyCheckForbidden ErrorStringMessage
+
+func (*AuthSecurityKeyCheckForbidden) authSecurityKeyCheckRes() {}
+
+type AuthSecurityKeyCheckUnauthorized ErrorStringMessage
+
+func (*AuthSecurityKeyCheckUnauthorized) authSecurityKeyCheckRes() {}
+
+type AuthSecurityKeyFinishBadRequest ErrorStringMessage
+
+func (*AuthSecurityKeyFinishBadRequest) authSecurityKeyFinishRes() {}
+
+type AuthSecurityKeyFinishForbidden ErrorStringMessage
+
+func (*AuthSecurityKeyFinishForbidden) authSecurityKeyFinishRes() {}
+
+// AuthSecurityKeyFinishNoContent is response for AuthSecurityKeyFinish operation.
+type AuthSecurityKeyFinishNoContent struct{}
+
+func (*AuthSecurityKeyFinishNoContent) authSecurityKeyFinishRes() {}
+
+type AuthSecurityKeyFinishUnauthorized ErrorStringMessage
+
+func (*AuthSecurityKeyFinishUnauthorized) authSecurityKeyFinishRes() {}
+
+type AuthSecurityKeyLoginBadRequest ErrorStringMessage
+
+func (*AuthSecurityKeyLoginBadRequest) authSecurityKeyLoginRes() {}
+
+type AuthSecurityKeyLoginForbidden ErrorStringMessage
+
+func (*AuthSecurityKeyLoginForbidden) authSecurityKeyLoginRes() {}
+
+// AuthSecurityKeyLoginNoContent is response for AuthSecurityKeyLogin operation.
+type AuthSecurityKeyLoginNoContent struct{}
+
+func (*AuthSecurityKeyLoginNoContent) authSecurityKeyLoginRes() {}
+
+type AuthSecurityKeyLoginUnauthorized ErrorStringMessage
+
+func (*AuthSecurityKeyLoginUnauthorized) authSecurityKeyLoginRes() {}
+
+type AuthSecurityKeyOptionsBadRequest ErrorStringMessage
+
+func (*AuthSecurityKeyOptionsBadRequest) authSecurityKeyOptionsRes() {}
+
+type AuthSecurityKeyOptionsForbidden ErrorStringMessage
+
+func (*AuthSecurityKeyOptionsForbidden) authSecurityKeyOptionsRes() {}
+
+type AuthSecurityKeyOptionsUnauthorized ErrorStringMessage
+
+func (*AuthSecurityKeyOptionsUnauthorized) authSecurityKeyOptionsRes() {}
+
+type AuthSecurityKeyRegisterBadRequest ErrorStringMessage
+
+func (*AuthSecurityKeyRegisterBadRequest) authSecurityKeyRegisterRes() {}
+
+type AuthSecurityKeyRegisterForbidden ErrorStringMessage
+
+func (*AuthSecurityKeyRegisterForbidden) authSecurityKeyRegisterRes() {}
+
+type AuthSecurityKeyRegisterUnauthorized ErrorStringMessage
+
+func (*AuthSecurityKeyRegisterUnauthorized) authSecurityKeyRegisterRes() {}
+
+type AuthSecurityKeyRevokeBadRequest ErrorStringMessage
+
+func (*AuthSecurityKeyRevokeBadRequest) authSecurityKeyRevokeRes() {}
+
+type AuthSecurityKeyRevokeForbidden ErrorStringMessage
+
+func (*AuthSecurityKeyRevokeForbidden) authSecurityKeyRevokeRes() {}
+
+// AuthSecurityKeyRevokeNoContent is response for AuthSecurityKeyRevoke operation.
+type AuthSecurityKeyRevokeNoContent struct{}
+
+func (*AuthSecurityKeyRevokeNoContent) authSecurityKeyRevokeRes() {}
+
+type AuthSecurityKeyRevokeUnauthorized ErrorStringMessage
+
+func (*AuthSecurityKeyRevokeUnauthorized) authSecurityKeyRevokeRes() {}
+
+type AuthSecurityKeyVerifyBadRequest ErrorStringMessage
+
+func (*AuthSecurityKeyVerifyBadRequest) authSecurityKeyVerifyRes() {}
+
+type AuthSecurityKeyVerifyForbidden ErrorStringMessage
+
+func (*AuthSecurityKeyVerifyForbidden) authSecurityKeyVerifyRes() {}
+
+// AuthSecurityKeyVerifyNoContent is response for AuthSecurityKeyVerify operation.
+type AuthSecurityKeyVerifyNoContent struct{}
+
+func (*AuthSecurityKeyVerifyNoContent) authSecurityKeyVerifyRes() {}
+
+type AuthSecurityKeyVerifyUnauthorized ErrorStringMessage
+
+func (*AuthSecurityKeyVerifyUnauthorized) authSecurityKeyVerifyRes() {}
+
 type AuthSecurityNoticeBadRequest ErrorStringMessage
 
 func (*AuthSecurityNoticeBadRequest) authSecurityNoticeRes() {}
@@ -12174,6 +12452,30 @@ func (*AuthSecurityRecoverNoContent) authSecurityRecoverRes() {}
 type AuthSecurityRecoverUnauthorized ErrorStringMessage
 
 func (*AuthSecurityRecoverUnauthorized) authSecurityRecoverRes() {}
+
+type AuthSecurityRescueFinishBadRequest ErrorStringMessage
+
+func (*AuthSecurityRescueFinishBadRequest) authSecurityRescueFinishRes() {}
+
+type AuthSecurityRescueFinishForbidden ErrorStringMessage
+
+func (*AuthSecurityRescueFinishForbidden) authSecurityRescueFinishRes() {}
+
+type AuthSecurityRescueFinishUnauthorized ErrorStringMessage
+
+func (*AuthSecurityRescueFinishUnauthorized) authSecurityRescueFinishRes() {}
+
+type AuthSecurityRescueStartBadRequest ErrorStringMessage
+
+func (*AuthSecurityRescueStartBadRequest) authSecurityRescueStartRes() {}
+
+type AuthSecurityRescueStartForbidden ErrorStringMessage
+
+func (*AuthSecurityRescueStartForbidden) authSecurityRescueStartRes() {}
+
+type AuthSecurityRescueStartUnauthorized ErrorStringMessage
+
+func (*AuthSecurityRescueStartUnauthorized) authSecurityRescueStartRes() {}
 
 type AuthSecurityRevokeBadRequest ErrorStringMessage
 
@@ -13696,6 +13998,189 @@ func (*GetStaffQualityForbidden) getStaffQualityRes() {}
 type GetStaffQualityUnauthorized ErrorStringMessage
 
 func (*GetStaffQualityUnauthorized) getStaffQualityRes() {}
+
+// Ref: #/components/schemas/KeyAssertion
+type KeyAssertion struct {
+	ID         uuid.UUID `json:"id"`
+	Credential string    `json:"credential"`
+	RememberMe OptBool   `json:"rememberMe"`
+}
+
+// GetID returns the value of ID.
+func (s *KeyAssertion) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetCredential returns the value of Credential.
+func (s *KeyAssertion) GetCredential() string {
+	return s.Credential
+}
+
+// GetRememberMe returns the value of RememberMe.
+func (s *KeyAssertion) GetRememberMe() OptBool {
+	return s.RememberMe
+}
+
+// SetID sets the value of ID.
+func (s *KeyAssertion) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetCredential sets the value of Credential.
+func (s *KeyAssertion) SetCredential(val string) {
+	s.Credential = val
+}
+
+// SetRememberMe sets the value of RememberMe.
+func (s *KeyAssertion) SetRememberMe(val OptBool) {
+	s.RememberMe = val
+}
+
+// Ref: #/components/schemas/KeyChallenge
+type KeyChallenge struct {
+	ID uuid.UUID `json:"id"`
+	// Serialized publicKey options using WebAuthn JSON.
+	Options string `json:"options"`
+}
+
+// GetID returns the value of ID.
+func (s *KeyChallenge) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetOptions returns the value of Options.
+func (s *KeyChallenge) GetOptions() string {
+	return s.Options
+}
+
+// SetID sets the value of ID.
+func (s *KeyChallenge) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetOptions sets the value of Options.
+func (s *KeyChallenge) SetOptions(val string) {
+	s.Options = val
+}
+
+func (*KeyChallenge) authSecurityKeyCheckRes()    {}
+func (*KeyChallenge) authSecurityKeyOptionsRes()  {}
+func (*KeyChallenge) authSecurityKeyRegisterRes() {}
+
+// Ref: #/components/schemas/KeyRegistration
+type KeyRegistration struct {
+	ID         uuid.UUID `json:"id"`
+	Credential string    `json:"credential"`
+	Label      string    `json:"label"`
+}
+
+// GetID returns the value of ID.
+func (s *KeyRegistration) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetCredential returns the value of Credential.
+func (s *KeyRegistration) GetCredential() string {
+	return s.Credential
+}
+
+// GetLabel returns the value of Label.
+func (s *KeyRegistration) GetLabel() string {
+	return s.Label
+}
+
+// SetID sets the value of ID.
+func (s *KeyRegistration) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetCredential sets the value of Credential.
+func (s *KeyRegistration) SetCredential(val string) {
+	s.Credential = val
+}
+
+// SetLabel sets the value of Label.
+func (s *KeyRegistration) SetLabel(val string) {
+	s.Label = val
+}
+
+// Ref: #/components/schemas/KeyRevocation
+type KeyRevocation struct {
+	Handle   uuid.UUID `json:"handle"`
+	Password string    `json:"password"`
+	Code     string    `json:"code"`
+}
+
+// GetHandle returns the value of Handle.
+func (s *KeyRevocation) GetHandle() uuid.UUID {
+	return s.Handle
+}
+
+// GetPassword returns the value of Password.
+func (s *KeyRevocation) GetPassword() string {
+	return s.Password
+}
+
+// GetCode returns the value of Code.
+func (s *KeyRevocation) GetCode() string {
+	return s.Code
+}
+
+// SetHandle sets the value of Handle.
+func (s *KeyRevocation) SetHandle(val uuid.UUID) {
+	s.Handle = val
+}
+
+// SetPassword sets the value of Password.
+func (s *KeyRevocation) SetPassword(val string) {
+	s.Password = val
+}
+
+// SetCode sets the value of Code.
+func (s *KeyRevocation) SetCode(val string) {
+	s.Code = val
+}
+
+// Ref: #/components/schemas/KeySelection
+type KeySelection struct {
+	Handle uuid.UUID `json:"handle"`
+}
+
+// GetHandle returns the value of Handle.
+func (s *KeySelection) GetHandle() uuid.UUID {
+	return s.Handle
+}
+
+// SetHandle sets the value of Handle.
+func (s *KeySelection) SetHandle(val uuid.UUID) {
+	s.Handle = val
+}
+
+// Ref: #/components/schemas/KeyVerification
+type KeyVerification struct {
+	ID         uuid.UUID `json:"id"`
+	Credential string    `json:"credential"`
+}
+
+// GetID returns the value of ID.
+func (s *KeyVerification) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetCredential returns the value of Credential.
+func (s *KeyVerification) GetCredential() string {
+	return s.Credential
+}
+
+// SetID sets the value of ID.
+func (s *KeyVerification) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetCredential sets the value of Credential.
+func (s *KeyVerification) SetCredential(val string) {
+	s.Credential = val
+}
 
 // Ref: #/components/schemas/MediaComplaint
 type MediaComplaint struct {
@@ -16006,6 +16491,52 @@ func (o OptAdminSecurityGetGroup) Get() (v AdminSecurityGetGroup, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptAdminSecurityGetGroup) Or(d AdminSecurityGetGroup) AdminSecurityGetGroup {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminSecurityGetLevel returns new OptAdminSecurityGetLevel with value set to v.
+func NewOptAdminSecurityGetLevel(v AdminSecurityGetLevel) OptAdminSecurityGetLevel {
+	return OptAdminSecurityGetLevel{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminSecurityGetLevel is optional AdminSecurityGetLevel.
+type OptAdminSecurityGetLevel struct {
+	Value AdminSecurityGetLevel
+	Set   bool
+}
+
+// IsSet returns true if OptAdminSecurityGetLevel was set.
+func (o OptAdminSecurityGetLevel) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminSecurityGetLevel) Reset() {
+	var v AdminSecurityGetLevel
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminSecurityGetLevel) SetTo(v AdminSecurityGetLevel) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminSecurityGetLevel) Get() (v AdminSecurityGetLevel, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminSecurityGetLevel) Or(d AdminSecurityGetLevel) AdminSecurityGetLevel {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -19390,25 +19921,35 @@ func (s *RateLimitedHeaders) SetResponse(val RateLimitError) {
 	s.Response = val
 }
 
-func (*RateLimitedHeaders) adminSecurityGetRes()     {}
-func (*RateLimitedHeaders) adminUserActRes()         {}
-func (*RateLimitedHeaders) authChangePasswordRes()   {}
-func (*RateLimitedHeaders) authLoginRes()            {}
-func (*RateLimitedHeaders) authSecurityActivateRes() {}
-func (*RateLimitedHeaders) authSecurityActivityRes() {}
-func (*RateLimitedHeaders) authSecurityCodesRes()    {}
-func (*RateLimitedHeaders) authSecurityConfirmRes()  {}
-func (*RateLimitedHeaders) authSecurityDisableRes()  {}
-func (*RateLimitedHeaders) authSecurityGetRes()      {}
-func (*RateLimitedHeaders) authSecurityNoticeRes()   {}
-func (*RateLimitedHeaders) authSecurityReadRes()     {}
-func (*RateLimitedHeaders) authSecurityRecoverRes()  {}
-func (*RateLimitedHeaders) authSecurityRevokeRes()   {}
-func (*RateLimitedHeaders) authSecuritySetupRes()    {}
-func (*RateLimitedHeaders) submitAppealRes()         {}
-func (*RateLimitedHeaders) submitBanAppealRes()      {}
-func (*RateLimitedHeaders) userCreateRes()           {}
-func (*RateLimitedHeaders) userUpdateRes()           {}
+func (*RateLimitedHeaders) adminSecurityGetRes()         {}
+func (*RateLimitedHeaders) adminUserActRes()             {}
+func (*RateLimitedHeaders) authChangePasswordRes()       {}
+func (*RateLimitedHeaders) authLoginRes()                {}
+func (*RateLimitedHeaders) authSecurityActivateRes()     {}
+func (*RateLimitedHeaders) authSecurityActivityRes()     {}
+func (*RateLimitedHeaders) authSecurityAuthorizeRes()    {}
+func (*RateLimitedHeaders) authSecurityCodesRes()        {}
+func (*RateLimitedHeaders) authSecurityConfirmRes()      {}
+func (*RateLimitedHeaders) authSecurityDisableRes()      {}
+func (*RateLimitedHeaders) authSecurityGetRes()          {}
+func (*RateLimitedHeaders) authSecurityKeyCheckRes()     {}
+func (*RateLimitedHeaders) authSecurityKeyFinishRes()    {}
+func (*RateLimitedHeaders) authSecurityKeyLoginRes()     {}
+func (*RateLimitedHeaders) authSecurityKeyOptionsRes()   {}
+func (*RateLimitedHeaders) authSecurityKeyRegisterRes()  {}
+func (*RateLimitedHeaders) authSecurityKeyRevokeRes()    {}
+func (*RateLimitedHeaders) authSecurityKeyVerifyRes()    {}
+func (*RateLimitedHeaders) authSecurityNoticeRes()       {}
+func (*RateLimitedHeaders) authSecurityReadRes()         {}
+func (*RateLimitedHeaders) authSecurityRecoverRes()      {}
+func (*RateLimitedHeaders) authSecurityRescueFinishRes() {}
+func (*RateLimitedHeaders) authSecurityRescueStartRes()  {}
+func (*RateLimitedHeaders) authSecurityRevokeRes()       {}
+func (*RateLimitedHeaders) authSecuritySetupRes()        {}
+func (*RateLimitedHeaders) submitAppealRes()             {}
+func (*RateLimitedHeaders) submitBanAppealRes()          {}
+func (*RateLimitedHeaders) userCreateRes()               {}
+func (*RateLimitedHeaders) userUpdateRes()               {}
 
 // ReadNotificationsNoContent is response for ReadNotifications operation.
 type ReadNotificationsNoContent struct{}
@@ -19440,6 +19981,130 @@ func (s *ReadNotificationsRequest) SetID(val int) {
 // SetThrough sets the value of Through.
 func (s *ReadNotificationsRequest) SetThrough(val OptBool) {
 	s.Through = val
+}
+
+// Ref: #/components/schemas/RescueEnrollment
+type RescueEnrollment struct {
+	ID        uuid.UUID `json:"id"`
+	Secret    string    `json:"secret"`
+	Qr        string    `json:"qr"`
+	ExpiresAt time.Time `json:"expiresAt"`
+}
+
+// GetID returns the value of ID.
+func (s *RescueEnrollment) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetSecret returns the value of Secret.
+func (s *RescueEnrollment) GetSecret() string {
+	return s.Secret
+}
+
+// GetQr returns the value of Qr.
+func (s *RescueEnrollment) GetQr() string {
+	return s.Qr
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *RescueEnrollment) GetExpiresAt() time.Time {
+	return s.ExpiresAt
+}
+
+// SetID sets the value of ID.
+func (s *RescueEnrollment) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *RescueEnrollment) SetSecret(val string) {
+	s.Secret = val
+}
+
+// SetQr sets the value of Qr.
+func (s *RescueEnrollment) SetQr(val string) {
+	s.Qr = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *RescueEnrollment) SetExpiresAt(val time.Time) {
+	s.ExpiresAt = val
+}
+
+func (*RescueEnrollment) authSecurityRescueStartRes() {}
+
+// Ref: #/components/schemas/RescueProof
+type RescueProof struct {
+	ID       uuid.UUID `json:"id"`
+	Password string    `json:"password"`
+	Code     string    `json:"code"`
+}
+
+// GetID returns the value of ID.
+func (s *RescueProof) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetPassword returns the value of Password.
+func (s *RescueProof) GetPassword() string {
+	return s.Password
+}
+
+// GetCode returns the value of Code.
+func (s *RescueProof) GetCode() string {
+	return s.Code
+}
+
+// SetID sets the value of ID.
+func (s *RescueProof) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetPassword sets the value of Password.
+func (s *RescueProof) SetPassword(val string) {
+	s.Password = val
+}
+
+// SetCode sets the value of Code.
+func (s *RescueProof) SetCode(val string) {
+	s.Code = val
+}
+
+// Ref: #/components/schemas/RescueRequest
+type RescueRequest struct {
+	Login    string `json:"login"`
+	Password string `json:"password"`
+	Ticket   string `json:"ticket"`
+}
+
+// GetLogin returns the value of Login.
+func (s *RescueRequest) GetLogin() string {
+	return s.Login
+}
+
+// GetPassword returns the value of Password.
+func (s *RescueRequest) GetPassword() string {
+	return s.Password
+}
+
+// GetTicket returns the value of Ticket.
+func (s *RescueRequest) GetTicket() string {
+	return s.Ticket
+}
+
+// SetLogin sets the value of Login.
+func (s *RescueRequest) SetLogin(val string) {
+	s.Login = val
+}
+
+// SetPassword sets the value of Password.
+func (s *RescueRequest) SetPassword(val string) {
+	s.Password = val
+}
+
+// SetTicket sets the value of Ticket.
+func (s *RescueRequest) SetTicket(val string) {
+	s.Ticket = val
 }
 
 type SavePostDraftBadRequest ErrorStringMessage
@@ -19576,8 +20241,9 @@ func (s *SecurityCodeList) SetExpiresAt(val time.Time) {
 	s.ExpiresAt = val
 }
 
-func (*SecurityCodeList) authSecurityActivateRes() {}
-func (*SecurityCodeList) authSecurityCodesRes()    {}
+func (*SecurityCodeList) authSecurityActivateRes()     {}
+func (*SecurityCodeList) authSecurityCodesRes()        {}
+func (*SecurityCodeList) authSecurityRescueFinishRes() {}
 
 // Ref: #/components/schemas/SecurityDevice
 type SecurityDevice struct {
@@ -19711,6 +20377,8 @@ type SecurityEvent struct {
 	Actor     string    `json:"actor"`
 	Previous  string    `json:"previous"`
 	Following string    `json:"following"`
+	Operation string    `json:"operation"`
+	Level     string    `json:"level"`
 }
 
 // GetID returns the value of ID.
@@ -19758,6 +20426,16 @@ func (s *SecurityEvent) GetFollowing() string {
 	return s.Following
 }
 
+// GetOperation returns the value of Operation.
+func (s *SecurityEvent) GetOperation() string {
+	return s.Operation
+}
+
+// GetLevel returns the value of Level.
+func (s *SecurityEvent) GetLevel() string {
+	return s.Level
+}
+
 // SetID sets the value of ID.
 func (s *SecurityEvent) SetID(val int64) {
 	s.ID = val
@@ -19803,6 +20481,123 @@ func (s *SecurityEvent) SetFollowing(val string) {
 	s.Following = val
 }
 
+// SetOperation sets the value of Operation.
+func (s *SecurityEvent) SetOperation(val string) {
+	s.Operation = val
+}
+
+// SetLevel sets the value of Level.
+func (s *SecurityEvent) SetLevel(val string) {
+	s.Level = val
+}
+
+// Ref: #/components/schemas/SecurityIntegrity
+type SecurityIntegrity struct {
+	Archived  int64       `json:"archived"`
+	Pending   int64       `json:"pending"`
+	Problems  int64       `json:"problems"`
+	Head      string      `json:"head"`
+	CheckedAt OptDateTime `json:"checkedAt"`
+}
+
+// GetArchived returns the value of Archived.
+func (s *SecurityIntegrity) GetArchived() int64 {
+	return s.Archived
+}
+
+// GetPending returns the value of Pending.
+func (s *SecurityIntegrity) GetPending() int64 {
+	return s.Pending
+}
+
+// GetProblems returns the value of Problems.
+func (s *SecurityIntegrity) GetProblems() int64 {
+	return s.Problems
+}
+
+// GetHead returns the value of Head.
+func (s *SecurityIntegrity) GetHead() string {
+	return s.Head
+}
+
+// GetCheckedAt returns the value of CheckedAt.
+func (s *SecurityIntegrity) GetCheckedAt() OptDateTime {
+	return s.CheckedAt
+}
+
+// SetArchived sets the value of Archived.
+func (s *SecurityIntegrity) SetArchived(val int64) {
+	s.Archived = val
+}
+
+// SetPending sets the value of Pending.
+func (s *SecurityIntegrity) SetPending(val int64) {
+	s.Pending = val
+}
+
+// SetProblems sets the value of Problems.
+func (s *SecurityIntegrity) SetProblems(val int64) {
+	s.Problems = val
+}
+
+// SetHead sets the value of Head.
+func (s *SecurityIntegrity) SetHead(val string) {
+	s.Head = val
+}
+
+// SetCheckedAt sets the value of CheckedAt.
+func (s *SecurityIntegrity) SetCheckedAt(val OptDateTime) {
+	s.CheckedAt = val
+}
+
+// Ref: #/components/schemas/SecurityKey
+type SecurityKey struct {
+	Handle    uuid.UUID   `json:"handle"`
+	Label     string      `json:"label"`
+	CreatedAt time.Time   `json:"createdAt"`
+	UsedAt    OptDateTime `json:"usedAt"`
+}
+
+// GetHandle returns the value of Handle.
+func (s *SecurityKey) GetHandle() uuid.UUID {
+	return s.Handle
+}
+
+// GetLabel returns the value of Label.
+func (s *SecurityKey) GetLabel() string {
+	return s.Label
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SecurityKey) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUsedAt returns the value of UsedAt.
+func (s *SecurityKey) GetUsedAt() OptDateTime {
+	return s.UsedAt
+}
+
+// SetHandle sets the value of Handle.
+func (s *SecurityKey) SetHandle(val uuid.UUID) {
+	s.Handle = val
+}
+
+// SetLabel sets the value of Label.
+func (s *SecurityKey) SetLabel(val string) {
+	s.Label = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SecurityKey) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUsedAt sets the value of UsedAt.
+func (s *SecurityKey) SetUsedAt(val OptDateTime) {
+	s.UsedAt = val
+}
+
 // Ref: #/components/schemas/SecurityNotice
 type SecurityNotice struct {
 	Pending int              `json:"pending"`
@@ -19833,8 +20628,9 @@ func (*SecurityNotice) authSecurityNoticeRes() {}
 
 // Ref: #/components/schemas/SecurityProof
 type SecurityProof struct {
-	Password string    `json:"password"`
-	Code     OptString `json:"code"`
+	Password   string    `json:"password"`
+	Code       OptString `json:"code"`
+	Invitation OptString `json:"invitation"`
 }
 
 // GetPassword returns the value of Password.
@@ -19847,6 +20643,11 @@ func (s *SecurityProof) GetCode() OptString {
 	return s.Code
 }
 
+// GetInvitation returns the value of Invitation.
+func (s *SecurityProof) GetInvitation() OptString {
+	return s.Invitation
+}
+
 // SetPassword sets the value of Password.
 func (s *SecurityProof) SetPassword(val string) {
 	s.Password = val
@@ -19855,6 +20656,11 @@ func (s *SecurityProof) SetPassword(val string) {
 // SetCode sets the value of Code.
 func (s *SecurityProof) SetCode(val OptString) {
 	s.Code = val
+}
+
+// SetInvitation sets the value of Invitation.
+func (s *SecurityProof) SetInvitation(val OptString) {
+	s.Invitation = val
 }
 
 // Ref: #/components/schemas/SecurityReceipt

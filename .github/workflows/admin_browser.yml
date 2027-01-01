@@ -8,6 +8,8 @@ on:
       - 'frontend/src/app/**/admin/**'
       - 'frontend/src/features/admin-access/**'
       - 'frontend/src/features/account-security/**'
+      - 'frontend/src/entities/account-protection/**'
+      - 'backend/internal/handler/passkeys.go'
       - 'frontend/src/widgets/admin-gate/**'
       - 'frontend/src/features/auth/**'
       - 'frontend/src/app/**/profile/settings/**'
@@ -46,7 +48,7 @@ jobs:
       - name: Build a loopback-only browser fixture
         working-directory: frontend
         env:
-          NEXT_PUBLIC_API_URL: http://127.0.0.1:18741
+          NEXT_PUBLIC_API_URL: http://localhost:18741
           NEXT_TELEMETRY_DISABLED: '1'
         run: |
           npm ci

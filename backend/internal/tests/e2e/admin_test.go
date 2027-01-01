@@ -29,6 +29,12 @@ func setRole(t *testing.T, id int, role string) {
 	n, err := accountDB(t).Exec(t.Context(), "UPDATE users SET role=$1 WHERE id=$2", role, id)
 	require.NoError(t, err)
 	require.EqualValues(t, 1, n.RowsAffected())
+	// Fixtures predate migration 24. New appointments are tested separately
+	// without this row and must present an invitation.
+	if role == "superAdmin" {
+		_, err = accountDB(t).Exec(t.Context(), "INSERT INTO security_admin_admissions(user_id) VALUES($1) ON CONFLICT DO NOTHING", id)
+		require.NoError(t, err)
+	}
 }
 
 func administrator(t *testing.T) (ForumUser, *http.Cookie, *httpexpect.Expect) {
@@ -45,7 +51,7 @@ func administrator(t *testing.T) (ForumUser, *http.Cookie, *httpexpect.Expect) {
 		_, err := db.Exec(context.WithoutCancel(t.Context()), "UPDATE users SET role='member' WHERE id=$1 AND role='superAdmin'", user.ID)
 		require.NoError(t, err)
 	})
-	return user, cookie, forumSession(t, cookie)
+	return user, cookie, confirmedSession(t, cookie)
 }
 
 func overview(client *httpexpect.Expect) api.AdminOverview {
@@ -69,6 +75,7 @@ func adminRequest(t *testing.T, cookie *http.Cookie, method, path, body string) 
 	require.NoError(t, err)
 	req.AddCookie(cookie)
 	req.Header.Set("Content-Type", "application/json")
+	fixturePermit(t, req, cookie)
 	return req
 }
 

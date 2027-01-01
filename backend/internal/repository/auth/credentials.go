@@ -29,7 +29,7 @@ type Codes struct {
 	Codes     []string
 	ExpiresAt time.Time
 }
-type Proof struct{ Password, Code string }
+type Proof struct{ Password, Code, Invitation string }
 
 func (r *AuthRepo) verified(ctx context.Context, o Owner, p Proof, apply func(pgx.Tx, bool, string) error) error {
 	hash, err := VerifyCurrent(ctx, r.queries, o.ID, p.Password)
@@ -53,11 +53,24 @@ func (r *AuthRepo) verified(ctx context.Context, o Owner, p Proof, apply func(pg
 }
 
 func (r *AuthRepo) Enroll(ctx context.Context, o Owner, p Proof) (out Enrollment, err error) {
-	err = r.verified(ctx, o, p, func(tx pgx.Tx, _ bool, name string) error {
-		// Replacing an existing factor always requires the old factor or a
-		// single-use code in addition to the password. Keep the old one active
-		// until the new device has proved possession.
-		if _, e := prove(ctx, tx, o.ID, p.Password, p.Code); e != nil {
+	err = r.verified(ctx, o, p, func(tx pgx.Tx, mandatory bool, name string) error {
+		var invited, enabled bool
+		if e := tx.QueryRow(ctx, `SELECT $2::bool AND NOT EXISTS(SELECT FROM security_admin_admissions WHERE user_id=$1),
+       EXISTS(SELECT FROM security_factors WHERE user_id=$1)`, o.ID, mandatory).Scan(&invited, &enabled); e != nil {
+			return e
+		}
+		if invited {
+			if e := useTicket(ctx, tx, o.ID, "invite", p.Invitation); e != nil {
+				return e
+			}
+		}
+		// The administrator's approval already consumed the current factor.
+		// An invite never substitutes for an existing second factor.
+		if mandatory && enabled && !invited {
+			if e := RequireApproval(ctx); e != nil {
+				return e
+			}
+		} else if _, e := prove(ctx, tx, o.ID, p.Password, p.Code); e != nil {
 			return e
 		}
 		secret, qr, e := sf.New(name)
@@ -69,10 +82,10 @@ func (r *AuthRepo) Enroll(ctx context.Context, o Owner, p Proof) (out Enrollment
 			return e
 		}
 		out.Secret, out.QR = secret, qr
-		return tx.QueryRow(ctx, `INSERT INTO security_enrollments(session_id,sealed,expires_at)
-     VALUES($1,$2,clock_timestamp()+interval '10 minutes')
-     ON CONFLICT(session_id) DO UPDATE SET sealed=excluded.sealed,expires_at=excluded.expires_at
-     RETURNING expires_at`, o.Session, sealed).Scan(&out.ExpiresAt)
+		return tx.QueryRow(ctx, `INSERT INTO security_enrollments(session_id,sealed,expires_at,invited)
+     VALUES($1,$2,clock_timestamp()+interval '10 minutes',$3)
+     ON CONFLICT(session_id) DO UPDATE SET sealed=excluded.sealed,expires_at=excluded.expires_at,invited=excluded.invited
+     RETURNING expires_at`, o.Session, sealed, invited).Scan(&out.ExpiresAt)
 	})
 	return
 }
@@ -119,9 +132,11 @@ func (r *AuthRepo) rotate(ctx context.Context, tx pgx.Tx, o Owner, enabled bool)
 }
 
 func (r *AuthRepo) Activate(ctx context.Context, o Owner, p Proof) (out Codes, current model.Session, err error) {
-	err = r.verified(ctx, o, p, func(tx pgx.Tx, _ bool, _ string) error {
+	err = r.verified(ctx, o, p, func(tx pgx.Tx, mandatory bool, _ string) error {
 		var sealed []byte
-		e := tx.QueryRow(ctx, `SELECT sealed FROM security_enrollments WHERE session_id=$1 AND expires_at>statement_timestamp() FOR UPDATE`, o.Session).Scan(&sealed)
+		var invited, replacing bool
+		e := tx.QueryRow(ctx, `SELECT sealed,invited,EXISTS(SELECT FROM security_factors WHERE user_id=$2)
+  FROM security_enrollments WHERE session_id=$1 AND expires_at>statement_timestamp() FOR UPDATE`, o.Session, o.ID).Scan(&sealed, &invited, &replacing)
 		if errors.Is(e, pgx.ErrNoRows) {
 			return ErrExpired
 		}
@@ -140,11 +155,23 @@ func (r *AuthRepo) Activate(ctx context.Context, o Owner, p Proof) (out Codes, c
       ON CONFLICT(user_id) DO UPDATE SET sealed=excluded.sealed,last_step=excluded.last_step,changed_at=clock_timestamp()`, o.ID, sealed, step); e != nil {
 			return e
 		}
+		if mandatory {
+			if invited {
+				if _, e = tx.Exec(ctx, "INSERT INTO security_admin_admissions(user_id) VALUES($1) ON CONFLICT DO NOTHING", o.ID); e != nil {
+					return e
+				}
+			} else if e = admitted(ctx, tx, o.ID); e != nil {
+				return e
+			}
+		}
 		if current, e = r.rotate(ctx, tx, o, true); e != nil {
 			return e
 		}
 		if out, e = issueCodes(ctx, tx, o.ID, seed); e != nil {
 			return e
+		}
+		if replacing {
+			return audit(ctx, tx, o.ID, "factor_replaced")
 		}
 		return audit(ctx, tx, o.ID, "factor_enabled")
 	})
@@ -289,6 +316,11 @@ func (r *AuthRepo) Recover(ctx context.Context, login, code, otp, next string) e
 			return e
 		}
 		if e = q.AuthUpdatePassword(ctx, db.AuthUpdatePasswordParams{UserID: user.UserID, PasswordHash: hash}); e != nil {
+			return e
+		}
+		// Password recovery is distinct from a normal password change. Remove
+		// any forgotten passkeys in the same transaction as the previous sessions.
+		if _, e = tx.Exec(ctx, "DELETE FROM security_key_owners WHERE user_id=$1", id); e != nil {
 			return e
 		}
 		if e = q.AuthDeleteAllUserSessions(ctx, user.UserID); e != nil {

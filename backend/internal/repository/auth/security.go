@@ -32,7 +32,10 @@ var (
 type Client struct {
 	Device, Network, Marker string
 	Code, ConfirmEmail      string
-	SetupOnly               bool
+	SetupOnly, Approved     bool
+	Actor                   int
+	Operation, Token        string
+	Fingerprint             [sha256.Size]byte
 }
 
 type clientKey struct{}
@@ -51,7 +54,7 @@ func audit(ctx context.Context, tx executor, user int, kind string) error {
 	if c == nil {
 		return nil
 	}
-	_, err := tx.Exec(ctx, `INSERT INTO security_events(subject_id,kind,device,network) VALUES($1,$2,$3,$4)`, user, kind, c.Device, c.Network)
+	_, err := tx.Exec(ctx, `INSERT INTO security_events(subject_id,kind,device,network,operation,actor_id) VALUES($1,$2,$3,$4,$5,NULLIF($6::int,0))`, user, kind, c.Device, c.Network, c.Operation, c.Actor)
 	return err
 }
 
@@ -113,7 +116,7 @@ func (r *AuthRepo) securityOwner(ctx context.Context, id uuid.UUID, c *Client) (
 	var uid int
 	err := r.pool.QueryRow(ctx, `WITH touched AS (
  UPDATE security_sessions SET seen_at=statement_timestamp() WHERE session_id=$1 AND seen_at < statement_timestamp()-interval '1 minute')
- SELECT s.user_id, u.role='superAdmin' AND (NOT coalesce(ss.verified,false) OR f.user_id IS NULL)
+ SELECT s.user_id, u.role='superAdmin' AND (NOT coalesce(ss.verified,false) OR f.user_id IS NULL OR NOT EXISTS(SELECT FROM security_admin_admissions a WHERE a.user_id=u.id))
  FROM sessions s JOIN users u ON u.id=s.user_id
  LEFT JOIN security_sessions ss USING(session_id)
  LEFT JOIN security_factors f ON f.user_id=s.user_id

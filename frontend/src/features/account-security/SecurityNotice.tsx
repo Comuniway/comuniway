@@ -4,8 +4,12 @@ import { LuShieldAlert } from 'react-icons/lu';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 
-import { eventLabel, minorAction, noticeKey, timeLabel } from './model';
-
+import {
+  eventLabel,
+  minorAction,
+  noticeKey,
+  timeLabel,
+} from '@/entities/account-protection';
 import { useViewerId } from '@/entities/session';
 
 import { authSecurityNotice, authSecurityRead } from '@/shared/api/generated';

@@ -11,6 +11,7 @@ import (
 
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
 	"github.com/comuniway/comuniway/backend/internal/repository/admin"
+	"github.com/comuniway/comuniway/backend/internal/repository/auth"
 )
 
 // Only the configured server URL determines the environment. Request headers
@@ -176,6 +177,11 @@ func (h *OgenHandler) AdminReportDecide(ctx context.Context, req *api.AdminDecis
 	}
 	in := admin.Decision{Password: req.Password.Value, ReportID: int32(p.ReportId), Action: string(req.Action), Note: req.Note}
 	in.Sanction = accountSanction(req.Sanction)
+	if in.Sanction != nil && in.Sanction.Permanent {
+		if err := auth.RequireApproval(ctx); err != nil {
+			return nil, err
+		}
+	}
 	in.PublicReason = req.PublicReason.Value
 	if err := h.admin.Decide(ctx, adminSession(ctx), in); err != nil {
 		return nil, err

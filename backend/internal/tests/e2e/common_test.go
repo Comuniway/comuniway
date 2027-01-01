@@ -47,6 +47,7 @@ func postgresStart(ctx context.Context) (stop func()) {
 			"../../repository/migrations/admin/000021_operations.up.sql",
 			"../../repository/migrations/admin/000022_visit_rollups.up.sql",
 			"../../repository/migrations/admin/000023_account_protection.up.sql",
+			"../../repository/migrations/admin/000024_admin_assurance.up.sql",
 		),
 		postgres.WithDatabase(globalConfig.DbName),
 		postgres.WithUsername(globalConfig.DbUser),
@@ -88,6 +89,8 @@ func testServerStart(uploadDir string) *httptest.Server {
 	cmdConfig.DatabasePassword = &globalConfig.DbPassword
 	// HACK commandline config values will override config file values
 	appConfig := config.MustReadAppConfig(cmdConfig)
+	// The browser fixture proxies this test server on a WebAuthn-capable loopback origin.
+	appConfig.Server.BaseURL = "http://localhost:18741"
 	appConfig.Server.UploadDir = uploadDir
 	// All suites use one loopback address. Default per-IP limits are covered
 	// separately by the account middleware tests.

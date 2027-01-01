@@ -2,7 +2,15 @@ import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { admin, dialog, mount, ok, report, server } from './adminTestUtils';
+import {
+  admin,
+  confirmAction,
+  dialog,
+  mount,
+  ok,
+  report,
+  server,
+} from './adminTestUtils';
 
 import type { AdminUser } from '@/shared/api/generated';
 import { restrictionMessage } from '@/shared/lib/helpers/accountRestriction';
@@ -372,6 +380,7 @@ it('requires extra confirmation for permanent bans and defaults to 24 hours', as
   expect(send).not.toHaveBeenCalled();
   await user.type(dialog().getByLabelText('Ваш пароль'), 'test-password');
   await user.click(confirm('Заблокировать'));
+  await confirmAction(user);
   await screen.findByText('Аккаунт заблокирован');
   expect(send).toHaveBeenCalledExactlyOnceWith({
     action: 'ban',
@@ -398,6 +407,7 @@ it('never offers superAdmin and clears an incorrect confirmation password', asyn
   const password = dialog().getByLabelText('Ваш пароль');
   await user.type(password, 'incorrect');
   await user.click(confirm('Изменить роль'));
+  await confirmAction(user);
   expect(await screen.findByRole('alert')).toHaveTextContent('Неверный пароль');
   expect(password).toHaveValue('');
   expect(reason()).toHaveValue('Обновление роли');

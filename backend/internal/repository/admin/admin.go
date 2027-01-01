@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/comuniway/comuniway/backend/internal/repository"
+	"github.com/comuniway/comuniway/backend/internal/repository/auth"
 	"github.com/comuniway/comuniway/backend/internal/repository/media"
 	"github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
 )
@@ -132,7 +133,17 @@ func (s *Store) transaction(ctx context.Context, session Session, mode access, a
 				return err
 			}
 		}
-		return f(tx, role)
+		if err := f(tx, role); err != nil {
+			return err
+		}
+		// Only a committed change should have a success entry. The separate
+		// approval event means the operator confirmed an intent, not its outcome.
+		if c := auth.CurrentClient(ctx); mode != read && c != nil && c.Approved {
+			_, err = tx.Exec(ctx, `INSERT INTO security_events(actor_id,kind,operation,device,network)
+   VALUES($1,'admin_action',$2,$3,$4)`, session.UserID, c.Operation, c.Device, c.Network)
+			return err
+		}
+		return nil
 	})
 }
 

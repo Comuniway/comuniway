@@ -2,7 +2,7 @@ import { chromium, expect } from '@playwright/test';
 import { createHmac } from 'node:crypto';
 
 // Invoked by TestAdminBrowser. Only the local, disposable Go fixture is valid.
-const origin = 'http://127.0.0.1:18741';
+const origin = 'http://localhost:18741';
 const fixture = JSON.parse(process.env.FORUM_TEST_FIXTURE);
 delete process.env.FORUM_TEST_FIXTURE;
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -82,6 +82,126 @@ const reply = async (page, action, explain = false, code) => {
   await expect(dialog).toHaveCount(0);
 };
 
+async function emergencyRecovery() {
+  const old = await visit(fixture.rescueCookie);
+  const page = await visit();
+  await page.goto('/auth/?mode=login');
+  await button(page, 'Восстановить доступ по резервному коду').click();
+  await button(page, /Потеряны все устройства/).click();
+  const form = page.getByRole('form', {
+    name: 'Восстановление с оператором dev',
+  });
+  await form.getByLabel('Имя или почта').fill(fixture.rescueLogin);
+  await form.getByLabel('Текущий пароль').fill(fixture.rescuePassword);
+  await form.getByLabel('Одноразовый код оператора').fill(fixture.rescueTicket);
+  await button(form, 'Получить QR-код').click();
+  await expect(
+    form.getByAltText('QR-код для привязки приложения'),
+  ).toBeVisible();
+  expect((await old.request.get('/api/admin/operations')).status()).toBe(200);
+  await form.getByText('Ввести ключ вручную').click();
+  const key = await form.locator('code:visible').innerText();
+  await form
+    .getByLabel('Шесть цифр из нового приложения')
+    .fill(authenticator(key.trim()));
+  await button(form, 'Подтвердить код').click();
+  const codes = page.getByRole('region', { name: 'Резервные коды' });
+  await expect(codes.getByRole('listitem')).toHaveCount(10);
+  expect((await old.request.get('/api/admin/operations')).status()).toBe(401);
+  expect((await page.request.get('/api/admin/operations')).status()).toBe(401);
+  await codes.getByLabel('Я сохранил коды').check();
+  await button(codes, 'Готово').click();
+  await expect(page.locator('#user-login-password')).toBeVisible();
+  await page.context().close();
+  await old.context().close();
+  console.log(
+    'Operator rescue verified before and after new TOTP, old session invalidated',
+  );
+}
+
+async function passkeyLifecycle() {
+  const page = await visit(fixture.keyCookie);
+  const context = page.context();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('WebAuthn.enable');
+  const { authenticatorId } = await cdp.send(
+    'WebAuthn.addVirtualAuthenticator',
+    {
+      options: {
+        protocol: 'ctap2',
+        transport: 'internal',
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
+    },
+  );
+  try {
+    await page.goto('/profile/settings/');
+    const keys = page.getByRole('region', { name: 'Ключи доступа' });
+    await button(keys, 'Добавить ключ доступа').click();
+    const form = keys.getByRole('form', { name: 'Управление ключом' });
+    await form.getByLabel('Название ключа').fill('Локальный ключ');
+    await form.getByLabel('Текущий пароль').fill(fixture.keyPassword);
+    await form
+      .getByLabel('Код приложения или резервный код')
+      .fill(fixture.keyCodes[0]);
+    const registered = page.waitForResponse(
+      (r) => r.url() === origin + '/api/auth/security/keys/finish',
+    );
+    await button(form, 'Зарегистрировать ключ').click();
+    expect((await registered).status()).toBe(204);
+    await expect(button(keys, 'Отозвать ключ Локальный ключ')).toBeVisible();
+    const original = (await context.cookies()).find(
+      (c) => c.name === 'sid',
+    )?.value;
+    await button(keys, 'Проверить ключ Локальный ключ').click();
+    await expect(keys.getByText(/Новый сеанс не создан/)).toBeVisible();
+    expect(
+      (await context.cookies()).find((c) => c.name === 'sid')?.value ===
+        original,
+    ).toBe(true);
+    await context.clearCookies({ name: 'sid' });
+    await page.goto('/auth/?mode=login&from=%2Fadmin');
+    const signed = page.waitForResponse(
+      (r) => r.url() === origin + '/api/auth/security/keys/login',
+    );
+    await button(page, 'Войти с ключом доступа').click();
+    expect((await signed).status()).toBe(204);
+    await expect(
+      page.getByRole('navigation', { name: 'Управление форумом' }),
+    ).toBeVisible();
+    await page.goto('/profile/settings/');
+    await expect(keys.getByText(/последнее использование/)).toBeVisible();
+    await button(keys, 'Отозвать ключ Локальный ключ').click();
+    await form.getByLabel('Текущий пароль').fill(fixture.keyPassword);
+    await form
+      .getByLabel('Код приложения или резервный код')
+      .fill(fixture.keyCodes[1]);
+    await button(form, 'Подтвердить отзыв').click();
+    await expect(keys.getByText(/Ключ отозван/)).toBeVisible();
+    await expect(button(keys, 'Отозвать ключ Локальный ключ')).toHaveCount(0);
+    await context.clearCookies({ name: 'sid' });
+    await page.goto('/auth/?mode=login&from=%2Fadmin');
+    const denied = page.waitForResponse(
+      (r) => r.url() === origin + '/api/auth/security/keys/login',
+    );
+    await button(page, 'Войти с ключом доступа').click();
+    expect((await denied).status()).toBe(403);
+    expect((await page.request.get('/api/admin/operations')).status()).toBe(
+      401,
+    );
+    console.log(
+      'Verified WebAuthn enrollment, passwordless login, revocation and rejected reuse',
+    );
+  } finally {
+    await cdp.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId });
+    await cdp.detach();
+    await context.close();
+  }
+}
+
 try {
   const guest = await visit();
   await expect(
@@ -142,6 +262,10 @@ try {
   await expect(
     center.getByRole('figure', { name: /Динамика · Ошибки/ }),
   ).toBeVisible();
+  await expect(center.getByText('Целостность журнала')).toBeVisible();
+  await expect(center.getByText(/Расхождений в цепочке/)).toBeVisible();
+  await center.getByLabel('Фильтр событий').selectOption('denied');
+  await expect(center.getByText(/Отказ в доступе/).first()).toBeVisible();
   await center.getByLabel('Фильтр событий').selectOption('permissions');
   await expect(
     center.getByText(/Изменения прав · вне панели/).first(),
@@ -253,6 +377,30 @@ try {
   ).toBeVisible();
   expect((await comment()).status()).toBe(201);
   console.log('Reversible moderation and restored posting passed');
+  // A three-minute proof for a mute is insufficient for a role change.
+  await button(page, 'К карточке участника').click();
+  await button(card, 'Изменить роль').click();
+  const change = page.getByRole('dialog');
+  await change.getByRole('combobox').selectOption('moderator');
+  await change
+    .getByLabel('Причина решения')
+    .fill('Проверка роли в тестовой базе');
+  await change.getByLabel('Ваш пароль').fill(fixture.password);
+  await button(change, 'Изменить роль').click();
+  const proof = page.getByRole('dialog', {
+    name: 'Подтверждение важного действия',
+  });
+  await expect(proof.getByText(/Смена роли пользователя/)).toBeVisible();
+  await proof.getByLabel('Текущий пароль').fill(fixture.password);
+  await proof.getByLabel('Код приложения или резервный код').fill(recovery[2]);
+  const action = page.waitForResponse(
+    (r) => r.url().endsWith('/actions') && r.request().method() === 'POST',
+  );
+  await button(proof, 'Подтвердить действие').click();
+  expect((await action).status()).toBe(204);
+  console.log('Single-operation role approval passed');
+  await passkeyLifecycle();
+  await emergencyRecovery();
   expect(errors).toEqual([]);
   expect([...external]).toEqual([]);
 } finally {

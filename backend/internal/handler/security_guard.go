@@ -3,8 +3,12 @@
 package handler
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha256"
 	"errors"
+	"github.com/felixge/httpsnoop"
+	"io"
 	"net/http"
 	"net/netip"
 	"strings"
@@ -46,7 +50,7 @@ func networkLabel(ip string) string {
 	return netip.PrefixFrom(addr, bits).Masked().String()
 }
 
-func attachClient(next http.Handler) http.Handler {
+func attachClient(accounts *auth.AuthRepo, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/api/auth/") || strings.HasPrefix(r.URL.Path, "/api/user") ||
 			strings.HasPrefix(r.URL.Path, "/api/admin/") || strings.HasPrefix(r.URL.Path, "/api/analytics/metrics") {
@@ -56,11 +60,39 @@ func attachClient(next http.Handler) http.Handler {
 		if v, e := r.Cookie(deviceCookie); e == nil && len(v.Value) == 26 {
 			c.Marker = v.Value
 		}
-		next.ServeHTTP(w, r.WithContext(auth.WithClient(r.Context(), c)))
+		r = r.WithContext(auth.WithClient(r.Context(), c))
+		if strings.HasPrefix(r.URL.Path, "/api/admin/") || r.URL.Path == "/api/analytics/metrics" {
+			metrics := httpsnoop.CaptureMetrics(next, w, r)
+			if metrics.Code == http.StatusForbidden || metrics.Code == http.StatusUnauthorized {
+				accounts.Denied(r.Context(), c)
+			}
+			return
+		}
+		next.ServeHTTP(w, r)
 	})
 }
 
-func securityScope(ctx context.Context, op api.OperationName) (context.Context, error) {
+// Called inside protectAccounts, after the route-specific body limit. Hash
+// the very same bytes ogen will decode. Never store the body in the journal.
+func captureAction(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		token := r.Header.Get("X-Action-Proof")
+		if len(token) == 26 && (strings.HasPrefix(r.URL.Path, "/api/admin/") || strings.TrimSuffix(r.URL.Path, "/") == "/api/auth/security/setup") {
+			body, err := io.ReadAll(r.Body)
+			if err != nil {
+				sendErrorStringMessage(w, http.StatusRequestEntityTooLarge, "Invalid action body")
+				return
+			}
+			r.Body = io.NopCloser(bytes.NewReader(body))
+			c := auth.CurrentClient(r.Context())
+			c.Token = token
+			c.Fingerprint = sha256.Sum256(append([]byte(r.Method+"\n"+r.URL.RequestURI()+"\n"), body...))
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func securityScope(ctx context.Context, accounts *auth.AuthRepo, op api.OperationName) (context.Context, error) {
 	c := auth.CurrentClient(ctx)
 	if c == nil {
 		return ctx, nil
@@ -73,14 +105,24 @@ func securityScope(ctx context.Context, op api.OperationName) (context.Context, 
 			return ctx, auth.ErrMandatory
 		}
 	}
+	if c.Token != "" {
+		if err := accounts.Consume(ctx, securityOwner(ctx)); err != nil {
+			return ctx, err
+		}
+	}
 	switch op {
 	case api.StaffAccessGetOperation:
 		// Only the viewer's own grant summary, for rendering the unlock screen.
 		return ctx, nil
-	case api.AdminBatchApplyOperation, api.AdminCategoryDeleteOperation, api.AdminMediaApplyOperation,
+	case api.AdminCategoryDeleteOperation, api.AdminUserActOperation:
+		return admin.PanelRequest(ctx, true), nil
+	case api.AdminBatchApplyOperation, api.AdminMediaApplyOperation,
 		api.AdminPolicySaveOperation, api.AdminSiteAnnouncementSaveOperation, api.AdminSiteDocumentSaveOperation,
-		api.AdminSiteSettingsSaveOperation, api.AdminSiteHelpCategorySaveOperation, api.AdminUserActOperation,
+		api.AdminSiteSettingsSaveOperation, api.AdminSiteHelpCategorySaveOperation,
 		api.StaffGrantPutOperation, api.StaffRolePutOperation:
+		if err := auth.RequireApproval(ctx); err != nil {
+			return ctx, err
+		}
 		return admin.PanelRequest(ctx, true), nil
 	case api.AnalyticsMetricsGetOperation, api.GetStaffQualityOperation, api.SupportStatsOperation,
 		api.SupportTemplatesOperation, api.SupportTemplateSaveOperation:
@@ -93,7 +135,7 @@ func securityScope(ctx context.Context, op api.OperationName) (context.Context, 
 }
 
 func writeSecurityError(w http.ResponseWriter, err error) bool {
-	for _, e := range []error{auth.ErrCodeRequired, auth.ErrCode, auth.ErrExpired, auth.ErrMandatory, auth.ErrRepeatMail, auth.ErrRecovery, auth.ErrRevoked, auth.ErrLocked, auth.ErrWeak, admin.ErrStep, apperror.IncorrectPasswordError} {
+	for _, e := range []error{auth.ErrPermit, auth.ErrInvite, auth.ErrKey, auth.ErrCodeRequired, auth.ErrCode, auth.ErrExpired, auth.ErrMandatory, auth.ErrRepeatMail, auth.ErrRecovery, auth.ErrRevoked, auth.ErrLocked, auth.ErrWeak, admin.ErrStep, apperror.IncorrectPasswordError} {
 		if !errors.Is(err, e) {
 			continue
 		}

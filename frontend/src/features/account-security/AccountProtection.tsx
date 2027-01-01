@@ -3,15 +3,16 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { LuLaptop, LuShieldCheck, LuSmartphone } from 'react-icons/lu';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { type FactorAction, FactorForm } from './FactorForm';
+import { type FactorAction, FactorForm } from '@/entities/account-protection';
 import {
   eventLabel,
   fieldClass,
   mainAction,
   minorAction,
   noticeKey,
+  Passkeys,
   timeLabel,
-} from './model';
+} from '@/entities/account-protection';
 
 import {
   type AccountSecurityState,
@@ -229,6 +230,10 @@ export function AccountProtection(props: Props) {
     }
   }
   const busy = disabled || !!pending;
+  const [today] = useState(() => Date.now());
+  const expiresSoon =
+    !!state.codesExpireAt &&
+    Date.parse(state.codesExpireAt) - today <= 30 * 86400000;
   return (
     <section
       ref={section}
@@ -253,13 +258,19 @@ export function AccountProtection(props: Props) {
           )}
         </div>
         <p className='mt-3 text-sm leading-6 text-slate-300'>
-          При включённой 2FA для входа понадобится код из приложения. Резервные
+          При входе с паролем и 2FA понадобится код из приложения. Резервные
           коды помогут вернуть доступ, если пароль забыт или телефон потерян.
         </p>
         <p className='mt-3 text-sm'>
           Действующих резервных кодов — {state.remaining}
           {state.codesExpireAt && ' · до ' + timeLabel(state.codesExpireAt)}
         </p>
+        {expiresSoon && (
+          <p role='status' className='mt-2 text-sm text-amber-200'>
+            Срок резервных кодов истечёт в ближайшие 30 дней. Выпустите новые и
+            сохраните их отдельно от телефона.
+          </p>
+        )}
         {state.remaining < 3 && (
           <p className='mt-2 text-sm text-amber-200'>
             Создайте и сохраните коды заранее. Без них самостоятельное
@@ -272,6 +283,8 @@ export function AccountProtection(props: Props) {
               key={action}
               action={action}
               enabled={state.enabled}
+              mandatory={state.mandatory}
+              inviteRequired={state.inviteRequired}
               onDone={done}
               onCancel={() => setAction(undefined)}
             />
@@ -324,6 +337,16 @@ export function AccountProtection(props: Props) {
         )}
         <EmailChange {...props} disabled={busy || !!action} refresh={updated} />
       </Tile>
+      {state.mandatory && state.enabled && !state.inviteRequired && (
+        <Tile size='xl'>
+          <Passkeys
+            keys={state.keys ?? []}
+            remaining={state.remaining}
+            disabled={busy || !!action}
+            refresh={updated}
+          />
+        </Tile>
+      )}
       <Tile size='xl'>
         <div className='flex flex-wrap items-center justify-between gap-2'>
           <h2 className='text-xl font-bold'>

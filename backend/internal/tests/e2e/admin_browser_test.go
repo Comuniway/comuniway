@@ -49,9 +49,14 @@ func TestAdminBrowser(t *testing.T) {
 	_, reporter := memberSession(t)
 	id := taggedPost(forumSession(t, member), "default", "browser")
 	reporter.PUT(reportPost, id).WithJSON(map[string]string{"reason": "Повторяющаяся публикация"}).Expect().Status(http.StatusNoContent)
+	keyUser, keyCookie, keyCodes := enrolledOwner(t)
+	rescueUser, rescueCookie, _ := enrolledOwner(t)
+	rescueTicket := operatorFixture(t, rescueUser.ID, "rescue")
 	fixture, err := json.Marshal(map[string]any{
 		"member": member.Value, "author": owner.Name, "post": id,
+		"rescueLogin": rescueUser.Name, "rescuePassword": rescueUser.Password, "rescueTicket": rescueTicket, "rescueCookie": rescueCookie.Value,
 		"pending": pending.Value, "login": onboarding.Name, "password": onboarding.Password,
+		"keyCookie": keyCookie.Value, "keyCodes": keyCodes, "keyPassword": keyUser.Password,
 	})
 	require.NoError(t, err)
 	cmd := exec.CommandContext(t.Context(), "node", "e2e/admin.browser.mjs")

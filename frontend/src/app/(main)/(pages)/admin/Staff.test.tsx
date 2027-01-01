@@ -2,7 +2,14 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { admin, dialog, mount, ok, server } from './adminTestUtils';
+import {
+  admin,
+  confirmAction,
+  dialog,
+  mount,
+  ok,
+  server,
+} from './adminTestUtils';
 
 import type { StaffTeam } from '@/shared/api/generated';
 
@@ -98,6 +105,7 @@ async function confirm(user: ReturnType<typeof mount>, action: string) {
     'test-password',
   );
   await user.click(dialog().getByRole('button', { name: action }));
+  await confirmAction(user);
 }
 
 it('shows decisions, warnings and audit entries without exposing self edits or global rights to a scoped member', async () => {
@@ -231,6 +239,7 @@ it('clears an invalid password and suspends the grant without editing the accoun
   expect(field).toHaveValue('');
   await user.type(field, 'second-password');
   await user.click(dialog().getByRole('button', { name: 'Сохранить доступ' }));
+  await confirmAction(user);
   await waitFor(() =>
     expect(save).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -411,6 +420,7 @@ it('confirms the pause shortcut with a reason and the current account and role r
     'test-password',
   );
   await user.click(dialog().getByRole('button', { name: 'Приостановить' }));
+  await confirmAction(user);
   await waitFor(() =>
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({

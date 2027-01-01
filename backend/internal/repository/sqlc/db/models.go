@@ -859,6 +859,17 @@ type ReviewedReport struct {
 	ProfileSnapshot pgtype.Text
 }
 
+type SecurityActionPermit struct {
+	TokenDigest []byte
+	SessionID   pgtype.UUID
+	Signature   []byte
+	ExpiresAt   pgtype.Timestamptz
+}
+
+type SecurityAdminAdmission struct {
+	UserID int32
+}
+
 type SecurityCode struct {
 	UserID    int32
 	Digest    []byte
@@ -876,6 +887,7 @@ type SecurityEnrollment struct {
 	SessionID pgtype.UUID
 	Sealed    []byte
 	ExpiresAt pgtype.Timestamptz
+	Invited   bool
 }
 
 type SecurityEvent struct {
@@ -888,6 +900,8 @@ type SecurityEvent struct {
 	Network   string
 	Previous  []byte
 	Following []byte
+	Operation string
+	Level     string
 }
 
 type SecurityFactor struct {
@@ -897,15 +911,60 @@ type SecurityFactor struct {
 	ChangedAt pgtype.Timestamptz
 }
 
+type SecurityJournal struct {
+	EventID   int64
+	Payload   string
+	Seq       pgtype.Int8
+	Previous  []byte
+	Digest    []byte
+	EmittedAt pgtype.Timestamptz
+}
+
+type SecurityJournalHead struct {
+	Singleton bool
+	Seq       int64
+	Digest    []byte
+}
+
+type SecurityKey struct {
+	Handle       pgtype.UUID
+	UserID       int32
+	Label        string
+	CredentialID []byte
+	Credential   []byte
+	CreatedAt    pgtype.Timestamptz
+	UsedAt       pgtype.Timestamptz
+}
+
+type SecurityKeyOwner struct {
+	UserID     int32
+	UserHandle pgtype.UUID
+}
+
 type SecurityKnownDevice struct {
 	UserID    int32
 	Marker    []byte
 	LastLogin pgtype.Timestamptz
 }
 
+type SecurityOperatorTicket struct {
+	UserID       int32
+	Purpose      string
+	Digest       []byte
+	ExpiresAt    pgtype.Timestamptz
+	OperatorName string
+}
+
 type SecurityReceipt struct {
 	UserID   int32
 	LastSeen int64
+}
+
+type SecurityRescue struct {
+	UserID    int32
+	ID        pgtype.UUID
+	Sealed    []byte
+	ExpiresAt pgtype.Timestamptz
 }
 
 type SecuritySession struct {

@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { LuKeyRound, LuShieldCheck } from 'react-icons/lu';
 import Image from 'next/image';
 
+import { type ActionIntent, fingerprint, permission } from './intent';
 import { fieldClass, mainAction, minorAction, timeLabel } from './model';
 
 import {
@@ -11,6 +12,8 @@ import {
   authSecurityCodes,
   authSecurityConfirm,
   authSecurityDisable,
+  authSecurityRescueFinish,
+  authSecurityRescueStart,
   authSecuritySetup,
   type SecurityCodeList,
   type SecurityEnrollment,
@@ -19,6 +22,7 @@ import { securityMessage } from '@/shared/lib/helpers/securityMessage';
 
 const titles = {
   setup: 'Подключить приложение',
+  rescue: 'Восстановление с оператором dev',
   confirm: 'Подтвердить доступ',
   codes: 'Создать новые коды',
   disable: 'Отключить 2FA',
@@ -29,21 +33,32 @@ export function FactorForm({
   action,
   enabled,
   onDone,
+  inviteRequired = false,
+  mandatory = false,
+  intent,
   onCancel,
 }: {
   action: FactorAction;
   enabled: boolean;
-  onDone: () => void;
+  onDone: (token?: string) => void;
+  inviteRequired?: boolean;
+  mandatory?: boolean;
+  intent?: ActionIntent;
   onCancel?: () => void;
 }) {
-  const [enrollment, setEnrollment] = useState<SecurityEnrollment>();
+  const [enrollment, setEnrollment] = useState<
+    SecurityEnrollment & { id?: string }
+  >();
   const [codes, setCodes] = useState<SecurityCodeList>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const pass = useRef('');
-  const title =
-    action === 'setup' && enabled ? 'Заменить приложение' : titles[action];
+  const title = intent
+    ? 'Подтвердить действие'
+    : action === 'setup' && enabled
+      ? 'Заменить приложение'
+      : titles[action];
   const second = !!enrollment || enabled;
   useEffect(() => {
     if (!enrollment) return;
@@ -81,15 +96,60 @@ export function FactorForm({
     };
     try {
       if (enrollment) {
-        const { data } = await authSecurityActivate(opts);
+        const { data } = enrollment.id
+          ? await authSecurityRescueFinish({
+              body: { id: enrollment.id, password, code },
+              throwOnError: true,
+            })
+          : await authSecurityActivate(opts);
         pass.current = '';
         form.reset();
         setEnrollment(undefined);
         setCodes(data);
         return;
       }
+      if (intent) {
+        const token = await permission(intent.fingerprint, password, code);
+        form.reset();
+        onDone(token);
+        return;
+      }
+      if (action === 'rescue') {
+        const { data } = await authSecurityRescueStart({
+          body: {
+            login: String(values.get('login') ?? '').trim(),
+            password,
+            ticket: String(values.get('ticket') ?? '').trim(),
+          },
+          throwOnError: true,
+        });
+        pass.current = password;
+        form.reset();
+        setEnrollment(data);
+        return;
+      }
       if (action === 'setup') {
-        const { data } = await authSecuritySetup(opts);
+        const invitation = inviteRequired
+          ? String(values.get('invitation') ?? '').trim()
+          : undefined;
+        const once = mandatory && enabled && !inviteRequired;
+        const body = once ? { password } : { ...opts.body, invitation };
+        const token = once
+          ? await permission(
+              await fingerprint(
+                'POST',
+                '/api/auth/security/setup',
+                JSON.stringify(body),
+              ),
+              password,
+              code,
+            )
+          : undefined;
+        const { data } = await authSecuritySetup({
+          body,
+          headers: token ? { 'X-Action-Proof': token } : undefined,
+          throwOnError: true,
+        });
         pass.current = password;
         form.reset();
         setEnrollment(data);
@@ -124,9 +184,11 @@ export function FactorForm({
           Сохраните резервные коды
         </h2>
         <p className='text-sm leading-6 text-slate-300'>
-          {action === 'setup'
-            ? 'Приложение подключено. Остальные сеансы завершены. '
-            : ''}
+          {action === 'rescue'
+            ? 'Приложение заменено. Старые ключи отозваны, все сеансы завершены. Войдите заново. '
+            : action === 'setup'
+              ? 'Приложение подключено. Остальные сеансы завершены. '
+              : ''}
           Коды видны один раз. Сохраните их в менеджере паролей отдельно от
           телефона. Один код подходит для одного подтверждения. Срок действия до{' '}
           {timeLabel(codes.expiresAt)}.
@@ -139,7 +201,7 @@ export function FactorForm({
           ))}
         </ul>
         <p className='text-sm text-slate-300'>
-          {enabled || action === 'setup'
+          {enabled || action === 'setup' || action === 'rescue'
             ? 'Если потеряете телефон, при входе используйте пароль и один резервный код, а для замены приложения — ещё один. Для восстановления забытого пароля при включённой 2FA понадобится и приложение.'
             : 'Если забудете пароль, выберите восстановление на странице входа. Для смены пароля понадобится один резервный код.'}
         </p>
@@ -222,10 +284,70 @@ export function FactorForm({
                 завершатся. Резервные коды перестанут действовать.
               </p>
             )}
-            {action === 'confirm' && (
+            {inviteRequired && (
+              <label>
+                Одноразовое приглашение оператора dev
+                <input
+                  className={fieldClass}
+                  type='password'
+                  name='invitation'
+                  autoComplete='off'
+                  maxLength={100}
+                  required
+                />
+                <span className='mt-1 block text-sm text-slate-300'>
+                  Получите приглашение после личной проверки у оператора. Оно
+                  действует 15 минут.
+                </span>
+              </label>
+            )}
+            {action === 'rescue' && (
+              <>
+                <p className='text-sm leading-6 text-slate-300'>
+                  Только для главного администратора dev при потере всех
+                  устройств и резервных кодов. Получите одноразовый код у
+                  оператора БД после личной проверки. Код действует 15 минут.
+                  После подтверждения нового приложения прежние способы входа и
+                  все сеансы будут отозваны.
+                </p>
+                <label>
+                  Имя или почта
+                  <input
+                    className={fieldClass}
+                    name='login'
+                    autoComplete='username'
+                    required
+                  />
+                </label>
+                <label>
+                  Одноразовый код оператора
+                  <input
+                    className={fieldClass}
+                    name='ticket'
+                    autoComplete='off'
+                    type='password'
+                    maxLength={100}
+                    required
+                  />
+                </label>
+              </>
+            )}
+            {intent && (
+              <div className='grid min-w-0 gap-2 rounded-xl border border-amber-300/25 bg-amber-400/5 p-3 text-sm leading-6'>
+                <strong className='break-words text-amber-100'>
+                  {intent.summary}
+                </strong>
+                <p>
+                  Подтверждение действительно 90 секунд и только для этого
+                  действия. Проверьте получателя и параметры.
+                </p>
+              </div>
+            )}
+            {action === 'confirm' && !intent && (
               <p className='text-sm leading-6 text-slate-300'>
-                Подтверждение важных действий действует три минуты. После 15
-                минут бездействия доступ к панели нужно подтвердить снова.
+                Обычные действия доступны три минуты. Для критичных изменений
+                потребуется отдельное подтверждение. После 15 минут бездействия
+                доступ к панели нужно подтвердить снова.
               </p>
             )}
             <label>
@@ -272,7 +394,7 @@ export function FactorForm({
               ? 'Проверяем…'
               : enrollment
                 ? 'Подтвердить код'
-                : action === 'setup'
+                : action === 'setup' || action === 'rescue'
                   ? 'Получить QR-код'
                   : title}
           </button>

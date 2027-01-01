@@ -1602,9 +1602,87 @@ export type ChangePasswordRequest = {
     newPassword: string;
 };
 
+export type ActionProof = {
+    password: string;
+    code?: string;
+    /**
+     * SHA256 in hex of the method and origin-relative request URI and raw body joined with LF
+     */
+    fingerprint: string;
+};
+
+export type ActionPermit = {
+    /**
+     * Single-use X-Action-Proof header
+     */
+    token: string;
+    expiresAt: string;
+};
+
+export type KeyChallenge = {
+    id: string;
+    /**
+     * Serialized publicKey options using WebAuthn JSON
+     */
+    options: string;
+};
+
+export type KeyRegistration = {
+    id: string;
+    label: string;
+};
+
+export type KeyAssertion = {
+    id: string;
+    rememberMe?: boolean;
+};
+
+export type KeySelection = {
+    handle: string;
+};
+
+export type KeyVerification = {
+    id: string;
+};
+
+export type KeyRevocation = {
+    handle: string;
+};
+
+export type SecurityKey = {
+    handle: string;
+    label: string;
+    createdAt: string;
+    usedAt?: string;
+};
+
+export type RescueRequest = {
+    login: string;
+};
+
+export type RescueEnrollment = {
+    id: string;
+    secret: string;
+    qr: string;
+    expiresAt: string;
+};
+
+export type RescueProof = {
+    id: string;
+};
+
+export type SecurityIntegrity = {
+    archived: number;
+    pending: number;
+    problems: number;
+    head: string;
+    checkedAt?: string;
+};
+
 export type SecurityProof = {
     password: string;
     code?: string;
+    invitation?: string;
 };
 
 export type SecurityRevoke = {
@@ -1645,6 +1723,8 @@ export type AccountSecurityState = {
     codesExpireAt?: string;
     adminSeconds: number;
     confirmSeconds: number;
+    inviteRequired: boolean;
+    keys: Array<SecurityKey>;
     sessions: Array<SecurityDevice>;
     events: Array<SecurityEvent>;
 };
@@ -1669,6 +1749,8 @@ export type SecurityEvent = {
     actor: string;
     previous: string;
     following: string;
+    operation: string;
+    level: string;
 };
 
 export type SecurityBucket = {
@@ -1679,6 +1761,7 @@ export type SecurityBucket = {
 };
 
 export type AdminSecurityReport = {
+    integrity: SecurityIntegrity;
     at: string;
     since: string;
     series: Array<SecurityBucket>;
@@ -2179,6 +2262,41 @@ export type UserUpdateRequestWritable = {
      * Current password for reauthentication
      */
     password: string;
+};
+
+export type KeyRegistrationWritable = {
+    id: string;
+    credential: string;
+    label: string;
+};
+
+export type KeyAssertionWritable = {
+    id: string;
+    credential: string;
+    rememberMe?: boolean;
+};
+
+export type KeyVerificationWritable = {
+    id: string;
+    credential: string;
+};
+
+export type KeyRevocationWritable = {
+    handle: string;
+    password: string;
+    code: string;
+};
+
+export type RescueRequestWritable = {
+    login: string;
+    password: string;
+    ticket: string;
+};
+
+export type RescueProofWritable = {
+    id: string;
+    password: string;
+    code: string;
 };
 
 export type SecurityRecoveryWritable = {
@@ -3085,13 +3203,386 @@ export type AuthSecurityRecoverResponses = {
 
 export type AuthSecurityRecoverResponse = AuthSecurityRecoverResponses[keyof AuthSecurityRecoverResponses];
 
+export type AuthSecurityAuthorizeData = {
+    body: ActionProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/authorize';
+};
+
+export type AuthSecurityAuthorizeErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityAuthorizeError = AuthSecurityAuthorizeErrors[keyof AuthSecurityAuthorizeErrors];
+
+export type AuthSecurityAuthorizeResponses = {
+    /**
+     * Private response
+     */
+    200: ActionPermit;
+};
+
+export type AuthSecurityAuthorizeResponse = AuthSecurityAuthorizeResponses[keyof AuthSecurityAuthorizeResponses];
+
+export type AuthSecurityKeyRegisterData = {
+    body: SecurityProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/register';
+};
+
+export type AuthSecurityKeyRegisterErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyRegisterError = AuthSecurityKeyRegisterErrors[keyof AuthSecurityKeyRegisterErrors];
+
+export type AuthSecurityKeyRegisterResponses = {
+    /**
+     * Private response
+     */
+    200: KeyChallenge;
+};
+
+export type AuthSecurityKeyRegisterResponse = AuthSecurityKeyRegisterResponses[keyof AuthSecurityKeyRegisterResponses];
+
+export type AuthSecurityKeyFinishData = {
+    body: KeyRegistrationWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/finish';
+};
+
+export type AuthSecurityKeyFinishErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyFinishError = AuthSecurityKeyFinishErrors[keyof AuthSecurityKeyFinishErrors];
+
+export type AuthSecurityKeyFinishResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityKeyFinishResponse = AuthSecurityKeyFinishResponses[keyof AuthSecurityKeyFinishResponses];
+
+export type AuthSecurityKeyCheckData = {
+    body: KeySelection;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/check';
+};
+
+export type AuthSecurityKeyCheckErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyCheckError = AuthSecurityKeyCheckErrors[keyof AuthSecurityKeyCheckErrors];
+
+export type AuthSecurityKeyCheckResponses = {
+    /**
+     * A challenge limited to the selected credential
+     */
+    200: KeyChallenge;
+};
+
+export type AuthSecurityKeyCheckResponse = AuthSecurityKeyCheckResponses[keyof AuthSecurityKeyCheckResponses];
+
+export type AuthSecurityKeyVerifyData = {
+    body: KeyVerificationWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/verify';
+};
+
+export type AuthSecurityKeyVerifyErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyVerifyError = AuthSecurityKeyVerifyErrors[keyof AuthSecurityKeyVerifyErrors];
+
+export type AuthSecurityKeyVerifyResponses = {
+    /**
+     * The key is usable
+     */
+    204: void;
+};
+
+export type AuthSecurityKeyVerifyResponse = AuthSecurityKeyVerifyResponses[keyof AuthSecurityKeyVerifyResponses];
+
+export type AuthSecurityKeyRevokeData = {
+    body: KeyRevocationWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/revoke';
+};
+
+export type AuthSecurityKeyRevokeErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyRevokeError = AuthSecurityKeyRevokeErrors[keyof AuthSecurityKeyRevokeErrors];
+
+export type AuthSecurityKeyRevokeResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityKeyRevokeResponse = AuthSecurityKeyRevokeResponses[keyof AuthSecurityKeyRevokeResponses];
+
+export type AuthSecurityKeyOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/options';
+};
+
+export type AuthSecurityKeyOptionsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyOptionsError = AuthSecurityKeyOptionsErrors[keyof AuthSecurityKeyOptionsErrors];
+
+export type AuthSecurityKeyOptionsResponses = {
+    /**
+     * Private response
+     */
+    200: KeyChallenge;
+};
+
+export type AuthSecurityKeyOptionsResponse = AuthSecurityKeyOptionsResponses[keyof AuthSecurityKeyOptionsResponses];
+
+export type AuthSecurityKeyLoginData = {
+    body: KeyAssertionWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/login';
+};
+
+export type AuthSecurityKeyLoginErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyLoginError = AuthSecurityKeyLoginErrors[keyof AuthSecurityKeyLoginErrors];
+
+export type AuthSecurityKeyLoginResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityKeyLoginResponse = AuthSecurityKeyLoginResponses[keyof AuthSecurityKeyLoginResponses];
+
+export type AuthSecurityRescueStartData = {
+    body: RescueRequestWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/rescue/start';
+};
+
+export type AuthSecurityRescueStartErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityRescueStartError = AuthSecurityRescueStartErrors[keyof AuthSecurityRescueStartErrors];
+
+export type AuthSecurityRescueStartResponses = {
+    /**
+     * Private response
+     */
+    200: RescueEnrollment;
+};
+
+export type AuthSecurityRescueStartResponse = AuthSecurityRescueStartResponses[keyof AuthSecurityRescueStartResponses];
+
+export type AuthSecurityRescueFinishData = {
+    body: RescueProofWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/rescue/finish';
+};
+
+export type AuthSecurityRescueFinishErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityRescueFinishError = AuthSecurityRescueFinishErrors[keyof AuthSecurityRescueFinishErrors];
+
+export type AuthSecurityRescueFinishResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityCodeList;
+};
+
+export type AuthSecurityRescueFinishResponse = AuthSecurityRescueFinishResponses[keyof AuthSecurityRescueFinishResponses];
+
 export type AdminSecurityGetData = {
     body?: never;
     path?: never;
     query: {
         period: 'today' | 'week' | 'month' | 'year';
         page?: number;
-        group?: 'all' | 'logins' | 'factors' | 'permissions' | 'risk';
+        group?: 'all' | 'logins' | 'factors' | 'permissions' | 'risk' | 'denied';
+        actor?: string;
+        operation?: string;
+        level?: 'all' | 'info' | 'warning' | 'high';
     };
     url: '/api/admin/security';
 };
