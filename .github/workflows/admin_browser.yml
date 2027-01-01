@@ -1,0 +1,45 @@
+name: Admin browser tests
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/admin_browser.yml'
+      - 'frontend/e2e/**'
+      - 'frontend/src/app/**/admin/**'
+      - 'frontend/src/features/admin-access/**'
+      - 'backend/internal/handler/admin*.go'
+      - 'backend/internal/repository/admin/**'
+      - 'backend/internal/repository/migrations/admin/**'
+      - 'backend/internal/tests/e2e/admin_browser_test.go'
+      - 'config/comuniway-api.yaml'
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27'
+          cache-dependency-path: backend/go.sum
+      - name: Build a loopback-only browser fixture
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:18741
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci
+          npm run build
+      - name: Run Chrome against the isolated forum
+        working-directory: backend
+        run: go test -tags=browser -timeout 6m -count=1 -v ./internal/tests/e2e -run '^TestAdminBrowser$'
