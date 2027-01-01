@@ -84,9 +84,7 @@ it('switches the CPU chart to API metrics and distinguishes internal coverage fr
   expect(screen.getByRole('button', { name: /Ошибки 5xx/ })).toHaveTextContent(
     '5 %',
   );
-  expect(screen.getByRole('row', { name: /Next.js/ })).toHaveTextContent(
-    'Нет проверки',
-  );
+  expect(screen.getByText(/долю завершённых минут/)).toBeInTheDocument();
   expect(screen.getByRole('meter', { name: 'Хранилище' })).toHaveAttribute(
     'aria-valuenow',
     '10',

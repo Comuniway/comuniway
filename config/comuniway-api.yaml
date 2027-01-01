@@ -1276,6 +1276,21 @@ paths:
           $ref: '#/components/responses/AdminForbidden'
         '409':
           $ref: '#/components/responses/AdminConflict'
+  /api/admin/operations:
+    get:
+      operationId: adminOperationsGet
+      summary: Read release, backup verification, incident and database history (superAdmin)
+      responses:
+        '200':
+          description: Diagnostics for this environment, without credentials or backup paths
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOperations'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
   /api/admin/dashboard:
     get:
       operationId: adminDashboardGet
@@ -3541,6 +3556,73 @@ components:
         peakCpuPercent: { type: number, format: double }
         peakMemoryBytes: { type: integer, format: int64 }
         peakConnections: { type: integer, format: int64 }
+    AdminSchemaState:
+      type: object
+      required: [expected]
+      properties:
+        expected: { type: integer, format: int64 }
+        applied: { type: integer, format: int64 }
+        dirty: { type: boolean }
+    AdminReleaseRecord:
+      type: object
+      required: [startedAt, revision, core, admin]
+      properties:
+        startedAt: { type: string, format: date-time }
+        revision: { type: string }
+        core: { type: integer, format: int64 }
+        admin: { type: integer, format: int64 }
+    AdminBackupCheck:
+      type: object
+      required: [startedAt, state, dbBytes, mediaBytes, files]
+      properties:
+        startedAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time }
+        state: { type: string, enum: [running, complete, failed] }
+        dbBytes: { type: integer, format: int64 }
+        mediaBytes: { type: integer, format: int64 }
+        files: { type: integer, format: int64 }
+        checkedAt: { type: string, format: date-time }
+        restored: { type: boolean }
+    AdminMonitorIncident:
+      type: object
+      required: [kind, startedAt]
+      properties:
+        kind: { type: string, enum: [errors, cpu, ram, db, slow, heartbeat] }
+        startedAt: { type: string, format: date-time }
+        resolvedAt: { type: string, format: date-time }
+    AdminTableUsage:
+      type: object
+      required: [name, bytes]
+      properties:
+        name: { type: string }
+        bytes: { type: integer, format: int64 }
+        weekBytes: { type: integer, format: int64 }
+        monthBytes: { type: integer, format: int64 }
+    AdminOperations:
+      type: object
+      required: [at, dbLatencyMs, environment, core, admin, historyAvailable, releases, backups, incidents, tables]
+      properties:
+        at: { type: string, format: date-time }
+        environment: { type: string, enum: [dev, local] }
+        dbLatencyMs: { type: integer, format: int64 }
+        revision: { type: string }
+        core: { $ref: '#/components/schemas/AdminSchemaState' }
+        admin: { $ref: '#/components/schemas/AdminSchemaState' }
+        historyAvailable: { type: boolean }
+        releases:
+          type: array
+          items: { $ref: '#/components/schemas/AdminReleaseRecord' }
+        lastBackup: { $ref: '#/components/schemas/AdminBackupCheck' }
+        backups:
+          type: array
+          items: { $ref: '#/components/schemas/AdminBackupCheck' }
+        incidents:
+          type: array
+          items: { $ref: '#/components/schemas/AdminMonitorIncident' }
+        tablesAt: { type: string, format: date-time }
+        tables:
+          type: array
+          items: { $ref: '#/components/schemas/AdminTableUsage' }
     AdminServerStats:
       type: object
       required: [databaseBytes, memoryBytes, memoryTotalBytes, processOnly, connections, maxConnections, dbLatencyMs, current, previous, series, comparison]

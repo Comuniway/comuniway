@@ -574,6 +574,59 @@ export type AdminServerPoint = {
     peakConnections: number;
 };
 
+export type AdminSchemaState = {
+    expected: number;
+    applied?: number;
+    dirty?: boolean;
+};
+
+export type AdminReleaseRecord = {
+    startedAt: string;
+    revision: string;
+    core: number;
+    admin: number;
+};
+
+export type AdminBackupCheck = {
+    startedAt: string;
+    completedAt?: string;
+    state: 'running' | 'complete' | 'failed';
+    dbBytes: number;
+    mediaBytes: number;
+    files: number;
+    checkedAt?: string;
+    restored?: boolean;
+};
+
+export type AdminMonitorIncident = {
+    kind: 'errors' | 'cpu' | 'ram' | 'db' | 'slow' | 'heartbeat';
+    startedAt: string;
+    resolvedAt?: string;
+};
+
+export type AdminTableUsage = {
+    name: string;
+    bytes: number;
+    weekBytes?: number;
+    monthBytes?: number;
+};
+
+export type AdminOperations = {
+    at: string;
+    environment: 'dev' | 'local';
+    dbLatencyMs: number;
+    revision?: string;
+    core: AdminSchemaState;
+    admin: AdminSchemaState;
+    historyAvailable: boolean;
+    releases: Array<AdminReleaseRecord>;
+    lastBackup?: AdminBackupCheck;
+    backups: Array<AdminBackupCheck>;
+    incidents: Array<AdminMonitorIncident>;
+    tablesAt?: string;
+    tables: Array<AdminTableUsage>;
+};
+
 export type AdminServerStats = {
     since?: string;
     lastSeen?: string;
@@ -4102,6 +4155,35 @@ export type AdminAlertsConfigureResponses = {
 };
 
 export type AdminAlertsConfigureResponse = AdminAlertsConfigureResponses[keyof AdminAlertsConfigureResponses];
+
+export type AdminOperationsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/operations';
+};
+
+export type AdminOperationsGetErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Requires superAdmin
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminOperationsGetError = AdminOperationsGetErrors[keyof AdminOperationsGetErrors];
+
+export type AdminOperationsGetResponses = {
+    /**
+     * Diagnostics for this environment, without credentials or backup paths
+     */
+    200: AdminOperations;
+};
+
+export type AdminOperationsGetResponse = AdminOperationsGetResponses[keyof AdminOperationsGetResponses];
 
 export type AdminDashboardGetData = {
     body?: never;

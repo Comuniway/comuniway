@@ -19,10 +19,12 @@ import (
 // Only the process entrypoint starts this worker. No database access occurs
 // on the HTTP path. A sampling failure must not stop serving the forum.
 type serverMonitor struct {
-	pool      *pgxpool.Pool
-	resources resourceSampler
-	mu        sync.Mutex
-	minutes   map[time.Time]*serverAggregate
+	pool            *pgxpool.Pool
+	resources       resourceSampler
+	mu              sync.Mutex
+	minutes         map[time.Time]*serverAggregate
+	recordedRelease bool
+	sampledDay      time.Time
 }
 
 func MonitorServer(pool *pgxpool.Pool, next http.Handler) (http.Handler, func()) {
@@ -119,6 +121,11 @@ func (m *serverMonitor) sample(minute time.Time) {
 	if err := m.write(ctx, minute, v); err != nil {
 		// Never replay a missing heartbeat into a different minute.
 		log.Printf("server monitoring: missing sample (%T)", err)
+		return
+	}
+	// An unavailable diagnostics table must not roll back the heartbeat.
+	if err := m.observeOperations(ctx, minute); err != nil {
+		log.Printf("operations monitoring: missing observation (%T)", err)
 	}
 }
 

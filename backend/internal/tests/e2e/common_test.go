@@ -44,6 +44,8 @@ func postgresStart(ctx context.Context) (stop func()) {
 			"../../repository/migrations/admin/000018_sessions.up.sql",
 			"../../repository/migrations/admin/000019_content_activity.up.sql",
 			"../../repository/migrations/admin/000020_server_metrics.up.sql",
+			"../../repository/migrations/admin/000021_operations.up.sql",
+			"../../repository/migrations/admin/000022_visit_rollups.up.sql",
 		),
 		postgres.WithDatabase(globalConfig.DbName),
 		postgres.WithUsername(globalConfig.DbUser),

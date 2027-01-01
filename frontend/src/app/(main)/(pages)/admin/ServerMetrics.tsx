@@ -34,7 +34,7 @@ const p95 = (p: AdminServerPoint) => (p.requests ? p.p95Ms : undefined);
 
 const metrics = [
   {
-    label: 'Доступность',
+    label: 'Доступность API → БД',
     Icon: LuActivity,
     unit: '%',
     read: serverCoverage,
@@ -220,82 +220,6 @@ function Resources({
   );
 }
 
-function Services({ server }: { server: AdminServerStats }) {
-  const coverage = valueText(serverCoverage(server.current), '%');
-  const services = [
-    {
-      name: 'Сайт · Next.js',
-      response: '—',
-      status: 'Нет проверки',
-      availability: '—',
-    },
-    {
-      name: 'API · Go',
-      response: valueText(p95(server.current), 'мс'),
-      status: 'Ответил',
-      availability: coverage,
-    },
-    {
-      name: 'База данных · PostgreSQL',
-      response: server.lastSeen ? valueText(server.dbLatencyMs, 'мс') : '—',
-      status: 'Ответила',
-      availability: coverage,
-    },
-  ];
-  return (
-    <section className={cn(panel, 'min-h-[279px]')}>
-      <h2 className={heading}>Состояние сервисов сейчас</h2>
-      <div className='mt-2 overflow-auto'>
-        <table className='w-full text-right text-sm whitespace-nowrap tabular-nums'>
-          <thead className='text-[#a2a9c0]'>
-            <tr>
-              {['Сервис', 'Отклик', 'Доступность', 'Статус'].map((text) => (
-                <th
-                  key={text}
-                  scope='col'
-                  className='h-9 pl-3 font-medium first:pl-0 first:text-left'
-                >
-                  {text}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {services.map((service) => (
-              <tr
-                key={service.name}
-                className='h-[55px] border-t border-[#292d3f]'
-              >
-                <th scope='row' className='text-left font-medium'>
-                  {service.name}
-                </th>
-                <td className='pl-3'>{service.response}</td>
-                <td className='pl-3'>{service.availability}</td>
-                <td className='pl-3'>
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-2 rounded-lg px-2 text-sm leading-7 font-medium',
-                      service.status === 'Нет проверки'
-                        ? 'bg-[#a2a9c0]/10 text-[#a2a9c0]'
-                        : 'bg-[#62dbaf]/10 text-[#62dbaf]',
-                    )}
-                  >
-                    <span
-                      aria-hidden
-                      className='size-1.5 rounded-full bg-current'
-                    />
-                    {service.status}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
 function Notes({ server, until }: { server: AdminServerStats; until: string }) {
   const format = (date: string) =>
     new Date(date).toLocaleString('ru-RU', { timeZone: 'UTC' }) + ' UTC';
@@ -321,15 +245,11 @@ function Notes({ server, until }: { server: AdminServerStats; until: string }) {
         </p>
       )}
       <p>
-        Доступность — доля минут с успешной записью из API в PostgreSQL (
+        Доступность API → PostgreSQL показывает долю завершённых минут с
+        успешной записью из приложения в базу (
         {valueText(server.current.samples)} из{' '}
-        {valueText(server.current.expected)}). Это общий показатель для обоих
-        сервисов. Доступность из интернета не проверяется.
-      </p>
-      <p>
-        Статус показывает, кто ответил при загрузке статистики. Отклик API — p95
-        за период, отклик базы — время последнего запроса мониторинга. График и
-        показатели за период учитывают завершённые минуты.
+        {valueText(server.current.expected)}). Отклик API на графике показывает
+        p95 за период.
       </p>
     </div>
   );
@@ -420,10 +340,9 @@ export function ServerMetrics({
         />
       </div>
       <div className={columns}>
-        <Services server={server} />
+        <Notes server={server} until={data.until} />
         <Resources server={server} peak />
       </div>
-      <Notes server={server} until={data.until} />
     </>
   );
 }

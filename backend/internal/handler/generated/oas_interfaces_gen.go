@@ -97,6 +97,10 @@ type AdminMediaStatsRes interface {
 	adminMediaStatsRes()
 }
 
+type AdminOperationsGetRes interface {
+	adminOperationsGetRes()
+}
+
 type AdminOverviewGetRes interface {
 	adminOverviewGetRes()
 }

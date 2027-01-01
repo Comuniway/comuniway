@@ -22,7 +22,7 @@ func TestAdminServerMetrics(t *testing.T) {
 	require.NoError(t, db.QueryRow(t.Context(), "SELECT EXISTS(SELECT FROM admin_server_samples) OR EXISTS(SELECT FROM admin_server_hours)").Scan(&populated))
 	require.False(t, populated)
 	defer func() {
-		_, err := db.Exec(t.Context(), "DELETE FROM admin_server_samples; DELETE FROM admin_server_hours")
+		_, err := db.Exec(t.Context(), "DELETE FROM admin_server_samples; DELETE FROM admin_server_hours; DELETE FROM admin_monitor_incidents; DELETE FROM admin_storage_daily")
 		require.NoError(t, err)
 	}()
 	emit := func() {
@@ -82,6 +82,20 @@ func TestAdminServerMetrics(t *testing.T) {
 	b.PUT(alertsURL + "/preferences").WithJSON(&prefs).Expect().Status(204)
 	require.Equal(t, warning.Receipt, caseAlerts(b, "")["server"].Receipt)
 	require.Equal(t, "observe", string(policy(a).Mode))
+
+	// Two samples of the same warning constitute a single incident.
+	emit()
+	emit()
+	var total int
+	require.NoError(t, db.QueryRow(t.Context(), "SELECT count(*) FROM admin_monitor_incidents WHERE kind='errors' AND resolved_at IS NULL").Scan(&total))
+	require.Equal(t, 1, total)
+	require.NoError(t, db.QueryRow(t.Context(), "SELECT count(*) FROM admin_storage_daily WHERE relation_name='analytics_visit_batches'").Scan(&total))
+	require.Positive(t, total)
+	_, err = db.Exec(t.Context(), "UPDATE admin_server_samples SET minute=minute-interval '10 minutes'")
+	require.NoError(t, err)
+	emit()
+	require.NoError(t, db.QueryRow(t.Context(), "SELECT count(*) FROM admin_monitor_incidents WHERE kind IN ('errors','heartbeat') AND resolved_at IS NOT NULL").Scan(&total))
+	require.Equal(t, 2, total)
 }
 
 // Freeze now() in a transaction so the minute boundaries are deterministic.

@@ -20,6 +20,12 @@ func TestPrepareVisit(t *testing.T) {
 		ActiveDurationMs: 500, VisibleDurationMs: 1000, BatchStartAt: now.Add(-time.Second), BatchEndAt: now,
 	}
 	require.True(t, prepareVisit(&batch, now))
+	fast := batch
+	fast.BatchStartAt = fast.BatchStartAt.Add(2 * time.Minute)
+	fast.BatchEndAt = fast.BatchEndAt.Add(2 * time.Minute)
+	require.True(t, prepareVisit(&fast, now))
+	require.Equal(t, now, fast.BatchEndAt)
+	require.Equal(t, time.Second, fast.BatchEndAt.Sub(fast.BatchStartAt))
 	require.True(t, batch.IsMobile)
 	require.Equal(t, "google.co.uk", batch.ReferrerDomain)
 	for name, invalid := range map[string]func(*model.AnalyticsVisitBatchInsert){

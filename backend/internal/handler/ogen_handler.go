@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -47,6 +48,7 @@ import (
 
 // OgenHandler implements api.Handler.
 type OgenHandler struct {
+	devServer         bool
 	admin             *admin.Store
 	reauth            *ratelimit.Limiter
 	appealAttempts    *ratelimit.Limiter
@@ -231,6 +233,8 @@ func RegisterOgenRoutes(mux *http.ServeMux, cfg *config.AppConfig) {
 	ogenHandler := NewOgenHandler(authH, userH, categoriesH, postsH, mediaH, analyticsH, versionH)
 	if adminEnabled(cfg.Server.BaseURL) {
 		analyticsH.sessions = true
+		base, _ := url.Parse(cfg.Server.BaseURL)
+		ogenHandler.devServer = base.Hostname() == "dev.comuniway.com"
 		ogenHandler.admin, err = admin.New(cfg.Database.DSN())
 		if err != nil {
 			panic(err)

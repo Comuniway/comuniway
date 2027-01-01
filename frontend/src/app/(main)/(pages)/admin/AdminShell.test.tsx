@@ -66,6 +66,28 @@ it('does not send an email address to the post search or a URL', async () => {
   expect(posts).not.toHaveBeenCalled();
 });
 it('switches real statistics by period and opens server resources', async () => {
+  server.use(
+    http.get(admin + '/operations', () =>
+      HttpResponse.json({
+        environment: 'local',
+        dbLatencyMs: 2,
+        at: new Date().toISOString(),
+        core: { applied: 20, expected: 20, dirty: false },
+        admin: { applied: 22, expected: 22, dirty: false },
+        historyAvailable: true,
+        releases: [],
+        backups: [],
+        tables: [],
+        incidents: [],
+      }),
+    ),
+    http.get(window.location.origin + '/', () =>
+      HttpResponse.html('<script src="/_next/app.js"></script>'),
+    ),
+    http.get(window.location.origin + '/api/version', () =>
+      HttpResponse.json({ commit: 'a'.repeat(40) }),
+    ),
+  );
   const user = mount();
   const switchPeriod = async (label: string) => {
     const button = await screen.findByRole('button', { name: label });
@@ -88,6 +110,16 @@ it('switches real statistics by period and opens server resources', async () => 
   );
   await user.click(screen.getByRole('button', { name: 'Сервер' }));
   await screen.findByRole('heading', { name: 'Ресурсы сервера сейчас' });
+  await user.click(
+    await screen.findByRole('button', { name: 'Резервные копии' }),
+  );
+  await screen.findByText(/Успешные копии этого окружения/);
+  await user.click(screen.getByRole('button', { name: 'Версии и откат' }));
+  expect(await screen.findByText('22 / 22')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Рост таблиц' }));
+  expect(
+    await screen.findByText(/Ожидаем первый суточный/),
+  ).toBeInTheDocument();
   expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '10');
   const menu = within(
     screen.getByRole('navigation', { name: 'Управление форумом' }),

@@ -50,6 +50,7 @@ it('does not count the same interval on blur, pagehide and cleanup while fetch i
   const batches = trace();
   const { unmount } = render(<AnalyticsBatchTracker />);
   vi.advanceTimersByTime(60000);
+  window.dispatchEvent(new Event('scroll'));
   vi.advanceTimersByTime(1000);
   window.dispatchEvent(new Event('blur'));
   vi.advanceTimersByTime(500);
@@ -123,18 +124,33 @@ it('ignores searches, logins, filters and submission of unrelated forms', () => 
   expect(JSON.stringify(batches)).not.toContain('Личный текст');
 });
 
+it('stops at a minute of inactivity and resumes without counting the idle gap', () => {
+  const batches = trace();
+  const { unmount } = render(<AnalyticsBatchTracker />);
+  vi.advanceTimersByTime(6 * 60000 + 100);
+  expect(batches.map((row) => row.activeDurationMs)).toEqual([60000]);
+  window.dispatchEvent(new Event('scroll'));
+  vi.advanceTimersByTime(2400);
+  unmount();
+  expect(batches.map((row) => row.activeDurationMs)).toEqual([60000, 2400]);
+  expect(batches[1].sessionId).toBe(batches[0].sessionId);
+  expect(
+    Date.parse(batches[1].batchEndAt) - Date.parse(batches[1].batchStartAt),
+  ).toBe(2400);
+});
+
 it('does not start a new visit just because a tab stayed open', () => {
   const batches = trace();
   const { unmount } = render(<AnalyticsBatchTracker />);
   vi.advanceTimersByTime(IDLE_MS + 60000);
-  expect(batches).toHaveLength(30);
+  expect(batches).toHaveLength(1);
   window.dispatchEvent(new Event('pointerdown'));
   vi.advanceTimersByTime(2000);
   unmount();
-  expect(batches).toHaveLength(31);
-  expect(batches[30].sessionId).not.toBe(batches[0].sessionId);
-  expect(batches[30].visitorId).toBe(batches[0].visitorId);
-  expect(batches[30].activeDurationMs).toBe(2000);
+  expect(batches).toHaveLength(2);
+  expect(batches[1].sessionId).not.toBe(batches[0].sessionId);
+  expect(batches[1].visitorId).toBe(batches[0].visitorId);
+  expect(batches[1].activeDurationMs).toBe(2000);
 });
 
 it('keeps only safe campaign slugs and the external domain', () => {

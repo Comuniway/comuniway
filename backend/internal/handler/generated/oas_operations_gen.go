@@ -30,6 +30,7 @@ const (
 	AdminMediaListOperation            OperationName = "AdminMediaList"
 	AdminMediaPreviewOperation         OperationName = "AdminMediaPreview"
 	AdminMediaStatsOperation           OperationName = "AdminMediaStats"
+	AdminOperationsGetOperation        OperationName = "AdminOperationsGet"
 	AdminOverviewGetOperation          OperationName = "AdminOverviewGet"
 	AdminPolicyGetOperation            OperationName = "AdminPolicyGet"
 	AdminPolicySaveOperation           OperationName = "AdminPolicySave"

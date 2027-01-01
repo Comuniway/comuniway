@@ -69,6 +69,12 @@ func prepareVisit(b *model.AnalyticsVisitBatchInsert, now time.Time) bool {
 		span > 2*time.Minute || b.VisibleDurationMs > span.Milliseconds() {
 		return false
 	}
+	// A fast client clock must not postpone "online" or put a real visit in
+	// tomorrow's bucket. Keep the validated duration and don't revive old data.
+	if b.BatchEndAt.After(now) {
+		b.BatchStartAt = now.Add(-span)
+		b.BatchEndAt = now
+	}
 	switch b.Device {
 	case "desktop", "mobile", "tablet":
 		b.IsMobile = b.Device != "desktop"

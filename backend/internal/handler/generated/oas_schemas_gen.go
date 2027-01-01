@@ -1038,6 +1038,146 @@ func (s *AdminAudit) SetAt(val time.Time) {
 	s.At = val
 }
 
+// Ref: #/components/schemas/AdminBackupCheck
+type AdminBackupCheck struct {
+	StartedAt   time.Time             `json:"startedAt"`
+	CompletedAt OptDateTime           `json:"completedAt"`
+	State       AdminBackupCheckState `json:"state"`
+	DbBytes     int64                 `json:"dbBytes"`
+	MediaBytes  int64                 `json:"mediaBytes"`
+	Files       int64                 `json:"files"`
+	CheckedAt   OptDateTime           `json:"checkedAt"`
+	Restored    OptBool               `json:"restored"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *AdminBackupCheck) GetStartedAt() time.Time {
+	return s.StartedAt
+}
+
+// GetCompletedAt returns the value of CompletedAt.
+func (s *AdminBackupCheck) GetCompletedAt() OptDateTime {
+	return s.CompletedAt
+}
+
+// GetState returns the value of State.
+func (s *AdminBackupCheck) GetState() AdminBackupCheckState {
+	return s.State
+}
+
+// GetDbBytes returns the value of DbBytes.
+func (s *AdminBackupCheck) GetDbBytes() int64 {
+	return s.DbBytes
+}
+
+// GetMediaBytes returns the value of MediaBytes.
+func (s *AdminBackupCheck) GetMediaBytes() int64 {
+	return s.MediaBytes
+}
+
+// GetFiles returns the value of Files.
+func (s *AdminBackupCheck) GetFiles() int64 {
+	return s.Files
+}
+
+// GetCheckedAt returns the value of CheckedAt.
+func (s *AdminBackupCheck) GetCheckedAt() OptDateTime {
+	return s.CheckedAt
+}
+
+// GetRestored returns the value of Restored.
+func (s *AdminBackupCheck) GetRestored() OptBool {
+	return s.Restored
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *AdminBackupCheck) SetStartedAt(val time.Time) {
+	s.StartedAt = val
+}
+
+// SetCompletedAt sets the value of CompletedAt.
+func (s *AdminBackupCheck) SetCompletedAt(val OptDateTime) {
+	s.CompletedAt = val
+}
+
+// SetState sets the value of State.
+func (s *AdminBackupCheck) SetState(val AdminBackupCheckState) {
+	s.State = val
+}
+
+// SetDbBytes sets the value of DbBytes.
+func (s *AdminBackupCheck) SetDbBytes(val int64) {
+	s.DbBytes = val
+}
+
+// SetMediaBytes sets the value of MediaBytes.
+func (s *AdminBackupCheck) SetMediaBytes(val int64) {
+	s.MediaBytes = val
+}
+
+// SetFiles sets the value of Files.
+func (s *AdminBackupCheck) SetFiles(val int64) {
+	s.Files = val
+}
+
+// SetCheckedAt sets the value of CheckedAt.
+func (s *AdminBackupCheck) SetCheckedAt(val OptDateTime) {
+	s.CheckedAt = val
+}
+
+// SetRestored sets the value of Restored.
+func (s *AdminBackupCheck) SetRestored(val OptBool) {
+	s.Restored = val
+}
+
+type AdminBackupCheckState string
+
+const (
+	AdminBackupCheckStateRunning  AdminBackupCheckState = "running"
+	AdminBackupCheckStateComplete AdminBackupCheckState = "complete"
+	AdminBackupCheckStateFailed   AdminBackupCheckState = "failed"
+)
+
+// AllValues returns all AdminBackupCheckState values.
+func (AdminBackupCheckState) AllValues() []AdminBackupCheckState {
+	return []AdminBackupCheckState{
+		AdminBackupCheckStateRunning,
+		AdminBackupCheckStateComplete,
+		AdminBackupCheckStateFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminBackupCheckState) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminBackupCheckStateRunning:
+		return []byte(s), nil
+	case AdminBackupCheckStateComplete:
+		return []byte(s), nil
+	case AdminBackupCheckStateFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminBackupCheckState) UnmarshalText(data []byte) error {
+	switch AdminBackupCheckState(data) {
+	case AdminBackupCheckStateRunning:
+		*s = AdminBackupCheckStateRunning
+		return nil
+	case AdminBackupCheckStateComplete:
+		*s = AdminBackupCheckStateComplete
+		return nil
+	case AdminBackupCheckStateFailed:
+		*s = AdminBackupCheckStateFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type AdminBatchApplyBadRequest ErrorStringMessage
 
 func (*AdminBatchApplyBadRequest) adminBatchApplyRes() {}
@@ -5104,6 +5244,310 @@ func (s *AdminModeratorStats) SetTransfers(val int) {
 	s.Transfers = val
 }
 
+// Ref: #/components/schemas/AdminMonitorIncident
+type AdminMonitorIncident struct {
+	Kind       AdminMonitorIncidentKind `json:"kind"`
+	StartedAt  time.Time                `json:"startedAt"`
+	ResolvedAt OptDateTime              `json:"resolvedAt"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AdminMonitorIncident) GetKind() AdminMonitorIncidentKind {
+	return s.Kind
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *AdminMonitorIncident) GetStartedAt() time.Time {
+	return s.StartedAt
+}
+
+// GetResolvedAt returns the value of ResolvedAt.
+func (s *AdminMonitorIncident) GetResolvedAt() OptDateTime {
+	return s.ResolvedAt
+}
+
+// SetKind sets the value of Kind.
+func (s *AdminMonitorIncident) SetKind(val AdminMonitorIncidentKind) {
+	s.Kind = val
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *AdminMonitorIncident) SetStartedAt(val time.Time) {
+	s.StartedAt = val
+}
+
+// SetResolvedAt sets the value of ResolvedAt.
+func (s *AdminMonitorIncident) SetResolvedAt(val OptDateTime) {
+	s.ResolvedAt = val
+}
+
+type AdminMonitorIncidentKind string
+
+const (
+	AdminMonitorIncidentKindErrors    AdminMonitorIncidentKind = "errors"
+	AdminMonitorIncidentKindCPU       AdminMonitorIncidentKind = "cpu"
+	AdminMonitorIncidentKindRAM       AdminMonitorIncidentKind = "ram"
+	AdminMonitorIncidentKindDb        AdminMonitorIncidentKind = "db"
+	AdminMonitorIncidentKindSlow      AdminMonitorIncidentKind = "slow"
+	AdminMonitorIncidentKindHeartbeat AdminMonitorIncidentKind = "heartbeat"
+)
+
+// AllValues returns all AdminMonitorIncidentKind values.
+func (AdminMonitorIncidentKind) AllValues() []AdminMonitorIncidentKind {
+	return []AdminMonitorIncidentKind{
+		AdminMonitorIncidentKindErrors,
+		AdminMonitorIncidentKindCPU,
+		AdminMonitorIncidentKindRAM,
+		AdminMonitorIncidentKindDb,
+		AdminMonitorIncidentKindSlow,
+		AdminMonitorIncidentKindHeartbeat,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminMonitorIncidentKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminMonitorIncidentKindErrors:
+		return []byte(s), nil
+	case AdminMonitorIncidentKindCPU:
+		return []byte(s), nil
+	case AdminMonitorIncidentKindRAM:
+		return []byte(s), nil
+	case AdminMonitorIncidentKindDb:
+		return []byte(s), nil
+	case AdminMonitorIncidentKindSlow:
+		return []byte(s), nil
+	case AdminMonitorIncidentKindHeartbeat:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminMonitorIncidentKind) UnmarshalText(data []byte) error {
+	switch AdminMonitorIncidentKind(data) {
+	case AdminMonitorIncidentKindErrors:
+		*s = AdminMonitorIncidentKindErrors
+		return nil
+	case AdminMonitorIncidentKindCPU:
+		*s = AdminMonitorIncidentKindCPU
+		return nil
+	case AdminMonitorIncidentKindRAM:
+		*s = AdminMonitorIncidentKindRAM
+		return nil
+	case AdminMonitorIncidentKindDb:
+		*s = AdminMonitorIncidentKindDb
+		return nil
+	case AdminMonitorIncidentKindSlow:
+		*s = AdminMonitorIncidentKindSlow
+		return nil
+	case AdminMonitorIncidentKindHeartbeat:
+		*s = AdminMonitorIncidentKindHeartbeat
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AdminOperations
+type AdminOperations struct {
+	At               time.Time                  `json:"at"`
+	Environment      AdminOperationsEnvironment `json:"environment"`
+	DbLatencyMs      int64                      `json:"dbLatencyMs"`
+	Revision         OptString                  `json:"revision"`
+	Core             AdminSchemaState           `json:"core"`
+	Admin            AdminSchemaState           `json:"admin"`
+	HistoryAvailable bool                       `json:"historyAvailable"`
+	Releases         []AdminReleaseRecord       `json:"releases"`
+	LastBackup       OptAdminBackupCheck        `json:"lastBackup"`
+	Backups          []AdminBackupCheck         `json:"backups"`
+	Incidents        []AdminMonitorIncident     `json:"incidents"`
+	TablesAt         OptDateTime                `json:"tablesAt"`
+	Tables           []AdminTableUsage          `json:"tables"`
+}
+
+// GetAt returns the value of At.
+func (s *AdminOperations) GetAt() time.Time {
+	return s.At
+}
+
+// GetEnvironment returns the value of Environment.
+func (s *AdminOperations) GetEnvironment() AdminOperationsEnvironment {
+	return s.Environment
+}
+
+// GetDbLatencyMs returns the value of DbLatencyMs.
+func (s *AdminOperations) GetDbLatencyMs() int64 {
+	return s.DbLatencyMs
+}
+
+// GetRevision returns the value of Revision.
+func (s *AdminOperations) GetRevision() OptString {
+	return s.Revision
+}
+
+// GetCore returns the value of Core.
+func (s *AdminOperations) GetCore() AdminSchemaState {
+	return s.Core
+}
+
+// GetAdmin returns the value of Admin.
+func (s *AdminOperations) GetAdmin() AdminSchemaState {
+	return s.Admin
+}
+
+// GetHistoryAvailable returns the value of HistoryAvailable.
+func (s *AdminOperations) GetHistoryAvailable() bool {
+	return s.HistoryAvailable
+}
+
+// GetReleases returns the value of Releases.
+func (s *AdminOperations) GetReleases() []AdminReleaseRecord {
+	return s.Releases
+}
+
+// GetLastBackup returns the value of LastBackup.
+func (s *AdminOperations) GetLastBackup() OptAdminBackupCheck {
+	return s.LastBackup
+}
+
+// GetBackups returns the value of Backups.
+func (s *AdminOperations) GetBackups() []AdminBackupCheck {
+	return s.Backups
+}
+
+// GetIncidents returns the value of Incidents.
+func (s *AdminOperations) GetIncidents() []AdminMonitorIncident {
+	return s.Incidents
+}
+
+// GetTablesAt returns the value of TablesAt.
+func (s *AdminOperations) GetTablesAt() OptDateTime {
+	return s.TablesAt
+}
+
+// GetTables returns the value of Tables.
+func (s *AdminOperations) GetTables() []AdminTableUsage {
+	return s.Tables
+}
+
+// SetAt sets the value of At.
+func (s *AdminOperations) SetAt(val time.Time) {
+	s.At = val
+}
+
+// SetEnvironment sets the value of Environment.
+func (s *AdminOperations) SetEnvironment(val AdminOperationsEnvironment) {
+	s.Environment = val
+}
+
+// SetDbLatencyMs sets the value of DbLatencyMs.
+func (s *AdminOperations) SetDbLatencyMs(val int64) {
+	s.DbLatencyMs = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *AdminOperations) SetRevision(val OptString) {
+	s.Revision = val
+}
+
+// SetCore sets the value of Core.
+func (s *AdminOperations) SetCore(val AdminSchemaState) {
+	s.Core = val
+}
+
+// SetAdmin sets the value of Admin.
+func (s *AdminOperations) SetAdmin(val AdminSchemaState) {
+	s.Admin = val
+}
+
+// SetHistoryAvailable sets the value of HistoryAvailable.
+func (s *AdminOperations) SetHistoryAvailable(val bool) {
+	s.HistoryAvailable = val
+}
+
+// SetReleases sets the value of Releases.
+func (s *AdminOperations) SetReleases(val []AdminReleaseRecord) {
+	s.Releases = val
+}
+
+// SetLastBackup sets the value of LastBackup.
+func (s *AdminOperations) SetLastBackup(val OptAdminBackupCheck) {
+	s.LastBackup = val
+}
+
+// SetBackups sets the value of Backups.
+func (s *AdminOperations) SetBackups(val []AdminBackupCheck) {
+	s.Backups = val
+}
+
+// SetIncidents sets the value of Incidents.
+func (s *AdminOperations) SetIncidents(val []AdminMonitorIncident) {
+	s.Incidents = val
+}
+
+// SetTablesAt sets the value of TablesAt.
+func (s *AdminOperations) SetTablesAt(val OptDateTime) {
+	s.TablesAt = val
+}
+
+// SetTables sets the value of Tables.
+func (s *AdminOperations) SetTables(val []AdminTableUsage) {
+	s.Tables = val
+}
+
+func (*AdminOperations) adminOperationsGetRes() {}
+
+type AdminOperationsEnvironment string
+
+const (
+	AdminOperationsEnvironmentDev   AdminOperationsEnvironment = "dev"
+	AdminOperationsEnvironmentLocal AdminOperationsEnvironment = "local"
+)
+
+// AllValues returns all AdminOperationsEnvironment values.
+func (AdminOperationsEnvironment) AllValues() []AdminOperationsEnvironment {
+	return []AdminOperationsEnvironment{
+		AdminOperationsEnvironmentDev,
+		AdminOperationsEnvironmentLocal,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminOperationsEnvironment) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminOperationsEnvironmentDev:
+		return []byte(s), nil
+	case AdminOperationsEnvironmentLocal:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminOperationsEnvironment) UnmarshalText(data []byte) error {
+	switch AdminOperationsEnvironment(data) {
+	case AdminOperationsEnvironmentDev:
+		*s = AdminOperationsEnvironmentDev
+		return nil
+	case AdminOperationsEnvironmentLocal:
+		*s = AdminOperationsEnvironmentLocal
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminOperationsGetForbidden ErrorStringMessage
+
+func (*AdminOperationsGetForbidden) adminOperationsGetRes() {}
+
+type AdminOperationsGetUnauthorized ErrorStringMessage
+
+func (*AdminOperationsGetUnauthorized) adminOperationsGetRes() {}
+
 // Ref: #/components/schemas/AdminOrder
 type AdminOrder struct {
 	// Full list of IDs before the change, for optimistic concurrency control.
@@ -6144,6 +6588,54 @@ func (s *AdminQueue) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/AdminReleaseRecord
+type AdminReleaseRecord struct {
+	StartedAt time.Time `json:"startedAt"`
+	Revision  string    `json:"revision"`
+	Core      int64     `json:"core"`
+	Admin     int64     `json:"admin"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *AdminReleaseRecord) GetStartedAt() time.Time {
+	return s.StartedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *AdminReleaseRecord) GetRevision() string {
+	return s.Revision
+}
+
+// GetCore returns the value of Core.
+func (s *AdminReleaseRecord) GetCore() int64 {
+	return s.Core
+}
+
+// GetAdmin returns the value of Admin.
+func (s *AdminReleaseRecord) GetAdmin() int64 {
+	return s.Admin
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *AdminReleaseRecord) SetStartedAt(val time.Time) {
+	s.StartedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *AdminReleaseRecord) SetRevision(val string) {
+	s.Revision = val
+}
+
+// SetCore sets the value of Core.
+func (s *AdminReleaseRecord) SetCore(val int64) {
+	s.Core = val
+}
+
+// SetAdmin sets the value of Admin.
+func (s *AdminReleaseRecord) SetAdmin(val int64) {
+	s.Admin = val
+}
+
 // Ref: #/components/schemas/AdminReport
 type AdminReport struct {
 	Kind          AdminReportKind        `json:"kind"`
@@ -6990,6 +7482,43 @@ func (s *AdminSanctionAction) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/AdminSchemaState
+type AdminSchemaState struct {
+	Expected int64    `json:"expected"`
+	Applied  OptInt64 `json:"applied"`
+	Dirty    OptBool  `json:"dirty"`
+}
+
+// GetExpected returns the value of Expected.
+func (s *AdminSchemaState) GetExpected() int64 {
+	return s.Expected
+}
+
+// GetApplied returns the value of Applied.
+func (s *AdminSchemaState) GetApplied() OptInt64 {
+	return s.Applied
+}
+
+// GetDirty returns the value of Dirty.
+func (s *AdminSchemaState) GetDirty() OptBool {
+	return s.Dirty
+}
+
+// SetExpected sets the value of Expected.
+func (s *AdminSchemaState) SetExpected(val int64) {
+	s.Expected = val
+}
+
+// SetApplied sets the value of Applied.
+func (s *AdminSchemaState) SetApplied(val OptInt64) {
+	s.Applied = val
+}
+
+// SetDirty sets the value of Dirty.
+func (s *AdminSchemaState) SetDirty(val OptBool) {
+	s.Dirty = val
 }
 
 // Ref: #/components/schemas/AdminSelection
@@ -8294,6 +8823,54 @@ func (*AdminSupportListForbidden) adminSupportListRes() {}
 type AdminSupportListUnauthorized ErrorStringMessage
 
 func (*AdminSupportListUnauthorized) adminSupportListRes() {}
+
+// Ref: #/components/schemas/AdminTableUsage
+type AdminTableUsage struct {
+	Name       string   `json:"name"`
+	Bytes      int64    `json:"bytes"`
+	WeekBytes  OptInt64 `json:"weekBytes"`
+	MonthBytes OptInt64 `json:"monthBytes"`
+}
+
+// GetName returns the value of Name.
+func (s *AdminTableUsage) GetName() string {
+	return s.Name
+}
+
+// GetBytes returns the value of Bytes.
+func (s *AdminTableUsage) GetBytes() int64 {
+	return s.Bytes
+}
+
+// GetWeekBytes returns the value of WeekBytes.
+func (s *AdminTableUsage) GetWeekBytes() OptInt64 {
+	return s.WeekBytes
+}
+
+// GetMonthBytes returns the value of MonthBytes.
+func (s *AdminTableUsage) GetMonthBytes() OptInt64 {
+	return s.MonthBytes
+}
+
+// SetName sets the value of Name.
+func (s *AdminTableUsage) SetName(val string) {
+	s.Name = val
+}
+
+// SetBytes sets the value of Bytes.
+func (s *AdminTableUsage) SetBytes(val int64) {
+	s.Bytes = val
+}
+
+// SetWeekBytes sets the value of WeekBytes.
+func (s *AdminTableUsage) SetWeekBytes(val OptInt64) {
+	s.WeekBytes = val
+}
+
+// SetMonthBytes sets the value of MonthBytes.
+func (s *AdminTableUsage) SetMonthBytes(val OptInt64) {
+	s.MonthBytes = val
+}
 
 // Ref: #/components/schemas/AdminTarget
 type AdminTarget struct {
@@ -14076,6 +14653,52 @@ func (o OptAdminAudit) Get() (v AdminAudit, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptAdminAudit) Or(d AdminAudit) AdminAudit {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminBackupCheck returns new OptAdminBackupCheck with value set to v.
+func NewOptAdminBackupCheck(v AdminBackupCheck) OptAdminBackupCheck {
+	return OptAdminBackupCheck{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminBackupCheck is optional AdminBackupCheck.
+type OptAdminBackupCheck struct {
+	Value AdminBackupCheck
+	Set   bool
+}
+
+// IsSet returns true if OptAdminBackupCheck was set.
+func (o OptAdminBackupCheck) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminBackupCheck) Reset() {
+	var v AdminBackupCheck
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminBackupCheck) SetTo(v AdminBackupCheck) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminBackupCheck) Get() (v AdminBackupCheck, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminBackupCheck) Or(d AdminBackupCheck) AdminBackupCheck {
 	if v, ok := o.Get(); ok {
 		return v
 	}

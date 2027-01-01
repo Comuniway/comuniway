@@ -58,6 +58,7 @@ var operationRolesCookieAuth = map[string][]string{
 	AdminMediaListOperation:            []string{},
 	AdminMediaPreviewOperation:         []string{},
 	AdminMediaStatsOperation:           []string{},
+	AdminOperationsGetOperation:        []string{},
 	AdminOverviewGetOperation:          []string{},
 	AdminPolicyGetOperation:            []string{},
 	AdminPolicySaveOperation:           []string{},

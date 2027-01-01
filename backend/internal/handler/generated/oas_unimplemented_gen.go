@@ -229,6 +229,15 @@ func (UnimplementedHandler) AdminMediaStats(ctx context.Context) (r AdminMediaSt
 	return r, ht.ErrNotImplemented
 }
 
+// AdminOperationsGet implements adminOperationsGet operation.
+//
+// Read release, backup verification, incident and database history (superAdmin).
+//
+// GET /api/admin/operations
+func (UnimplementedHandler) AdminOperationsGet(ctx context.Context) (r AdminOperationsGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminOverviewGet implements adminOverviewGet operation.
 //
 // Section list and moderation counters.

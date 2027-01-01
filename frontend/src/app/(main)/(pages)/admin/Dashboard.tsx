@@ -24,6 +24,7 @@ import { titles } from './Journal';
 import { Disk } from './MediaStats';
 import { pageSize, useAdminQueries } from './model';
 import { card } from './moderationModel';
+import { Operations } from './Operations';
 import { ServerMetrics } from './ServerMetrics';
 import TrendChart from './Trend';
 import { accountDate, softButton } from './userModel';
@@ -197,6 +198,7 @@ export default function Dashboard({
         period={period}
         setPeriod={setPeriod}
       />
+      {section === 'Сервер' && <Operations />}
       {summary.isError ? (
         <LoadError label='статистику' retry={() => void summary.refetch()} />
       ) : !data ? (

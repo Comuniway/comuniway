@@ -14,6 +14,8 @@ import {
 } from '../lib/visit';
 
 const FLUSH_MS = 60_000;
+// Allow a minute for reading. A new session still requires 30 minutes idle.
+const ACTIVE_MS = 60_000;
 
 export function AnalyticsBatchTracker({
   enabled = true,
@@ -24,6 +26,7 @@ export function AnalyticsBatchTracker({
     if (!enabled || !window.crypto?.getRandomValues) return;
     const identified = moderationAvailable(apiBaseUrl);
     const device = deviceType(navigator);
+    const activeWindow = identified ? ACTIVE_MS : IDLE_MS;
     let visible = document.visibilityState === 'visible';
     let focused = document.hasFocus();
     let since = Date.now();
@@ -39,7 +42,7 @@ export function AnalyticsBatchTracker({
     // Integrate intervals on transitions rather than counting wall time in
     // hidden tabs. A minute timer does not extend an idle session.
     function advance(now: number) {
-      const end = Math.min(now, lastActivity + IDLE_MS);
+      const end = Math.min(now, lastActivity + activeWindow);
       if (visible && end > last) {
         const elapsed = Math.min(FLUSH_MS, end - last);
         visibleMs += elapsed;
@@ -51,7 +54,7 @@ export function AnalyticsBatchTracker({
     function flush() {
       const now = Date.now();
       advance(now);
-      const end = Math.min(now, lastActivity + IDLE_MS);
+      const end = Math.min(now, lastActivity + activeWindow);
       const start = Math.max(since, end - 2 * FLUSH_MS);
       since = now;
       const duration = Math.max(0, end - start);
@@ -97,7 +100,12 @@ export function AnalyticsBatchTracker({
       if (!visible) return;
       const now = Date.now();
       const expired = now - lastActivity >= IDLE_MS;
-      if (expired) flush();
+      // Finish the old interval before updating lastActivity. Otherwise the
+      // idle gap preceding the first input would be counted as active.
+      if (expired || now - lastActivity >= activeWindow) {
+        flush();
+        last = since = now;
+      }
       if (identified && (!visit || expired || now - visit.lastActive >= 1000)) {
         const next = touchVisit(now, visit);
         if (

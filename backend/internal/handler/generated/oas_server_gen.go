@@ -152,6 +152,12 @@ type Handler interface {
 	//
 	// GET /api/admin/media/stats
 	AdminMediaStats(ctx context.Context) (AdminMediaStatsRes, error)
+	// AdminOperationsGet implements adminOperationsGet operation.
+	//
+	// Read release, backup verification, incident and database history (superAdmin).
+	//
+	// GET /api/admin/operations
+	AdminOperationsGet(ctx context.Context) (AdminOperationsGetRes, error)
 	// AdminOverviewGet implements adminOverviewGet operation.
 	//
 	// Section list and moderation counters.
