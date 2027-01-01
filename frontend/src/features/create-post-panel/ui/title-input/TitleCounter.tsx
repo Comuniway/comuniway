@@ -1,15 +1,13 @@
-import { HTMLAttributes } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 
-import { CreatePostTypes } from '../../model/create-post.schema';
+import {
+  type CreatePostTypes,
+  titleMaxLength,
+} from '../../model/create-post.schema';
 
 import { cn } from '@/shared/lib/classNames';
 
-interface TitleCounterProps extends HTMLAttributes<HTMLSpanElement> {
-  titleMaxLenght: number;
-}
-export function TitleCounter(props: TitleCounterProps) {
-  const { className, titleMaxLenght } = props;
+export function TitleCounter({ className }: { className?: string }) {
   const { control } = useFormContext<CreatePostTypes>();
 
   const title = useWatch({
@@ -17,15 +15,19 @@ export function TitleCounter(props: TitleCounterProps) {
     name: 'title',
   });
 
-  const currentLength = (title ?? '').length;
+  // Match server and schema code points, including a restored draft. Native
+  // maxLength counts UTF-16 units and would reject a valid final emoji.
+  const currentLength = Array.from(title?.trim() ?? '').length;
   return (
     <span
+      id='title-count'
       className={cn(
         'text-gray-9e absolute top-1/2 right-0 -translate-y-1/2 px-5 text-lg',
+        currentLength > titleMaxLength && 'text-rose-300',
         className,
       )}
     >
-      {currentLength} / {titleMaxLenght}
+      {currentLength} / {titleMaxLength}
     </span>
   );
 }

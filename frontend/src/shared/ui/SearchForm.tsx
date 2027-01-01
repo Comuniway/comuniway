@@ -4,8 +4,32 @@ import { type FormEvent, useEffect, useRef } from 'react';
 import { LuSearch, LuX } from 'react-icons/lu';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
+const limit = 100;
+
+// Cap the work even for a long pasted value. for...of keeps surrogate pairs intact.
+function clipQuery(value: string) {
+  let end = 0;
+  let count = 0;
+  for (const point of value) {
+    if (count === limit) return value.slice(0, end);
+    end += point.length;
+    count++;
+  }
+  return value;
+}
+
+function termOf(raw: string) {
+  return clipQuery(raw.trim()).trimEnd();
+}
+
+function limitInput(input: HTMLInputElement) {
+  const text = input.value.trimStart();
+  const clipped = clipQuery(text);
+  if (clipped.length < text.length) input.value = clipped;
+}
+
 export function searchTerm(params: Pick<URLSearchParams, 'get'>) {
-  return params.get('q')?.trim().slice(0, 100) || undefined;
+  return termOf(params.get('q') ?? '') || undefined;
 }
 
 export function SearchForm({
@@ -27,7 +51,8 @@ export function SearchForm({
   }, [id]);
   function submit(raw: string) {
     const next = new URLSearchParams(params);
-    const term = raw.trim();
+    const term = termOf(raw);
+    if (input.current) input.current.value = term;
     if (term) next.set('q', term);
     else next.delete('q');
     next.delete('page');
@@ -56,7 +81,11 @@ export function SearchForm({
         aria-label={label}
         placeholder={placeholder}
         autoComplete='off'
-        maxLength={100}
+        onInput={(event) => {
+          if (!(event.nativeEvent as InputEvent).isComposing)
+            limitInput(event.currentTarget);
+        }}
+        onCompositionEnd={(event) => limitInput(event.currentTarget)}
         defaultValue={value}
         className='min-w-0 grow scroll-mt-24 bg-transparent py-2 text-sm outline-none sm:text-base'
       />

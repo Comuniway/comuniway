@@ -116,10 +116,9 @@ export function AnalyticsBatchTracker({
       read = true;
       const target = event.target;
       if (
-        event.type === 'submit' ||
-        ((event.type === 'input' || event.type === 'change') &&
-          target instanceof HTMLElement &&
-          (target.isContentEditable || target.matches('input,textarea,select')))
+        event.type === 'input' &&
+        target instanceof HTMLElement &&
+        target.matches('input[data-forum-compose],textarea[data-forum-compose]')
       )
         composed = true;
     };

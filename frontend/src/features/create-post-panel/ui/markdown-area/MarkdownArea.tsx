@@ -166,6 +166,7 @@ export function MarkdownArea() {
         </div>
         <div className='relative z-10'>
           <textarea
+            data-forum-compose=''
             {...restRegister}
             ref={(e) => {
               registerRef(e);

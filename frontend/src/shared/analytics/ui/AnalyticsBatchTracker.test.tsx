@@ -84,7 +84,7 @@ it('does not mistake hovering over an input for writing', () => {
   const { getByRole, unmount } = render(
     <>
       <AnalyticsBatchTracker />
-      <input />
+      <input data-forum-compose='' />
     </>,
   );
   getByRole('textbox').dispatchEvent(new Event('mousemove'));
@@ -93,6 +93,34 @@ it('does not mistake hovering over an input for writing', () => {
   vi.advanceTimersByTime(2000);
   unmount();
   expect(batches.map((row) => row.hadComposeActivity)).toEqual([false, true]);
+});
+
+it('ignores searches, logins, filters and submission of unrelated forms', () => {
+  const batches = trace();
+  const view = render(
+    <>
+      <AnalyticsBatchTracker />
+      <form aria-label='Поиск'>
+        <input type='search' />
+        <input type='password' aria-label='Пароль' />
+        <select>
+          <option>Сегодня</option>
+          <option>Год</option>
+        </select>
+      </form>
+      <textarea data-forum-compose='' defaultValue='Личный текст' />
+    </>,
+  );
+  view.getByRole('searchbox').dispatchEvent(new Event('input'));
+  view.getByLabelText('Пароль').dispatchEvent(new Event('input'));
+  view.getByRole('combobox').dispatchEvent(new Event('change'));
+  view.getByRole('form').dispatchEvent(new Event('submit'));
+  vi.advanceTimersByTime(60000);
+  view.getByRole('textbox').dispatchEvent(new Event('input'));
+  vi.advanceTimersByTime(1000);
+  view.unmount();
+  expect(batches.map((row) => row.hadComposeActivity)).toEqual([false, true]);
+  expect(JSON.stringify(batches)).not.toContain('Личный текст');
 });
 
 it('does not start a new visit just because a tab stayed open', () => {

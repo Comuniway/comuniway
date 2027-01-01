@@ -92,6 +92,7 @@ export function AddCommentForm({
       </label>
       <Input
         isTextarea
+        data-forum-compose=''
         disabled={isPending}
         maxLength={10000}
         ref={inputRef}
