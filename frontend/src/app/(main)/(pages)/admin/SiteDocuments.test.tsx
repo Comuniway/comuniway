@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import {
+  focusManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { admin, dialog, server } from './adminTestUtils';
+import { admin, dialog, mount as mountPanel, server } from './adminTestUtils';
 import SiteDocuments from './SiteDocuments';
 import SupportThreadView from './SupportThread';
 
@@ -218,4 +222,162 @@ it('starts with an empty form for a resolved ticket, sending only the reference 
       body: 'Настройте обложку',
     }),
   );
+});
+
+const button = (name: string) => screen.findByRole('button', { name });
+const edited = 'Исправленная инструкция';
+
+async function editInPanel() {
+  const user = mountPanel();
+  await user.click(await button('Настройки'));
+  await user.click(await button('База знаний'));
+  await user.click(await button('Редактировать Загрузка обложки'));
+  const box =
+    await screen.findByLabelText<HTMLTextAreaElement>('Текст документа');
+  await user.clear(box);
+  await user.paste(edited);
+  box.setSelectionRange(2, 7);
+  return { user, box };
+}
+
+function regainFocus() {
+  return act(async () => {
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+  });
+}
+
+afterEach(() => focusManager.setFocused(undefined));
+
+it('keeps unsaved text, selection and the revision on cancel and on a failed save before leaving', async () => {
+  const send = vi.fn();
+  server.use(
+    http.post(path, async ({ request }) => {
+      send(await request.json());
+      if (send.mock.calls.length === 1)
+        return new HttpResponse(null, { status: 503 });
+      return HttpResponse.json({
+        ...detail,
+        document: { ...detail.document, revision: 8 },
+      });
+    }),
+  );
+  const { user, box } = await editInPanel();
+  const unload = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(unload);
+  expect(unload.defaultPrevented).toBe(true);
+  await user.click(await button('Обзор'));
+  await user.click(dialog().getByRole('button', { name: 'Остаться' }));
+  expect(box).toHaveValue(edited);
+  expect([box.selectionStart, box.selectionEnd]).toEqual([2, 7]);
+  expect(send).not.toHaveBeenCalled();
+  await user.click(await button('К списку'));
+  await user.click(
+    dialog().getByRole('button', { name: 'Сохранить черновик и выйти' }),
+  );
+  expect(
+    await screen.findByText(/Не удалось сохранить изменения/),
+  ).toBeVisible();
+  expect(screen.getByLabelText('Текст документа')).toBe(box);
+  expect(box).toHaveValue(edited);
+  await user.click(await button('Обзор'));
+  await user.click(
+    dialog().getByRole('button', { name: 'Сохранить черновик и выйти' }),
+  );
+  await waitFor(() => expect(box).not.toBeInTheDocument());
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(send).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      id: 3,
+      action: 'save',
+      revision: 7,
+      body: edited,
+    }),
+  );
+  expect(
+    window.dispatchEvent(new Event('beforeunload', { cancelable: true })),
+  ).toBe(true);
+});
+
+it('retries only the failed list and reloads a changed revision only after an explicit discard', async () => {
+  const { user, box } = await editInPanel();
+  const latest = {
+    ...detail,
+    document: { ...detail.document, revision: 8 },
+    versions: [{ ...version, body: 'Обновление на сервере' }],
+  };
+  const read = vi.fn();
+  server.use(
+    http.get(path + '/3', () => {
+      read();
+      if (read.mock.calls.length === 1)
+        return new HttpResponse(null, { status: 503 });
+      return HttpResponse.json(latest);
+    }),
+    http.get(path, () => new HttpResponse(null, { status: 503 }), {
+      once: true,
+    }),
+    http.get(path, () =>
+      HttpResponse.json({ items: [latest.document], categories: [category] }),
+    ),
+  );
+  await regainFocus();
+  await user.click(await button('Повторить'));
+  const reload = await button('Загрузить новую версию');
+  expect(screen.getByLabelText('Текст документа')).toBe(box);
+  expect(box).toHaveValue(edited);
+  expect(await button('Сохранить черновик')).toBeDisabled();
+  await user.click(reload);
+  await user.click(dialog().getByRole('button', { name: 'Остаться' }));
+  expect(box).toHaveValue(edited);
+  expect(read).not.toHaveBeenCalled();
+  await user.click(reload);
+  await user.click(
+    dialog().getByRole('button', { name: 'Выйти без сохранения' }),
+  );
+  await screen.findByText(/Не удалось загрузить новую версию/);
+  expect(box).toHaveValue(edited);
+  await user.type(box, '!');
+  expect(screen.queryByRole('button', { name: 'Повторить' })).toBeNull();
+  await user.click(reload);
+  await user.click(dialog().getByRole('button', { name: 'Остаться' }));
+  expect(box).toHaveValue(edited + '!');
+  expect(read).toHaveBeenCalledTimes(1);
+  await user.click(reload);
+  await user.click(
+    dialog().getByRole('button', { name: 'Выйти без сохранения' }),
+  );
+  expect(
+    await screen.findByDisplayValue('Обновление на сервере'),
+  ).toBeVisible();
+  expect(read).toHaveBeenCalledTimes(2);
+});
+
+it('protects edits when a search result would navigate away', async () => {
+  const { user, box } = await editInPanel();
+  server.use(
+    http.post(admin + '/users/search', () =>
+      HttpResponse.json({ total: 1, items: [{ id: 7, username: 'reader' }] }),
+    ),
+  );
+  const input = screen.getByRole('searchbox', { name: 'Поиск по Comuniway' });
+  await user.click(input);
+  await user.paste('@reader');
+  await user.click(await screen.findByText(/· @reader/));
+  await user.click(dialog().getByRole('button', { name: 'Остаться' }));
+  expect(screen.getByLabelText('Текст документа')).toBe(box);
+  expect(box).toHaveValue(edited);
+});
+
+it('does not keep a cached editor on a permission error', async () => {
+  const user = await edit();
+  const box = screen.getByLabelText('Текст документа');
+  await user.type(box, '!');
+  server.use(
+    http.get(path, () =>
+      HttpResponse.json({ message: 'admin_forbidden' }, { status: 403 }),
+    ),
+  );
+  await regainFocus();
+  await waitFor(() => expect(box).not.toBeInTheDocument());
 });

@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { IoMdNotifications } from 'react-icons/io';
 import { LuRefreshCw, LuSearch } from 'react-icons/lu';
-import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 
 import { useListSearch } from './AdminCollection';
+import { AdminLink } from './EditorExit';
 import { type Tab, useAdminQueries } from './model';
 
 import { useUser } from '@/entities/user';
@@ -271,7 +271,7 @@ export default function AdminHeader({
             )}
           </button>
         )}
-        <Link
+        <AdminLink
           href={AppRouter.profile.root}
           className='flex min-h-11 items-center gap-2.5'
         >
@@ -288,7 +288,7 @@ export default function AdminHeader({
               {access.rank === 4 ? 'Суперадмин' : access.roleName}
             </span>
           </span>
-        </Link>
+        </AdminLink>
       </div>
     </header>
   );

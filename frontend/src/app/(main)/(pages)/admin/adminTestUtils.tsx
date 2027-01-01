@@ -1,3 +1,4 @@
+import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -147,14 +148,25 @@ export function mount(
       }),
     ),
   );
+  const router = {
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    prefetch: vi.fn(),
+    bfcacheId: 'test',
+  };
   render(
-    <QueryClientProvider client={cache}>
-      <ViewerIdContext.Provider value={role ? '4' : null}>
-        <AdminAccess allowStaff>
-          <AdminPanel />
-        </AdminAccess>
-      </ViewerIdContext.Provider>
-    </QueryClientProvider>,
+    <AppRouterContext.Provider value={router}>
+      <QueryClientProvider client={cache}>
+        <ViewerIdContext.Provider value={role ? '4' : null}>
+          <AdminAccess allowStaff>
+            <AdminPanel />
+          </AdminAccess>
+        </ViewerIdContext.Provider>
+      </QueryClientProvider>
+    </AppRouterContext.Provider>,
   );
   return userEvent.setup();
 }

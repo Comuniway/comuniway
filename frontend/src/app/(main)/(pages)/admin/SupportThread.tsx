@@ -3,7 +3,7 @@ import { LuArrowLeft } from 'react-icons/lu';
 import { useQuery } from '@tanstack/react-query';
 
 import { inputStyle } from './AdminModal';
-import { useAdminQueries } from './model';
+import { readAdminData, TemporaryAdminError, useAdminQueries } from './model';
 import { card, type Notify, useModerationWrite } from './moderationModel';
 import SiteDocuments from './SiteDocuments';
 import SupportComposer from './SupportComposer';
@@ -247,14 +247,13 @@ export default function SupportThreadView({
     ...privateQuery,
     queryKey: [...key, 'support-thread', ticketId],
     queryFn: async ({ signal }) =>
-      (
+      readAdminData(
         await adminSupportGet({
           path: { ticketId },
           cache: 'no-store',
           signal,
-          throwOnError: true,
-        })
-      ).data,
+        }),
+      ),
   });
   const save = useModerationWrite((body: SupportAction) =>
     adminSupportAction({ path: { ticketId }, body, throwOnError: true }),
@@ -282,19 +281,34 @@ export default function SupportThreadView({
   const canDraft =
     owner &&
     ticket &&
-    !thread.error &&
+    (!thread.error ||
+      (drafting && thread.error instanceof TemporaryAdminError)) &&
     !ticket.escalated &&
     ticket.category !== 'staff' &&
     !ticket.target &&
     ['resolved', 'closed'].includes(ticket.status);
   if (canDraft && drafting)
     return (
-      <SiteDocuments
-        help
-        notify={notify}
-        sourceTicketId={ticket.id}
-        closeSource={() => setDrafting(false)}
-      />
+      <>
+        {thread.isRefetchError && (
+          <p role='alert' className='mb-4 text-amber-200'>
+            Не удалось обновить обращение.{' '}
+            <button
+              type='button'
+              onClick={() => void thread.refetch()}
+              className='underline'
+            >
+              Повторить
+            </button>
+          </p>
+        )}
+        <SiteDocuments
+          help
+          notify={notify}
+          sourceTicketId={ticket.id}
+          closeSource={() => setDrafting(false)}
+        />
+      </>
     );
   return (
     <section className='grid min-w-0 gap-4' aria-label='Карточка обращения'>

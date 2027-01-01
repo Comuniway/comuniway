@@ -31,9 +31,9 @@ import {
 } from 'react-icons/lu';
 import { MdMenuOpen } from 'react-icons/md';
 import Image from 'next/image';
-import Link from 'next/link';
 
 import AdminHeader, { type SearchTarget } from './AdminHeader';
+import { AdminLink, EditorGuard, type ExitGuard } from './EditorExit';
 import { type SupportTab, type Tab } from './model';
 
 import type { AdminOverview, StaffAccess } from '@/shared/api/generated';
@@ -341,136 +341,161 @@ export default function AdminShell(props: Props) {
     mq?.addEventListener?.('change', reset);
     return () => mq?.removeEventListener?.('change', reset);
   }, [mobile]);
-  const navigate = (tab: Tab) => {
-    props.navigate(tab);
+  const guard = useRef<ExitGuard>(null);
+  function transition(to: () => void) {
     if (mobile) close();
+    if (guard.current) guard.current(to);
+    else to();
+  }
+  const navigate = (tab: Tab) => {
+    if (tab === props.tab && guard.current) {
+      if (mobile) close();
+      return;
+    }
+    transition(() => props.navigate(tab));
   };
   return (
-    <div
-      data-admin-shell=''
-      className={cn(
-        '[&_dialog_button.bg-purple-67]:bg-purple-86 min-h-dvh min-w-0 text-[#f8f9fe] lg:grid lg:items-start [&_dialog]:rounded-2xl [&_dialog]:border-[#292d3f] [&_dialog]:bg-[#151925] [&_dialog]:text-[#f8f9fe] [&_dialog_button]:rounded-[10px] [&_dialog_input]:border-[#363c52] [&_dialog_select]:border-[#363c52] [&_dialog_textarea]:border-[#363c52]',
-        collapsed
-          ? 'lg:grid-cols-[minmax(0,1fr)]'
-          : 'lg:grid-cols-[270px_minmax(0,1fr)] 2xl:grid-cols-[321px_minmax(0,1fr)]',
-      )}
-    >
-      {mobile && (
-        <div
-          className='fixed inset-0 z-40 bg-black/70 lg:hidden'
-          aria-hidden
-          onClick={close}
-        />
-      )}
-      <aside
-        id={id}
-        ref={drawer}
-        onKeyDown={(e) => {
-          if (!mobile) return;
-          if (e.key === 'Escape') close();
-          if (e.key === 'Tab') {
-            const controls = Array.from(
-              e.currentTarget.querySelectorAll<HTMLElement>('a,button:enabled'),
-            ).filter((el) => el.offsetWidth > 0);
-            const edge = e.shiftKey ? controls[0] : controls.at(-1);
-            if (edge === document.activeElement) {
-              e.preventDefault();
-              (e.shiftKey ? controls.at(-1) : controls[0])?.focus();
-            }
-          }
-        }}
+    <EditorGuard.Provider value={guard}>
+      <div
+        data-admin-shell=''
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(90vw,321px)] min-w-0 flex-col border-r border-[#292d3f] bg-[#121521] lg:sticky lg:top-0 lg:z-30 lg:w-full',
-          !mobile && 'hidden',
-          collapsed ? 'lg:hidden' : 'lg:flex',
+          '[&_dialog_button.bg-purple-67]:bg-purple-86 min-h-dvh min-w-0 text-[#f8f9fe] lg:grid lg:items-start [&_dialog]:rounded-2xl [&_dialog]:border-[#292d3f] [&_dialog]:bg-[#151925] [&_dialog]:text-[#f8f9fe] [&_dialog_button]:rounded-[10px] [&_dialog_input]:border-[#363c52] [&_dialog_select]:border-[#363c52] [&_dialog_textarea]:border-[#363c52]',
+          collapsed
+            ? 'lg:grid-cols-[minmax(0,1fr)]'
+            : 'lg:grid-cols-[270px_minmax(0,1fr)] 2xl:grid-cols-[321px_minmax(0,1fr)]',
         )}
       >
-        <div className='relative flex h-[85px] shrink-0 flex-col items-center justify-center border-b border-[#9e9e9e]/10'>
-          <Link
-            href={AppRouter.main}
-            className='flex items-center text-[32px] leading-[44px] font-bold 2xl:text-[36px]'
-            aria-label='Comuniway'
-          >
-            <Image
-              unoptimized
-              src='/admin-symbol.png'
-              alt=''
-              width={40}
-              height={40}
-              className='-mr-[5px] size-10'
-            />
-            omuniway
-          </Link>
-          <span className='text-purple-86 text-base leading-5 font-bold'>
-            Админ-панель
-          </span>
-          <button
-            type='button'
-            className='absolute top-0 right-0 grid size-10 place-items-center lg:hidden'
-            aria-label='Закрыть меню'
+        {mobile && (
+          <div
+            className='fixed inset-0 z-40 bg-black/70 lg:hidden'
+            aria-hidden
             onClick={close}
-          >
-            <LuX aria-hidden size={20} />
-          </button>
-        </div>
-        <nav
-          aria-label='Управление форумом'
-          className='flex min-h-0 flex-1 [scrollbar-width:thin] flex-col gap-[43px] overflow-y-auto overscroll-contain px-4 py-9 2xl:px-5'
-        >
-          <Navigation {...props} navigate={navigate} />
-        </nav>
-        <div className='mx-7 shrink-0 border-t border-[#292d3f] py-3 min-[60rem]:py-[25px]'>
-          <Link
-            href={AppRouter.main}
-            className='flex h-[46px] items-center gap-5 rounded-lg pl-2 text-[16px] font-medium text-[#b7bbd0] hover:text-white'
-          >
-            <LuArrowLeft size={18} aria-hidden />
-            Вернуться на сайт
-          </Link>
-        </div>
-      </aside>
-      <div className='min-w-0' inert={mobile || undefined}>
-        <AdminHeader
-          {...props}
-          menu={
-            <button
-              ref={toggle}
-              type='button'
-              aria-controls={id}
-              aria-expanded={mobile}
-              aria-label='Меню управления'
-              className='grid size-10 shrink-0 place-items-center text-[#9e9e9e] hover:text-white lg:hidden'
-              onClick={() => setMobile(true)}
-            >
-              <MdMenuOpen size={35} aria-hidden />
-            </button>
-          }
-          desktopMenu={
-            <button
-              type='button'
-              aria-label={collapsed ? 'Развернуть меню' : 'Свернуть меню'}
-              aria-controls={id}
-              aria-expanded={!collapsed}
-              className='hidden size-10 shrink-0 place-items-center text-[#9e9e9e] hover:text-white lg:grid'
-              onClick={() => setCollapsed(!collapsed)}
-            >
-              <MdMenuOpen
-                aria-hidden
-                size={35}
-                className={cn(collapsed && 'rotate-180')}
-              />
-            </button>
-          }
-        />
-        <div
+          />
+        )}
+        <aside
+          id={id}
+          ref={drawer}
+          onKeyDown={(e) => {
+            if (!mobile) return;
+            if (e.key === 'Escape') close();
+            if (e.key === 'Tab') {
+              const controls = Array.from(
+                e.currentTarget.querySelectorAll<HTMLElement>(
+                  'a,button:enabled',
+                ),
+              ).filter((el) => el.offsetWidth > 0);
+              const edge = e.shiftKey ? controls[0] : controls.at(-1);
+              if (edge === document.activeElement) {
+                e.preventDefault();
+                (e.shiftKey ? controls.at(-1) : controls[0])?.focus();
+              }
+            }
+          }}
           className={cn(
-            'min-w-0 px-3 pt-[21px] pb-10 sm:px-6 2xl:px-9',
-            props.tab === 'dashboard' && '2xl:px-0',
+            'fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(90vw,321px)] min-w-0 flex-col border-r border-[#292d3f] bg-[#121521] lg:sticky lg:top-0 lg:z-30 lg:w-full',
+            !mobile && 'hidden',
+            collapsed ? 'lg:hidden' : 'lg:flex',
           )}
         >
-          {props.children}
+          <div className='relative flex h-[85px] shrink-0 flex-col items-center justify-center border-b border-[#9e9e9e]/10'>
+            <AdminLink
+              onClick={() => {
+                if (mobile) close();
+              }}
+              href={AppRouter.main}
+              className='flex items-center text-[32px] leading-[44px] font-bold 2xl:text-[36px]'
+              aria-label='Comuniway'
+            >
+              <Image
+                unoptimized
+                src='/admin-symbol.png'
+                alt=''
+                width={40}
+                height={40}
+                className='-mr-[5px] size-10'
+              />
+              omuniway
+            </AdminLink>
+            <span className='text-purple-86 text-base leading-5 font-bold'>
+              Админ-панель
+            </span>
+            <button
+              type='button'
+              className='absolute top-0 right-0 grid size-10 place-items-center lg:hidden'
+              aria-label='Закрыть меню'
+              onClick={close}
+            >
+              <LuX aria-hidden size={20} />
+            </button>
+          </div>
+          <nav
+            aria-label='Управление форумом'
+            className='flex min-h-0 flex-1 [scrollbar-width:thin] flex-col gap-[43px] overflow-y-auto overscroll-contain px-4 py-9 2xl:px-5'
+          >
+            <Navigation {...props} navigate={navigate} />
+          </nav>
+          <div className='mx-7 shrink-0 border-t border-[#292d3f] py-3 min-[60rem]:py-[25px]'>
+            <AdminLink
+              onClick={() => {
+                if (mobile) close();
+              }}
+              href={AppRouter.main}
+              className='flex h-[46px] items-center gap-5 rounded-lg pl-2 text-[16px] font-medium text-[#b7bbd0] hover:text-white'
+            >
+              <LuArrowLeft size={18} aria-hidden />
+              Вернуться на сайт
+            </AdminLink>
+          </div>
+        </aside>
+        <div className='min-w-0' inert={mobile || undefined}>
+          <AdminHeader
+            {...props}
+            navigate={navigate}
+            select={
+              props.select
+                ? (result) => transition(() => props.select?.(result))
+                : undefined
+            }
+            menu={
+              <button
+                ref={toggle}
+                type='button'
+                aria-controls={id}
+                aria-expanded={mobile}
+                aria-label='Меню управления'
+                className='grid size-10 shrink-0 place-items-center text-[#9e9e9e] hover:text-white lg:hidden'
+                onClick={() => setMobile(true)}
+              >
+                <MdMenuOpen size={35} aria-hidden />
+              </button>
+            }
+            desktopMenu={
+              <button
+                type='button'
+                aria-label={collapsed ? 'Развернуть меню' : 'Свернуть меню'}
+                aria-controls={id}
+                aria-expanded={!collapsed}
+                className='hidden size-10 shrink-0 place-items-center text-[#9e9e9e] hover:text-white lg:grid'
+                onClick={() => setCollapsed(!collapsed)}
+              >
+                <MdMenuOpen
+                  aria-hidden
+                  size={35}
+                  className={cn(collapsed && 'rotate-180')}
+                />
+              </button>
+            }
+          />
+          <div
+            className={cn(
+              'min-w-0 px-3 pt-[21px] pb-10 sm:px-6 2xl:px-9',
+              props.tab === 'dashboard' && '2xl:px-0',
+            )}
+          >
+            {props.children}
+          </div>
         </div>
       </div>
-    </div>
+    </EditorGuard.Provider>
   );
 }

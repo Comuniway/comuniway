@@ -89,3 +89,24 @@ it('warns before entering maintenance and allows cancellation', async () => {
   await user.click(dialog().getByRole('button', { name: 'Отмена' }));
   expect(send).not.toHaveBeenCalled();
 });
+
+it('asks before leaving settings, keeps the edits on cancel and discards only when requested', async () => {
+  const user = await open('Общие настройки');
+  const box = screen.getByLabelText('Название сайта');
+  await user.clear(box);
+  await user.paste('New forum');
+  const features = screen.getByRole('button', { name: 'Функциональность' });
+  await user.click(features);
+  await user.click(dialog().getByRole('button', { name: 'Остаться' }));
+  expect(screen.getByLabelText('Название сайта')).toHaveValue('New forum');
+  await user.click(features);
+  await user.click(
+    dialog().getByRole('button', { name: 'Выйти без сохранения' }),
+  );
+  expect(await screen.findByRole('switch', { name: 'Лайки' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Общие настройки' }));
+  expect(await screen.findByLabelText('Название сайта')).toHaveValue(
+    settings.name,
+  );
+  expect(send).not.toHaveBeenCalled();
+});

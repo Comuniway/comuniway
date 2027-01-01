@@ -12,6 +12,7 @@ import {
 } from 'react-icons/lu';
 
 import { AdminModal, inputStyle } from './AdminModal';
+import { ExitPrompt, useEditorExit } from './EditorExit';
 import { errorCode, saveError } from './model';
 import { card, type Notify, primaryButton } from './moderationModel';
 import { accountDate, softButton } from './userModel';
@@ -122,6 +123,10 @@ const actions = {
 };
 interface Props {
   detail?: SiteDocumentDetail;
+  newerVersion: boolean;
+  refreshing: boolean;
+  reloadFailed: boolean;
+  reload: () => void;
   categories: SiteHelpCategory[];
   sourceTicketId?: number;
   notify: Notify;
@@ -131,6 +136,10 @@ interface Props {
 
 export default function SiteDocEditor({
   detail,
+  newerVersion,
+  refreshing,
+  reloadFailed,
+  reload,
   categories,
   sourceTicketId,
   notify,
@@ -147,38 +156,45 @@ export default function SiteDocEditor({
   const draft = versions.find((version) => version.id === doc?.draftVersionId);
   const current = draft ?? published ?? versions[0];
   const [title, setTitle] = useState(current?.title ?? doc?.title ?? '');
-  const [body, setBody] = useState(
+  const initialBody =
     current?.body ??
-      (doc?.key === 'rules'
-        ? communityRules.map((line) => '- ' + line).join('\n')
-        : ''),
-  );
+    (doc?.key === 'rules'
+      ? communityRules.map((line) => '- ' + line).join('\n')
+      : '');
+  const [body, setBody] = useState(initialBody);
   const [categoryId, setCategory] = useState(current?.categoryId ?? 0);
   const preview = useDeferredValue(body);
   const [review, setReview] = useState<Review>();
   const [historyId, setHistory] = useState<number>();
-  const [discard, setDiscard] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [conflict, setConflict] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const busy = saving || refreshing;
   const pending = useRef(false);
   const [error, setError] = useState('');
   const history = versions.find((version) => version.id === historyId);
-  const dirty = current
-    ? title !== current.title ||
-      body !== current.body ||
-      (current.categoryId ?? 0) !== categoryId
-    : !!body.trim() || title !== (doc?.title ?? '');
+  const dirty =
+    title !== (current?.title ?? doc?.title ?? '') ||
+    body !== initialBody ||
+    (current?.categoryId ?? 0) !== categoryId;
+  const exit = useEditorExit(dirty, busy);
+  const stale = newerVersion || conflict || reloadFailed;
+  // The original rules are a ready-to-save template until a first version exists.
+  const canSave = dirty || (!current && !!initialBody);
   const incomplete =
-    title.trim().length < 2 || !body.trim() || (faq && !categoryId);
+    title.trim().length < 2 ||
+    !body.trim() ||
+    (faq && !categories.some((row) => row.id === categoryId));
   function ask(action?: Review) {
     setReview(action);
     setError('');
   }
   async function change(
     input: Omit<SiteDocumentChangeWritable, 'id' | 'revision'>,
+    afterSave?: () => void,
   ) {
-    if (pending.current) return;
+    if (pending.current || stale) return;
     pending.current = true;
-    setBusy(true);
+    setSaving(true);
     setError('');
     try {
       const result = await adminSiteDocumentSave({
@@ -186,13 +202,19 @@ export default function SiteDocEditor({
         throwOnError: true,
       });
       saved(result.data);
+      afterSave?.();
       notify(
         sourceTicketId
           ? 'Черновик сохранён в базе знаний'
           : notices[input.action],
       );
     } catch (failure) {
+      exit.stay();
       const code = errorCode(failure);
+      if (doc && code === 'admin_state_changed') {
+        setConflict(true);
+        setReview(undefined);
+      }
       setError(
         fromSupport && code === 'invalid_admin_input'
           ? 'Проверьте текст. Уберите данные автора, цитаты из обращения и ссылки на вложения.'
@@ -202,8 +224,21 @@ export default function SiteDocEditor({
       );
     } finally {
       pending.current = false;
-      setBusy(false);
+      setSaving(false);
     }
+  }
+  function saveDraft(afterSave?: () => void) {
+    if (incomplete || !canSave) return;
+    void change(
+      {
+        action: 'save',
+        title: title.trim(),
+        body: body.trim(),
+        categoryId: categoryId || undefined,
+        sourceTicketId,
+      },
+      afterSave,
+    );
   }
   function confirm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -227,7 +262,7 @@ export default function SiteDocEditor({
           type='button'
           className={softButton}
           disabled={busy}
-          onClick={() => (dirty ? setDiscard(true) : back())}
+          onClick={() => exit.request(back)}
         >
           <LuArrowLeft aria-hidden />
           {sourceTicketId ? 'К обращению' : 'К списку'}
@@ -242,6 +277,26 @@ export default function SiteDocEditor({
           Сформулируйте общую инструкцию своими словами. Не указывайте имена,
           контакты, номера обращений, цитаты и ссылки на вложения.
         </p>
+      )}
+      {stale && (
+        <div
+          role='alert'
+          className='flex flex-wrap items-center gap-3 text-amber-200'
+        >
+          <p>
+            {reloadFailed
+              ? 'Не удалось загрузить новую версию. Ваш текст сохранён в редакторе.'
+              : 'Документ на сервере изменился. Можно скопировать свои правки или загрузить новую версию.'}
+          </p>
+          <button
+            type='button'
+            disabled={busy}
+            className={softButton}
+            onClick={() => exit.request(reload)}
+          >
+            Загрузить новую версию
+          </button>
+        </div>
       )}
       <fieldset disabled={busy} className={card}>
         <label className='text-sm'>
@@ -288,16 +343,8 @@ export default function SiteDocEditor({
           <button
             type='button'
             className={primaryButton}
-            disabled={incomplete || !dirty}
-            onClick={() =>
-              void change({
-                action: 'save',
-                title: title.trim(),
-                body: body.trim(),
-                categoryId: categoryId || undefined,
-                sourceTicketId,
-              })
-            }
+            disabled={incomplete || !canSave || stale}
+            onClick={() => saveDraft()}
           >
             Сохранить черновик
           </button>
@@ -305,7 +352,7 @@ export default function SiteDocEditor({
             <button
               type='button'
               className={softButton}
-              disabled={dirty}
+              disabled={dirty || stale}
               onClick={() => ask({ action: 'publish', version: draft })}
             >
               Опубликовать
@@ -315,7 +362,7 @@ export default function SiteDocEditor({
             <button
               type='button'
               className={softButton}
-              disabled={dirty}
+              disabled={dirty || stale}
               onClick={() => ask({ action: 'unpublish', version: published })}
             >
               Снять с публикации
@@ -372,7 +419,7 @@ export default function SiteDocEditor({
                   <button
                     type='button'
                     className={softButton}
-                    disabled={busy || dirty}
+                    disabled={busy || dirty || stale}
                     onClick={() => ask({ action: 'restore', version: history })}
                   >
                     Восстановить в черновик
@@ -383,28 +430,15 @@ export default function SiteDocEditor({
           </div>
         </details>
       )}
-      {discard && (
-        <AdminModal
-          title='Выйти из редактора?'
-          busy={false}
-          close={() => setDiscard(false)}
-        >
-          <p>Несохранённые изменения будут потеряны.</p>
-          <div className='mt-4 flex flex-wrap gap-2'>
-            <button
-              type='button'
-              className={softButton}
-              data-cancel
-              onClick={() => setDiscard(false)}
-            >
-              Остаться
-            </button>
-            <button type='button' className={softButton} onClick={back}>
-              Выйти без сохранения
-            </button>
-          </div>
-        </AdminModal>
-      )}
+      <ExitPrompt
+        exit={exit}
+        busy={busy}
+        save={
+          dirty && !incomplete && !stale
+            ? () => saveDraft(exit.leave)
+            : undefined
+        }
+      />
       {review && (
         <AdminModal
           title={actions[review.action]}
@@ -467,7 +501,17 @@ export default function SiteDocEditor({
               >
                 Отмена
               </button>
-              <button type='submit' disabled={busy} className={primaryButton}>
+              {stale && (
+                <p role='alert'>
+                  Документ на сервере изменился. Закройте окно и проверьте новую
+                  версию.
+                </p>
+              )}
+              <button
+                type='submit'
+                disabled={busy || stale}
+                className={primaryButton}
+              >
                 {actions[review.action]}
               </button>
             </div>

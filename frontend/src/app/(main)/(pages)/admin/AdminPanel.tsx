@@ -28,6 +28,7 @@ import {
   saveError,
   successText,
   type Tab,
+  TemporaryAdminError,
   useAdmin,
 } from './model';
 import PostManager from './PostManager';
@@ -127,7 +128,17 @@ function FullPanel({
   const busy = save.isPending;
   const refreshing = overview.isFetching || reports.isFetching;
   const current = reports.data;
-  const showError = overview.isError || (isReportQueue(tab) && reports.isError);
+  const keepEditor =
+    overview.isRefetchError &&
+    overview.error instanceof TemporaryAdminError &&
+    (tab === 'sitePages' ||
+      tab === 'siteHelp' ||
+      tab === 'siteSettings' ||
+      tab === 'siteFeatures' ||
+      isSupportTab(tab));
+  const showError =
+    (overview.isError && !keepEditor) ||
+    (isReportQueue(tab) && reports.isError);
   useEffect(() => {
     if (!notice) return;
     const id = window.setTimeout(() => setNotice(''), 4000);
@@ -253,6 +264,18 @@ function FullPanel({
               №{sourceId}
             </span>
           </div>
+        )}
+        {keepEditor && (
+          <p role='alert' className='mb-4 text-amber-200'>
+            Не удалось обновить сводку.{' '}
+            <button
+              type='button'
+              className='underline'
+              onClick={() => void overview.refetch()}
+            >
+              Повторить
+            </button>
+          </p>
         )}
         {showError ? (
           <LoadError retry={() => void refresh()} />

@@ -4,7 +4,12 @@ import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AdminModal, inputStyle } from './AdminModal';
-import { saveError, useAdminQueries } from './model';
+import {
+  readAdminData,
+  saveError,
+  TemporaryAdminError,
+  useAdminQueries,
+} from './model';
 import {
   card,
   type Notify,
@@ -185,29 +190,31 @@ export default function SiteDocuments({
     ...privateQuery,
     queryKey: indexKey,
     queryFn: async ({ signal }) =>
-      (
+      readAdminData(
         await adminSiteDocuments({
           signal,
-          throwOnError: true,
           cache: 'no-store',
-        })
-      ).data,
+        }),
+      ),
   });
   const selected = useQuery({
     ...privateQuery,
     queryKey: [...key, 'site-document', id],
     enabled: !!id,
+    // The form owns its base revision until a save or an explicit reload.
+    // The list keeps polling and can warn about a newer server revision.
+    staleTime: 'static',
+    refetchOnReconnect: false,
     refetchInterval: false,
     refetchOnWindowFocus: false,
     queryFn: async ({ signal }) =>
-      (
+      readAdminData(
         await adminSiteDocumentGet({
           path: { documentId: id! },
           cache: 'no-store',
           signal,
-          throwOnError: true,
-        })
-      ).data,
+        }),
+      ),
   });
   function back() {
     if (closeSource) closeSource();
@@ -219,39 +226,53 @@ export default function SiteDocuments({
     if (closeSource) closeSource();
     else setId(result.document.id);
   }
-  if (list.error || selected.error)
-    return (
-      <div role='alert' className={card}>
-        Не удалось загрузить документы.
-        <button
-          type='button'
-          className={softButton}
-          onClick={() => {
-            void list.refetch();
-            if (id) void selected.refetch();
-          }}
-        >
-          Повторить
+  const unavailable = [list, selected].some(
+    (query) =>
+      query.isError &&
+      !(query.isRefetchError && query.error instanceof TemporaryAdminError),
+  );
+  const issue = (list.isError || unavailable) && (
+    <div role='alert' className={card}>
+      Не удалось загрузить документы.
+      <button
+        type='button'
+        className={softButton}
+        onClick={() => {
+          if (list.isError) void list.refetch();
+          if (id && unavailable && selected.isError) void selected.refetch();
+        }}
+      >
+        Повторить
+      </button>
+      {id !== undefined && unavailable && (
+        <button className={softButton} type='button' onClick={back}>
+          Назад
         </button>
-        {id !== undefined && (
-          <button className={softButton} type='button' onClick={back}>
-            Назад
-          </button>
-        )}
-      </div>
-    );
+      )}
+    </div>
+  );
+  if (unavailable) return issue;
   if (!list.data || (!!id && !selected.data))
     return <Bone className='h-60 rounded-2xl' />;
   const { categories, items } = list.data;
   if (id !== undefined)
     return (
       <>
+        {issue}
         {help && !categories.length && (
           <Categories items={categories} notify={notify} />
         )}
         <SiteDocEditor
           key={String(id) + '-' + selected.data?.document.revision}
           detail={selected.data}
+          newerVersion={
+            !!selected.data &&
+            (items.find((row) => row.id === id)?.revision ?? 0) >
+              selected.data.document.revision
+          }
+          refreshing={selected.isRefetching}
+          reloadFailed={selected.isRefetchError}
+          reload={() => void selected.refetch()}
           categories={categories}
           sourceTicketId={sourceTicketId}
           back={back}
@@ -270,6 +291,7 @@ export default function SiteDocuments({
       aria-label={help ? 'Управление базой знаний' : 'Страницы сайта'}
       className='grid min-w-0 gap-4'
     >
+      {issue}
       {help && (
         <>
           <Categories items={categories} notify={notify} />

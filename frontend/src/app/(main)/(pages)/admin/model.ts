@@ -122,6 +122,27 @@ const reasons: Record<string, string> = {
   admin_restricted_role: 'Снимите ограничения перед назначением модератора.',
 };
 
+// Only transient read failures may leave an already mounted editor visible.
+// An expired session or revoked permission must still replace the editor.
+export class TemporaryAdminError extends Error {}
+
+export function readAdminData<T>({
+  data,
+  error,
+  response,
+}: {
+  data?: T;
+  error?: unknown;
+  response?: Response;
+}): T {
+  if (data !== undefined) return data;
+  if (!response || response.status >= 500 || response.status === 429)
+    throw new TemporaryAdminError('Не удалось обновить данные.', {
+      cause: error,
+    });
+  throw error ?? new Error('Не удалось загрузить данные.');
+}
+
 export function errorCode(error: unknown) {
   return error &&
     typeof error === 'object' &&
@@ -243,13 +264,12 @@ export function useAdmin(tab: Tab, page: number, sourceId?: number) {
     ...privateQuery,
     queryKey: [...key, 'overview'],
     queryFn: async ({ signal }) =>
-      (
+      readAdminData(
         await adminOverviewGet({
           signal,
           cache: 'no-store',
-          throwOnError: true,
-        })
-      ).data,
+        }),
+      ),
     enabled: !!viewerId,
   });
   const reports = useQuery({

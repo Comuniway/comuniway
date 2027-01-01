@@ -10,7 +10,14 @@ import Image from 'next/image';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AdminModal, inputStyle } from './AdminModal';
-import { errorCode, saveError, useAdminQueries } from './model';
+import { ExitPrompt, useEditorExit } from './EditorExit';
+import {
+  errorCode,
+  readAdminData,
+  saveError,
+  TemporaryAdminError,
+  useAdminQueries,
+} from './model';
 import { softButton } from './userModel';
 
 import {
@@ -254,6 +261,7 @@ function SiteEditor({
   const active = items[0];
   const stale = active.revision !== base.revision;
   const changes = changed(base.settings, draft);
+  const exit = useEditorExit(changes.length > 0, !!uploading);
   function reset() {
     setBase(active);
     setDraft(active.settings);
@@ -580,6 +588,7 @@ function SiteEditor({
           ))}
         </ol>
       </details>
+      <ExitPrompt exit={exit} busy={!!uploading} />
       {update && (
         <Confirmation
           current={base}
@@ -599,30 +608,36 @@ export default function SiteSettingsPanel({ features, notify }: Props) {
     ...privateQuery,
     queryKey: [...key, 'site-settings'],
     queryFn: async ({ signal }) =>
-      (
+      readAdminData(
         await adminSiteSettings({
           signal,
-          throwOnError: true,
           cache: 'no-store',
-        })
-      ).data,
+        }),
+      ),
   });
-  if (history.isError)
-    return (
-      <div role='alert'>
-        Не удалось получить настройки.{' '}
-        <button className={softButton} onClick={() => void history.refetch()}>
-          Повторить
-        </button>
-      </div>
-    );
+  const issue = history.isError && (
+    <div role='alert'>
+      Не удалось получить настройки.{' '}
+      <button className={softButton} onClick={() => void history.refetch()}>
+        Повторить
+      </button>
+    </div>
+  );
+  if (
+    history.isError &&
+    !(history.isRefetchError && history.error instanceof TemporaryAdminError)
+  )
+    return issue;
   if (!history.data?.items.length) return <Bone className='h-60 rounded-2xl' />;
   return (
-    <SiteEditor
-      features={features}
-      items={history.data.items}
-      notify={notify}
-      reload={() => void history.refetch()}
-    />
+    <>
+      {issue}
+      <SiteEditor
+        features={features}
+        items={history.data.items}
+        notify={notify}
+        reload={() => void history.refetch()}
+      />
+    </>
   );
 }
