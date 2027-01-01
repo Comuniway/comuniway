@@ -28,6 +28,7 @@ export function StaffDialog({
   saved,
   disabled,
   success,
+  reasons,
 }: DialogProps & {
   title: string;
   action: string;
@@ -35,11 +36,13 @@ export function StaffDialog({
   confirm: (auth: Auth) => Promise<unknown>;
   children: ReactNode;
   disabled?: boolean;
+  reasons?: readonly string[];
 }) {
   const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [stale, setStale] = useState(false);
+  const [basis, setBasis] = useState('');
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current || disabled || stale) return;
@@ -95,10 +98,32 @@ export function StaffDialog({
           className='grid min-w-0 gap-4 text-sm'
         >
           {children}
+          {reasons && (
+            <fieldset className='grid gap-3'>
+              <legend className='mb-3 text-lg font-semibold'>Основание</legend>
+              {reasons.map((option) => (
+                <label
+                  key={option}
+                  className='flex items-center gap-3 rounded-xl border border-[#292d3f] bg-[#121521] p-4 text-base text-[#b7bbd0] has-checked:border-[#7651b9] has-checked:bg-[#282042]'
+                >
+                  <input
+                    type='radio'
+                    name='basis'
+                    className='size-[18px] shrink-0 accent-violet-500'
+                    checked={basis === option}
+                    onChange={() => setBasis(option)}
+                  />{' '}
+                  {option}
+                </label>
+              ))}
+            </fieldset>
+          )}
           <label>
             Причина изменения
             <textarea
               name='reason'
+              value={basis}
+              onChange={(event) => setBasis(event.target.value)}
               className={inputStyle}
               rows={2}
               maxLength={1000}

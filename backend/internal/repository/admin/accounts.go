@@ -15,17 +15,48 @@ import (
 	"github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
 )
 
-func (s *Store) Accounts(ctx context.Context, session Session, params db.AdminAccountsSearchParams) (items []db.AdminAccountsSearchRow, total int, err error) {
+type AccountPage struct {
+	Items  []db.AdminAccountsSearchRow
+	Total  int
+	Online map[int32]bool
+	Counts db.AdminAccountCountsRow
+}
+
+func (s *Store) Accounts(ctx context.Context, session Session, params db.AdminAccountsSearchParams, withCounts bool) (page AccountPage, err error) {
 	err = s.authorized(ctx, session, read, func(q *db.Queries) error {
-		params.Search = strings.TrimSpace(params.Search)
+		params.Search = strings.TrimPrefix(strings.TrimSpace(params.Search), "@")
 		if strings.ContainsRune(params.Search, 0) {
 			return ErrInvalid
+		}
+		if withCounts || params.ScopeFilter == "online" {
+			ids, e := q.AdminOnlineAccounts(ctx, 0)
+			if e != nil {
+				return e
+			}
+			page.Online = make(map[int32]bool, len(ids))
+			for _, id := range ids {
+				page.Online[id] = true
+			}
+			if actor := int32(session.UserID); !page.Online[actor] {
+				ids = append(ids, actor)
+				page.Online[actor] = true
+			}
+			if params.ScopeFilter == "online" {
+				params.OnlineIds = ids
+			}
+		}
+		if withCounts {
+			counts, e := q.AdminAccountCounts(ctx)
+			if e != nil {
+				return e
+			}
+			page.Counts = counts
 		}
 		rows, e := q.AdminAccountsSearch(ctx, params)
 		if e != nil {
 			return e
 		}
-		items = rows
+		page.Items = rows
 		if len(rows) == 0 && params.PageOffset > 0 {
 			// A filtered list can shrink while an administrator is paging.
 			params.PageOffset, params.PageSize = 0, 1
@@ -35,23 +66,38 @@ func (s *Store) Accounts(ctx context.Context, session Session, params db.AdminAc
 			}
 		}
 		if len(rows) > 0 {
-			total = int(rows[0].Total)
+			page.Total = int(rows[0].Total)
 		}
 		return nil
 	})
 	return
 }
 
-func (s *Store) Account(ctx context.Context, session Session, params db.AdminActionPageParams) (account db.AdminAccount, history []db.AdminActionPageRow, total int, err error) {
+type AccountProfile struct {
+	db.AdminAccount
+	Banner string
+	Online bool
+}
+
+func (s *Store) Account(ctx context.Context, session Session, params db.AdminActionPageParams) (account AccountProfile, history []db.AdminActionPageRow, total int, err error) {
 	err = s.authorized(ctx, session, read, func(q *db.Queries) error {
 		var e error
-		account, e = q.AdminAccount(ctx, params.UserID)
+		account.AdminAccount, e = q.AdminAccount(ctx, params.UserID)
 		if errors.Is(e, pgx.ErrNoRows) {
 			return ErrNoAccount
 		}
 		if e != nil {
 			return e
 		}
+		account.Banner, e = q.AdminAccountBanner(ctx, params.UserID)
+		if e != nil {
+			return e
+		}
+		online, e := q.AdminOnlineAccounts(ctx, params.UserID)
+		if e != nil {
+			return e
+		}
+		account.Online = int(params.UserID) == session.UserID || len(online) > 0
 		history, e = q.AdminActionPage(ctx, params)
 		if e != nil {
 			return e

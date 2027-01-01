@@ -38,16 +38,26 @@ func adminUser(a db.AdminAccount) api.AdminUser {
 
 func (h *OgenHandler) AdminUsersSearch(ctx context.Context, req *api.AdminUserSearch, p api.AdminUsersSearchParams) (api.AdminUsersSearchRes, error) {
 	size := p.Limit.Or(20)
-	rows, total, err := h.admin.Accounts(ctx, adminSession(ctx), db.AdminAccountsSearchParams{
+	page, err := h.admin.Accounts(ctx, adminSession(ctx), db.AdminAccountsSearchParams{
 		Search: req.Search.Value, RoleFilter: string(req.Role.Value), StatusFilter: string(req.Status.Value),
+		ScopeFilter: string(req.Scope.Value), SortKey: string(req.Order.Value),
 		PageOffset: int32((p.Page.Or(1) - 1) * size), PageSize: int32(size),
-	})
+	}, req.WithCounts.Value)
 	if err != nil {
 		return nil, err
 	}
-	result := &api.AdminUserPage{Items: make([]api.AdminUser, len(rows)), Total: total}
-	for i, r := range rows {
+	result := &api.AdminUserPage{Items: make([]api.AdminUser, len(page.Items)), Total: page.Total}
+	if req.WithCounts.Value {
+		result.Counts.SetTo(api.AdminUserCounts{
+			All: int(page.Counts.Accounts), Online: len(page.Online), Members: int(page.Counts.Members),
+			Rude: int(page.Counts.Rude), Restricted: int(page.Counts.Restricted),
+		})
+	}
+	for i, r := range page.Items {
 		result.Items[i] = adminUser(r.AdminAccount)
+		if page.Online != nil {
+			result.Items[i].Online.SetTo(page.Online[r.AdminAccount.ID])
+		}
 	}
 	return result, nil
 }
@@ -60,7 +70,11 @@ func (h *OgenHandler) AdminUserGet(ctx context.Context, p api.AdminUserGetParams
 	if err != nil {
 		return nil, err
 	}
-	result := &api.AdminUserDetails{Account: adminUser(account), History: make([]api.AdminUserAction, len(rows)), Total: total}
+	result := &api.AdminUserDetails{Account: adminUser(account.AdminAccount), History: make([]api.AdminUserAction, len(rows)), Total: total}
+	result.Account.Online.SetTo(account.Online)
+	if account.Banner != "" {
+		result.Account.BannerUrl.SetTo(account.Banner)
+	}
 	for i, r := range rows {
 		action := api.AdminUserAction{
 			ID: int(r.ID), ActorId: int(r.ActorID), Actor: r.Actor, Action: api.AdminUserActionKind(r.Action),

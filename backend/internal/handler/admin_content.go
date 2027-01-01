@@ -51,20 +51,41 @@ func categoryFilter(value api.OptInt) pgtype.Int4 {
 
 func (h *OgenHandler) AdminPostsList(ctx context.Context, p api.AdminPostsListParams) (api.AdminPostsListRes, error) {
 	size := p.Limit.Or(20)
-	rows, total, err := h.admin.Posts(ctx, adminSession(ctx), db.AdminPostsParams{
+	rows, counts, err := h.admin.Posts(ctx, adminSession(ctx), db.AdminPostsParams{
 		PageSize: int32(size), PageOffset: int32((p.Page.Or(1) - 1) * size),
 		Search: p.Q.Value, CategoryID: categoryFilter(p.CategoryId),
-		State: string(p.State.Value),
+		State: string(p.State.Value), Visibility: string(p.Visibility.Value),
+		Comments: p.Kind.Value == "comment", Oldest: p.Oldest.Value,
 	})
 	if err != nil {
 		return nil, err
 	}
-	res := &api.AdminPostPage{Total: total, Items: make([]api.AdminPost, len(rows))}
+	res := &api.AdminPostPage{Total: counts.Total(string(p.Visibility.Value)), Items: make([]api.AdminPost, len(rows))}
+	res.Published.SetTo(counts.Published)
+	res.Review.SetTo(counts.Review)
+	res.Hidden.SetTo(counts.Hidden)
 	for i, r := range rows {
 		res.Items[i] = api.AdminPost{
 			ID: int(r.ID), Title: r.Title, CreatedAt: r.CreatedAt.Time, Author: r.Author,
 			AuthorId: int(r.AuthorID), Pinned: r.Pinned, Locked: r.Locked,
 			CategoryId: int(r.CategoryID), Revision: int(r.ModerationRevision),
+			Tags: r.Tags,
+		}
+		item := &res.Items[i]
+		item.PostType.SetTo(r.PostType)
+		item.Excerpt.SetTo(r.Excerpt)
+		item.Views.SetTo(int(r.Views))
+		item.Replies.SetTo(int(r.Replies))
+		item.Hidden.SetTo(r.Hidden)
+		if r.CommentID != 0 {
+			item.CommentId.SetTo(int(r.CommentID))
+		}
+		if r.AvatarUrl.Valid {
+			item.AvatarUrl.SetTo(r.AvatarUrl.String)
+		}
+		if r.ReportID != 0 {
+			item.ReportId.SetTo(int(r.ReportID))
+			item.ReportReason.SetTo(r.ReportReason)
 		}
 	}
 	return res, nil

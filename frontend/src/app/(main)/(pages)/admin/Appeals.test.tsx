@@ -49,6 +49,7 @@ async function open(record: AdminAppeal = item) {
     http.get(templates, () => HttpResponse.json({ items: [template] })),
   );
   const user = mount();
+  await user.click(await screen.findByRole('button', { name: 'Система' }));
   await user.click(await screen.findByRole('button', { name: /Апелляции/ }));
   await screen.findByText(item.appeal.message);
   return { user, queries };

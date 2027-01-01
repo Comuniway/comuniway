@@ -77,8 +77,8 @@ it('keeps the search term in the body and combines it with role and status filte
   await screen.findByText('Пользователи не найдены');
   await waitFor(() =>
     expect(requests).toHaveBeenLastCalledWith(
-      expect.stringContaining('?page=1&limit=10'),
-      { search: sample.email, role: 'member', status: 'ban' },
+      expect.stringContaining('?page=1&limit=6'),
+      { search: sample.email, role: 'member', status: 'ban', withCounts: true },
     ),
   );
   expect(requests.mock.calls.every(([url]) => !url.includes('author'))).toBe(
@@ -86,7 +86,112 @@ it('keeps the search term in the body and combines it with role and status filte
   );
   await user.click(button('Сбросить фильтры'));
   await waitFor(() =>
-    expect(requests).toHaveBeenLastCalledWith(expect.any(String), {}),
+    expect(requests).toHaveBeenLastCalledWith(expect.any(String), {
+      withCounts: true,
+    }),
+  );
+});
+
+it('opens the first card beside the directory and sends scoped filters to the server', async () => {
+  const requests = vi.fn();
+  const other = { ...sample, id: 8, username: 'other', displayName: 'Анна' };
+  fixtures();
+  server.use(
+    http.post(search, async ({ request }) => {
+      requests(await request.json());
+      return HttpResponse.json({
+        items: [sample, other],
+        total: 14,
+        counts: { all: 14, online: 9, members: 12, restricted: 3, rude: 1 },
+      });
+    }),
+    http.get(admin + '/users/8', () =>
+      HttpResponse.json({ account: other, total: 0, history: [] }),
+    ),
+  );
+  const user = mount();
+  await user.click(await screen.findByRole('button', { name: /Пользователи/ }));
+  await screen.findByRole('region', { name: 'Карточка пользователя' });
+  expect(button('Открыть карточку @author')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await user.click(button('Открыть карточку @other'));
+  await screen.findByRole('heading', { name: 'Анна' });
+  expect(button('Открыть карточку @author')).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await user.click(button(/^В сети\s*9$/));
+  await waitFor(() =>
+    expect(requests).toHaveBeenLastCalledWith({
+      scope: 'online',
+      withCounts: true,
+    }),
+  );
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: 'Сортировка' }),
+    'name',
+  );
+  await waitFor(() =>
+    expect(requests).toHaveBeenLastCalledWith({
+      scope: 'online',
+      order: 'name',
+      withCounts: true,
+    }),
+  );
+  await user.click(
+    await screen.findByRole('button', { name: /^Ограничения\s*3$/ }),
+  );
+  await waitFor(() =>
+    expect(requests).toHaveBeenLastCalledWith({
+      scope: 'restricted',
+      withCounts: true,
+    }),
+  );
+  await user.click(button('Команда'));
+  await waitFor(() =>
+    expect(requests).toHaveBeenLastCalledWith({
+      scope: 'team',
+      withCounts: true,
+    }),
+  );
+});
+
+it('opens only account actions in the user history and navigates to the selected account', async () => {
+  fixtures();
+  const scope = vi.fn();
+  server.use(
+    http.get(admin + '/journal', ({ request }) => {
+      scope(new URL(request.url).searchParams.get('scope'));
+      return HttpResponse.json({
+        total: 1,
+        items: [
+          {
+            id: 'account-11',
+            actor: 'owner',
+            actorId: 4,
+            scope: 'accounts',
+            subject: 'profile',
+            targetId: 7,
+            label: 'author',
+            action: 'warn',
+            at: sample.lastActivity,
+          },
+        ],
+      });
+    }),
+  );
+  const user = mount();
+  await user.click(await screen.findByRole('button', { name: /Пользователи/ }));
+  await user.click(button('История действий'));
+  await user.click(
+    await screen.findByRole('button', { name: /Предупреждение/ }),
+  );
+  expect(scope).toHaveBeenCalledWith('accounts');
+  await screen.findByRole('region', { name: 'Карточка пользователя' });
+  expect(screen.getByRole('textbox', { name: /Поиск по имени/ })).toHaveValue(
+    '#7',
   );
 });
 
@@ -101,6 +206,9 @@ it('opens an author by ID from the report and returns to the queue', async () =>
   await user.click(await screen.findByRole('button', { name: /Жалобы/ }));
   await user.click(
     await screen.findByRole('button', { name: 'Открыть карточку @author' }),
+  );
+  await user.click(
+    await screen.findByRole('button', { name: /История участника/ }),
   );
   expect(await screen.findByText(sample.email)).toBeInTheDocument();
   await user.click(button('К жалобам'));
@@ -176,6 +284,7 @@ it.each([
       ),
     );
     const user = await openCard();
+    await user.click(button('Проверить меру'));
     await user.click(button(open));
     expect(
       dialog().getByText(
@@ -184,7 +293,7 @@ it.each([
     ).toBeInTheDocument();
     await user.type(reason(), 'Проверено');
     await user.click(confirm(submit));
-    await screen.findByText('Проверено');
+    await screen.findByText(result, { selector: 'p' });
     expect(screen.getByText(result, { selector: 'p' })).toHaveAttribute(
       'role',
       'status',
@@ -198,6 +307,9 @@ it.each([
     });
     if (action === 'unmute') expect(button('Назначить мут')).toBeEnabled();
     if (action === 'logout') expect(button('Завершить сеансы')).toBeDisabled();
+    await user.click(button('К карточке участника'));
+    await user.click(button(/История участника/));
+    await screen.findByText('Проверено');
   },
 );
 
@@ -211,6 +323,7 @@ it('requires a reason and converts a custom mute duration into minutes', async (
     }),
   );
   const user = await openCard();
+  await user.click(button('Принять меры'));
   await user.click(button('Назначить мут'));
   await user.click(confirm('Назначить мут'));
   expect(dialog().getByRole('alert')).toHaveTextContent('Укажите причину');
@@ -245,6 +358,7 @@ it('requires extra confirmation for permanent bans and defaults to 24 hours', as
     }),
   );
   const user = await openCard();
+  await user.click(button('Принять меры'));
   await user.click(button('Заблокировать'));
   const duration = dialog().getByRole('combobox', { name: 'Срок' });
   expect(duration).toHaveValue('1440');
@@ -302,6 +416,7 @@ it('identifies a specific ban and refuses to repeat a stale decision', async () 
     }),
   );
   const user = await openCard();
+  await user.click(button('Проверить меру'));
   expect(button('Завершить сеансы')).toBeDisabled();
   await user.click(button('Разблокировать'));
   await user.type(reason(), 'Ошибка');
@@ -322,6 +437,8 @@ it('identifies a specific ban and refuses to repeat a stale decision', async () 
 it('hides the currently open account when access is revoked', async () => {
   fixtures();
   const user = await openCard();
+  await user.click(button(/История участника/));
+  expect(await screen.findByText(sample.email)).toBeInTheDocument();
   server.use(
     http.get(details, () =>
       HttpResponse.json({ message: 'admin_forbidden' }, { status: 403 }),

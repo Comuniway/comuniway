@@ -19,7 +19,26 @@ func recordChange(ctx context.Context, q *db.Queries, session Session, scope, ac
 	})
 }
 
-func (s *Store) Posts(ctx context.Context, session Session, p db.AdminPostsParams) (items []db.AdminPostsRow, total int, err error) {
+type MaterialCounts struct {
+	Published, Review, Hidden int
+}
+
+func (c MaterialCounts) Total(visibility string) int {
+	switch visibility {
+	case "published":
+		return c.Published
+	case "review":
+		return c.Review
+	case "hidden":
+		return c.Hidden
+	case "all":
+		return c.Published + c.Review + c.Hidden
+	default:
+		return c.Published + c.Review
+	}
+}
+
+func (s *Store) Posts(ctx context.Context, session Session, p db.AdminPostsParams) (items []db.AdminPostsRow, counts MaterialCounts, err error) {
 	err = s.authorized(ctx, session, read, func(q *db.Queries) error {
 		p.Search = strings.TrimSpace(p.Search)
 		if strings.ContainsRune(p.Search, 0) {
@@ -30,7 +49,10 @@ func (s *Store) Posts(ctx context.Context, session Session, p db.AdminPostsParam
 			return e
 		}
 		items = rows
-		if len(rows) == 0 && p.PageOffset > 0 {
+		// An empty filter still needs counts for its neighbouring tabs.
+		// Never return the fallback row itself.
+		if len(rows) == 0 && (p.PageOffset > 0 || p.Visibility != "all") {
+			p.Visibility = "all"
 			p.PageSize, p.PageOffset = 1, 0
 			rows, e = q.AdminPosts(ctx, p)
 			if e != nil {
@@ -38,7 +60,7 @@ func (s *Store) Posts(ctx context.Context, session Session, p db.AdminPostsParam
 			}
 		}
 		if len(rows) > 0 {
-			total = int(rows[0].Total)
+			counts = MaterialCounts{Published: int(rows[0].Published), Review: int(rows[0].Review), Hidden: int(rows[0].HiddenCount)}
 		}
 		return nil
 	})

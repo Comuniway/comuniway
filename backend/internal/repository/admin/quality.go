@@ -14,6 +14,7 @@ type StaffMetrics struct {
 	AverageMinutes                                        float64
 	Overdue, Sanctions, Appealed, Reversed, MistakenHides int
 	LastActivity                                          *time.Time
+	RecentCases, RecentTemporaryBans, RecentPermanentBans int
 }
 type StaffWarning struct {
 	UserID    int
@@ -29,6 +30,13 @@ WITH reviews AS (
    round(avg(greatest(0,extract(epoch FROM d.decided_at-r.created_at)))/60,1)::float8 AS minutes,
    count(*) FILTER(WHERE d.decided_at>d.review_due_at) AS overdue
  FROM reviewed_reports r JOIN report_decisions d ON d.id=r.decision_id GROUP BY d.actor_id
+), recent AS (
+ SELECT d.actor_id,count(*) AS cases,
+   count(*) FILTER(WHERE a.action='ban' AND a.expires_at IS NOT NULL) AS temporary,
+   count(*) FILTER(WHERE a.action='ban' AND a.expires_at IS NULL) AS permanent
+ FROM report_decisions d LEFT JOIN account_actions a ON a.id=d.account_action_id
+ WHERE d.decided_at >= statement_timestamp() - interval '30 days'
+ GROUP BY d.actor_id
 ), penalties AS (
  SELECT actor_id,count(*) AS sanctions FROM account_actions WHERE action IN ('warn','mute','ban') GROUP BY actor_id
 ), outcomes AS (
@@ -40,10 +48,12 @@ WITH reviews AS (
  SELECT actor_id,max(happened_at) AS latest FROM admin_events WHERE action<>'submit' GROUP BY actor_id
 )
 SELECT u.id,coalesce(r.reviewed,0),coalesce(r.minutes,0),coalesce(r.overdue,0),coalesce(p.sanctions,0),
-       coalesce(o.appealed,0),coalesce(o.reversed,0),coalesce(o.mistaken,0),e.latest
+       coalesce(o.appealed,0),coalesce(o.reversed,0),coalesce(o.mistaken,0),e.latest,
+       coalesce(c.cases,0),coalesce(c.temporary,0),coalesce(c.permanent,0)
 FROM users u LEFT JOIN admin_staff_grants g ON g.user_id=u.id
 LEFT JOIN reviews r ON r.actor_id=u.id LEFT JOIN penalties p ON p.actor_id=u.id
 LEFT JOIN outcomes o ON o.actor_id=u.id LEFT JOIN last_event e ON e.actor_id=u.id
+LEFT JOIN recent c ON c.actor_id=u.id
 WHERE u.role='superAdmin' OR g.user_id IS NOT NULL ORDER BY u.id`
 
 func (s *Store) Quality(ctx context.Context, session Session) (items []StaffMetrics, alerts []StaffWarning, err error) {

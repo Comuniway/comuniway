@@ -11,6 +11,60 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const dashboardCategories = `-- name: DashboardCategories :many
+WITH activity AS (
+    SELECT p.category_id, 1 AS posts, 0 AS comments, COALESCE(e.views_count,0) AS views
+    FROM posts p LEFT JOIN posts_extras e ON e.post_id=p.id
+    WHERE p.created_at >= $1::timestamptz AND p.created_at < $2::timestamptz
+    UNION ALL
+    SELECT p.category_id, 0, 1, 0 FROM comments c JOIN posts p ON p.id=c.post_id
+    WHERE c.created_at >= $1 AND c.created_at < $2
+)
+SELECT k.id, k.name, sum(a.posts)::bigint AS posts,
+       sum(a.comments)::bigint AS comments, sum(a.views)::bigint AS views
+FROM activity a JOIN categories k ON k.id=a.category_id
+GROUP BY k.id, k.name ORDER BY count(*) DESC,k.id LIMIT 10
+`
+
+type DashboardCategoriesParams struct {
+	StartTime pgtype.Timestamptz
+	EndTime   pgtype.Timestamptz
+}
+
+type DashboardCategoriesRow struct {
+	ID       int32
+	Name     string
+	Posts    int64
+	Comments int64
+	Views    int64
+}
+
+func (q *Queries) DashboardCategories(ctx context.Context, arg DashboardCategoriesParams) ([]DashboardCategoriesRow, error) {
+	rows, err := q.db.Query(ctx, dashboardCategories, arg.StartTime, arg.EndTime)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DashboardCategoriesRow
+	for rows.Next() {
+		var i DashboardCategoriesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Posts,
+			&i.Comments,
+			&i.Views,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const dashboardDetails = `-- name: DashboardDetails :many
 WITH activity AS (
     SELECT p.user_id, p.created_at, true AS published FROM posts p
@@ -146,72 +200,115 @@ func (q *Queries) DashboardLatest(ctx context.Context) ([]DashboardLatestRow, er
 
 const dashboardOpen = `-- name: DashboardOpen :one
 SELECT (SELECT count(*) FROM post_reports) AS pending_reports,
+       (SELECT count(*) FROM support_tickets WHERE status IN ('new','working')) AS open_tickets,
        (SELECT count(*) FROM appeals WHERE resolved_at IS NULL) AS pending_appeals
 `
 
 type DashboardOpenRow struct {
 	PendingReports int64
+	OpenTickets    int64
 	PendingAppeals int64
 }
 
 func (q *Queries) DashboardOpen(ctx context.Context) (DashboardOpenRow, error) {
 	row := q.db.QueryRow(ctx, dashboardOpen)
 	var i DashboardOpenRow
-	err := row.Scan(&i.PendingReports, &i.PendingAppeals)
+	err := row.Scan(&i.PendingReports, &i.OpenTickets, &i.PendingAppeals)
 	return i, err
 }
 
 const dashboardTrend = `-- name: DashboardTrend :many
 WITH events AS (
-    SELECT 'registrations'::text AS kind, NULL::int AS author, u.created_at AS instant
-    FROM users u WHERE u.created_at >= $1::timestamptz AND u.created_at < $2::timestamptz
+    SELECT 'registrations'::text AS kind, NULL::int AS author, u.created_at AS instant, NULL::int AS post_id, NULL::float8 AS delay
+    FROM users u WHERE u.created_at >= $1::timestamptz AND u.created_at < $3::timestamptz
     UNION ALL
-    SELECT 'posts', p.user_id, p.created_at FROM posts p
-    WHERE p.created_at >= $1 AND p.created_at < $2
+    SELECT 'posts', p.user_id, p.created_at, p.id, NULL FROM posts p
+    WHERE p.created_at >= $1 AND p.created_at < $3
     UNION ALL
-    SELECT 'comments', c.user_id, c.created_at FROM comments c
-    WHERE c.created_at >= $1 AND c.created_at < $2
+    SELECT 'comments', c.user_id, c.created_at, NULL, NULL FROM comments c
+    WHERE c.created_at >= $1 AND c.created_at < $3
     UNION ALL
-    SELECT 'visit', v.user_id, v.batch_start_at FROM analytics_visit_batches v
-    WHERE v.batch_start_at >= $1 AND v.batch_start_at < $2
-        AND v.user_id IS NOT NULL AND v.active_duration_ms > 0
+    SELECT 'reports', NULL::int, r.created_at, NULL, NULL FROM post_reports r
+    WHERE r.created_at >= $1 AND r.created_at < $3
     UNION ALL
-    SELECT 'signals', NULL::int, s.detected_at FROM moderation_signals s
-    WHERE s.detected_at >= $1 AND s.detected_at < $2
+    SELECT 'reports', NULL::int, r.created_at, NULL, NULL FROM reviewed_reports r
+    WHERE r.created_at >= $1 AND r.created_at < $3
+    UNION ALL
+    SELECT CASE WHEN v.is_mobile THEN 'mobile' ELSE 'desktop' END,
+           CASE WHEN v.active_duration_ms > 0 THEN v.user_id END, v.batch_start_at, NULL, NULL FROM analytics_visit_batches v
+    WHERE v.batch_start_at >= $1 AND v.batch_start_at < $3
+    UNION ALL
+    SELECT 'signals', NULL::int, s.detected_at, NULL, NULL FROM moderation_signals s
+    WHERE s.detected_at >= $1 AND s.detected_at < $3
+    UNION ALL
+    SELECT 'appeals', NULL::int, a.created_at, NULL, NULL FROM appeals a
+    WHERE a.created_at >= $1 AND a.created_at < $3
+    UNION ALL
+    SELECT 'decisions', NULL::int, d.decided_at, NULL,
+           greatest(0,extract(epoch FROM d.decided_at - min(r.created_at)))::float8
+    FROM report_decisions d JOIN reviewed_reports r ON r.decision_id=d.id
+    WHERE d.decided_at >= $1 AND d.decided_at < $3
+    GROUP BY d.id, d.decided_at
+    UNION ALL
+    SELECT 'newAuthors', NULL::int, p.created_at, NULL, NULL FROM posts p
+    WHERE p.created_at >= $1 AND p.created_at < $3
+      AND NOT EXISTS (SELECT 1 FROM posts old WHERE old.user_id = p.user_id
+                      AND (old.created_at, old.id) < (p.created_at,p.id))
 ), buckets AS (
-    SELECT e.kind, e.author, (e.instant < $3::timestamptz) AS previous,
-           floor(extract(epoch FROM e.instant - CASE WHEN e.instant < $3
-               THEN $1::timestamptz ELSE $3::timestamptz END)
+    SELECT e.kind, e.author, e.post_id, e.delay, (e.instant < $2::timestamptz) AS previous,
+           floor(extract(epoch FROM e.instant - CASE WHEN e.instant < $2
+               THEN $1::timestamptz ELSE $2::timestamptz END)
                / $4::int)::int AS bucket
     FROM events e
-    WHERE e.instant < $5::timestamptz OR e.instant >= $3
+    WHERE e.instant < $5::timestamptz OR e.instant >= $2
 )
 SELECT b.previous::boolean AS previous, COALESCE(b.bucket,-1)::int AS bucket,
        count(*) FILTER (WHERE b.kind='registrations') AS registrations,
        count(DISTINCT b.author) AS active,
        count(*) FILTER (WHERE b.kind='posts') AS posts,
        count(*) FILTER (WHERE b.kind='comments') AS comments,
+       count(*) FILTER (WHERE b.kind='reports') AS reports,
+       count(*) FILTER (WHERE b.kind IN ('mobile','desktop')) AS visits,
+       count(*) FILTER (WHERE b.kind='mobile') AS mobile_visits,
+       COALESCE(sum(x.views_count),0)::bigint AS views,
+       COALESCE(sum(x.likes_count),0)::bigint AS reactions,
+       count(DISTINCT b.author) FILTER (WHERE u.created_at < CASE WHEN b.previous THEN $1
+           ELSE $2 END) AS returning_members,
+       count(*) FILTER (WHERE b.kind='newAuthors') AS new_authors,
+       count(*) FILTER (WHERE b.kind='appeals') AS appeals,
+       count(*) FILTER (WHERE b.kind='decisions') AS decisions,
+       COALESCE(percentile_cont(0.5) WITHIN GROUP (ORDER BY b.delay),0)::bigint AS median_seconds,
        count(*) FILTER (WHERE b.kind='signals') AS signals
-FROM buckets b
+FROM buckets b LEFT JOIN users u ON u.id=b.author LEFT JOIN posts_extras x ON x.post_id=b.post_id
 GROUP BY GROUPING SETS ((b.previous,b.bucket), (b.previous))
 `
 
 type DashboardTrendParams struct {
 	PreviousStart pgtype.Timestamptz
-	EndTime       pgtype.Timestamptz
 	CurrentStart  pgtype.Timestamptz
+	EndTime       pgtype.Timestamptz
 	BucketSeconds int32
 	PreviousEnd   pgtype.Timestamptz
 }
 
 type DashboardTrendRow struct {
-	Previous      bool
-	Bucket        int32
-	Registrations int64
-	Active        int64
-	Posts         int64
-	Comments      int64
-	Signals       int64
+	Previous         bool
+	Bucket           int32
+	Registrations    int64
+	Active           int64
+	Posts            int64
+	Comments         int64
+	Reports          int64
+	Visits           int64
+	MobileVisits     int64
+	Views            int64
+	Reactions        int64
+	ReturningMembers int64
+	NewAuthors       int64
+	Appeals          int64
+	Decisions        int64
+	MedianSeconds    int64
+	Signals          int64
 }
 
 // Count distinct members over the whole interval independently of each bucket.
@@ -219,8 +316,8 @@ type DashboardTrendRow struct {
 func (q *Queries) DashboardTrend(ctx context.Context, arg DashboardTrendParams) ([]DashboardTrendRow, error) {
 	rows, err := q.db.Query(ctx, dashboardTrend,
 		arg.PreviousStart,
-		arg.EndTime,
 		arg.CurrentStart,
+		arg.EndTime,
 		arg.BucketSeconds,
 		arg.PreviousEnd,
 	)
@@ -238,6 +335,16 @@ func (q *Queries) DashboardTrend(ctx context.Context, arg DashboardTrendParams) 
 			&i.Active,
 			&i.Posts,
 			&i.Comments,
+			&i.Reports,
+			&i.Visits,
+			&i.MobileVisits,
+			&i.Views,
+			&i.Reactions,
+			&i.ReturningMembers,
+			&i.NewAuthors,
+			&i.Appeals,
+			&i.Decisions,
+			&i.MedianSeconds,
 			&i.Signals,
 		); err != nil {
 			return nil, err

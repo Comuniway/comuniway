@@ -7,10 +7,10 @@ import { softButton } from './userModel';
 
 import { Bone } from '@/shared/ui';
 
-export function useListSearch() {
+export function useListSearch(initial = '') {
   const [page, setPage] = useState(1);
-  const [term, setTerm] = useState('');
-  const [query, setQuery] = useState('');
+  const [term, setTerm] = useState(initial);
+  const [query, setQuery] = useState(initial.trim());
   const waiting = term.trim() !== query;
   useEffect(() => {
     if (!waiting) return;

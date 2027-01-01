@@ -51,6 +51,7 @@ async function open(entries: AdminSignal[] = [signal]) {
     ),
   );
   const user = mount();
+  await user.click(await screen.findByRole('button', { name: 'Система' }));
   await user.click(
     await screen.findByRole('button', { name: /Автомодерация/ }),
   );

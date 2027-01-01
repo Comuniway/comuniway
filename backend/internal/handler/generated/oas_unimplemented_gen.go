@@ -267,7 +267,7 @@ func (UnimplementedHandler) AdminPostEdit(ctx context.Context, req *AdminPostEdi
 
 // AdminPostsList implements adminPostsList operation.
 //
-// List visible forum posts for moderation.
+// List forum materials for moderation. Defaults to visible posts.
 //
 // GET /api/admin/posts
 func (UnimplementedHandler) AdminPostsList(ctx context.Context, params AdminPostsListParams) (r AdminPostsListRes, _ error) {

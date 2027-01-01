@@ -105,7 +105,8 @@ it('открывает обзор при входе и переходит к о�
 
 it('сравнивает равные интервалы и раскрывает доступную таблицу динамики', async () => {
   const { user, requests } = setup();
-  const posts = await screen.findByRole('button', { name: /Новые посты/ });
+  const posts = await screen.findByRole('button', { name: /Публикации/ });
+  await user.click(posts);
   expect(posts).toHaveTextContent('-2 · было 9');
   expect(posts).toHaveAttribute('aria-pressed', 'true');
   await user.click(screen.getByText('Данные графика'));
@@ -115,7 +116,7 @@ it('сравнивает равные интервалы и раскрывает
   await user.click(screen.getByRole('checkbox', { name: 'Сравнить периоды' }));
   expect(table.queryByText('Предыдущий период')).not.toBeInTheDocument();
   expect(posts).not.toHaveTextContent('было');
-  expect(requests).toHaveLength(0);
+  expect(requests).toHaveLength(1);
 });
 
 it('фильтрует подробности по показателю и периоду и сбрасывает номер страницы', async () => {
@@ -143,7 +144,12 @@ it('фильтрует подробности по показателю и пе�
     ['Новые посты', 'posts'],
     ['Сигналы фильтров', 'signals'],
   ]) {
-    await user.click(screen.getByRole('button', { name: new RegExp(title) }));
+    await user.click(
+      within(screen.getByRole('region', { name: 'Подробности' })).getByRole(
+        'button',
+        { name: new RegExp(title) },
+      ),
+    );
     await screen.findByText(new RegExp('Пример ' + metric + ' 1'));
   }
   expect(requests).toHaveLength(7);
@@ -180,6 +186,8 @@ it('сохраняет независимые блоки при ошибке с�
   ).toBeInTheDocument();
   expect(await screen.findByText('Переезд темы')).toBeInTheDocument();
   expect(
-    await screen.findByRole('figure', { name: 'Динамика · Новые посты' }),
+    await screen.findByRole('figure', {
+      name: 'Динамика · Активные участники',
+    }),
   ).toBeInTheDocument();
 });

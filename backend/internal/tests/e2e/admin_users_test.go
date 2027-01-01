@@ -47,6 +47,45 @@ func searchAccounts(a *httpexpect.Expect, filter map[string]string) api.AdminUse
 	return page
 }
 
+func TestAdminUserFilters(t *testing.T) {
+	owner, _, a := administrator(t)
+	first, _ := memberSession(t)
+	second, _ := memberSession(t)
+	setRole(t, second.ID, "rude")
+	// Use a unique term so the test is independent of pre-existing users.
+	term := "Group" + first.Name
+	_, err := accountDB(t).Exec(t.Context(),
+		"UPDATE users SET display_name = $1 WHERE id IN ($2, $3)", term, first.ID, second.ID)
+	require.NoError(t, err)
+	var page api.AdminUserPage
+	a.POST(userSearch).WithQuery("limit", 1).
+		WithJSON(map[string]any{"search": term, "order": "oldest", "scope": "online", "withCounts": true}).
+		Expect().Status(http.StatusOK).JSON().Object().Decode(&page)
+	require.Equal(t, 2, page.Total)
+	require.Len(t, page.Items, 1)
+	require.Equal(t, first.ID, page.Items[0].ID)
+	require.True(t, page.Items[0].Online.Value)
+	require.True(t, page.Counts.Set)
+	require.GreaterOrEqual(t, page.Counts.Value.Online, 2)
+	require.GreaterOrEqual(t, page.Counts.Value.Members, 1)
+	require.GreaterOrEqual(t, page.Counts.Value.Rude, 1)
+	names := searchAccounts(a, map[string]string{"search": term, "order": "name"})
+	require.Len(t, names.Items, 2)
+	require.Less(t, strings.ToLower(names.Items[0].Username), strings.ToLower(names.Items[1].Username))
+	require.False(t, names.Counts.Set)
+	require.Equal(t, 1, searchAccounts(a, map[string]string{"search": owner.Email, "scope": "team"}).Total)
+	require.Zero(t, searchAccounts(a, map[string]string{"search": term, "scope": "team"}).Total)
+	current := adminDetails(a, first.ID).Account
+	require.True(t, current.Online.Value)
+	current = applyAction(a, current, "mute", map[string]any{"durationMinutes": 15})
+	current = applyAction(a, current, "ban", map[string]any{"durationMinutes": 15})
+	require.False(t, current.Online.Value)
+	require.Equal(t, 1, searchAccounts(a, map[string]string{"search": term, "scope": "online"}).Total)
+	restricted := searchAccounts(a, map[string]string{"search": term, "scope": "restricted"})
+	require.Equal(t, 1, restricted.Total)
+	require.Equal(t, first.ID, restricted.Items[0].ID)
+}
+
 func TestAdminUserPermissions(t *testing.T) {
 	owner, _, a := administrator(t)
 	other, _, _ := administrator(t)

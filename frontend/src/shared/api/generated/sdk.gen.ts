@@ -1204,7 +1204,7 @@ export const adminCategoryOrder = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * List visible forum posts for moderation
+ * List forum materials for moderation. Defaults to visible posts.
  */
 export const adminPostsList = <ThrowOnError extends boolean = false>(options?: Options<AdminPostsListData, ThrowOnError>) => (options?.client ?? client).get<AdminPostsListResponses, AdminPostsListErrors, ThrowOnError>({
     security: [{

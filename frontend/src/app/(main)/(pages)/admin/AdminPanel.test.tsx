@@ -52,11 +52,12 @@ it('preserves server order and guards the default and populated sections', async
   const user = mount();
   await user.click(await screen.findByRole('button', { name: /^Разделы/ }));
   await screen.findByText('Дизайн');
-  expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual([
-    'Общее обсуждение',
-    'Дизайн',
-    'Разработка',
-  ]);
+  expect(
+    screen
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('href')?.startsWith('/posts'))
+      .map((a) => a.textContent),
+  ).toEqual(['Общее обсуждение', 'Дизайн', 'Разработка']);
   expect(
     screen.queryByRole('button', { name: /Изменить раздел — Общее/ }),
   ).not.toBeInTheDocument();
@@ -285,6 +286,7 @@ it('shows history and restores only the active hide decision', async () => {
   const user = mount();
   await user.click(await screen.findByRole('button', { name: /^Разделы/ }));
   await screen.findByText('Дизайн');
+  await user.click(await screen.findByRole('button', { name: 'Система' }));
   await user.click(screen.getByRole('button', { name: /История/ }));
   expect(await screen.findByText('@admin')).toBeInTheDocument();
   expect(

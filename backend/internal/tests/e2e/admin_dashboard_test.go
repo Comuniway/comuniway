@@ -63,6 +63,10 @@ func TestAdminDashboardMetrics(t *testing.T) {
 	require.Equal(t, before.Series[5].Active+1, now.Series[5].Active)
 	require.Equal(t, before.Series[6].Active+1, now.Series[6].Active)
 	require.Equal(t, stats(a, "week").Signals, now.Current.Signals)
+	require.True(t, now.Current.MobileVisits.Set && now.Current.Visits.Set && now.Current.Reports.Set)
+	require.LessOrEqual(t, now.Current.MobileVisits.Value, now.Current.Visits.Value)
+	require.True(t, now.OpenTickets.Set)
+	require.NotEmpty(t, now.Sections)
 	require.Equal(t, overviewCounts.Pending, now.PendingReports)
 	require.Equal(t, overviewCounts.AppealsPending.Value, now.PendingAppeals)
 	for key, n := range map[string]int{

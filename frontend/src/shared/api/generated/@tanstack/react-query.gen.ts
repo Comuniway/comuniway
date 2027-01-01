@@ -1966,7 +1966,7 @@ export const adminCategoryOrderMutation = (options?: Partial<Options<AdminCatego
 export const adminPostsListQueryKey = (options?: Options<AdminPostsListData>) => createQueryKey('adminPostsList', options);
 
 /**
- * List visible forum posts for moderation
+ * List forum materials for moderation. Defaults to visible posts.
  */
 export const adminPostsListOptions = (options?: Options<AdminPostsListData>) => queryOptions<AdminPostsListResponse, AdminPostsListError, AdminPostsListResponse, ReturnType<typeof adminPostsListQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -1984,7 +1984,7 @@ export const adminPostsListOptions = (options?: Options<AdminPostsListData>) => 
 export const adminPostsListInfiniteQueryKey = (options?: Options<AdminPostsListData>): QueryKey<Options<AdminPostsListData>> => createQueryKey('adminPostsList', options, true);
 
 /**
- * List visible forum posts for moderation
+ * List forum materials for moderation. Defaults to visible posts.
  */
 export const adminPostsListInfiniteOptions = (options?: Options<AdminPostsListData>) => infiniteQueryOptions<AdminPostsListResponse, AdminPostsListError, InfiniteData<AdminPostsListResponse>, QueryKey<Options<AdminPostsListData>>, number | Pick<QueryKey<Options<AdminPostsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
 // @ts-ignore

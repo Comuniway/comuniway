@@ -3882,7 +3882,7 @@ func (s *Server) handleAdminPostEditRequest(args [1]string, argsEscaped bool, w 
 
 // handleAdminPostsListRequest handles adminPostsList operation.
 //
-// List visible forum posts for moderation.
+// List forum materials for moderation. Defaults to visible posts.
 //
 // GET /api/admin/posts
 func (s *Server) handleAdminPostsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -3962,7 +3962,7 @@ func (s *Server) handleAdminPostsListRequest(args [0]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AdminPostsListOperation,
-			OperationSummary: "List visible forum posts for moderation",
+			OperationSummary: "List forum materials for moderation. Defaults to visible posts.",
 			OperationID:      "adminPostsList",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -3983,6 +3983,18 @@ func (s *Server) handleAdminPostsListRequest(args [0]string, argsEscaped bool, w
 					Name: "state",
 					In:   "query",
 				}: params.State,
+				{
+					Name: "kind",
+					In:   "query",
+				}: params.Kind,
+				{
+					Name: "visibility",
+					In:   "query",
+				}: params.Visibility,
+				{
+					Name: "oldest",
+					In:   "query",
+				}: params.Oldest,
 				{
 					Name: "categoryId",
 					In:   "query",

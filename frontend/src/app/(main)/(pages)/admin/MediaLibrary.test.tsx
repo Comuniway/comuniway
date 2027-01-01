@@ -101,6 +101,7 @@ async function open(record = item, stale = false) {
     }),
   );
   const user = mount();
+  await user.click(await screen.findByRole('button', { name: 'Система' }));
   await user.click(await screen.findByRole('button', { name: 'Медиафайлы' }));
   await screen.findByRole('button', { name: 'Открыть файл №24' });
   return { user, queries, previews, writes };
@@ -120,7 +121,10 @@ it('показывает место на диске и фильтрует кат
   await user.selectOptions(screen.getByLabelText('Формат файла'), 'png');
   await user.click(screen.getByRole('button', { name: 'Дата и размер' }));
   await user.type(screen.getByLabelText('Размер от, КБ'), '1');
-  await user.type(screen.getByRole('searchbox'), 'alice');
+  await user.type(
+    screen.getByRole('searchbox', { name: 'Участник, имя файла или ID' }),
+    'alice',
+  );
   await waitFor(() => expect(queries.at(-1)?.get('q')).toBe('alice'));
   expect(Object.fromEntries(queries.at(-1)!)).toMatchObject({
     state: 'duplicates',

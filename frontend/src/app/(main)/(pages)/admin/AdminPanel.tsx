@@ -1,11 +1,13 @@
 'use client';
 
 import { Activity, useEffect, useState } from 'react';
-import { LuBell, LuPlus, LuRefreshCw, LuShieldCheck } from 'react-icons/lu';
+import { LuPlus } from 'react-icons/lu';
 import { useSearchParams } from 'next/navigation';
 
 import AdminDialog from './AdminDialog';
-import AdminSidebar, { hasSupport, isSupportTab } from './AdminSidebar';
+import type { SearchTarget } from './AdminHeader';
+import AdminShell, { hasSupport, isSupportTab } from './AdminSidebar';
+import { AdminTitle } from './AdminTitle';
 import Alerts, { useAlerts } from './Alerts';
 import Appeals from './Appeals';
 import Automod from './Automod';
@@ -13,6 +15,7 @@ import Categories from './Categories';
 import Dashboard from './Dashboard';
 import DelegatedPanel from './DelegatedPanel';
 import Desk, { type DeskFilter } from './Desk';
+import HomeDashboard from './HomeDashboard';
 import Journal from './Journal';
 import MediaLibrary from './MediaLibrary';
 import {
@@ -93,6 +96,8 @@ function FullPanel({
   ticket?: number;
 }) {
   const [tab, setTab] = useState<Tab>(ticket ? 'support' : 'dashboard');
+  const [target, setTarget] = useState<SearchTarget>();
+  const [newAnnouncement, setNewAnnouncement] = useState(false);
   const [initialTicket, setInitialTicket] = useState(ticket);
   const [deskFilter, setDeskFilter] = useState<DeskFilter>();
   const [focus, setFocus] = useState<{
@@ -135,6 +140,9 @@ function FullPanel({
   function navigate(next: Tab, initial?: DeskFilter) {
     open(null);
     setReportAuthor(null);
+    setTarget(undefined);
+    setNewAnnouncement(false);
+    document.documentElement.scrollTop = 0;
     setInitialTicket(undefined);
     setDeskFilter(initial);
     setFocus(undefined);
@@ -168,244 +176,220 @@ function FullPanel({
     );
 
   return (
-    <Container className='mx-auto w-full max-w-[1640px] py-7 sm:py-11 lg:py-14'>
-      <div className='mb-7 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:mb-9 sm:gap-3 md:flex'>
-        <div className='flex min-w-0 flex-1 items-center gap-3 sm:gap-4'>
-          <div className='bg-purple-67/20 text-pink-d5 hidden size-11 shrink-0 place-items-center rounded-2xl min-[460px]:grid sm:size-14'>
-            <LuShieldCheck aria-hidden className='size-6 sm:size-8' />
-          </div>
-          <h1 className='text-xl leading-tight font-bold min-[390px]:text-2xl sm:text-3xl lg:text-4xl'>
-            Управление форумом
-          </h1>
-        </div>
-        <div className='contents'>
-          <button
-            type='button'
-            aria-pressed={tab === 'alerts'}
-            disabled={busy || !data}
-            aria-label={
-              'Уведомления администрации' +
-              (alerts.data?.unread ? ' · новых ' + alerts.data.unread : '')
-            }
-            title='Уведомления администрации'
-            onClick={() => navigate('alerts')}
-            className={cn(
-              'relative inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm transition hover:text-white',
-              tab === 'alerts'
-                ? 'border-violet-400 bg-violet-500/15 text-violet-100'
-                : 'bg-dark-1b border-white/10 text-slate-300',
-            )}
-          >
-            <LuBell size={18} aria-hidden />
-            <span className='hidden lg:inline'>Уведомления</span>
-            {!!alerts.data?.unread && (
-              <span className='absolute -top-2 -right-1 rounded-md bg-amber-200 px-1.5 py-0.5 text-xs font-semibold text-amber-950 sm:static sm:bg-amber-400/15 sm:text-amber-200'>
-                {alerts.data.unread > 99 ? '99+' : alerts.data.unread}
-              </span>
-            )}
-          </button>
-          <button
-            type='button'
-            title='Обновить данные'
-            aria-label='Обновить данные'
-            disabled={busy || refreshing}
-            onClick={() => {
-              save.reset();
-              void refresh();
-            }}
-            className='bg-dark-1b grid size-11 shrink-0 place-items-center rounded-xl border border-white/10 text-slate-300 transition-colors hover:border-white/30 hover:text-white disabled:opacity-60'
-          >
-            <LuRefreshCw
-              size={18}
-              aria-hidden
-              className={cn(refreshing && 'motion-safe:animate-spin')}
-            />
-          </button>
-          {tab === 'categories' && (
-            <button
-              type='button'
-              onClick={() => open({ kind: 'create' })}
-              className='bg-purple-67 col-span-full flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white transition-colors hover:bg-violet-600 disabled:opacity-50'
-              disabled={busy || !data || overview.isError}
-            >
-              <LuPlus size={19} aria-hidden />
-              Создать раздел
-            </button>
-          )}
-        </div>
-      </div>
-      <div className='grid min-w-0 items-start gap-5 lg:grid-cols-[244px_minmax(0,1fr)] xl:gap-7'>
-        <AdminSidebar
-          tab={tab}
-          access={access}
-          overview={data}
-          busy={busy}
-          navigate={navigate}
-        />
-        <div className='min-w-0'>
-          {data && !overview.isError && (tab === 'desk' || focus) && (
-            <Activity mode={tab === 'desk' ? 'visible' : 'hidden'}>
-              <Desk
-                key={deskFilter?.caseKey ?? 'queue'}
-                initial={deskFilter}
-                categories={data.categories}
-                notify={setNotice}
-                openSource={(kind, id) => {
-                  const next =
-                    kind === 'report'
-                      ? 'pending'
-                      : kind === 'signal'
-                        ? 'automod'
-                        : 'appeals';
-                  setFocus({ tab: next, id });
-                  setTab(next);
-                  setPage(1);
-                  window.scrollTo({ top: 0, behavior: 'instant' });
-                }}
-              />
-            </Activity>
-          )}
-          {sourceId && data && !overview.isError && (
-            <div className='mb-5 flex flex-wrap items-center gap-3 text-sm text-slate-300'>
+    <AdminShell
+      tab={tab}
+      access={access}
+      overview={data}
+      busy={busy}
+      navigate={navigate}
+      unread={alerts.data?.unread}
+      refreshing={refreshing}
+      refresh={() => {
+        save.reset();
+        void refresh();
+      }}
+      select={(result) => {
+        navigate(result.kind === 'user' ? 'users' : 'posts');
+        setTarget(result);
+      }}
+    >
+      <div className='min-w-0'>
+        {tab === 'categories' && (
+          <div className='mb-7'>
+            <AdminTitle title='Разделы форума'>
               <button
                 type='button'
-                className='min-h-11 rounded-xl border border-violet-400/40 px-4 text-violet-200 hover:bg-violet-500/10'
-                onClick={() => navigate('desk', deskFilter)}
+                onClick={() => open({ kind: 'create' })}
+                className='bg-purple-86 flex min-h-11 items-center gap-2 rounded-[10px] px-5 font-semibold hover:bg-violet-600 disabled:opacity-50'
+                disabled={busy || !data || overview.isError}
               >
-                ← К очереди
+                <LuPlus size={19} aria-hidden />
+                Создать раздел
               </button>
-              <span>
-                {tab === 'pending'
-                  ? 'Жалоба'
-                  : tab === 'appeals'
-                    ? 'Апелляция'
-                    : 'Сигнал'}{' '}
-                №{sourceId}
-              </span>
-            </div>
-          )}
-          {showError ? (
-            <LoadError retry={() => void refresh()} />
-          ) : !data ? (
-            <Loading />
-          ) : tab === 'siteSettings' || tab === 'siteFeatures' ? (
-            <SiteSettingsPanel
-              key={tab}
-              features={tab === 'siteFeatures'}
-              notify={setNotice}
-            />
-          ) : tab === 'siteAnnouncements' ? (
-            <SiteAnnouncements notify={setNotice} />
-          ) : tab === 'sitePages' || tab === 'siteHelp' ? (
-            <SiteDocuments
-              key={tab}
-              help={tab === 'siteHelp'}
-              notify={setNotice}
-            />
-          ) : isSupportTab(tab) ? (
-            <Support
-              key={tab}
-              view={tab}
-              initialTicket={initialTicket}
-              access={access}
-              notify={setNotice}
-            />
-          ) : tab === 'team' || tab === 'roles' ? (
-            <Staff
-              key={tab}
-              view={tab}
+            </AdminTitle>
+          </div>
+        )}
+        {data && !overview.isError && (tab === 'desk' || focus) && (
+          <Activity mode={tab === 'desk' ? 'visible' : 'hidden'}>
+            <Desk
+              key={deskFilter?.caseKey ?? 'queue'}
+              initial={deskFilter}
               categories={data.categories}
               notify={setNotice}
-            />
-          ) : tab === 'escalations' ? (
-            <Workspace access={access} />
-          ) : tab === 'dashboard' ? (
-            <Dashboard navigate={navigate} />
-          ) : tab === 'alerts' ? (
-            <Alerts
-              feed={alerts}
-              page={page}
-              navigate={navigate}
-              setPage={setPage}
-              notify={setNotice}
-            />
-          ) : tab === 'desk' ? null : tab === 'categories' ? (
-            <Categories
-              rows={data.categories}
-              busy={busy}
-              open={open}
-              submit={submit}
-            />
-          ) : tab === 'users' ? (
-            <Users
-              key={reportAuthor?.id ?? 'list'}
-              initialUserId={reportAuthor?.id}
-              returnLabel={
-                reportAuthor?.from === 'automod'
-                  ? 'К автомодерации'
-                  : reportAuthor?.from === 'appeals'
-                    ? 'К апелляциям'
-                    : 'К жалобам'
-              }
-              returnToReports={
-                reportAuthor
-                  ? () => {
-                      setTab(reportAuthor.from);
-                      setReportAuthor(null);
-                    }
-                  : undefined
-              }
-            />
-          ) : tab === 'posts' ? (
-            <PostManager categories={data.categories} />
-          ) : tab === 'media' ? (
-            <MediaLibrary notify={setNotice} />
-          ) : tab === 'appeals' ? (
-            <Appeals
-              key={sourceId}
-              sourceId={sourceId}
-              notify={setNotice}
-              showAuthor={(id) => {
-                setReportAuthor({ id, from: 'appeals' });
-                setTab('users');
+              openSource={(kind, id) => {
+                const next =
+                  kind === 'report'
+                    ? 'pending'
+                    : kind === 'signal'
+                      ? 'automod'
+                      : 'appeals';
+                setFocus({ tab: next, id });
+                setTab(next);
+                setPage(1);
                 window.scrollTo({ top: 0, behavior: 'instant' });
               }}
             />
-          ) : tab === 'automod' ? (
-            <Automod
-              key={sourceId}
-              sourceId={sourceId}
-              showAuthor={(id) => {
-                setReportAuthor({ id, from: 'automod' });
-                setTab('users');
-                window.scrollTo({ top: 0, behavior: 'instant' });
-              }}
-              notify={setNotice}
-            />
-          ) : tab === 'journal' ? (
-            <Journal />
-          ) : !current ? (
-            <Loading />
-          ) : sourceId && !current.total ? (
-            <p role='status' className='p-5 text-center text-slate-300'>
-              Жалоба уже рассмотрена или недоступна.
-            </p>
-          ) : (
-            <Reports
-              tab={tab}
-              showAuthor={(id) => {
-                setReportAuthor({ id, from: tab });
-                setTab('users');
-                window.scrollTo({ top: 0, behavior: 'instant' });
-              }}
-              rows={current.items}
-              page={page}
-              pages={Math.max(1, Math.ceil(current.total / pageSize))}
-              setPage={setPage}
-              open={open}
-            />
-          )}
-        </div>
+          </Activity>
+        )}
+        {sourceId && data && !overview.isError && (
+          <div className='mb-5 flex flex-wrap items-center gap-3 text-sm text-slate-300'>
+            <button
+              type='button'
+              className='min-h-11 rounded-xl border border-violet-400/40 px-4 text-violet-200 hover:bg-violet-500/10'
+              onClick={() => navigate('desk', deskFilter)}
+            >
+              ← К очереди
+            </button>
+            <span>
+              {tab === 'pending'
+                ? 'Жалоба'
+                : tab === 'appeals'
+                  ? 'Апелляция'
+                  : 'Сигнал'}{' '}
+              №{sourceId}
+            </span>
+          </div>
+        )}
+        {showError ? (
+          <LoadError retry={() => void refresh()} />
+        ) : !data ? (
+          <Loading />
+        ) : tab === 'siteSettings' || tab === 'siteFeatures' ? (
+          <SiteSettingsPanel
+            key={tab}
+            features={tab === 'siteFeatures'}
+            notify={setNotice}
+          />
+        ) : tab === 'siteAnnouncements' ? (
+          <SiteAnnouncements create={newAnnouncement} notify={setNotice} />
+        ) : tab === 'sitePages' || tab === 'siteHelp' ? (
+          <SiteDocuments
+            key={tab}
+            help={tab === 'siteHelp'}
+            notify={setNotice}
+          />
+        ) : isSupportTab(tab) ? (
+          <Support
+            key={tab}
+            view={tab}
+            initialTicket={initialTicket}
+            access={access}
+            notify={setNotice}
+          />
+        ) : tab === 'team' || tab === 'roles' ? (
+          <Staff
+            key={tab}
+            view={tab}
+            categories={data.categories}
+            notify={setNotice}
+          />
+        ) : tab === 'escalations' ? (
+          <Workspace access={access} />
+        ) : tab === 'dashboard' ? (
+          <HomeDashboard
+            navigate={navigate}
+            overview={data}
+            createAnnouncement={() => {
+              navigate('siteAnnouncements');
+              setNewAnnouncement(true);
+            }}
+          />
+        ) : tab === 'statistics' ? (
+          <Dashboard navigate={navigate} />
+        ) : tab === 'alerts' ? (
+          <Alerts
+            feed={alerts}
+            page={page}
+            navigate={navigate}
+            setPage={setPage}
+            notify={setNotice}
+          />
+        ) : tab === 'desk' ? null : tab === 'categories' ? (
+          <Categories
+            rows={data.categories}
+            busy={busy}
+            open={open}
+            submit={submit}
+          />
+        ) : tab === 'users' ? (
+          <Users
+            key={
+              reportAuthor?.id ?? (target?.kind === 'user' ? target.id : 'list')
+            }
+            initialUserId={
+              reportAuthor?.id ??
+              (target?.kind === 'user' ? target.id : undefined)
+            }
+            returnLabel={
+              reportAuthor?.from === 'automod'
+                ? 'К автомодерации'
+                : reportAuthor?.from === 'appeals'
+                  ? 'К апелляциям'
+                  : 'К жалобам'
+            }
+            returnToReports={
+              reportAuthor
+                ? () => {
+                    setTab(reportAuthor.from);
+                    setReportAuthor(null);
+                  }
+                : undefined
+            }
+          />
+        ) : tab === 'posts' ? (
+          <PostManager
+            key={target?.kind === 'post' ? target.query : 'default'}
+            initialSearch={target?.kind === 'post' ? target.query : undefined}
+            navigate={navigate}
+            categories={data.categories}
+          />
+        ) : tab === 'media' ? (
+          <MediaLibrary notify={setNotice} />
+        ) : tab === 'appeals' ? (
+          <Appeals
+            key={sourceId}
+            sourceId={sourceId}
+            notify={setNotice}
+            showAuthor={(id) => {
+              setReportAuthor({ id, from: 'appeals' });
+              setTab('users');
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            }}
+          />
+        ) : tab === 'automod' ? (
+          <Automod
+            key={sourceId}
+            sourceId={sourceId}
+            showAuthor={(id) => {
+              setReportAuthor({ id, from: 'automod' });
+              setTab('users');
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            }}
+            notify={setNotice}
+          />
+        ) : tab === 'journal' ? (
+          <Journal />
+        ) : !current ? (
+          <Loading />
+        ) : sourceId && !current.total ? (
+          <p role='status' className='p-5 text-center text-slate-300'>
+            Жалоба уже рассмотрена или недоступна.
+          </p>
+        ) : (
+          <Reports
+            tab={tab}
+            showAuthor={(id) => {
+              setReportAuthor({ id, from: tab });
+              setTab('users');
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            }}
+            rows={current.items}
+            page={page}
+            pages={Math.max(1, Math.ceil(current.total / pageSize))}
+            setPage={setPage}
+            open={open}
+          />
+        )}
       </div>
       {dialog && (
         <AdminDialog
@@ -442,6 +426,6 @@ function FullPanel({
           </button>
         </div>
       )}
-    </Container>
+    </AdminShell>
   );
 }

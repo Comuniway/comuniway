@@ -138,35 +138,66 @@ export function StaffGrantDialog({
   roles,
   categories,
   revoke,
+  toggleSuspension,
   ...props
 }: DialogProps & {
   person: Subject;
   roles: StaffRole[];
   categories: AdminCategory[];
   revoke?: boolean;
+  toggleSuspension?: boolean;
 }) {
   const [roleId, setRoleId] = useState(person.roleId ?? 0);
   const [global, setGlobal] = useState(person.allCategories ?? false);
   const [ids, setIds] = useState(person.categoryIds ?? []);
   const [until, setUntil] = useState(localTime(person.expiresAt));
   const [now] = useState(() => Date.now());
-  const [suspended, setSuspended] = useState(person.suspended ?? false);
+  const [suspended, setSuspended] = useState(
+    toggleSuspension ? !person.suspended : (person.suspended ?? false),
+  );
   const role = roles.find((item) => item.id === roleId);
   const expiry = until ? new Date(until) : undefined;
   const expired = !!expiry && !(expiry.getTime() > now);
   const forum = !!role?.permissions.includes('reports');
   const invalid = !role || expired || (forum && !global && !ids.length);
+  const toggleLabel = suspended ? 'Приостановить' : 'Возобновить';
   return (
     <StaffDialog
       {...props}
+      reasons={
+        revoke
+          ? [
+              'Сотрудник решил покинуть команду по собственному желанию.',
+              'Команда пересмотрела состав после длительного отсутствия сотрудника.',
+            ]
+          : toggleSuspension
+            ? suspended
+              ? [
+                  'Сотрудник попросил о перерыве до возвращения в команду.',
+                  'На время внутренней проверки полномочия нужно приостановить.',
+                ]
+              : [
+                  'Сотрудник вернулся к работе.',
+                  'Внутренняя проверка завершена.',
+                ]
+            : undefined
+      }
       title={
         revoke
           ? 'Отозвать права'
-          : person.roleId
-            ? 'Изменить доступ'
-            : 'Назначить роль'
+          : toggleSuspension
+            ? toggleLabel + ' доступ'
+            : person.roleId
+              ? 'Изменить доступ'
+              : 'Назначить роль'
       }
-      action={revoke ? 'Отозвать права' : 'Сохранить доступ'}
+      action={
+        revoke
+          ? 'Отозвать права'
+          : toggleSuspension
+            ? toggleLabel
+            : 'Сохранить доступ'
+      }
       success={
         revoke
           ? 'Права отозваны'
@@ -186,7 +217,11 @@ export function StaffGrantDialog({
             roleRevision: revoke ? 0 : (role?.revision ?? 0),
             allCategories: !revoke && forum && global,
             categoryIds: revoke || !forum || global ? [] : ids,
-            expiresAt: revoke ? undefined : expiry?.toISOString(),
+            expiresAt: revoke
+              ? undefined
+              : toggleSuspension
+                ? person.expiresAt
+                : expiry?.toISOString(),
             suspended: !revoke && suspended,
           },
         })
@@ -200,6 +235,26 @@ export function StaffGrantDialog({
           Пользователь сразу потеряет доступ к панели. Аккаунт и история решений
           сохранятся.
         </p>
+      ) : toggleSuspension ? (
+        <div className='grid gap-3'>
+          <p>Роль · {person.roleName}</p>
+          <p>
+            {suspended
+              ? 'До возобновления доступа сотрудник не сможет работать в панели. Профиль и публикации сохранятся.'
+              : 'Сотрудник снова получит назначенные права. Срок и доступные разделы сохранятся.'}
+          </p>
+          {!suspended && role && (
+            <Capabilities rights={role.permissions} global={global} />
+          )}
+          {invalid && (
+            <p role='alert' className='text-rose-300'>
+              Проверьте срок и доступные разделы в настройках сотрудника.
+            </p>
+          )}
+          <p className='text-[#c1a1ff]'>
+            Изменение сохранится в истории ролей.
+          </p>
+        </div>
       ) : (
         <>
           <label>

@@ -64,6 +64,7 @@ it('collapses navigation groups and closes the mobile menu after changing views'
   const menu = await screen.findByRole('button', { name: 'Меню управления' });
   await user.click(menu);
   expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await user.click(screen.getByRole('button', { name: 'Система' }));
   const group = screen.getByRole('button', { name: 'Поддержка' });
   expect(group).toHaveAttribute('aria-expanded', 'false');
   await user.click(group);
@@ -78,8 +79,10 @@ it('collapses navigation groups and closes the mobile menu after changing views'
 
 async function open(tab = 'Все обращения', staff = false) {
   const user = staff ? mount('member', specialist) : mount();
-  if (!staff)
+  if (!staff) {
+    await user.click(await screen.findByRole('button', { name: 'Система' }));
     await user.click(await screen.findByRole('button', { name: 'Поддержка' }));
+  }
   await user.click(await screen.findByRole('button', { name: tab }));
   return user;
 }

@@ -31,6 +31,8 @@ type StaffRole struct {
 type StaffMember struct {
 	UserID          int
 	Name, AvatarURL string
+	BannerURL       string
+	Online          bool
 	RoleID          int
 	StaffAccess
 	GrantedAt *time.Time
@@ -103,13 +105,18 @@ func (s *Store) StaffTeam(ctx context.Context, session Session) (out StaffTeam, 
             coalesce(g.all_categories,false),
             ARRAY(SELECT category_id FROM admin_staff_categories c WHERE c.user_id=u.id ORDER BY category_id),
             g.expires_at,g.granted_at,coalesce(actor.name,''),coalesce(g.suspended,false),
-            coalesce(g.revision,0),a.user_id IS NOT NULL,u.role='superAdmin'
+            coalesce(g.revision,0),a.user_id IS NOT NULL,u.role='superAdmin',u.banner_url,
+            u.id=$1 OR EXISTS (
+              SELECT 1 FROM sessions s WHERE s.user_id=u.id AND s.expires_at>statement_timestamp()
+                AND (s.created_at >= statement_timestamp()-interval '5 minutes'
+                  OR EXISTS (SELECT 1 FROM analytics_visit_batches b WHERE b.user_id=u.id
+                    AND b.created_at >= statement_timestamp()-interval '5 minutes')))
             FROM users u LEFT JOIN admin_staff_grants g ON g.user_id=u.id
             LEFT JOIN admin_staff_roles r ON r.id=g.role_id
             LEFT JOIN users actor ON actor.id=g.granted_by
             LEFT JOIN admin_active_staff a ON a.user_id=u.id
             WHERE u.role='superAdmin' OR g.user_id IS NOT NULL
-            ORDER BY (u.role='superAdmin') DESC, (a.user_id IS NOT NULL) DESC, r.rank DESC NULLS LAST,u.name,u.id`)
+            ORDER BY (u.role='superAdmin') DESC, (a.user_id IS NOT NULL) DESC, r.rank DESC NULLS LAST,u.name,u.id`, session.UserID)
 		if e != nil {
 			return e
 		}
@@ -118,9 +125,10 @@ func (s *Store) StaffTeam(ctx context.Context, session Session) (out StaffTeam, 
 			var super bool
 			err := row.Scan(&m.UserID, &m.Name, &m.AvatarURL, &m.RoleID, &m.Rank, &m.RoleName, &m.Permissions,
 				&m.AllCategories, &m.CategoryIDs, &m.ExpiresAt, &m.GrantedAt, &m.GrantedBy, &m.Suspended,
-				&m.Revision, &m.Active, &super)
+				&m.Revision, &m.Active, &super, &m.BannerURL, &m.Online)
 			if super {
-				m = StaffMember{UserID: m.UserID, Name: m.Name, AvatarURL: m.AvatarURL, StaffAccess: superAccess(), Active: true}
+				m = StaffMember{UserID: m.UserID, Name: m.Name, AvatarURL: m.AvatarURL,
+					BannerURL: m.BannerURL, Online: m.Online, StaffAccess: superAccess(), Active: true}
 			}
 			return m, err
 		})

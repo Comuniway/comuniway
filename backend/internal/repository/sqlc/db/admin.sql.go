@@ -43,31 +43,81 @@ func (q *Queries) AdminAccount(ctx context.Context, id int32) (AdminAccount, err
 	return i, err
 }
 
+const adminAccountBanner = `-- name: AdminAccountBanner :one
+SELECT banner_url FROM users WHERE id = $1
+`
+
+func (q *Queries) AdminAccountBanner(ctx context.Context, id int32) (string, error) {
+	row := q.db.QueryRow(ctx, adminAccountBanner, id)
+	var banner_url string
+	err := row.Scan(&banner_url)
+	return banner_url, err
+}
+
+const adminAccountCounts = `-- name: AdminAccountCounts :one
+SELECT count(*) AS accounts,
+       count(*) FILTER (WHERE role = 'member') AS members,
+       count(*) FILTER (WHERE role = 'rude') AS rude,
+       (SELECT count(DISTINCT user_id) FROM active_restrictions) AS restricted
+FROM users
+`
+
+type AdminAccountCountsRow struct {
+	Accounts   int64
+	Members    int64
+	Rude       int64
+	Restricted int64
+}
+
+func (q *Queries) AdminAccountCounts(ctx context.Context) (AdminAccountCountsRow, error) {
+	row := q.db.QueryRow(ctx, adminAccountCounts)
+	var i AdminAccountCountsRow
+	err := row.Scan(
+		&i.Accounts,
+		&i.Members,
+		&i.Rude,
+		&i.Restricted,
+	)
+	return i, err
+}
+
 const adminAccountsSearch = `-- name: AdminAccountsSearch :many
 WITH matches AS (
-    SELECT u.id FROM users u
-    WHERE ($1::text = '' OR u.role = $1)
-      AND ($2::text = ''
-         OR u.id::text = ltrim($2, '#')
-         OR strpos(lower(u.name COLLATE pg_unicode_fast), lower($2::text COLLATE pg_unicode_fast)) > 0
-         OR strpos(lower(u.display_name COLLATE pg_unicode_fast), lower($2::text COLLATE pg_unicode_fast)) > 0
-         OR strpos(lower(u.email COLLATE pg_unicode_fast), lower($2::text COLLATE pg_unicode_fast)) > 0)
+    SELECT u.id,
+           CASE WHEN $1::text = 'name' THEN lower(u.name COLLATE pg_unicode_fast) END AS sort_name,
+           CASE WHEN $1 = 'oldest' THEN u.id END AS sort_oldest
+    FROM users u
+    WHERE ($2::text = '' OR u.role = $2)
       AND ($3::text = ''
-         OR ($3 = 'active' AND NOT EXISTS (
+           OR ($3 = 'online' AND u.id = ANY($4::int[]))
+           OR ($3 = 'restricted' AND EXISTS (
+               SELECT 1 FROM active_restrictions a WHERE a.user_id = u.id))
+           OR ($3 = 'team' AND (u.role IN ('moderator', 'superAdmin')
+               OR EXISTS (SELECT 1 FROM admin_active_staff a WHERE a.user_id = u.id))))
+      AND ($5::text = ''
+         OR u.id::text = ltrim($5, '#')
+         OR strpos(lower(u.name COLLATE pg_unicode_fast), lower($5::text COLLATE pg_unicode_fast)) > 0
+         OR strpos(lower(u.display_name COLLATE pg_unicode_fast), lower($5::text COLLATE pg_unicode_fast)) > 0
+         OR strpos(lower(u.email COLLATE pg_unicode_fast), lower($5::text COLLATE pg_unicode_fast)) > 0)
+      AND ($6::text = ''
+         OR ($6 = 'active' AND NOT EXISTS (
              SELECT 1 FROM active_restrictions a WHERE a.user_id = u.id))
          OR EXISTS (SELECT 1 FROM active_restrictions a
-                    WHERE a.user_id = u.id AND a.action = $3))
+                    WHERE a.user_id = u.id AND a.action = $6))
 ), page AS (
-    SELECT id FROM matches ORDER BY id DESC
-    LIMIT $5 OFFSET $4
+    SELECT id, sort_name, sort_oldest FROM matches ORDER BY sort_name, sort_oldest, id DESC
+    LIMIT $8 OFFSET $7
 )
 SELECT ac.id, ac.name, ac.display_name, ac.email, ac.avatar_url, ac.role, ac.created_at, ac.revision, ac.mute_id, ac.muted_until, ac.mute_reason, ac.ban_id, ac.banned_until, ac.ban_reason, ac.session_count, ac.post_count, ac.comment_count, ac.pending_reports, ac.reviewed_reports, ac.last_activity, (SELECT count(*) FROM matches) AS total
 FROM page JOIN admin_accounts ac ON ac.id = page.id
-ORDER BY ac.id DESC
+ORDER BY page.sort_name, page.sort_oldest, ac.id DESC
 `
 
 type AdminAccountsSearchParams struct {
+	SortKey      string
 	RoleFilter   string
+	ScopeFilter  string
+	OnlineIds    []int32
 	Search       string
 	StatusFilter string
 	PageOffset   int32
@@ -82,7 +132,10 @@ type AdminAccountsSearchRow struct {
 // Filter IDs before loading activity, counts and contact details.
 func (q *Queries) AdminAccountsSearch(ctx context.Context, arg AdminAccountsSearchParams) ([]AdminAccountsSearchRow, error) {
 	rows, err := q.db.Query(ctx, adminAccountsSearch,
+		arg.SortKey,
 		arg.RoleFilter,
+		arg.ScopeFilter,
+		arg.OnlineIds,
 		arg.Search,
 		arg.StatusFilter,
 		arg.PageOffset,
@@ -649,6 +702,37 @@ func (q *Queries) AdminLockTarget(ctx context.Context, id int32) (string, error)
 	return role, err
 }
 
+const adminOnlineAccounts = `-- name: AdminOnlineAccounts :many
+SELECT DISTINCT s.user_id FROM sessions s
+WHERE s.expires_at > statement_timestamp()
+  AND ($1::int = 0 OR s.user_id = $1)
+  AND (EXISTS (SELECT 1 FROM account_logins l WHERE l.user_id = s.user_id
+               AND l.last_login > statement_timestamp() - interval '5 minutes')
+       OR EXISTS (SELECT 1 FROM analytics_visit_batches b WHERE b.user_id = s.user_id
+                  AND b.created_at > statement_timestamp() - interval '5 minutes'))
+`
+
+// Only sessions with evidence of a recent login or visit count as online.
+func (q *Queries) AdminOnlineAccounts(ctx context.Context, accountID int32) ([]int32, error) {
+	rows, err := q.db.Query(ctx, adminOnlineAccounts, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int32
+	for rows.Next() {
+		var user_id int32
+		if err := rows.Scan(&user_id); err != nil {
+			return nil, err
+		}
+		items = append(items, user_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const adminPostEdit = `-- name: AdminPostEdit :execrows
 UPDATE posts SET category_id = $1, pinned = $2, locked = $3,
     moderation_revision = moderation_revision + 1
@@ -678,22 +762,62 @@ func (q *Queries) AdminPostEdit(ctx context.Context, arg AdminPostEditParams) (i
 }
 
 const adminPosts = `-- name: AdminPosts :many
-SELECT p.id, p.title, p.category_id, p.pinned, p.locked, p.moderation_revision, p.created_at,
-       u.name AS author, u.id AS author_id, count(*) OVER () AS total
-FROM posts p JOIN users u ON u.id = p.user_id
-WHERE p.hidden_by_report_id IS NULL
-  AND ($1::int IS NULL OR p.category_id = $1)
-  AND ($2::text = '' OR ($2 = 'pinned' AND p.pinned) OR ($2 = 'locked' AND p.locked))
-  AND ($3::text = '' OR p.id::text = ltrim($3,'#')
-       OR strpos(lower(p.title COLLATE pg_unicode_fast), lower($3::text COLLATE pg_unicode_fast)) > 0
-       OR strpos(lower(u.name COLLATE pg_unicode_fast), lower($3::text COLLATE pg_unicode_fast)) > 0)
-ORDER BY p.id DESC LIMIT $5 OFFSET $4
+WITH pending AS (
+    SELECT CASE WHEN $1::boolean THEN r.comment_id ELSE r.post_id END AS target,
+           min(r.id)::int AS report_id
+    FROM post_reports r
+    WHERE ($1 AND r.comment_id IS NOT NULL)
+       OR (NOT $1 AND r.post_id IS NOT NULL AND r.comment_id IS NULL AND r.media_link_id IS NULL)
+    GROUP BY 1
+), matched AS (
+    SELECT m.id::int AS item_id, m.post_id::int AS post_id, m.author_id::int AS author_id, m.created_at,
+           m.revision::int AS revision, r.report_id,
+           CASE WHEN m.hidden_id IS NOT NULL THEN 'hidden'
+                WHEN r.report_id IS NOT NULL THEN 'review' ELSE 'published' END::text AS visibility
+    FROM moderation_items m JOIN posts p ON p.id=m.post_id JOIN users u ON u.id=m.author_id
+    LEFT JOIN pending r ON r.target=m.id
+    LEFT JOIN comments c ON $1 AND c.id=m.id
+    WHERE m.kind=CASE WHEN $1 THEN 'comment' ELSE 'post' END AND NOT m.parent_hidden
+      AND ($3::int IS NULL OR p.category_id=$3)
+      AND ($4::text='' OR ($4='pinned' AND p.pinned) OR ($4='locked' AND p.locked))
+      AND ($5::text='' OR m.id::text=ltrim($5,'#')
+           OR strpos(lower(p.title COLLATE pg_unicode_fast),lower($5::text COLLATE pg_unicode_fast))>0
+           OR strpos(lower(u.name COLLATE pg_unicode_fast),lower($5::text COLLATE pg_unicode_fast))>0
+           OR strpos(lower(COALESCE(c.content,p.content) COLLATE pg_unicode_fast),lower($5::text COLLATE pg_unicode_fast))>0
+           OR EXISTS (SELECT 1 FROM post_tags t WHERE t.post_id=p.id
+                      AND strpos(lower(t.tag COLLATE pg_unicode_fast),lower($5::text COLLATE pg_unicode_fast))>0))
+), counted AS (
+    SELECT m.item_id, m.post_id, m.author_id, m.created_at, m.revision, m.report_id, m.visibility, count(*) FILTER (WHERE m.visibility='published') OVER () AS published,
+           count(*) FILTER (WHERE m.visibility='review') OVER () AS review,
+           count(*) FILTER (WHERE m.visibility='hidden') OVER () AS hidden_count
+    FROM matched m
+), selected AS (
+    SELECT c.item_id, c.post_id, c.author_id, c.created_at, c.revision, c.report_id, c.visibility, c.published, c.review, c.hidden_count FROM counted c
+    WHERE $6::text='all' OR c.visibility=$6
+       OR ($6='' AND c.visibility<>'hidden')
+    ORDER BY CASE WHEN $2::boolean THEN c.item_id END, c.item_id DESC
+    LIMIT $8 OFFSET $7
+)
+SELECT p.id,p.title,p.category_id,p.pinned,p.locked,s.revision AS moderation_revision,s.created_at,
+       u.name AS author,u.id AS author_id,u.avatar_url,p.type AS post_type,
+       COALESCE(c.id,0)::int AS comment_id, left(COALESCE(c.content,p.content),2000)::text AS excerpt,
+       ARRAY(SELECT t.tag FROM post_tags t WHERE t.post_id=p.id ORDER BY t.tag)::text[] AS tags,
+       COALESCE(e.views_count,0)::int AS views, COALESCE(e.comments_count,0)::int AS replies,
+       (s.visibility='hidden')::boolean AS hidden, COALESCE(s.report_id,0)::int AS report_id,
+       COALESCE(r.reason,'')::text AS report_reason,s.published,s.review,s.hidden_count
+FROM selected s JOIN posts p ON p.id=s.post_id JOIN users u ON u.id=s.author_id
+LEFT JOIN comments c ON $1 AND c.id=s.item_id
+LEFT JOIN post_reports r ON r.id=s.report_id LEFT JOIN posts_extras e ON e.post_id=p.id
+ORDER BY CASE WHEN $2 THEN s.item_id END, s.item_id DESC
 `
 
 type AdminPostsParams struct {
+	Comments   interface{}
+	Oldest     interface{}
 	CategoryID pgtype.Int4
 	State      string
 	Search     string
+	Visibility string
 	PageOffset int32
 	PageSize   int32
 }
@@ -708,14 +832,29 @@ type AdminPostsRow struct {
 	CreatedAt          pgtype.Timestamptz
 	Author             string
 	AuthorID           int32
-	Total              int64
+	AvatarUrl          pgtype.Text
+	PostType           string
+	CommentID          int32
+	Excerpt            string
+	Tags               []string
+	Views              int32
+	Replies            int32
+	Hidden             bool
+	ReportID           int32
+	ReportReason       string
+	Published          int64
+	Review             int64
+	HiddenCount        int64
 }
 
 func (q *Queries) AdminPosts(ctx context.Context, arg AdminPostsParams) ([]AdminPostsRow, error) {
 	rows, err := q.db.Query(ctx, adminPosts,
+		arg.Comments,
+		arg.Oldest,
 		arg.CategoryID,
 		arg.State,
 		arg.Search,
+		arg.Visibility,
 		arg.PageOffset,
 		arg.PageSize,
 	)
@@ -736,7 +875,19 @@ func (q *Queries) AdminPosts(ctx context.Context, arg AdminPostsParams) ([]Admin
 			&i.CreatedAt,
 			&i.Author,
 			&i.AuthorID,
-			&i.Total,
+			&i.AvatarUrl,
+			&i.PostType,
+			&i.CommentID,
+			&i.Excerpt,
+			&i.Tags,
+			&i.Views,
+			&i.Replies,
+			&i.Hidden,
+			&i.ReportID,
+			&i.ReportReason,
+			&i.Published,
+			&i.Review,
+			&i.HiddenCount,
 		); err != nil {
 			return nil, err
 		}

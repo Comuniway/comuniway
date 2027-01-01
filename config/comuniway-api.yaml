@@ -1862,7 +1862,7 @@ paths:
   /api/admin/posts:
     get:
       operationId: adminPostsList
-      summary: List visible forum posts for moderation
+      summary: List forum materials for moderation. Defaults to visible posts.
       parameters:
         - $ref: '#/components/parameters/PageNumber'
         - $ref: '#/components/parameters/PageSize'
@@ -1870,6 +1870,16 @@ paths:
         - name: state
           in: query
           schema: { type: string, enum: [pinned, locked] }
+        - name: kind
+          in: query
+          schema: { type: string, enum: [post, comment] }
+        - name: visibility
+          in: query
+          description: Hidden items require explicit all or hidden. Review means a pending report.
+          schema: { type: string, enum: [all, published, review, hidden] }
+        - name: oldest
+          in: query
+          schema: { type: boolean }
         - name: categoryId
           in: query
           schema: { type: integer, minimum: 0, maximum: 2147483647 }
@@ -3247,7 +3257,7 @@ components:
         total: { type: integer }
     StaffMetrics:
       type: object
-      required: [userId, reviewed, averageMinutes, overdue, sanctions, appealed, reversed, mistakenHides, lastActivity]
+      required: [userId, reviewed, averageMinutes, overdue, sanctions, appealed, reversed, mistakenHides, lastActivity, recentCases, recentTemporaryBans, recentPermanentBans]
       properties:
         userId: { type: integer }
         reviewed: { type: integer }
@@ -3258,6 +3268,9 @@ components:
         reversed: { type: integer }
         mistakenHides: { type: integer }
         lastActivity: { type: string, format: date-time, nullable: true }
+        recentCases: { type: integer, description: Distinct report decisions during the last 30 days }
+        recentTemporaryBans: { type: integer, description: Decisions including a temporary ban during the last 30 days }
+        recentPermanentBans: { type: integer, description: Decisions including a permanent ban during the last 30 days }
     StaffWarning:
       type: object
       required: [userId, message, createdAt]
@@ -3298,6 +3311,8 @@ components:
         userId: { type: integer }
         name: { type: string }
         avatarUrl: { type: string }
+        bannerUrl: { type: string }
+        online: { type: boolean, description: Active session with activity in the last five minutes }
         roleId: { type: integer }
         rank: { type: integer }
         roleName: { type: string }
@@ -3445,6 +3460,27 @@ components:
         posts: { type: integer }
         comments: { type: integer }
         signals: { type: integer }
+        reports: { type: integer }
+        visits: { type: integer }
+        mobileVisits: { type: integer }
+        views: { type: integer }
+        reactions: { type: integer }
+        returning: { type: integer }
+        newAuthors: { type: integer }
+        decisions: { type: integer }
+        appeals: { type: integer }
+        medianSeconds: { type: integer }
+    AdminDashboardCategory:
+      type: object
+      required: [id, name, posts, comments, views]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        posts: { type: integer }
+        comments: { type: integer }
+        views:
+          type: integer
+          description: Lifetime views of posts created within this interval
     AdminDashboardEvent:
       type: object
       required: [id, at, actor, action, label]
@@ -3471,6 +3507,10 @@ components:
         comparison:
           type: array
           items: { $ref: '#/components/schemas/AdminDashboardCounts' }
+        sections:
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardCategory' }
+        openTickets: { type: integer }
         pendingReports: { type: integer }
         pendingAppeals: { type: integer }
         diskTotal: { type: integer, format: int64 }
@@ -3836,6 +3876,9 @@ components:
         role:
           $ref: '#/components/schemas/UserRole'
         status: { type: string, enum: [active, mute, ban] }
+        scope: { type: string, enum: [online, restricted, team] }
+        order: { type: string, enum: [oldest, name], description: Defaults to newest accounts first. }
+        withCounts: { type: boolean, description: Include account totals for the filter buttons. }
     AdminUser:
       type: object
       required: [id, username, displayName, email, role, revision, createdAt, lastActivity, sessionCount, postCount, commentCount, pendingReports, reviewedReports]
@@ -3845,6 +3888,8 @@ components:
         displayName: { type: string }
         email: { type: string }
         avatarUrl: { type: string }
+        bannerUrl: { type: string }
+        online: { type: boolean, description: Active session with recent login or visit in the past five minutes. }
         role:
           $ref: '#/components/schemas/UserRole'
         revision: { type: integer }
@@ -3871,10 +3916,22 @@ components:
       required: [items, total]
       properties:
         total: { type: integer }
+        counts:
+          $ref: '#/components/schemas/AdminUserCounts'
         items:
           type: array
           items:
             $ref: '#/components/schemas/AdminUser'
+    AdminUserCounts:
+      type: object
+      description: Forum-wide counts before applying any search filters.
+      required: [all, online, members, rude, restricted]
+      properties:
+        all: { type: integer }
+        online: { type: integer }
+        members: { type: integer }
+        rude: { type: integer }
+        restricted: { type: integer }
     AdminUserActionKind:
       type: string
       enum: [warn, mute, unmute, ban, unban, logout, role]
@@ -4185,11 +4242,24 @@ components:
         pinned: { type: boolean }
         locked: { type: boolean }
         revision: { type: integer }
+        commentId: { type: integer, description: For comment results id identifies the parent post. Author and revision refer to the comment. }
+        avatarUrl: { type: string }
+        postType: { type: string }
+        excerpt: { type: string }
+        tags: { type: array, items: { type: string } }
+        views: { type: integer }
+        replies: { type: integer }
+        hidden: { type: boolean }
+        reportId: { type: integer, description: First pending report against this material. }
+        reportReason: { type: string }
     AdminPostPage:
       type: object
       required: [items, total]
       properties:
         total: { type: integer }
+        published: { type: integer }
+        review: { type: integer }
+        hidden: { type: integer }
         items:
           type: array
           items:

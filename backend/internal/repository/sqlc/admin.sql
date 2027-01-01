@@ -138,11 +138,40 @@ WHERE id = sqlc.arg(id)::int AND action = 'hide' AND restored_at IS NULL;
 -- name: AdminAccount :one
 SELECT * FROM admin_accounts WHERE id = $1;
 
+-- name: AdminAccountBanner :one
+SELECT banner_url FROM users WHERE id = $1;
+
+-- name: AdminOnlineAccounts :many
+-- Only sessions with evidence of a recent login or visit count as online.
+SELECT DISTINCT s.user_id FROM sessions s
+WHERE s.expires_at > statement_timestamp()
+  AND (sqlc.arg(account_id)::int = 0 OR s.user_id = sqlc.arg(account_id))
+  AND (EXISTS (SELECT 1 FROM account_logins l WHERE l.user_id = s.user_id
+               AND l.last_login > statement_timestamp() - interval '5 minutes')
+       OR EXISTS (SELECT 1 FROM analytics_visit_batches b WHERE b.user_id = s.user_id
+                  AND b.created_at > statement_timestamp() - interval '5 minutes'));
+
+-- name: AdminAccountCounts :one
+SELECT count(*) AS accounts,
+       count(*) FILTER (WHERE role = 'member') AS members,
+       count(*) FILTER (WHERE role = 'rude') AS rude,
+       (SELECT count(DISTINCT user_id) FROM active_restrictions) AS restricted
+FROM users;
+
 -- name: AdminAccountsSearch :many
 -- Filter IDs before loading activity, counts and contact details.
 WITH matches AS (
-    SELECT u.id FROM users u
+    SELECT u.id,
+           CASE WHEN sqlc.arg(sort_key)::text = 'name' THEN lower(u.name COLLATE pg_unicode_fast) END AS sort_name,
+           CASE WHEN sqlc.arg(sort_key) = 'oldest' THEN u.id END AS sort_oldest
+    FROM users u
     WHERE (sqlc.arg(role_filter)::text = '' OR u.role = sqlc.arg(role_filter))
+      AND (sqlc.arg(scope_filter)::text = ''
+           OR (sqlc.arg(scope_filter) = 'online' AND u.id = ANY(sqlc.arg(online_ids)::int[]))
+           OR (sqlc.arg(scope_filter) = 'restricted' AND EXISTS (
+               SELECT 1 FROM active_restrictions a WHERE a.user_id = u.id))
+           OR (sqlc.arg(scope_filter) = 'team' AND (u.role IN ('moderator', 'superAdmin')
+               OR EXISTS (SELECT 1 FROM admin_active_staff a WHERE a.user_id = u.id))))
       AND (sqlc.arg(search)::text = ''
          OR u.id::text = ltrim(sqlc.arg(search), '#')
          OR strpos(lower(u.name COLLATE pg_unicode_fast), lower(sqlc.arg(search)::text COLLATE pg_unicode_fast)) > 0
@@ -154,12 +183,12 @@ WITH matches AS (
          OR EXISTS (SELECT 1 FROM active_restrictions a
                     WHERE a.user_id = u.id AND a.action = sqlc.arg(status_filter)))
 ), page AS (
-    SELECT id FROM matches ORDER BY id DESC
+    SELECT id, sort_name, sort_oldest FROM matches ORDER BY sort_name, sort_oldest, id DESC
     LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset)
 )
 SELECT sqlc.embed(ac), (SELECT count(*) FROM matches) AS total
 FROM page JOIN admin_accounts ac ON ac.id = page.id
-ORDER BY ac.id DESC;
+ORDER BY page.sort_name, page.sort_oldest, ac.id DESC;
 
 -- name: AdminActionPage :many
 SELECT a.id, a.action, a.created_at, a.reason, a.expires_at, a.previous_role, a.new_role,
@@ -192,16 +221,53 @@ VALUES (sqlc.arg(user_id), sqlc.arg(actor_id), sqlc.arg(action)::text, sqlc.arg(
              THEN nextval('forum_notifications_id_seq')::integer END) RETURNING id;
 
 -- name: AdminPosts :many
-SELECT p.id, p.title, p.category_id, p.pinned, p.locked, p.moderation_revision, p.created_at,
-       u.name AS author, u.id AS author_id, count(*) OVER () AS total
-FROM posts p JOIN users u ON u.id = p.user_id
-WHERE p.hidden_by_report_id IS NULL
-  AND (sqlc.narg(category_id)::int IS NULL OR p.category_id = sqlc.narg(category_id))
-  AND (sqlc.arg(state)::text = '' OR (sqlc.arg(state) = 'pinned' AND p.pinned) OR (sqlc.arg(state) = 'locked' AND p.locked))
-  AND (sqlc.arg(search)::text = '' OR p.id::text = ltrim(sqlc.arg(search),'#')
-       OR strpos(lower(p.title COLLATE pg_unicode_fast), lower(sqlc.arg(search)::text COLLATE pg_unicode_fast)) > 0
-       OR strpos(lower(u.name COLLATE pg_unicode_fast), lower(sqlc.arg(search)::text COLLATE pg_unicode_fast)) > 0)
-ORDER BY p.id DESC LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset);
+WITH pending AS (
+    SELECT CASE WHEN sqlc.arg(comments)::boolean THEN r.comment_id ELSE r.post_id END AS target,
+           min(r.id)::int AS report_id
+    FROM post_reports r
+    WHERE (sqlc.arg(comments) AND r.comment_id IS NOT NULL)
+       OR (NOT sqlc.arg(comments) AND r.post_id IS NOT NULL AND r.comment_id IS NULL AND r.media_link_id IS NULL)
+    GROUP BY 1
+), matched AS (
+    SELECT m.id::int AS item_id, m.post_id::int AS post_id, m.author_id::int AS author_id, m.created_at,
+           m.revision::int AS revision, r.report_id,
+           CASE WHEN m.hidden_id IS NOT NULL THEN 'hidden'
+                WHEN r.report_id IS NOT NULL THEN 'review' ELSE 'published' END::text AS visibility
+    FROM moderation_items m JOIN posts p ON p.id=m.post_id JOIN users u ON u.id=m.author_id
+    LEFT JOIN pending r ON r.target=m.id
+    LEFT JOIN comments c ON sqlc.arg(comments) AND c.id=m.id
+    WHERE m.kind=CASE WHEN sqlc.arg(comments) THEN 'comment' ELSE 'post' END AND NOT m.parent_hidden
+      AND (sqlc.narg(category_id)::int IS NULL OR p.category_id=sqlc.narg(category_id))
+      AND (sqlc.arg(state)::text='' OR (sqlc.arg(state)='pinned' AND p.pinned) OR (sqlc.arg(state)='locked' AND p.locked))
+      AND (sqlc.arg(search)::text='' OR m.id::text=ltrim(sqlc.arg(search),'#')
+           OR strpos(lower(p.title COLLATE pg_unicode_fast),lower(sqlc.arg(search)::text COLLATE pg_unicode_fast))>0
+           OR strpos(lower(u.name COLLATE pg_unicode_fast),lower(sqlc.arg(search)::text COLLATE pg_unicode_fast))>0
+           OR strpos(lower(COALESCE(c.content,p.content) COLLATE pg_unicode_fast),lower(sqlc.arg(search)::text COLLATE pg_unicode_fast))>0
+           OR EXISTS (SELECT 1 FROM post_tags t WHERE t.post_id=p.id
+                      AND strpos(lower(t.tag COLLATE pg_unicode_fast),lower(sqlc.arg(search)::text COLLATE pg_unicode_fast))>0))
+), counted AS (
+    SELECT m.*, count(*) FILTER (WHERE m.visibility='published') OVER () AS published,
+           count(*) FILTER (WHERE m.visibility='review') OVER () AS review,
+           count(*) FILTER (WHERE m.visibility='hidden') OVER () AS hidden_count
+    FROM matched m
+), selected AS (
+    SELECT c.* FROM counted c
+    WHERE sqlc.arg(visibility)::text='all' OR c.visibility=sqlc.arg(visibility)
+       OR (sqlc.arg(visibility)='' AND c.visibility<>'hidden')
+    ORDER BY CASE WHEN sqlc.arg(oldest)::boolean THEN c.item_id END, c.item_id DESC
+    LIMIT sqlc.arg(page_size) OFFSET sqlc.arg(page_offset)
+)
+SELECT p.id,p.title,p.category_id,p.pinned,p.locked,s.revision AS moderation_revision,s.created_at,
+       u.name AS author,u.id AS author_id,u.avatar_url,p.type AS post_type,
+       COALESCE(c.id,0)::int AS comment_id, left(COALESCE(c.content,p.content),2000)::text AS excerpt,
+       ARRAY(SELECT t.tag FROM post_tags t WHERE t.post_id=p.id ORDER BY t.tag)::text[] AS tags,
+       COALESCE(e.views_count,0)::int AS views, COALESCE(e.comments_count,0)::int AS replies,
+       (s.visibility='hidden')::boolean AS hidden, COALESCE(s.report_id,0)::int AS report_id,
+       COALESCE(r.reason,'')::text AS report_reason,s.published,s.review,s.hidden_count
+FROM selected s JOIN posts p ON p.id=s.post_id JOIN users u ON u.id=s.author_id
+LEFT JOIN comments c ON sqlc.arg(comments) AND c.id=s.item_id
+LEFT JOIN post_reports r ON r.id=s.report_id LEFT JOIN posts_extras e ON e.post_id=p.id
+ORDER BY CASE WHEN sqlc.arg(oldest) THEN s.item_id END, s.item_id DESC;
 
 -- name: AdminPostEdit :execrows
 UPDATE posts SET category_id = sqlc.arg(category_id), pinned = sqlc.arg(pinned), locked = sqlc.arg(locked),

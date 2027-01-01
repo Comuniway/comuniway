@@ -178,7 +178,7 @@ type Handler interface {
 	AdminPostEdit(ctx context.Context, req *AdminPostEdit, params AdminPostEditParams) (AdminPostEditRes, error)
 	// AdminPostsList implements adminPostsList operation.
 	//
-	// List visible forum posts for moderation.
+	// List forum materials for moderation. Defaults to visible posts.
 	//
 	// GET /api/admin/posts
 	AdminPostsList(ctx context.Context, params AdminPostsListParams) (AdminPostsListRes, error)

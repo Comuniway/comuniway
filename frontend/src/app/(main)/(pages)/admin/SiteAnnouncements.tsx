@@ -316,11 +316,19 @@ function AnnouncementDialog({
   );
 }
 
-export default function SiteAnnouncements({ notify }: { notify: Notify }) {
+export default function SiteAnnouncements({
+  notify,
+  create = false,
+}: {
+  notify: Notify;
+  create?: boolean;
+}) {
   const search = useListSearch();
   const { key, privateQuery } = useAdminQueries();
   const client = useQueryClient();
-  const [editor, setEditor] = useState<SiteAnnouncementEdit>();
+  const [editor, setEditor] = useState<SiteAnnouncementEdit | undefined>(() =>
+    create ? draft() : undefined,
+  );
   const announcements = useQuery({
     ...privateQuery,
     queryKey: [...key, 'site-announcements', search.page],

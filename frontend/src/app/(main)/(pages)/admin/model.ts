@@ -40,6 +40,7 @@ export type Tab =
   | SiteTab
   | SupportTab
   | 'dashboard'
+  | 'statistics'
   | 'desk'
   | 'team'
   | 'roles'

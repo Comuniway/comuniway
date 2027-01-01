@@ -323,6 +323,18 @@ export type StaffMetrics = {
     reversed: number;
     mistakenHides: number;
     lastActivity: string;
+    /**
+     * Distinct report decisions during the last 30 days
+     */
+    recentCases: number;
+    /**
+     * Decisions including a temporary ban during the last 30 days
+     */
+    recentTemporaryBans: number;
+    /**
+     * Decisions including a permanent ban during the last 30 days
+     */
+    recentPermanentBans: number;
 };
 
 export type StaffWarning = {
@@ -358,6 +370,11 @@ export type StaffMember = {
     userId: number;
     name: string;
     avatarUrl: string;
+    bannerUrl?: string;
+    /**
+     * Active session with activity in the last five minutes
+     */
+    online?: boolean;
     roleId: number;
     rank: number;
     roleName: string;
@@ -484,6 +501,27 @@ export type AdminDashboardCounts = {
     posts: number;
     comments: number;
     signals: number;
+    reports?: number;
+    visits?: number;
+    mobileVisits?: number;
+    views?: number;
+    reactions?: number;
+    returning?: number;
+    newAuthors?: number;
+    decisions?: number;
+    appeals?: number;
+    medianSeconds?: number;
+};
+
+export type AdminDashboardCategory = {
+    id: number;
+    name: string;
+    posts: number;
+    comments: number;
+    /**
+     * Lifetime views of posts created within this interval
+     */
+    views: number;
 };
 
 export type AdminDashboardEvent = {
@@ -506,6 +544,8 @@ export type AdminDashboard = {
      */
     series: Array<AdminDashboardCounts>;
     comparison: Array<AdminDashboardCounts>;
+    sections?: Array<AdminDashboardCategory>;
+    openTickets?: number;
     pendingReports: number;
     pendingAppeals: number;
     diskTotal?: number;
@@ -804,6 +844,15 @@ export type AdminUserSearch = {
     search?: string;
     role?: UserRole;
     status?: 'active' | 'mute' | 'ban';
+    scope?: 'online' | 'restricted' | 'team';
+    /**
+     * Defaults to newest accounts first.
+     */
+    order?: 'oldest' | 'name';
+    /**
+     * Include account totals for the filter buttons.
+     */
+    withCounts?: boolean;
 };
 
 export type AdminUser = {
@@ -812,6 +861,11 @@ export type AdminUser = {
     displayName: string;
     email: string;
     avatarUrl?: string;
+    bannerUrl?: string;
+    /**
+     * Active session with recent login or visit in the past five minutes.
+     */
+    online?: boolean;
     role: UserRole;
     revision: number;
     createdAt: string;
@@ -833,7 +887,19 @@ export type AdminRestriction = {
 
 export type AdminUserPage = {
     total: number;
+    counts?: AdminUserCounts;
     items: Array<AdminUser>;
+};
+
+/**
+ * Forum-wide counts before applying any search filters.
+ */
+export type AdminUserCounts = {
+    all: number;
+    online: number;
+    members: number;
+    rude: number;
+    restricted: number;
 };
 
 export type AdminUserActionKind = 'warn' | 'mute' | 'unmute' | 'ban' | 'unban' | 'logout' | 'role';
@@ -1073,10 +1139,29 @@ export type AdminPost = {
     pinned: boolean;
     locked: boolean;
     revision: number;
+    /**
+     * For comment results id identifies the parent post. Author and revision refer to the comment.
+     */
+    commentId?: number;
+    avatarUrl?: string;
+    postType?: string;
+    excerpt?: string;
+    tags?: Array<string>;
+    views?: number;
+    replies?: number;
+    hidden?: boolean;
+    /**
+     * First pending report against this material.
+     */
+    reportId?: number;
+    reportReason?: string;
 };
 
 export type AdminPostPage = {
     total: number;
+    published?: number;
+    review?: number;
+    hidden?: number;
     items: Array<AdminPost>;
 };
 
@@ -4838,6 +4923,12 @@ export type AdminPostsListData = {
          */
         q?: string;
         state?: 'pinned' | 'locked';
+        kind?: 'post' | 'comment';
+        /**
+         * Hidden items require explicit all or hidden. Review means a pending report.
+         */
+        visibility?: 'all' | 'published' | 'review' | 'hidden';
+        oldest?: boolean;
         categoryId?: number;
     };
     url: '/api/admin/posts';

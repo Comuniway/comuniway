@@ -59,6 +59,9 @@ func TestAdminTeamQuality(t *testing.T) {
 		}
 	}
 	require.Equal(t, 3, metric.Reviewed)
+	require.Equal(t, 3, metric.RecentCases)
+	require.Zero(t, metric.RecentTemporaryBans)
+	require.Zero(t, metric.RecentPermanentBans)
 	require.Equal(t, 3, metric.Overdue)
 	require.Equal(t, 1, metric.Sanctions)
 	require.Equal(t, 3, metric.Appealed)

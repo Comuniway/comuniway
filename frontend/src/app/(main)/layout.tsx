@@ -1,10 +1,13 @@
 'use client';
 
 import { ReactNode, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 
 import { Footer } from '@/widgets/footer';
 import { BurgerMenu, Header } from '@/widgets/header';
 import { SiteAnnouncements } from '@/widgets/site-announcements';
+
+import { AppRouter } from '@/shared/config/app-router';
 
 // import { selectStatus, useAuthStore } from '@/entities/session';
 // import { useUser } from '@/entities/user';
@@ -19,6 +22,10 @@ export default function HomeLayout({
   const menuRef = useRef<HTMLElement | null>(null);
 
   const burgerRef = useRef<HTMLButtonElement | null>(null);
+
+  const pathname = usePathname();
+  if (pathname?.replace(/\/$/, '') === AppRouter.admin)
+    return <main className='min-w-0 flex-1'>{children}</main>;
 
   // const status = useAuthStore(selectStatus);
   // const isAuthenticated = status === 'authenticated';

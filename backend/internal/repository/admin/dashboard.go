@@ -16,6 +16,7 @@ type Dashboard struct {
 	Series, Comparison  []db.DashboardTrendRow
 	Open                db.DashboardOpenRow
 	Latest              []db.DashboardLatestRow
+	Sections            []db.DashboardCategoriesRow
 	Capacity, Available int64
 }
 
@@ -68,6 +69,10 @@ func (s *Store) Dashboard(ctx context.Context, session Session, period string) (
 			}
 		}
 		out.Latest, e = q.DashboardLatest(ctx)
+		if e != nil {
+			return e
+		}
+		out.Sections, e = q.DashboardCategories(ctx, db.DashboardCategoriesParams{StartTime: window.CurrentStart, EndTime: window.EndTime})
 		if e != nil {
 			return e
 		}

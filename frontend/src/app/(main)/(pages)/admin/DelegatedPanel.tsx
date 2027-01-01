@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { LuShieldCheck } from 'react-icons/lu';
 
 import AdminDialog from './AdminDialog';
-import AdminSidebar, { isSupportTab } from './AdminSidebar';
+import AdminShell, { isSupportTab } from './AdminSidebar';
 import Categories from './Categories';
 import {
   type DialogAction,
@@ -17,7 +17,7 @@ import Support from './Support';
 import Workspace from './Workspace';
 
 import type { StaffAccess } from '@/shared/api/generated';
-import { Bone, Button, Container } from '@/shared/ui';
+import { Bone, Button } from '@/shared/ui';
 
 function Sections({ notify }: { notify: (message: string) => void }) {
   const { overview, save } = useAdmin('categories', 1);
@@ -90,7 +90,15 @@ export default function DelegatedPanel({
   const global = (key: string) =>
     access.allCategories && access.permissions.includes(key);
   return (
-    <Container className='mx-auto w-full max-w-[1480px] py-8 sm:py-12'>
+    <AdminShell
+      tab={tab}
+      access={access}
+      navigate={(next) => {
+        setNotice('');
+        setInitialTicket(undefined);
+        setTab(next);
+      }}
+    >
       <div className='flex flex-wrap items-center gap-3'>
         <LuShieldCheck aria-hidden className='size-8 text-violet-300' />
         <h1 className='text-2xl font-bold sm:text-3xl'>
@@ -109,39 +117,28 @@ export default function DelegatedPanel({
         {access.expiresAt &&
           ' · Доступ до ' + new Date(access.expiresAt).toLocaleString('ru-RU')}
       </p>
-      <div className='grid min-w-0 items-start gap-5 lg:grid-cols-[244px_minmax(0,1fr)] xl:gap-7'>
-        <AdminSidebar
-          tab={tab}
-          access={access}
-          navigate={(next) => {
-            setNotice('');
-            setInitialTicket(undefined);
-            setTab(next);
-          }}
-        />
-        <div className='min-w-0'>
-          {notice && (
-            <p role='status' className='mb-4 text-emerald-300'>
-              {notice}
-            </p>
-          )}
-          {isSupportTab(tab) ? (
-            <Support
-              key={tab}
-              view={tab}
-              access={access}
-              notify={setNotice}
-              initialTicket={initialTicket}
-            />
-          ) : tab === 'categories' && global('categories') ? (
-            <Sections notify={setNotice} />
-          ) : tab === 'automod' && global('filters') ? (
-            <ModerationPolicy notify={setNotice} />
-          ) : (
-            moderator && <Workspace access={access} />
-          )}
-        </div>
+      <div className='min-w-0'>
+        {notice && (
+          <p role='status' className='mb-4 text-emerald-300'>
+            {notice}
+          </p>
+        )}
+        {isSupportTab(tab) ? (
+          <Support
+            key={tab}
+            view={tab}
+            access={access}
+            notify={setNotice}
+            initialTicket={initialTicket}
+          />
+        ) : tab === 'categories' && global('categories') ? (
+          <Sections notify={setNotice} />
+        ) : tab === 'automod' && global('filters') ? (
+          <ModerationPolicy notify={setNotice} />
+        ) : (
+          moderator && <Workspace access={access} />
+        )}
       </div>
-    </Container>
+    </AdminShell>
   );
 }

@@ -18,6 +18,7 @@ const role = {
 const member = {
   userId: 12,
   name: 'Lisa',
+  online: true,
   avatarUrl: '',
   roleId: role.id,
   rank: role.rank,
@@ -66,6 +67,9 @@ beforeEach(() => {
           {
             userId: 12,
             reviewed: 13,
+            recentCases: 7,
+            recentTemporaryBans: 2,
+            recentPermanentBans: 0,
             averageMinutes: 15,
             overdue: 1,
             sanctions: 3,
@@ -81,7 +85,7 @@ beforeEach(() => {
   );
 });
 
-async function open(view = 'Команда') {
+async function open(view = 'Модераторы') {
   const user = mount();
   await user.click(await screen.findByRole('button', { name: view }));
   return user;
@@ -128,7 +132,7 @@ it('creates a scoped grant only after choosing the member, sections and role', a
   );
   const user = await open();
   await user.click(
-    await screen.findByRole('button', { name: 'Добавить сотрудника' }),
+    await screen.findByRole('button', { name: 'Назначить модератора' }),
   );
   await user.type(dialog().getByRole('searchbox'), 'Max');
   expect(
@@ -319,7 +323,7 @@ it('allows a support-only role without any forum rights or section grants', asyn
   await waitFor(() =>
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
   );
-  await user.click(screen.getByRole('button', { name: 'Команда' }));
+  await user.click(screen.getByRole('button', { name: 'Модераторы' }));
   await user.click(
     await screen.findByRole('button', { name: /Изменить доступ.*Lisa/ }),
   );
@@ -332,6 +336,91 @@ it('allows a support-only role without any forum rights or section grants', asyn
         roleId: 8,
         allCategories: false,
         categoryIds: [],
+      }),
+    ),
+  );
+});
+it('filters the staff list and preserves the selected member while inspecting their access', async () => {
+  const user = await open();
+  const field = await screen.findByRole('searchbox', {
+    name: 'Найти модератора',
+  });
+  await user.type(field, '@Own');
+  expect(screen.getByRole('heading', { name: 'Owner' })).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: /Изменить доступ/ }),
+  ).not.toBeInTheDocument();
+  await user.clear(field);
+  await user.click(screen.getByRole('button', { name: /^На паузе/ }));
+  expect(
+    screen.getByText('Нет сотрудников с такими параметрами.'),
+  ).toBeVisible();
+  await user.click(screen.getByRole('button', { name: /^Действующие/ }));
+  await user.click(screen.getByRole('button', { name: /^Права модератора$/ }));
+  expect(
+    screen.getByRole('heading', { name: 'Полномочия · @Lisa' }),
+  ).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'История ролей' }));
+  expect(screen.getByText('Запуск раздела')).toBeVisible();
+});
+
+it('inspects scoped role conditions and shows only differences without mutating grants', async () => {
+  const user = await open('Роли и права');
+  const filter = await screen.findByRole('switch', { name: 'Только различия' });
+  const label = /Старший · Разбирать жалобы · Доступно/;
+  expect(screen.getByRole('button', { name: label })).toBeVisible();
+  await user.click(filter);
+  expect(filter).toBeChecked();
+  expect(screen.queryByRole('button', { name: label })).not.toBeInTheDocument();
+  await user.click(
+    screen.getByRole('button', {
+      name: /Старший · Настраивать фильтры · С условиями/,
+    }),
+  );
+  expect(screen.getByText(/Требуется доступ ко всем разделам/)).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: 'Изменить роль Суперадмин' }),
+  ).not.toBeInTheDocument();
+  await user.click(
+    screen.getByRole('button', { name: 'Подробнее о правилах' }),
+  );
+  expect(screen.getByText('Суперадмина назначают разработчики')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'К матрице прав' }));
+  expect(
+    screen.getByRole('heading', { name: 'Сравнение ролей' }),
+  ).toBeVisible();
+});
+it('confirms the pause shortcut with a reason and the current account and role revisions', async () => {
+  const save = vi.fn();
+  server.use(
+    http.put(admin + '/staff/grants', async ({ request }) => {
+      save(await request.json());
+      return ok();
+    }),
+  );
+  const user = await open();
+  await user.click(
+    await screen.findByRole('button', { name: /Приостановить доступ.*Lisa/ }),
+  );
+  await user.click(
+    dialog().getByRole('radio', { name: /попросил о перерыве/ }),
+  );
+  expect(save).not.toHaveBeenCalled();
+  await user.type(
+    dialog().getByLabelText('Ваш текущий пароль'),
+    'test-password',
+  );
+  await user.click(dialog().getByRole('button', { name: 'Приостановить' }));
+  await waitFor(() =>
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 12,
+        roleId: 3,
+        roleRevision: 4,
+        revision: 7,
+        categoryIds: [5],
+        suspended: true,
+        reason: 'Сотрудник попросил о перерыве до возвращения в команду.',
       }),
     ),
   );

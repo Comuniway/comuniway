@@ -34,9 +34,7 @@ beforeEach(() => {
 
 async function open(label: string) {
   const user = mount();
-  await user.click(
-    await screen.findByRole('button', { name: 'Управление сайтом' }),
-  );
+  await user.click(await screen.findByRole('button', { name: 'Настройки' }));
   await user.click(await screen.findByRole('button', { name: label }));
   await screen.findByText('Версия №2 · dev');
   return user;

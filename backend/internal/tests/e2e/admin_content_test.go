@@ -98,6 +98,20 @@ func TestAdminContentComment(t *testing.T) {
 	require.Equal(t, post, r.PostId.Value)
 	require.Equal(t, "Первый вопрос", r.ParentContent.Value)
 	require.Equal(t, author.ID, r.AuthorId)
+	comments := func(visibility string) api.AdminPostPage {
+		var page api.AdminPostPage
+		a.GET(managePosts).WithQuery("kind", "comment").WithQuery("visibility", visibility).
+			WithQuery("q", author.Name).Expect().Status(200).JSON().Object().Decode(&page)
+		return page
+	}
+	review := comments("review")
+	require.Len(t, review.Items, 1)
+	require.Equal(t, 1, review.Review.Value)
+	require.Equal(t, post, review.Items[0].ID)
+	require.Equal(t, id, review.Items[0].CommentId.Value)
+	require.Equal(t, r.ID, review.Items[0].ReportId.Value)
+	require.Equal(t, "Спам", review.Items[0].ReportReason.Value)
+	require.Equal(t, "Текст скрытого комментария", review.Items[0].Excerpt.Value)
 	submit(writer, "Спам", 204)
 	require.Equal(t, r, nextReport(t, a, old.Pending+1))
 	submit(writer, "Другое", 204)
@@ -148,6 +162,11 @@ func TestAdminContentComment(t *testing.T) {
 	client.GET(notificationsPath).Expect().Status(200).Body().Contains("Причина решения").NotContains("Внутреннее обсуждение")
 	other.POST(postCommentsPath, post).WithJSON(map[string]any{"contentMd": "Ответ на скрытое", "parentCommentId": id}).Expect().Status(404)
 	submit(other, "Снова", 404)
+	require.Equal(t, 1, comments("hidden").Total)
+	empty := comments("review")
+	require.Empty(t, empty.Items)
+	require.Zero(t, empty.Total)
+	require.Equal(t, 1, empty.Hidden.Value)
 	restoreNote := map[string]string{"note": "Восстановлено"}
 	a.PUT(restore, hidden.ID).WithJSON(restoreNote).Expect().Status(204)
 	a.PUT(restore, hidden.ID).WithJSON(restoreNote).Expect().Status(409)
@@ -265,6 +284,13 @@ func TestAdminContentPosts(t *testing.T) {
 	require.Equal(t, 2, initial.Total)
 	require.Equal(t, newer, initial.Items[0].ID)
 	require.Equal(t, older, initial.Items[1].ID)
+	var sorted api.AdminPostPage
+	a.GET(managePosts).WithQuery("q", tag).WithQuery("oldest", true).WithQuery("limit", 1).
+		WithQuery("visibility", "published").Expect().Status(200).JSON().Object().Decode(&sorted)
+	require.Equal(t, 2, sorted.Published.Value)
+	require.Len(t, sorted.Items, 1)
+	require.Equal(t, older, sorted.Items[0].ID)
+	require.Contains(t, sorted.Items[0].Tags, tag)
 	revision := initial.Items[1].Revision
 	edit := func(action string, rev, category, status int) {
 		b := map[string]any{"action": action, "note": "Согласно правилам", "revision": rev}

@@ -439,6 +439,7 @@ it.each([
       }),
     );
     const user = mount();
+    await user.click(await screen.findByRole('button', { name: 'Система' }));
     await user.click(await screen.findByRole('button', { name: 'Очередь' }));
     await user.selectOptions(
       await screen.findByLabelText('Приоритет'),

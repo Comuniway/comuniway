@@ -3910,9 +3910,13 @@ type AdminPostsListParams struct {
 	Limit OptInt `json:",omitempty,omitzero"`
 	// Case-insensitive literal substring, in post title, content or tag for posts and username or display
 	// name for members.
-	Q          OptString              `json:",omitempty,omitzero"`
-	State      OptAdminPostsListState `json:",omitempty,omitzero"`
-	CategoryId OptInt                 `json:",omitempty,omitzero"`
+	Q     OptString              `json:",omitempty,omitzero"`
+	State OptAdminPostsListState `json:",omitempty,omitzero"`
+	Kind  OptAdminPostsListKind  `json:",omitempty,omitzero"`
+	// Hidden items require explicit all or hidden. Review means a pending report.
+	Visibility OptAdminPostsListVisibility `json:",omitempty,omitzero"`
+	Oldest     OptBool                     `json:",omitempty,omitzero"`
+	CategoryId OptInt                      `json:",omitempty,omitzero"`
 }
 
 func unpackAdminPostsListParams(packed middleware.Parameters) (params AdminPostsListParams) {
@@ -3950,6 +3954,33 @@ func unpackAdminPostsListParams(packed middleware.Parameters) (params AdminPosts
 		}
 		if v, ok := packed[key]; ok {
 			params.State = v.(OptAdminPostsListState)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "kind",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Kind = v.(OptAdminPostsListKind)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "visibility",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Visibility = v.(OptAdminPostsListVisibility)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "oldest",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Oldest = v.(OptBool)
 		}
 	}
 	{
@@ -4228,6 +4259,159 @@ func decodeAdminPostsListParams(args [0]string, argsEscaped bool, r *http.Reques
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "state",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: kind.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "kind",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotKindVal AdminPostsListKind
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotKindVal = AdminPostsListKind(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Kind.SetTo(paramsDotKindVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Kind.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "kind",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: visibility.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "visibility",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotVisibilityVal AdminPostsListVisibility
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotVisibilityVal = AdminPostsListVisibility(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Visibility.SetTo(paramsDotVisibilityVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Visibility.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "visibility",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: oldest.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "oldest",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotOldestVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotOldestVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Oldest.SetTo(paramsDotOldestVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "oldest",
 			In:   "query",
 			Err:  err,
 		}

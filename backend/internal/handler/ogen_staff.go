@@ -36,6 +36,7 @@ func (h *OgenHandler) StaffTeamGet(ctx context.Context) (api.StaffTeamGetRes, er
 	}
 	for i, m := range team.Members {
 		row := api.StaffMember{UserId: m.UserID, Name: m.Name, AvatarUrl: m.AvatarURL,
+			BannerUrl: api.NewOptString(m.BannerURL), Online: api.NewOptBool(m.Online),
 			RoleId: m.RoleID, RoleName: m.RoleName, Rank: m.Rank, Permissions: m.Permissions,
 			AllCategories: m.AllCategories, CategoryIds: m.CategoryIDs, GrantedBy: m.GrantedBy,
 			Suspended: m.Suspended, Revision: m.Revision, Active: m.Active}

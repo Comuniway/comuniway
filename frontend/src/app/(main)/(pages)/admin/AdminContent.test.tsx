@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { expect, it, vi } from 'vitest';
 
@@ -166,7 +166,12 @@ it('moves a post into the protected default section and filters the audit log', 
     }),
   );
   const user = mount();
-  await user.click(await screen.findByRole('button', { name: /Посты/ }));
+  await user.click(
+    await screen.findByRole('button', { name: 'Контент · Посты' }),
+  );
+  await user.click(
+    await screen.findByRole('button', { name: /История дизайна/ }),
+  );
   await user.click(await screen.findByRole('button', { name: 'Перенести' }));
   await user.selectOptions(
     dialog().getByRole('combobox', { name: /Новый раздел/ }),
@@ -195,4 +200,82 @@ it('moves a post into the protected default section and filters the audit log', 
   expect(
     await screen.findByRole('heading', { name: 'Пост перенесён' }),
   ).toBeInTheDocument();
+});
+
+it('filters comments on the server and previews the comment rather than its parent', async () => {
+  const requested = vi.fn();
+  const preview = vi.fn();
+  server.use(
+    http.get(admin + '/posts', ({ request }) => {
+      const { searchParams } = new URL(request.url);
+      requested(Object.fromEntries(searchParams));
+      const comment = searchParams.get('kind') === 'comment';
+      return HttpResponse.json({
+        total: 1,
+        published: 0,
+        review: 1,
+        hidden: 0,
+        items: [
+          {
+            id: 12,
+            author: 'reader',
+            authorId: 7,
+            title: 'Первое обсуждение',
+            categoryId: 0,
+            createdAt: report.createdAt,
+            revision: 4,
+            pinned: false,
+            locked: false,
+            commentId: comment ? 65 : undefined,
+            reportId: 34,
+            excerpt: comment ? 'Текст ответа' : 'Текст поста',
+          },
+        ],
+      });
+    }),
+    http.post(admin + '/automod/preview', async ({ request }) => {
+      preview(await request.json());
+      return HttpResponse.json(
+        { message: 'admin_state_changed' },
+        { status: 409 },
+      );
+    }),
+  );
+  const user = mount();
+  await user.click(
+    await screen.findByRole('button', { name: 'Контент · Посты' }),
+  );
+  await user.click(await screen.findByRole('button', { name: 'Комментарии' }));
+  await screen.findByRole('button', { name: /Текст ответа/ });
+  const filters = within(
+    screen.getByRole('group', { name: 'Видимость материала' }),
+  );
+  const review = filters.getByRole('button', { name: /На проверке/ });
+  expect(review).toHaveTextContent(/На проверке\s*1/);
+  await user.click(review);
+  await user.click(screen.getByRole('button', { name: 'Сначала новые' }));
+  await user.click(await screen.findByRole('button', { name: /Текст ответа/ }));
+  expect(requested).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      kind: 'comment',
+      visibility: 'review',
+      oldest: 'true',
+    }),
+  );
+  expect(
+    screen.queryByRole('button', { name: 'Перенести' }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByRole('link', { name: /Открыть комментарий/ }),
+  ).toHaveAttribute('href', expect.stringContaining('#comment-65'));
+  await user.click(screen.getByRole('button', { name: /Скрыть комментарий/ }));
+  await waitFor(() =>
+    expect(preview).toHaveBeenCalledWith({
+      action: 'hide',
+      targets: [{ kind: 'comment', id: 65, revision: 4 }],
+    }),
+  );
+  expect(await dialog().findByRole('alert')).toHaveTextContent(
+    'Данные уже изменились',
+  );
 });

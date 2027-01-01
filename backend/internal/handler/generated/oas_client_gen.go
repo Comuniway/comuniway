@@ -192,7 +192,7 @@ type Invoker interface {
 	AdminPostEdit(ctx context.Context, request *AdminPostEdit, params AdminPostEditParams) (AdminPostEditRes, error)
 	// AdminPostsList invokes adminPostsList operation.
 	//
-	// List visible forum posts for moderation.
+	// List forum materials for moderation. Defaults to visible posts.
 	//
 	// GET /api/admin/posts
 	AdminPostsList(ctx context.Context, params AdminPostsListParams) (AdminPostsListRes, error)
@@ -3874,7 +3874,7 @@ func (c *Client) sendAdminPostEdit(ctx context.Context, request *AdminPostEdit, 
 
 // AdminPostsList invokes adminPostsList operation.
 //
-// List visible forum posts for moderation.
+// List forum materials for moderation. Defaults to visible posts.
 //
 // GET /api/admin/posts
 func (c *Client) AdminPostsList(ctx context.Context, params AdminPostsListParams) (AdminPostsListRes, error) {
@@ -3952,6 +3952,57 @@ func (c *Client) sendAdminPostsList(ctx context.Context, params AdminPostsListPa
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.State.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "kind" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "kind",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Kind.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "visibility" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "visibility",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Visibility.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "oldest" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "oldest",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Oldest.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
 			}
 			return nil
 		}); err != nil {

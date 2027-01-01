@@ -26,7 +26,7 @@ export function Disk({
     );
   const usage = Math.max(
     0,
-    Math.min(100, (1 - diskAvailable / diskTotal) * 100),
+    Math.min(100, ((diskTotal - diskAvailable) * 100) / diskTotal),
   );
   const percent = Math.floor(usage);
   return (

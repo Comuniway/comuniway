@@ -39,7 +39,7 @@ export const actionLabels: Record<AdminSelection['action'], string> = {
 export const primaryButton =
   'bg-purple-67 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2 text-sm font-semibold text-white transition-colors enabled:hover:bg-violet-600 disabled:opacity-50';
 export const card =
-  'bg-dark-1b grid min-w-0 gap-4 rounded-2xl border border-white/[0.08] p-4 sm:p-6';
+  'grid min-w-0 gap-4 rounded-2xl border border-[#292d3f] bg-[#151925] p-4 sm:p-6';
 export const selectTarget = ({
   kind,
   id,

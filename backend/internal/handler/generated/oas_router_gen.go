@@ -4531,7 +4531,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = AdminPostsListOperation
-									r.summary = "List visible forum posts for moderation"
+									r.summary = "List forum materials for moderation. Defaults to visible posts."
 									r.operationID = "adminPostsList"
 									r.operationGroup = ""
 									r.pathPattern = "/api/admin/posts"

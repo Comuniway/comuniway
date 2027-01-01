@@ -3,17 +3,31 @@ import { LuArrowUpRight, LuFlag, LuScale } from 'react-icons/lu';
 import { useQuery } from '@tanstack/react-query';
 
 import AdminPager from './AdminPager';
+import {
+  Devices,
+  groups,
+  type Indicator,
+  Kpis,
+  panel,
+  type Section,
+  SectionTable,
+  ServiceStatus,
+  StatsHeader,
+  titleFor,
+} from './AdminStatistics';
 import { titles } from './Journal';
 import { Disk } from './MediaStats';
 import { pageSize, useAdminQueries } from './model';
 import { card } from './moderationModel';
-import { accountDate, selectStyle, softButton } from './userModel';
+import { accountDate, softButton } from './userModel';
 
 import {
   type AdminDashboard,
   adminDashboardDetails,
   type AdminDashboardDetailsData,
   adminDashboardGet,
+  adminStatsGet,
+  analyticsMetricsGet,
 } from '@/shared/api/generated';
 import { cn } from '@/shared/lib/classNames';
 import { Bone } from '@/shared/ui';
@@ -23,7 +37,7 @@ type Metric = Query['metric'];
 type Period = Query['period'];
 type Props = {
   navigate: (
-    tab: 'pending' | 'appeals' | 'automod' | 'media' | 'journal',
+    tab: 'pending' | 'appeals' | 'automod' | 'media' | 'journal' | 'posts',
   ) => void;
 };
 
@@ -43,12 +57,6 @@ const clock = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'UTC',
   hour: '2-digit',
   minute: '2-digit',
-});
-const full = new Intl.DateTimeFormat('ru-RU', {
-  timeZone: 'UTC',
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
 });
 const count = (n: number) => n.toLocaleString('ru-RU');
 const link =
@@ -76,98 +84,138 @@ function Trend({
   compare,
 }: {
   data: AdminDashboard;
-  metric: Metric;
+  metric: Indicator;
   period: Period;
   compare: boolean;
 }) {
   const hourly = period === 'today';
   const step = (hourly ? 1 : 24) * 3600000;
   const stamp = hourly ? clock : day;
-  const span = (start: string, end: string) =>
-    hourly
-      ? full.format(Date.parse(start))
-      : full.formatRange(Date.parse(start), Date.parse(end));
   const rows = data.series.map((point, i) => ({
-    value: point[metric],
-    prior: data.comparison[i][metric],
+    value: point[metric] ?? 0,
+    prior: data.comparison[i]?.[metric] ?? 0,
     date: stamp.format(Date.parse(data.since) + step * i),
     priorDate: stamp.format(Date.parse(data.previousSince) + step * i),
   }));
-  const high = Math.max(
-    0,
+  const max = Math.max(
+    1,
     ...rows.map(({ value, prior }) =>
       compare ? Math.max(value, prior) : value,
     ),
   );
+  const interval = Math.max(1, Math.ceil(max / 4));
+  const x = (i: number) =>
+    rows.length === 1 ? 450 : (900 * i) / (rows.length - 1);
+  const y = (n: number) => 200 - (200 * n) / (interval * 4);
+  const line = (key: 'value' | 'prior') =>
+    rows.map((row, i) => x(i) + ',' + y(row[key])).join(' ');
+  const label = titleFor(metric);
   return (
     <figure
-      aria-label={'Динамика · ' + metrics[metric]}
-      className='grid min-w-0 gap-3'
+      aria-label={'Динамика · ' + label}
+      className={cn(panel, 'min-h-[349px]')}
     >
       <figcaption className='flex flex-wrap items-center justify-between gap-2'>
-        <h3 className='font-semibold'>
-          {metrics[metric]} по {hourly ? 'часам' : 'дням'}
+        <h3 className='text-lg leading-8 font-semibold xl:text-[21px]'>
+          {label} по {hourly ? 'часам' : 'дням'}
         </h3>
-        <span className='flex flex-wrap items-center gap-4 text-xs text-slate-300'>
+        <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-[#b7bbd0]'>
           <span className='flex items-center gap-2'>
-            <span className='size-2 rounded-full bg-violet-400' />
-            {span(data.since, data.until)}
+            <span className='h-1 w-[22px] rounded bg-[#a26aff]' />
+            {hourly ? 'Сегодня' : period === 'week' ? '7 дней' : '30 дней'}
           </span>
           {compare && (
             <span className='flex items-center gap-2'>
-              <span className='size-2 rounded-full bg-slate-500' />
-              {span(data.previousSince, data.previousUntil)}
+              <span className='w-[22px] border-t-[3px] border-dashed border-[#828ca8]' />
+              {hourly
+                ? 'Вчера'
+                : 'Предыдущие ' + (period === 'week' ? '7 дней' : '30 дней')}
             </span>
           )}
-        </span>
-      </figcaption>
-      {high === 0 ? (
-        <p className='rounded-xl bg-white/[0.03] p-5 text-sm text-slate-300'>
-          За выбранное время записей нет.
-        </p>
-      ) : (
-        <div aria-hidden className='relative grid min-w-0 gap-1'>
-          <span className='text-xs text-slate-400'>{count(high)}</span>
-          <div className='flex h-36 gap-0.5 border-y border-white/10 bg-white/[0.02] sm:gap-1.5'>
-            {rows.map(({ value, prior, date, priorDate }) => (
-              <div
-                key={date}
-                title={
-                  date +
-                  ' · ' +
-                  count(value) +
-                  (compare ? ' / ' + priorDate + ' · ' + count(prior) : '')
-                }
-                className='flex min-w-0 flex-1 items-end justify-center gap-px hover:bg-white/5'
-              >
-                <div
-                  className='max-w-9 flex-1 rounded-t-sm bg-violet-400'
-                  style={{
-                    height: value ? Math.max(1, (100 * value) / high) + '%' : 0,
-                  }}
-                />
-                {compare && (
-                  <div
-                    className='max-w-9 flex-1 rounded-t-sm bg-slate-500'
-                    style={{
-                      height: prior
-                        ? Math.max(1, (100 * prior) / high) + '%'
-                        : 0,
-                    }}
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-          <div className='flex justify-between text-xs text-slate-400'>
-            <span>{rows[0].date}</span>
-            {rows.length > 2 && (
-              <span>{rows[Math.floor(rows.length / 2)].date}</span>
-            )}
-            {rows.length > 1 && <span>{rows[rows.length - 1].date}</span>}
-          </div>
         </div>
-      )}
+      </figcaption>
+      <div
+        aria-hidden
+        className='mt-6 grid h-[227px] grid-cols-[auto_1fr] grid-rows-[1fr_auto] gap-x-3 gap-y-3 pr-4 text-xs text-[#a2a9c0] tabular-nums'
+      >
+        <div className='-my-2 flex flex-col justify-between text-right'>
+          {[4, 3, 2, 1, 0].map((n) => (
+            <span key={n}>{count(interval * n)}</span>
+          ))}
+        </div>
+        <div className='relative min-h-0 min-w-0'>
+          <svg
+            viewBox='0 0 900 200'
+            preserveAspectRatio='none'
+            style={{
+              width: '100%',
+              height: '100%',
+              position: 'absolute',
+              overflow: 'visible',
+            }}
+          >
+            {[0, 50, 100, 150, 200].map((n) => (
+              <line
+                key={n}
+                x1={0}
+                x2={900}
+                y1={n}
+                y2={n}
+                stroke='#292d3f'
+                vectorEffect='non-scaling-stroke'
+              />
+            ))}
+            {compare && (
+              <polyline
+                fill='none'
+                stroke='#828ca8'
+                strokeWidth='2.5'
+                strokeDasharray='6 6'
+                vectorEffect='non-scaling-stroke'
+                points={line('prior')}
+              />
+            )}
+            <polyline
+              fill='none'
+              stroke='#a26aff'
+              strokeWidth='3'
+              vectorEffect='non-scaling-stroke'
+              strokeLinejoin='round'
+              points={line('value')}
+            />
+          </svg>
+          {rows.map((row, i) => (
+            <span
+              key={row.date}
+              className='absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#151925] bg-[#a26aff]'
+              style={{ left: x(i) / 9 + '%', top: y(row.value) / 2 + '%' }}
+              title={
+                row.date +
+                ' · ' +
+                count(row.value) +
+                (compare ? ' / ' + count(row.prior) : '')
+              }
+            />
+          ))}
+        </div>
+        <div className='relative col-start-2 h-4'>
+          {rows.map((row, i) =>
+            i === rows.length - 1 ||
+            i % Math.max(1, Math.ceil((rows.length - 1) / 6)) === 0 ? (
+              <span
+                key={row.date}
+                className={cn(
+                  'absolute -translate-x-1/2',
+                  i !== 0 && i !== rows.length - 1 && 'hidden md:inline',
+                )}
+                style={{ left: x(i) / 9 + '%' }}
+              >
+                {row.date}
+              </span>
+            ) : null,
+          )}
+        </div>
+      </div>
       <details className='text-sm text-slate-300'>
         <summary className='cursor-pointer py-2 text-violet-300'>
           Данные графика
@@ -289,7 +337,8 @@ function Drilldown({
 export default function Dashboard({ navigate }: Props) {
   const { key, privateQuery } = useAdminQueries();
   const [period, setPeriod] = useState<Period>('week');
-  const [metric, setMetric] = useState<Metric>('posts');
+  const [section, setSection] = useState<Section>('Обзор');
+  const [metric, setMetric] = useState<Indicator>('active');
   const [compare, setCompare] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const summary = useQuery({
@@ -306,103 +355,102 @@ export default function Dashboard({ navigate }: Props) {
       ).data,
   });
   const data = summary.data;
+  const details = (m: Indicator): m is Metric => Object.hasOwn(metrics, m);
+  function select(m: Indicator) {
+    setMetric(m);
+    setExpanded(details(m) && (metric !== m || !expanded));
+  }
   return (
-    <section aria-label='Обзор форума' className='grid min-w-0 gap-5'>
-      <section aria-label='Активность форума' className={card}>
-        <div className='flex min-w-0 flex-wrap items-center justify-between gap-3'>
-          <h2 className='text-xl font-semibold'>Активность форума</h2>
-          <div className='flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2'>
-            <label className='inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm text-slate-200'>
-              <input
-                type='checkbox'
-                checked={compare}
-                onChange={(e) => setCompare(e.target.checked)}
-                className='size-4 accent-violet-500'
-              />
-              Сравнить периоды
-            </label>
-            <select
-              aria-label='Период обзора'
-              className={cn(selectStyle, 'max-w-full min-w-0')}
-              value={period}
-              onChange={(e) => setPeriod(e.target.value as Period)}
-            >
-              <option value='today'>Сегодня</option>
-              <option value='week'>Последние 7 дней</option>
-              <option value='month'>Последние 30 дней</option>
-            </select>
-          </div>
-        </div>
-        {summary.isError ? (
-          <LoadError label='обзор' retry={() => void summary.refetch()} />
-        ) : !data ? (
-          <Bone className='h-64 rounded-xl' />
-        ) : (
-          <>
-            <div className='grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-5'>
-              {(Object.keys(metrics) as Metric[]).map((id) => {
-                const selected = metric === id;
-                const delta = data.current[id] - data.previous[id];
-                return (
-                  <button
-                    key={id}
-                    type='button'
-                    aria-pressed={selected}
-                    aria-expanded={selected && expanded}
-                    onClick={() => {
-                      setMetric(id);
-                      setExpanded(!selected || !expanded);
-                    }}
-                    className={cn(
-                      'grid min-w-0 content-between gap-2 rounded-xl border p-3 text-left wrap-anywhere transition-colors last:col-span-2 sm:p-4 lg:last:col-span-1',
-                      selected
-                        ? 'border-violet-400/80 bg-violet-500/10'
-                        : 'border-white/10 hover:bg-white/5',
-                    )}
-                  >
-                    <span className='flex items-start justify-between gap-1 text-xs wrap-anywhere text-slate-200 min-[360px]:text-sm'>
-                      {metrics[id]}
-                    </span>
-                    <span className='text-2xl font-semibold tabular-nums'>
-                      {count(data.current[id])}
-                    </span>
-                    {compare && (
-                      <span className='text-xs text-slate-300 tabular-nums'>
-                        {delta > 0 ? '+' : ''}
-                        {count(delta)} · было {count(data.previous[id])}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <p className='text-xs leading-5 text-slate-400'>
-              Нажмите на показатель, чтобы открыть список.{' '}
-              {metric === 'active' &&
-                'Участник учитывается один раз, если был активен на сайте после входа, написал пост или комментарий. '}
-              {(metric === 'posts' || metric === 'comments') &&
-                'В статистику входят скрытые публикации. '}
-              {metric === 'signals' &&
-                'Сигнал считается один раз, даже если совпало несколько правил. '}
-              Данные до {clock.format(Date.parse(data.until))} UTC
-              {compare ? ' в обоих периодах' : ''}.
-            </p>
-            {expanded && (
+    <section aria-label='Статистика форума' className='min-w-0'>
+      <StatsHeader
+        data={data}
+        section={section}
+        change={(s) => {
+          setSection(s);
+          setMetric(groups[s][0] ?? 'active');
+          setExpanded(false);
+        }}
+        compare={compare}
+        setCompare={setCompare}
+        period={period}
+        setPeriod={setPeriod}
+      />
+      {summary.isError ? (
+        <LoadError label='статистику' retry={() => void summary.refetch()} />
+      ) : !data ? (
+        <Bone className='h-64 rounded-xl' />
+      ) : section === 'Сервер' ? (
+        <ServiceStatus data={data} />
+      ) : (
+        <div className='grid min-w-0 gap-5'>
+          <Kpis
+            data={data}
+            section={section}
+            metric={metric}
+            compare={compare}
+            select={select}
+          />
+          {expanded && details(metric) && (
+            <div className={panel}>
               <Drilldown
                 key={period + metric}
                 period={period}
                 metric={metric}
                 navigate={navigate}
               />
-            )}
+            </div>
+          )}
+          <div className='grid min-w-0 items-start gap-5 min-[90rem]:grid-cols-[minmax(0,1.9fr)_minmax(350px,1fr)]'>
             <Trend
               data={data}
               metric={metric}
               period={period}
               compare={compare}
             />
-            <h3 className='font-semibold'>Сейчас на рассмотрении</h3>
-            <div className='grid gap-3 sm:grid-cols-2'>
+            {section === 'Обзор' ? (
+              <Devices data={data} />
+            ) : (
+              <Breakdown section={section} period={period} />
+            )}
+          </div>
+          <div className='grid min-w-0 gap-5 min-[90rem]:grid-cols-[minmax(0,1.9fr)_minmax(350px,1fr)]'>
+            <SectionTable data={data} open={() => navigate('posts')} />
+            {section === 'Обзор' ? (
+              <section className={panel}>
+                <h2 className='text-[21px] leading-8 font-semibold'>
+                  Источники переходов
+                </h2>
+                <p className='mt-5 text-[15px] leading-6 text-[#a2a9c0]'>
+                  Форум не собирает данные об источниках переходов.
+                </p>
+              </section>
+            ) : (
+              <Devices data={data} />
+            )}
+          </div>
+          <section className={panel} aria-label='Подробности'>
+            <h2 className='text-lg font-semibold'>Подробности</h2>
+            <div className='my-4 flex flex-wrap gap-2'>
+              {(Object.keys(metrics) as Metric[]).map((m) => (
+                <button
+                  key={m}
+                  type='button'
+                  className={cn(softButton, metric === m && 'text-[#c1a1ff]')}
+                  aria-pressed={metric === m}
+                  aria-expanded={metric === m && expanded}
+                  onClick={() => select(m)}
+                >
+                  {metrics[m]} · {count(data.current[m])}
+                </button>
+              ))}
+            </div>
+            <p className='text-sm leading-6 text-[#a2a9c0]'>
+              Данные до {clock.format(Date.parse(data.until))} UTC
+              {compare ? ' в обоих периодах' : ''}. Просмотры и реакции
+              учитываются за всё время у публикаций выбранного периода. Включены
+              скрытые материалы.
+            </p>
+            <div className='mt-4 flex flex-wrap gap-3'>
               <button
                 type='button'
                 className={softButton}
@@ -420,15 +468,82 @@ export default function Dashboard({ navigate }: Props) {
                 Открытые апелляции · {count(data.pendingAppeals)} {arrow}
               </button>
             </div>
-          </>
-        )}
-      </section>
-      {data && !summary.isError && <Recent data={data} navigate={navigate} />}
+          </section>
+          <Recent data={data} navigate={navigate} />
+        </div>
+      )}
     </section>
   );
 }
 
-function Recent({ navigate, data }: Props & { data: AdminDashboard }) {
+function Breakdown({ section, period }: { section: Section; period: Period }) {
+  const { key, privateQuery } = useAdminQueries();
+  const moderation = section === 'Модерация';
+  const summary = useQuery({
+    ...privateQuery,
+    queryKey: [...key, 'breakdown', section, period],
+    queryFn: async ({ signal }) => {
+      const options = {
+        signal,
+        throwOnError: true,
+        cache: 'no-store',
+      } as const;
+      if (moderation) {
+        const { data } = await adminStatsGet({ ...options, query: { period } });
+        return [
+          { name: 'Предупреждения', count: data.warnings },
+          { name: 'Блокировки', count: data.bans },
+          { name: 'Ограничения общения', count: data.mutes },
+          { name: 'Скрыто', count: data.hidden },
+          { name: 'Восстановлено', count: data.restored },
+        ];
+      }
+      const { data } = await analyticsMetricsGet(options);
+      return (
+        section === 'Участники'
+          ? data.topUsersByPosts
+          : data.popularTags.map((row) => ({
+              name: '#' + row.tag,
+              count: row.postsCount,
+            }))
+      ).slice(0, 5);
+    },
+  });
+  return (
+    <section className={cn(panel, 'min-h-[349px]')}>
+      <h2 className='text-xl leading-8 font-semibold'>
+        {moderation
+          ? 'Решения модераторов'
+          : section === 'Участники'
+            ? 'Активные авторы'
+            : 'Популярные теги'}
+      </h2>
+      {!moderation && (
+        <p className='text-sm text-[#a2a9c0]'>Публикации за всё время</p>
+      )}
+      {summary.isError ? (
+        <LoadError label='показатели' retry={() => void summary.refetch()} />
+      ) : !summary.data ? (
+        <Bone className='mt-5 h-40 rounded-xl' />
+      ) : summary.data.length ? (
+        <dl className='mt-4 divide-y divide-[#292d3f]'>
+          {summary.data.map((row) => (
+            <div
+              key={row.name}
+              className='flex items-center justify-between gap-3 py-3'
+            >
+              <dt className='truncate text-[#b7bbd0]'>{row.name}</dt>
+              <dd className='font-semibold'>{count(row.count)}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className='my-6 text-[#b7bbd0]'>Пока нет данных</p>
+      )}
+    </section>
+  );
+}
+export function Recent({ navigate, data }: Props & { data: AdminDashboard }) {
   return (
     <div className='grid min-w-0 items-start gap-5 lg:grid-cols-[3fr_2fr]'>
       <section aria-label='Последние действия' className={card}>

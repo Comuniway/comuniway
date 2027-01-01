@@ -1105,13 +1105,15 @@ type AdminDashboard struct {
 	Current       AdminDashboardCounts `json:"current"`
 	Previous      AdminDashboardCounts `json:"previous"`
 	// Consecutive UTC buckets from since, hourly for today and daily otherwise.
-	Series         []AdminDashboardCounts `json:"series"`
-	Comparison     []AdminDashboardCounts `json:"comparison"`
-	PendingReports int                    `json:"pendingReports"`
-	PendingAppeals int                    `json:"pendingAppeals"`
-	DiskTotal      OptInt64               `json:"diskTotal"`
-	DiskAvailable  OptInt64               `json:"diskAvailable"`
-	Latest         []AdminDashboardEvent  `json:"latest"`
+	Series         []AdminDashboardCounts   `json:"series"`
+	Comparison     []AdminDashboardCounts   `json:"comparison"`
+	Sections       []AdminDashboardCategory `json:"sections"`
+	OpenTickets    OptInt                   `json:"openTickets"`
+	PendingReports int                      `json:"pendingReports"`
+	PendingAppeals int                      `json:"pendingAppeals"`
+	DiskTotal      OptInt64                 `json:"diskTotal"`
+	DiskAvailable  OptInt64                 `json:"diskAvailable"`
+	Latest         []AdminDashboardEvent    `json:"latest"`
 }
 
 // GetSince returns the value of Since.
@@ -1152,6 +1154,16 @@ func (s *AdminDashboard) GetSeries() []AdminDashboardCounts {
 // GetComparison returns the value of Comparison.
 func (s *AdminDashboard) GetComparison() []AdminDashboardCounts {
 	return s.Comparison
+}
+
+// GetSections returns the value of Sections.
+func (s *AdminDashboard) GetSections() []AdminDashboardCategory {
+	return s.Sections
+}
+
+// GetOpenTickets returns the value of OpenTickets.
+func (s *AdminDashboard) GetOpenTickets() OptInt {
+	return s.OpenTickets
 }
 
 // GetPendingReports returns the value of PendingReports.
@@ -1219,6 +1231,16 @@ func (s *AdminDashboard) SetComparison(val []AdminDashboardCounts) {
 	s.Comparison = val
 }
 
+// SetSections sets the value of Sections.
+func (s *AdminDashboard) SetSections(val []AdminDashboardCategory) {
+	s.Sections = val
+}
+
+// SetOpenTickets sets the value of OpenTickets.
+func (s *AdminDashboard) SetOpenTickets(val OptInt) {
+	s.OpenTickets = val
+}
+
 // SetPendingReports sets the value of PendingReports.
 func (s *AdminDashboard) SetPendingReports(val int) {
 	s.PendingReports = val
@@ -1246,14 +1268,84 @@ func (s *AdminDashboard) SetLatest(val []AdminDashboardEvent) {
 
 func (*AdminDashboard) adminDashboardGetRes() {}
 
+// Ref: #/components/schemas/AdminDashboardCategory
+type AdminDashboardCategory struct {
+	ID       int    `json:"id"`
+	Name     string `json:"name"`
+	Posts    int    `json:"posts"`
+	Comments int    `json:"comments"`
+	// Lifetime views of posts created within this interval.
+	Views int `json:"views"`
+}
+
+// GetID returns the value of ID.
+func (s *AdminDashboardCategory) GetID() int {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *AdminDashboardCategory) GetName() string {
+	return s.Name
+}
+
+// GetPosts returns the value of Posts.
+func (s *AdminDashboardCategory) GetPosts() int {
+	return s.Posts
+}
+
+// GetComments returns the value of Comments.
+func (s *AdminDashboardCategory) GetComments() int {
+	return s.Comments
+}
+
+// GetViews returns the value of Views.
+func (s *AdminDashboardCategory) GetViews() int {
+	return s.Views
+}
+
+// SetID sets the value of ID.
+func (s *AdminDashboardCategory) SetID(val int) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *AdminDashboardCategory) SetName(val string) {
+	s.Name = val
+}
+
+// SetPosts sets the value of Posts.
+func (s *AdminDashboardCategory) SetPosts(val int) {
+	s.Posts = val
+}
+
+// SetComments sets the value of Comments.
+func (s *AdminDashboardCategory) SetComments(val int) {
+	s.Comments = val
+}
+
+// SetViews sets the value of Views.
+func (s *AdminDashboardCategory) SetViews(val int) {
+	s.Views = val
+}
+
 // Ref: #/components/schemas/AdminDashboardCounts
 type AdminDashboardCounts struct {
 	Registrations int `json:"registrations"`
 	// Distinct members with an active visit, post or comment during this interval.
-	Active   int `json:"active"`
-	Posts    int `json:"posts"`
-	Comments int `json:"comments"`
-	Signals  int `json:"signals"`
+	Active        int    `json:"active"`
+	Posts         int    `json:"posts"`
+	Comments      int    `json:"comments"`
+	Signals       int    `json:"signals"`
+	Reports       OptInt `json:"reports"`
+	Visits        OptInt `json:"visits"`
+	MobileVisits  OptInt `json:"mobileVisits"`
+	Views         OptInt `json:"views"`
+	Reactions     OptInt `json:"reactions"`
+	Returning     OptInt `json:"returning"`
+	NewAuthors    OptInt `json:"newAuthors"`
+	Decisions     OptInt `json:"decisions"`
+	Appeals       OptInt `json:"appeals"`
+	MedianSeconds OptInt `json:"medianSeconds"`
 }
 
 // GetRegistrations returns the value of Registrations.
@@ -1281,6 +1373,56 @@ func (s *AdminDashboardCounts) GetSignals() int {
 	return s.Signals
 }
 
+// GetReports returns the value of Reports.
+func (s *AdminDashboardCounts) GetReports() OptInt {
+	return s.Reports
+}
+
+// GetVisits returns the value of Visits.
+func (s *AdminDashboardCounts) GetVisits() OptInt {
+	return s.Visits
+}
+
+// GetMobileVisits returns the value of MobileVisits.
+func (s *AdminDashboardCounts) GetMobileVisits() OptInt {
+	return s.MobileVisits
+}
+
+// GetViews returns the value of Views.
+func (s *AdminDashboardCounts) GetViews() OptInt {
+	return s.Views
+}
+
+// GetReactions returns the value of Reactions.
+func (s *AdminDashboardCounts) GetReactions() OptInt {
+	return s.Reactions
+}
+
+// GetReturning returns the value of Returning.
+func (s *AdminDashboardCounts) GetReturning() OptInt {
+	return s.Returning
+}
+
+// GetNewAuthors returns the value of NewAuthors.
+func (s *AdminDashboardCounts) GetNewAuthors() OptInt {
+	return s.NewAuthors
+}
+
+// GetDecisions returns the value of Decisions.
+func (s *AdminDashboardCounts) GetDecisions() OptInt {
+	return s.Decisions
+}
+
+// GetAppeals returns the value of Appeals.
+func (s *AdminDashboardCounts) GetAppeals() OptInt {
+	return s.Appeals
+}
+
+// GetMedianSeconds returns the value of MedianSeconds.
+func (s *AdminDashboardCounts) GetMedianSeconds() OptInt {
+	return s.MedianSeconds
+}
+
 // SetRegistrations sets the value of Registrations.
 func (s *AdminDashboardCounts) SetRegistrations(val int) {
 	s.Registrations = val
@@ -1304,6 +1446,56 @@ func (s *AdminDashboardCounts) SetComments(val int) {
 // SetSignals sets the value of Signals.
 func (s *AdminDashboardCounts) SetSignals(val int) {
 	s.Signals = val
+}
+
+// SetReports sets the value of Reports.
+func (s *AdminDashboardCounts) SetReports(val OptInt) {
+	s.Reports = val
+}
+
+// SetVisits sets the value of Visits.
+func (s *AdminDashboardCounts) SetVisits(val OptInt) {
+	s.Visits = val
+}
+
+// SetMobileVisits sets the value of MobileVisits.
+func (s *AdminDashboardCounts) SetMobileVisits(val OptInt) {
+	s.MobileVisits = val
+}
+
+// SetViews sets the value of Views.
+func (s *AdminDashboardCounts) SetViews(val OptInt) {
+	s.Views = val
+}
+
+// SetReactions sets the value of Reactions.
+func (s *AdminDashboardCounts) SetReactions(val OptInt) {
+	s.Reactions = val
+}
+
+// SetReturning sets the value of Returning.
+func (s *AdminDashboardCounts) SetReturning(val OptInt) {
+	s.Returning = val
+}
+
+// SetNewAuthors sets the value of NewAuthors.
+func (s *AdminDashboardCounts) SetNewAuthors(val OptInt) {
+	s.NewAuthors = val
+}
+
+// SetDecisions sets the value of Decisions.
+func (s *AdminDashboardCounts) SetDecisions(val OptInt) {
+	s.Decisions = val
+}
+
+// SetAppeals sets the value of Appeals.
+func (s *AdminDashboardCounts) SetAppeals(val OptInt) {
+	s.Appeals = val
+}
+
+// SetMedianSeconds sets the value of MedianSeconds.
+func (s *AdminDashboardCounts) SetMedianSeconds(val OptInt) {
+	s.MedianSeconds = val
 }
 
 // Ref: #/components/schemas/AdminDashboardDetail
@@ -4646,6 +4838,18 @@ type AdminPost struct {
 	Pinned     bool      `json:"pinned"`
 	Locked     bool      `json:"locked"`
 	Revision   int       `json:"revision"`
+	// For comment results id identifies the parent post. Author and revision refer to the comment.
+	CommentId OptInt    `json:"commentId"`
+	AvatarUrl OptString `json:"avatarUrl"`
+	PostType  OptString `json:"postType"`
+	Excerpt   OptString `json:"excerpt"`
+	Tags      []string  `json:"tags"`
+	Views     OptInt    `json:"views"`
+	Replies   OptInt    `json:"replies"`
+	Hidden    OptBool   `json:"hidden"`
+	// First pending report against this material.
+	ReportId     OptInt    `json:"reportId"`
+	ReportReason OptString `json:"reportReason"`
 }
 
 // GetID returns the value of ID.
@@ -4693,6 +4897,56 @@ func (s *AdminPost) GetRevision() int {
 	return s.Revision
 }
 
+// GetCommentId returns the value of CommentId.
+func (s *AdminPost) GetCommentId() OptInt {
+	return s.CommentId
+}
+
+// GetAvatarUrl returns the value of AvatarUrl.
+func (s *AdminPost) GetAvatarUrl() OptString {
+	return s.AvatarUrl
+}
+
+// GetPostType returns the value of PostType.
+func (s *AdminPost) GetPostType() OptString {
+	return s.PostType
+}
+
+// GetExcerpt returns the value of Excerpt.
+func (s *AdminPost) GetExcerpt() OptString {
+	return s.Excerpt
+}
+
+// GetTags returns the value of Tags.
+func (s *AdminPost) GetTags() []string {
+	return s.Tags
+}
+
+// GetViews returns the value of Views.
+func (s *AdminPost) GetViews() OptInt {
+	return s.Views
+}
+
+// GetReplies returns the value of Replies.
+func (s *AdminPost) GetReplies() OptInt {
+	return s.Replies
+}
+
+// GetHidden returns the value of Hidden.
+func (s *AdminPost) GetHidden() OptBool {
+	return s.Hidden
+}
+
+// GetReportId returns the value of ReportId.
+func (s *AdminPost) GetReportId() OptInt {
+	return s.ReportId
+}
+
+// GetReportReason returns the value of ReportReason.
+func (s *AdminPost) GetReportReason() OptString {
+	return s.ReportReason
+}
+
 // SetID sets the value of ID.
 func (s *AdminPost) SetID(val int) {
 	s.ID = val
@@ -4736,6 +4990,56 @@ func (s *AdminPost) SetLocked(val bool) {
 // SetRevision sets the value of Revision.
 func (s *AdminPost) SetRevision(val int) {
 	s.Revision = val
+}
+
+// SetCommentId sets the value of CommentId.
+func (s *AdminPost) SetCommentId(val OptInt) {
+	s.CommentId = val
+}
+
+// SetAvatarUrl sets the value of AvatarUrl.
+func (s *AdminPost) SetAvatarUrl(val OptString) {
+	s.AvatarUrl = val
+}
+
+// SetPostType sets the value of PostType.
+func (s *AdminPost) SetPostType(val OptString) {
+	s.PostType = val
+}
+
+// SetExcerpt sets the value of Excerpt.
+func (s *AdminPost) SetExcerpt(val OptString) {
+	s.Excerpt = val
+}
+
+// SetTags sets the value of Tags.
+func (s *AdminPost) SetTags(val []string) {
+	s.Tags = val
+}
+
+// SetViews sets the value of Views.
+func (s *AdminPost) SetViews(val OptInt) {
+	s.Views = val
+}
+
+// SetReplies sets the value of Replies.
+func (s *AdminPost) SetReplies(val OptInt) {
+	s.Replies = val
+}
+
+// SetHidden sets the value of Hidden.
+func (s *AdminPost) SetHidden(val OptBool) {
+	s.Hidden = val
+}
+
+// SetReportId sets the value of ReportId.
+func (s *AdminPost) SetReportId(val OptInt) {
+	s.ReportId = val
+}
+
+// SetReportReason sets the value of ReportReason.
+func (s *AdminPost) SetReportReason(val OptString) {
+	s.ReportReason = val
 }
 
 // Ref: #/components/schemas/AdminPostEdit
@@ -4871,13 +5175,31 @@ func (*AdminPostEditUnauthorized) adminPostEditRes() {}
 
 // Ref: #/components/schemas/AdminPostPage
 type AdminPostPage struct {
-	Total int         `json:"total"`
-	Items []AdminPost `json:"items"`
+	Total     int         `json:"total"`
+	Published OptInt      `json:"published"`
+	Review    OptInt      `json:"review"`
+	Hidden    OptInt      `json:"hidden"`
+	Items     []AdminPost `json:"items"`
 }
 
 // GetTotal returns the value of Total.
 func (s *AdminPostPage) GetTotal() int {
 	return s.Total
+}
+
+// GetPublished returns the value of Published.
+func (s *AdminPostPage) GetPublished() OptInt {
+	return s.Published
+}
+
+// GetReview returns the value of Review.
+func (s *AdminPostPage) GetReview() OptInt {
+	return s.Review
+}
+
+// GetHidden returns the value of Hidden.
+func (s *AdminPostPage) GetHidden() OptInt {
+	return s.Hidden
 }
 
 // GetItems returns the value of Items.
@@ -4888,6 +5210,21 @@ func (s *AdminPostPage) GetItems() []AdminPost {
 // SetTotal sets the value of Total.
 func (s *AdminPostPage) SetTotal(val int) {
 	s.Total = val
+}
+
+// SetPublished sets the value of Published.
+func (s *AdminPostPage) SetPublished(val OptInt) {
+	s.Published = val
+}
+
+// SetReview sets the value of Review.
+func (s *AdminPostPage) SetReview(val OptInt) {
+	s.Review = val
+}
+
+// SetHidden sets the value of Hidden.
+func (s *AdminPostPage) SetHidden(val OptInt) {
+	s.Hidden = val
 }
 
 // SetItems sets the value of Items.
@@ -4904,6 +5241,47 @@ func (*AdminPostsListBadRequest) adminPostsListRes() {}
 type AdminPostsListForbidden ErrorStringMessage
 
 func (*AdminPostsListForbidden) adminPostsListRes() {}
+
+type AdminPostsListKind string
+
+const (
+	AdminPostsListKindPost    AdminPostsListKind = "post"
+	AdminPostsListKindComment AdminPostsListKind = "comment"
+)
+
+// AllValues returns all AdminPostsListKind values.
+func (AdminPostsListKind) AllValues() []AdminPostsListKind {
+	return []AdminPostsListKind{
+		AdminPostsListKindPost,
+		AdminPostsListKindComment,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminPostsListKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminPostsListKindPost:
+		return []byte(s), nil
+	case AdminPostsListKindComment:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminPostsListKind) UnmarshalText(data []byte) error {
+	switch AdminPostsListKind(data) {
+	case AdminPostsListKindPost:
+		*s = AdminPostsListKindPost
+		return nil
+	case AdminPostsListKindComment:
+		*s = AdminPostsListKindComment
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 type AdminPostsListState string
 
@@ -4949,6 +5327,61 @@ func (s *AdminPostsListState) UnmarshalText(data []byte) error {
 type AdminPostsListUnauthorized ErrorStringMessage
 
 func (*AdminPostsListUnauthorized) adminPostsListRes() {}
+
+type AdminPostsListVisibility string
+
+const (
+	AdminPostsListVisibilityAll       AdminPostsListVisibility = "all"
+	AdminPostsListVisibilityPublished AdminPostsListVisibility = "published"
+	AdminPostsListVisibilityReview    AdminPostsListVisibility = "review"
+	AdminPostsListVisibilityHidden    AdminPostsListVisibility = "hidden"
+)
+
+// AllValues returns all AdminPostsListVisibility values.
+func (AdminPostsListVisibility) AllValues() []AdminPostsListVisibility {
+	return []AdminPostsListVisibility{
+		AdminPostsListVisibilityAll,
+		AdminPostsListVisibilityPublished,
+		AdminPostsListVisibilityReview,
+		AdminPostsListVisibilityHidden,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminPostsListVisibility) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminPostsListVisibilityAll:
+		return []byte(s), nil
+	case AdminPostsListVisibilityPublished:
+		return []byte(s), nil
+	case AdminPostsListVisibilityReview:
+		return []byte(s), nil
+	case AdminPostsListVisibilityHidden:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminPostsListVisibility) UnmarshalText(data []byte) error {
+	switch AdminPostsListVisibility(data) {
+	case AdminPostsListVisibilityAll:
+		*s = AdminPostsListVisibilityAll
+		return nil
+	case AdminPostsListVisibilityPublished:
+		*s = AdminPostsListVisibilityPublished
+		return nil
+	case AdminPostsListVisibilityReview:
+		*s = AdminPostsListVisibilityReview
+		return nil
+	case AdminPostsListVisibilityHidden:
+		*s = AdminPostsListVisibilityHidden
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // Ref: #/components/schemas/AdminPreview
 type AdminPreview struct {
@@ -7243,11 +7676,14 @@ func (*AdminTemplatesListUnauthorized) adminTemplatesListRes() {}
 
 // Ref: #/components/schemas/AdminUser
 type AdminUser struct {
-	ID              int                 `json:"id"`
-	Username        string              `json:"username"`
-	DisplayName     string              `json:"displayName"`
-	Email           string              `json:"email"`
-	AvatarUrl       OptString           `json:"avatarUrl"`
+	ID          int       `json:"id"`
+	Username    string    `json:"username"`
+	DisplayName string    `json:"displayName"`
+	Email       string    `json:"email"`
+	AvatarUrl   OptString `json:"avatarUrl"`
+	BannerUrl   OptString `json:"bannerUrl"`
+	// Active session with recent login or visit in the past five minutes.
+	Online          OptBool             `json:"online"`
 	Role            UserRole            `json:"role"`
 	Revision        int                 `json:"revision"`
 	CreatedAt       time.Time           `json:"createdAt"`
@@ -7284,6 +7720,16 @@ func (s *AdminUser) GetEmail() string {
 // GetAvatarUrl returns the value of AvatarUrl.
 func (s *AdminUser) GetAvatarUrl() OptString {
 	return s.AvatarUrl
+}
+
+// GetBannerUrl returns the value of BannerUrl.
+func (s *AdminUser) GetBannerUrl() OptString {
+	return s.BannerUrl
+}
+
+// GetOnline returns the value of Online.
+func (s *AdminUser) GetOnline() OptBool {
+	return s.Online
 }
 
 // GetRole returns the value of Role.
@@ -7364,6 +7810,16 @@ func (s *AdminUser) SetEmail(val string) {
 // SetAvatarUrl sets the value of AvatarUrl.
 func (s *AdminUser) SetAvatarUrl(val OptString) {
 	s.AvatarUrl = val
+}
+
+// SetBannerUrl sets the value of BannerUrl.
+func (s *AdminUser) SetBannerUrl(val OptString) {
+	s.BannerUrl = val
+}
+
+// SetOnline sets the value of Online.
+func (s *AdminUser) SetOnline(val OptBool) {
+	s.Online = val
 }
 
 // SetRole sets the value of Role.
@@ -7911,6 +8367,66 @@ func (s *AdminUserActionKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// Forum-wide counts before applying any search filters.
+// Ref: #/components/schemas/AdminUserCounts
+type AdminUserCounts struct {
+	All        int `json:"all"`
+	Online     int `json:"online"`
+	Members    int `json:"members"`
+	Rude       int `json:"rude"`
+	Restricted int `json:"restricted"`
+}
+
+// GetAll returns the value of All.
+func (s *AdminUserCounts) GetAll() int {
+	return s.All
+}
+
+// GetOnline returns the value of Online.
+func (s *AdminUserCounts) GetOnline() int {
+	return s.Online
+}
+
+// GetMembers returns the value of Members.
+func (s *AdminUserCounts) GetMembers() int {
+	return s.Members
+}
+
+// GetRude returns the value of Rude.
+func (s *AdminUserCounts) GetRude() int {
+	return s.Rude
+}
+
+// GetRestricted returns the value of Restricted.
+func (s *AdminUserCounts) GetRestricted() int {
+	return s.Restricted
+}
+
+// SetAll sets the value of All.
+func (s *AdminUserCounts) SetAll(val int) {
+	s.All = val
+}
+
+// SetOnline sets the value of Online.
+func (s *AdminUserCounts) SetOnline(val int) {
+	s.Online = val
+}
+
+// SetMembers sets the value of Members.
+func (s *AdminUserCounts) SetMembers(val int) {
+	s.Members = val
+}
+
+// SetRude sets the value of Rude.
+func (s *AdminUserCounts) SetRude(val int) {
+	s.Rude = val
+}
+
+// SetRestricted sets the value of Restricted.
+func (s *AdminUserCounts) SetRestricted(val int) {
+	s.Restricted = val
+}
+
 // Ref: #/components/schemas/AdminUserDetails
 type AdminUserDetails struct {
 	Account AdminUser         `json:"account"`
@@ -7968,13 +8484,19 @@ func (*AdminUserGetUnauthorized) adminUserGetRes() {}
 
 // Ref: #/components/schemas/AdminUserPage
 type AdminUserPage struct {
-	Total int         `json:"total"`
-	Items []AdminUser `json:"items"`
+	Total  int                `json:"total"`
+	Counts OptAdminUserCounts `json:"counts"`
+	Items  []AdminUser        `json:"items"`
 }
 
 // GetTotal returns the value of Total.
 func (s *AdminUserPage) GetTotal() int {
 	return s.Total
+}
+
+// GetCounts returns the value of Counts.
+func (s *AdminUserPage) GetCounts() OptAdminUserCounts {
+	return s.Counts
 }
 
 // GetItems returns the value of Items.
@@ -7985,6 +8507,11 @@ func (s *AdminUserPage) GetItems() []AdminUser {
 // SetTotal sets the value of Total.
 func (s *AdminUserPage) SetTotal(val int) {
 	s.Total = val
+}
+
+// SetCounts sets the value of Counts.
+func (s *AdminUserPage) SetCounts(val OptAdminUserCounts) {
+	s.Counts = val
 }
 
 // SetItems sets the value of Items.
@@ -7999,6 +8526,11 @@ type AdminUserSearch struct {
 	Search OptString                `json:"search"`
 	Role   OptUserRole              `json:"role"`
 	Status OptAdminUserSearchStatus `json:"status"`
+	Scope  OptAdminUserSearchScope  `json:"scope"`
+	// Defaults to newest accounts first.
+	Order OptAdminUserSearchOrder `json:"order"`
+	// Include account totals for the filter buttons.
+	WithCounts OptBool `json:"withCounts"`
 }
 
 // GetSearch returns the value of Search.
@@ -8016,6 +8548,21 @@ func (s *AdminUserSearch) GetStatus() OptAdminUserSearchStatus {
 	return s.Status
 }
 
+// GetScope returns the value of Scope.
+func (s *AdminUserSearch) GetScope() OptAdminUserSearchScope {
+	return s.Scope
+}
+
+// GetOrder returns the value of Order.
+func (s *AdminUserSearch) GetOrder() OptAdminUserSearchOrder {
+	return s.Order
+}
+
+// GetWithCounts returns the value of WithCounts.
+func (s *AdminUserSearch) GetWithCounts() OptBool {
+	return s.WithCounts
+}
+
 // SetSearch sets the value of Search.
 func (s *AdminUserSearch) SetSearch(val OptString) {
 	s.Search = val
@@ -8029,6 +8576,111 @@ func (s *AdminUserSearch) SetRole(val OptUserRole) {
 // SetStatus sets the value of Status.
 func (s *AdminUserSearch) SetStatus(val OptAdminUserSearchStatus) {
 	s.Status = val
+}
+
+// SetScope sets the value of Scope.
+func (s *AdminUserSearch) SetScope(val OptAdminUserSearchScope) {
+	s.Scope = val
+}
+
+// SetOrder sets the value of Order.
+func (s *AdminUserSearch) SetOrder(val OptAdminUserSearchOrder) {
+	s.Order = val
+}
+
+// SetWithCounts sets the value of WithCounts.
+func (s *AdminUserSearch) SetWithCounts(val OptBool) {
+	s.WithCounts = val
+}
+
+// Defaults to newest accounts first.
+type AdminUserSearchOrder string
+
+const (
+	AdminUserSearchOrderOldest AdminUserSearchOrder = "oldest"
+	AdminUserSearchOrderName   AdminUserSearchOrder = "name"
+)
+
+// AllValues returns all AdminUserSearchOrder values.
+func (AdminUserSearchOrder) AllValues() []AdminUserSearchOrder {
+	return []AdminUserSearchOrder{
+		AdminUserSearchOrderOldest,
+		AdminUserSearchOrderName,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminUserSearchOrder) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminUserSearchOrderOldest:
+		return []byte(s), nil
+	case AdminUserSearchOrderName:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminUserSearchOrder) UnmarshalText(data []byte) error {
+	switch AdminUserSearchOrder(data) {
+	case AdminUserSearchOrderOldest:
+		*s = AdminUserSearchOrderOldest
+		return nil
+	case AdminUserSearchOrderName:
+		*s = AdminUserSearchOrderName
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminUserSearchScope string
+
+const (
+	AdminUserSearchScopeOnline     AdminUserSearchScope = "online"
+	AdminUserSearchScopeRestricted AdminUserSearchScope = "restricted"
+	AdminUserSearchScopeTeam       AdminUserSearchScope = "team"
+)
+
+// AllValues returns all AdminUserSearchScope values.
+func (AdminUserSearchScope) AllValues() []AdminUserSearchScope {
+	return []AdminUserSearchScope{
+		AdminUserSearchScopeOnline,
+		AdminUserSearchScopeRestricted,
+		AdminUserSearchScopeTeam,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminUserSearchScope) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminUserSearchScopeOnline:
+		return []byte(s), nil
+	case AdminUserSearchScopeRestricted:
+		return []byte(s), nil
+	case AdminUserSearchScopeTeam:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminUserSearchScope) UnmarshalText(data []byte) error {
+	switch AdminUserSearchScope(data) {
+	case AdminUserSearchScopeOnline:
+		*s = AdminUserSearchScopeOnline
+		return nil
+	case AdminUserSearchScopeRestricted:
+		*s = AdminUserSearchScopeRestricted
+		return nil
+	case AdminUserSearchScopeTeam:
+		*s = AdminUserSearchScopeTeam
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 type AdminUserSearchStatus string
@@ -12555,6 +13207,52 @@ func (o OptAdminMediaListState) Or(d AdminMediaListState) AdminMediaListState {
 	return d
 }
 
+// NewOptAdminPostsListKind returns new OptAdminPostsListKind with value set to v.
+func NewOptAdminPostsListKind(v AdminPostsListKind) OptAdminPostsListKind {
+	return OptAdminPostsListKind{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminPostsListKind is optional AdminPostsListKind.
+type OptAdminPostsListKind struct {
+	Value AdminPostsListKind
+	Set   bool
+}
+
+// IsSet returns true if OptAdminPostsListKind was set.
+func (o OptAdminPostsListKind) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminPostsListKind) Reset() {
+	var v AdminPostsListKind
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminPostsListKind) SetTo(v AdminPostsListKind) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminPostsListKind) Get() (v AdminPostsListKind, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminPostsListKind) Or(d AdminPostsListKind) AdminPostsListKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptAdminPostsListState returns new OptAdminPostsListState with value set to v.
 func NewOptAdminPostsListState(v AdminPostsListState) OptAdminPostsListState {
 	return OptAdminPostsListState{
@@ -12595,6 +13293,52 @@ func (o OptAdminPostsListState) Get() (v AdminPostsListState, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptAdminPostsListState) Or(d AdminPostsListState) AdminPostsListState {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminPostsListVisibility returns new OptAdminPostsListVisibility with value set to v.
+func NewOptAdminPostsListVisibility(v AdminPostsListVisibility) OptAdminPostsListVisibility {
+	return OptAdminPostsListVisibility{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminPostsListVisibility is optional AdminPostsListVisibility.
+type OptAdminPostsListVisibility struct {
+	Value AdminPostsListVisibility
+	Set   bool
+}
+
+// IsSet returns true if OptAdminPostsListVisibility was set.
+func (o OptAdminPostsListVisibility) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminPostsListVisibility) Reset() {
+	var v AdminPostsListVisibility
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminPostsListVisibility) SetTo(v AdminPostsListVisibility) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminPostsListVisibility) Get() (v AdminPostsListVisibility, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminPostsListVisibility) Or(d AdminPostsListVisibility) AdminPostsListVisibility {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -12963,6 +13707,144 @@ func (o OptAdminUserActionAppealStatus) Get() (v AdminUserActionAppealStatus, ok
 
 // Or returns value if set, or given parameter if does not.
 func (o OptAdminUserActionAppealStatus) Or(d AdminUserActionAppealStatus) AdminUserActionAppealStatus {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminUserCounts returns new OptAdminUserCounts with value set to v.
+func NewOptAdminUserCounts(v AdminUserCounts) OptAdminUserCounts {
+	return OptAdminUserCounts{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminUserCounts is optional AdminUserCounts.
+type OptAdminUserCounts struct {
+	Value AdminUserCounts
+	Set   bool
+}
+
+// IsSet returns true if OptAdminUserCounts was set.
+func (o OptAdminUserCounts) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminUserCounts) Reset() {
+	var v AdminUserCounts
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminUserCounts) SetTo(v AdminUserCounts) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminUserCounts) Get() (v AdminUserCounts, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminUserCounts) Or(d AdminUserCounts) AdminUserCounts {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminUserSearchOrder returns new OptAdminUserSearchOrder with value set to v.
+func NewOptAdminUserSearchOrder(v AdminUserSearchOrder) OptAdminUserSearchOrder {
+	return OptAdminUserSearchOrder{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminUserSearchOrder is optional AdminUserSearchOrder.
+type OptAdminUserSearchOrder struct {
+	Value AdminUserSearchOrder
+	Set   bool
+}
+
+// IsSet returns true if OptAdminUserSearchOrder was set.
+func (o OptAdminUserSearchOrder) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminUserSearchOrder) Reset() {
+	var v AdminUserSearchOrder
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminUserSearchOrder) SetTo(v AdminUserSearchOrder) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminUserSearchOrder) Get() (v AdminUserSearchOrder, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminUserSearchOrder) Or(d AdminUserSearchOrder) AdminUserSearchOrder {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminUserSearchScope returns new OptAdminUserSearchScope with value set to v.
+func NewOptAdminUserSearchScope(v AdminUserSearchScope) OptAdminUserSearchScope {
+	return OptAdminUserSearchScope{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminUserSearchScope is optional AdminUserSearchScope.
+type OptAdminUserSearchScope struct {
+	Value AdminUserSearchScope
+	Set   bool
+}
+
+// IsSet returns true if OptAdminUserSearchScope was set.
+func (o OptAdminUserSearchScope) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminUserSearchScope) Reset() {
+	var v AdminUserSearchScope
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminUserSearchScope) SetTo(v AdminUserSearchScope) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminUserSearchScope) Get() (v AdminUserSearchScope, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminUserSearchScope) Or(d AdminUserSearchScope) AdminUserSearchScope {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -17789,9 +18671,12 @@ func (*StaffGrantPutUnauthorized) staffGrantPutRes() {}
 
 // Ref: #/components/schemas/StaffMember
 type StaffMember struct {
-	UserId        int         `json:"userId"`
-	Name          string      `json:"name"`
-	AvatarUrl     string      `json:"avatarUrl"`
+	UserId    int       `json:"userId"`
+	Name      string    `json:"name"`
+	AvatarUrl string    `json:"avatarUrl"`
+	BannerUrl OptString `json:"bannerUrl"`
+	// Active session with activity in the last five minutes.
+	Online        OptBool     `json:"online"`
 	RoleId        int         `json:"roleId"`
 	Rank          int         `json:"rank"`
 	RoleName      string      `json:"roleName"`
@@ -17819,6 +18704,16 @@ func (s *StaffMember) GetName() string {
 // GetAvatarUrl returns the value of AvatarUrl.
 func (s *StaffMember) GetAvatarUrl() string {
 	return s.AvatarUrl
+}
+
+// GetBannerUrl returns the value of BannerUrl.
+func (s *StaffMember) GetBannerUrl() OptString {
+	return s.BannerUrl
+}
+
+// GetOnline returns the value of Online.
+func (s *StaffMember) GetOnline() OptBool {
+	return s.Online
 }
 
 // GetRoleId returns the value of RoleId.
@@ -17896,6 +18791,16 @@ func (s *StaffMember) SetAvatarUrl(val string) {
 	s.AvatarUrl = val
 }
 
+// SetBannerUrl sets the value of BannerUrl.
+func (s *StaffMember) SetBannerUrl(val OptString) {
+	s.BannerUrl = val
+}
+
+// SetOnline sets the value of Online.
+func (s *StaffMember) SetOnline(val OptBool) {
+	s.Online = val
+}
+
 // SetRoleId sets the value of RoleId.
 func (s *StaffMember) SetRoleId(val int) {
 	s.RoleId = val
@@ -17967,6 +18872,12 @@ type StaffMetrics struct {
 	Reversed       int         `json:"reversed"`
 	MistakenHides  int         `json:"mistakenHides"`
 	LastActivity   NilDateTime `json:"lastActivity"`
+	// Distinct report decisions during the last 30 days.
+	RecentCases int `json:"recentCases"`
+	// Decisions including a temporary ban during the last 30 days.
+	RecentTemporaryBans int `json:"recentTemporaryBans"`
+	// Decisions including a permanent ban during the last 30 days.
+	RecentPermanentBans int `json:"recentPermanentBans"`
 }
 
 // GetUserId returns the value of UserId.
@@ -18014,6 +18925,21 @@ func (s *StaffMetrics) GetLastActivity() NilDateTime {
 	return s.LastActivity
 }
 
+// GetRecentCases returns the value of RecentCases.
+func (s *StaffMetrics) GetRecentCases() int {
+	return s.RecentCases
+}
+
+// GetRecentTemporaryBans returns the value of RecentTemporaryBans.
+func (s *StaffMetrics) GetRecentTemporaryBans() int {
+	return s.RecentTemporaryBans
+}
+
+// GetRecentPermanentBans returns the value of RecentPermanentBans.
+func (s *StaffMetrics) GetRecentPermanentBans() int {
+	return s.RecentPermanentBans
+}
+
 // SetUserId sets the value of UserId.
 func (s *StaffMetrics) SetUserId(val int) {
 	s.UserId = val
@@ -18057,6 +18983,21 @@ func (s *StaffMetrics) SetMistakenHides(val int) {
 // SetLastActivity sets the value of LastActivity.
 func (s *StaffMetrics) SetLastActivity(val NilDateTime) {
 	s.LastActivity = val
+}
+
+// SetRecentCases sets the value of RecentCases.
+func (s *StaffMetrics) SetRecentCases(val int) {
+	s.RecentCases = val
+}
+
+// SetRecentTemporaryBans sets the value of RecentTemporaryBans.
+func (s *StaffMetrics) SetRecentTemporaryBans(val int) {
+	s.RecentTemporaryBans = val
+}
+
+// SetRecentPermanentBans sets the value of RecentPermanentBans.
+func (s *StaffMetrics) SetRecentPermanentBans(val int) {
+	s.RecentPermanentBans = val
 }
 
 // Ref: #/components/schemas/StaffQuality

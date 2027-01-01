@@ -3162,6 +3162,17 @@ func (s *AdminPostsListForbidden) Validate() error {
 	return nil
 }
 
+func (s AdminPostsListKind) Validate() error {
+	switch s {
+	case "post":
+		return nil
+	case "comment":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s AdminPostsListState) Validate() error {
 	switch s {
 	case "pinned":
@@ -3179,6 +3190,21 @@ func (s *AdminPostsListUnauthorized) Validate() error {
 		return err
 	}
 	return nil
+}
+
+func (s AdminPostsListVisibility) Validate() error {
+	switch s {
+	case "all":
+		return nil
+	case "published":
+		return nil
+	case "review":
+		return nil
+	case "hidden":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *AdminPreview) Validate() error {
@@ -5593,10 +5619,70 @@ func (s *AdminUserSearch) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.Scope.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "scope",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Order.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "order",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s AdminUserSearchOrder) Validate() error {
+	switch s {
+	case "oldest":
+		return nil
+	case "name":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s AdminUserSearchScope) Validate() error {
+	switch s {
+	case "online":
+		return nil
+	case "restricted":
+		return nil
+	case "team":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s AdminUserSearchStatus) Validate() error {
