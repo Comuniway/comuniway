@@ -47,6 +47,9 @@ export const groups: Record<Section, Indicator[]> = {
   Модерация: ['reports', 'decisions', 'appeals', 'medianSeconds'],
   Сервер: [],
 };
+// The API appends any post leaders missing from the first ten rows.
+export const topActivitySections = (data: AdminDashboard) =>
+  data.sections?.slice(0, 10) ?? [];
 const labels: Record<Indicator, [string, IconType, string?]> = {
   active: [
     'Активные участники',
@@ -54,7 +57,11 @@ const labels: Record<Indicator, [string, IconType, string?]> = {
     'Уникальные участники, которые зашли на форум, написали пост или комментарий.',
   ],
   posts: ['Публикации', LuFiles, 'Учитываются и скрытые публикации.'],
-  views: ['Просмотры', LuEye, 'Новые просмотры любых публикаций за период.'],
+  views: [
+    'Просмотры',
+    LuEye,
+    'Просмотры любых публикаций за завершённые минуты периода.',
+  ],
   reports: ['Жалобы', LuFlag],
   registrations: ['Регистрации', LuUserPlus],
   newAuthors: ['Новые авторы', LuUsers, 'Опубликовали первый пост за период.'],
@@ -64,7 +71,11 @@ const labels: Record<Indicator, [string, IconType, string?]> = {
     'Активные участники, зарегистрированные до начала периода.',
   ],
   comments: ['Комментарии', LuMessageSquareText],
-  reactions: ['Реакции', LuHeart, 'Новые лайки любых публикаций за период.'],
+  reactions: [
+    'Реакции',
+    LuHeart,
+    'Лайки любых публикаций за завершённые минуты периода.',
+  ],
   decisions: ['Рассмотрено дел', LuShieldCheck],
   appeals: ['Апелляции', LuScale],
   medianSeconds: [
@@ -74,7 +85,11 @@ const labels: Record<Indicator, [string, IconType, string?]> = {
   ],
   signals: ['Сигналы фильтров', LuActivity],
   visits: ['Сеансы', LuActivity],
-  favorites: ['Добавления в избранное', LuBookmark],
+  favorites: [
+    'Добавления в избранное',
+    LuBookmark,
+    'Добавления за завершённые минуты периода.',
+  ],
 };
 export const titleFor = (m: Indicator) => labels[m][0];
 export const num = (n: number) =>
@@ -294,7 +309,7 @@ export function SectionTable({
               </tr>
             </thead>
             <tbody>
-              {data.sections.map((row) => (
+              {topActivitySections(data).map((row) => (
                 <tr key={row.id} className='h-14 border-t border-[#292d3f]'>
                   <th
                     scope='row'

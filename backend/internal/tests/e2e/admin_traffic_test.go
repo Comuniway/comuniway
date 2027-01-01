@@ -3,8 +3,9 @@
 package e2e
 
 import (
-	"github.com/stretchr/testify/require"
 	"testing"
+
+	"github.com/stretchr/testify/require"
 )
 
 func TestAdminSessionAttribution(t *testing.T) {
@@ -60,4 +61,32 @@ func TestAdminSessionAttribution(t *testing.T) {
 		sum += point.Visits.Value
 	}
 	require.Equal(t, after.Current.Visits.Value, sum)
+}
+
+func TestAdminCampaignDimensions(t *testing.T) {
+	_, _, admin := administrator(t)
+	pool := accountDB(t)
+	before := loadDashboard(admin, "week")
+	_, err := pool.Exec(t.Context(), `INSERT INTO analytics_visit_batches
+   (client_batch_id,active_duration_ms,visible_duration_ms,is_mobile,batch_start_at,batch_end_at,
+    visitor_id,session_id,device,source,utm_source,utm_medium,utm_campaign)
+ SELECT uuidv7(),1000,1000,false,now()-interval '2 minutes',now()-interval '119 seconds',
+        uuidv7(),uuidv7(),'desktop','referral',s,m,c
+ FROM (VALUES
+ ('blog','display',NULL),('blog',NULL,'display'),
+ ('part / one','two','three'),('part','one / two','three'),
+ (NULL,'social',NULL),(NULL,'social',NULL)
+ ) v(s,m,c)`)
+	require.NoError(t, err)
+	after := loadDashboard(admin, "week")
+	require.Equal(t, 6, after.Current.Visits.Value-before.Current.Visits.Value)
+	campaigns := map[string]int{}
+	for _, rank := range after.Traffic.Value.Campaigns {
+		campaigns[rank.Name] = rank.Count
+	}
+	require.Equal(t, 1, campaigns["blog / display / —"])
+	require.Equal(t, 1, campaigns["blog / — / display"])
+	require.Equal(t, 1, campaigns[`"part / one" / two / three`])
+	require.Equal(t, 1, campaigns[`part / "one / two" / three`])
+	require.Equal(t, 2, campaigns["— / social / —"])
 }

@@ -1,4 +1,11 @@
-import { h, type Indicator, num, panel, type Section } from './AdminStatistics';
+import {
+  h,
+  type Indicator,
+  num,
+  panel,
+  type Section,
+  topActivitySections,
+} from './AdminStatistics';
 
 import { categoryLabel } from '@/entities/category';
 
@@ -224,7 +231,7 @@ export function Activity({ data, section }: Props) {
   if (section === 'Контент') {
     const entries: Entry[] = (data.sections ?? [])
       .filter((r) => r.posts)
-      .sort((a, b) => b.posts - a.posts)
+      .sort((a, b) => b.posts - a.posts || a.id - b.id)
       .slice(0, 3)
       .map((r) => [categoryLabel(r.name), r.posts]);
     const rest = c.posts - entries.reduce((s, [, v]) => s + v, 0);
@@ -454,7 +461,7 @@ export function Details({
           <Ranking
             title='Действия по разделам'
             columns={['Раздел', 'Просмотры', 'Лайки', 'В избранное']}
-            rows={(data.sections ?? []).map((r) => ({
+            rows={topActivitySections(data).map((r) => ({
               key: r.id,
               name: categoryLabel(r.name),
               values: [r.views, r.reactions, r.favorites],
@@ -515,7 +522,7 @@ export function Details({
           {new Date(t.since).toLocaleString('ru-RU', { timeZone: 'UTC' })} UTC.
           После 30 минут бездействия начинается новый сеанс. Гостей считаем по
           браузерам, участников по аккаунтам. Источник и устройство определяются
-          в начале сеанса.
+          в начале сеанса. В таблице UTM прочерк означает, что метка не указана.
         </p>
       </>
     );

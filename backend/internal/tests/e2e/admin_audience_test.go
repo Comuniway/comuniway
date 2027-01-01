@@ -43,15 +43,19 @@ func TestAdminContentActionTime(t *testing.T) {
 		setReaction(reader, post, kind, true) // another successful addition
 		setReaction(reader, post, kind, false)
 	}
+	// Assign this post's aggregated actions to a completed minute. This also
+	// avoids depending on whether the test is run in the first minute of a day.
+	_, err = db.Exec(t.Context(), "UPDATE analytics_post_minutes SET minute_at=minute_at-interval '24 hours' WHERE post_id=$1 AND minute_at >= $2", post, before.Until.UTC().Truncate(24*time.Hour))
+	require.NoError(t, err)
 	addReply(reader, post, "Комментарий за текущую неделю")
 	now := loadDashboard(a, "week")
 	require.Equal(t, before.Current.Posts, now.Current.Posts)
 	require.Equal(t, before.Current.Views.Value+boost+1, now.Current.Views.Value)
 	require.Equal(t, before.Current.Reactions.Value+2, now.Current.Reactions.Value)
 	require.Equal(t, before.Current.Favorites.Value+2, now.Current.Favorites.Value)
-	require.Equal(t, before.Series[6].Views.Value+boost+1, now.Series[6].Views.Value)
-	require.Equal(t, before.Series[6].Reactions.Value+2, now.Series[6].Reactions.Value)
-	require.Equal(t, before.Series[6].Favorites.Value+2, now.Series[6].Favorites.Value)
+	require.Equal(t, before.Series[5].Views.Value+boost+1, now.Series[5].Views.Value)
+	require.Equal(t, before.Series[5].Reactions.Value+2, now.Series[5].Reactions.Value)
+	require.Equal(t, before.Series[5].Favorites.Value+2, now.Series[5].Favorites.Value)
 	require.Equal(t, before.Audience.Value.Reactors+1, now.Audience.Value.Reactors)
 	require.Equal(t, before.Audience.Value.CommentAuthors+1, now.Audience.Value.CommentAuthors)
 	require.NotEmpty(t, now.Audience.Value.TopPosts)

@@ -425,3 +425,41 @@ it('согласует подписи диаграмм с одним сеанс�
   await user.click(screen.getByRole('button', { name: 'Участники' }));
   expect(screen.getByText('участник')).toBeVisible();
 });
+
+it('считает долю постов по всем лидерам и не расширяет таблицы активности', async () => {
+  const sections = Array.from({ length: 10 }, (_, i) => ({
+    id: i + 1,
+    name: 'Раздел ' + (i + 1),
+    posts: 1,
+    comments: 5,
+    views: 0,
+  }));
+  sections.push({
+    id: 11,
+    name: 'Лидер по публикациям',
+    posts: 5,
+    comments: 0,
+    views: 0,
+  });
+  const { user } = setup(false, {
+    current: { ...counts, posts: 15 },
+    sections,
+  });
+  await user.click(await screen.findByRole('button', { name: 'Контент' }));
+  const chart = (await screen.findByText('Доля публикаций по разделам'))
+    .parentElement!;
+  const labels = within(chart).getAllByRole('term');
+  expect(labels.map((el) => el.textContent)).toEqual([
+    'Лидер по публикациям',
+    'Раздел 1',
+    'Раздел 2',
+    'Другие разделы',
+  ]);
+  expect(labels[0].parentElement).toHaveTextContent('33,3 %');
+  expect(
+    within(chart)
+      .getAllByRole('definition')
+      .map((el) => Number(el.title)),
+  ).toEqual([5, 1, 1, 8]);
+  expect(screen.getAllByText('Лидер по публикациям')).toHaveLength(1);
+});

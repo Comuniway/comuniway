@@ -4,6 +4,8 @@ package admin
 
 import (
 	"context"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
@@ -50,8 +52,7 @@ FROM browsers`
 // elapsed wall time so that concurrent tabs cannot inflate it beyond a visit.
 const trafficSQL = `
 WITH entries AS (
- SELECT session_id,device,source,referrer_domain,
-        NULLIF(concat_ws(' / ',utm_source,utm_medium,utm_campaign),'') AS campaign
+ SELECT session_id,device,source,referrer_domain,utm_source,utm_medium,utm_campaign
  FROM analytics_session_entries
  WHERE batch_start_at >= $1::timestamptz AND batch_start_at < $2::timestamptz
 ), durations AS (
@@ -64,8 +65,10 @@ WITH entries AS (
  SELECT referrer_domain, count(*) AS n FROM entries WHERE referrer_domain IS NOT NULL
  GROUP BY referrer_domain ORDER BY n DESC,referrer_domain LIMIT 10
 ), campaigns AS (
- SELECT campaign, count(*) AS n FROM entries WHERE campaign IS NOT NULL
- GROUP BY campaign ORDER BY n DESC,campaign LIMIT 10
+ SELECT utm_source,utm_medium,utm_campaign,count(*) AS n FROM entries
+ WHERE coalesce(utm_source,utm_medium,utm_campaign) IS NOT NULL
+ GROUP BY utm_source,utm_medium,utm_campaign
+ ORDER BY n DESC,utm_source,utm_medium,utm_campaign LIMIT 10
 )
 SELECT count(*) FILTER(WHERE device='desktop'),count(*) FILTER(WHERE device='mobile'),
        count(*) FILTER(WHERE device='tablet'),count(*) FILTER(WHERE source='search'),
@@ -73,8 +76,21 @@ SELECT count(*) FILTER(WHERE device='desktop'),count(*) FILTER(WHERE device='mob
        count(*) FILTER(WHERE source='referral'),
        COALESCE((SELECT round(avg(seconds)) FROM durations),0)::bigint,
        COALESCE((SELECT json_agg(json_build_object('name',referrer_domain,'count',n) ORDER BY n DESC,referrer_domain) FROM domains),'[]'),
-       COALESCE((SELECT json_agg(json_build_object('name',campaign,'count',n) ORDER BY n DESC,campaign) FROM campaigns),'[]')
+       COALESCE((SELECT json_agg(c ORDER BY n DESC,utm_source,utm_medium,utm_campaign) FROM campaigns c),'[]')
 FROM entries`
+
+// Preserve the position of missing fields. A slash or a literal placeholder
+// in historical values must not produce an ambiguous display label.
+func campaignField(value string) string {
+	switch {
+	case value == "":
+		return "—"
+	case value == "—" || strings.ContainsAny(value, `/"\`):
+		return strconv.Quote(value)
+	default:
+		return value
+	}
+}
 
 func loadTraffic(ctx context.Context, tx pgx.Tx, window db.DashboardTrendParams) (t Traffic, err error) {
 	err = tx.QueryRow(ctx, visitorsSQL, window.CurrentStart, window.EndTime).Scan(&t.Since, &t.Members, &t.Guests, &t.OnlineMembers, &t.OnlineGuests)
@@ -83,6 +99,19 @@ func loadTraffic(ctx context.Context, tx pgx.Tx, window db.DashboardTrendParams)
 	}
 	t.Visitors = t.Members + t.Guests
 	t.Online = t.OnlineMembers + t.OnlineGuests
-	err = tx.QueryRow(ctx, trafficSQL, window.CurrentStart, window.EndTime).Scan(&t.Desktop, &t.Smartphone, &t.Tablet, &t.Search, &t.Direct, &t.Social, &t.Referral, &t.AverageSeconds, &t.Domains, &t.Campaigns)
+	var campaigns []struct {
+		Source   string `json:"utm_source"`
+		Medium   string `json:"utm_medium"`
+		Campaign string `json:"utm_campaign"`
+		Count    int    `json:"n"`
+	}
+	err = tx.QueryRow(ctx, trafficSQL, window.CurrentStart, window.EndTime).Scan(&t.Desktop, &t.Smartphone, &t.Tablet, &t.Search, &t.Direct, &t.Social, &t.Referral, &t.AverageSeconds, &t.Domains, &campaigns)
+	if err != nil {
+		return
+	}
+	t.Campaigns = make([]TrafficRank, len(campaigns))
+	for i, r := range campaigns {
+		t.Campaigns[i] = TrafficRank{Name: campaignField(r.Source) + " / " + campaignField(r.Medium) + " / " + campaignField(r.Campaign), Count: r.Count}
+	}
 	return
 }

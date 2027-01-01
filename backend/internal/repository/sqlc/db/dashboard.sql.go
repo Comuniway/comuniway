@@ -139,14 +139,23 @@ WITH activity AS (
     UNION ALL
     SELECT p.category_id, 0, 0, a.views, a.reactions, a.favorites
     FROM analytics_post_minutes a JOIN posts p ON p.id=a.post_id
-    WHERE a.minute_at >= $1 AND a.minute_at < $2
-)
+    WHERE a.minute_at >= $1
+      AND a.minute_at < date_trunc('minute',$2::timestamptz,'UTC')
+), totals AS (
 SELECT k.id, k.name, sum(a.posts)::bigint AS posts,
        sum(a.comments)::bigint AS comments, sum(a.views)::bigint AS views,
        sum(a.reactions)::bigint AS reactions, sum(a.favorites)::bigint AS favorites
 FROM activity a JOIN categories k ON k.id=a.category_id
 GROUP BY k.id, k.name
-ORDER BY sum(a.posts + a.comments) DESC, sum(a.views + a.reactions + a.favorites) DESC, k.id LIMIT 10
+), ranked AS (
+    SELECT t.id, t.name, t.posts, t.comments, t.views, t.reactions, t.favorites,
+           row_number() OVER (ORDER BY posts+comments DESC,views+reactions+favorites DESC,id) AS activity_rank,
+           row_number() OVER (ORDER BY posts DESC,id) AS post_rank
+    FROM totals t
+)
+SELECT id,name,posts,comments,views,reactions,favorites FROM ranked
+WHERE activity_rank <= 10 OR (posts > 0 AND post_rank <= 3)
+ORDER BY activity_rank
 `
 
 type DashboardCategoriesParams struct {
@@ -164,6 +173,8 @@ type DashboardCategoriesRow struct {
 	Favorites int64
 }
 
+// The activity tables use the first ten rows. Also include the three post
+// leaders for the share chart when comments push them out of that list.
 func (q *Queries) DashboardCategories(ctx context.Context, arg DashboardCategoriesParams) ([]DashboardCategoriesRow, error) {
 	rows, err := q.db.Query(ctx, dashboardCategories, arg.StartTime, arg.EndTime)
 	if err != nil {
@@ -348,7 +359,7 @@ const dashboardPopular = `-- name: DashboardPopular :many
 WITH activity AS (
     SELECT m.post_id, m.views, m.reactions, m.favorites, 0 AS comments
     FROM analytics_post_minutes m
-    WHERE m.minute_at >= $1::timestamptz AND m.minute_at < $2::timestamptz
+    WHERE m.minute_at >= $1::timestamptz AND m.minute_at < date_trunc('minute',$2::timestamptz,'UTC')
     UNION ALL
     SELECT c.post_id, 0, 0, 0, 1
     FROM comments c
@@ -428,7 +439,7 @@ WITH selected AS (
 ), reactions_by_author AS (
     SELECT p.user_id, sum(m.reactions) AS received
     FROM analytics_post_minutes m JOIN posts p ON p.id=m.post_id
-    WHERE m.minute_at >= $1 AND m.minute_at < $2 AND m.reactions > 0
+    WHERE m.minute_at >= $1 AND m.minute_at < date_trunc('minute',$2::timestamptz,'UTC') AND m.reactions > 0
     GROUP BY p.user_id
 )
 SELECT true::boolean AS is_author, a.name::text AS name, a.post_count::bigint AS post_count,
@@ -490,7 +501,13 @@ WITH events AS (
     SELECT m.kind, NULL::int, a.minute_at, m.quantity, NULL
     FROM analytics_post_minutes a
     CROSS JOIN LATERAL (VALUES ('views',a.views),('reactions',a.reactions),('favorites',a.favorites)) m(kind,quantity)
-    WHERE a.minute_at >= $1 AND a.minute_at < $3 AND m.quantity > 0
+    -- These counters only have minute precision. Exclude both partial
+    -- minutes without rounding events that still have exact timestamps.
+    WHERE a.minute_at >= $1
+      AND a.minute_at < date_trunc('minute',$3::timestamptz,'UTC')
+      AND (a.minute_at < date_trunc('minute',$4::timestamptz,'UTC')
+           OR a.minute_at >= $2::timestamptz)
+      AND m.quantity > 0
     UNION ALL
     SELECT 'comments', c.user_id, c.created_at, NULL, NULL FROM comments c
     WHERE c.created_at >= $1 AND c.created_at < $3
@@ -529,9 +546,9 @@ WITH events AS (
     SELECT e.kind, e.author, e.quantity, e.delay, (e.instant < $2::timestamptz) AS previous,
            floor(extract(epoch FROM e.instant - CASE WHEN e.instant < $2
                THEN $1::timestamptz ELSE $2::timestamptz END)
-               / $4::int)::int AS bucket
+               / $5::int)::int AS bucket
     FROM events e
-    WHERE e.instant < $5::timestamptz OR e.instant >= $2
+    WHERE e.instant < $4::timestamptz OR e.instant >= $2
 )
 SELECT b.previous::boolean AS previous, COALESCE(b.bucket,-1)::int AS bucket,
        count(*) FILTER (WHERE b.kind='registrations') AS registrations,
@@ -559,8 +576,8 @@ type DashboardTrendParams struct {
 	PreviousStart pgtype.Timestamptz
 	CurrentStart  pgtype.Timestamptz
 	EndTime       pgtype.Timestamptz
-	BucketSeconds int32
 	PreviousEnd   pgtype.Timestamptz
+	BucketSeconds int32
 }
 
 type DashboardTrendRow struct {
@@ -591,8 +608,8 @@ func (q *Queries) DashboardTrend(ctx context.Context, arg DashboardTrendParams) 
 		arg.PreviousStart,
 		arg.CurrentStart,
 		arg.EndTime,
-		arg.BucketSeconds,
 		arg.PreviousEnd,
+		arg.BucketSeconds,
 	)
 	if err != nil {
 		return nil, err

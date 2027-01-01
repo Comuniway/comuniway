@@ -25,7 +25,13 @@ WITH events AS (
     SELECT m.kind, NULL::int, a.minute_at, m.quantity, NULL
     FROM analytics_post_minutes a
     CROSS JOIN LATERAL (VALUES ('views',a.views),('reactions',a.reactions),('favorites',a.favorites)) m(kind,quantity)
-    WHERE a.minute_at >= sqlc.arg(previous_start) AND a.minute_at < sqlc.arg(end_time) AND m.quantity > 0
+    -- These counters only have minute precision. Exclude both partial
+    -- minutes without rounding events that still have exact timestamps.
+    WHERE a.minute_at >= sqlc.arg(previous_start)
+      AND a.minute_at < date_trunc('minute',sqlc.arg(end_time)::timestamptz,'UTC')
+      AND (a.minute_at < date_trunc('minute',sqlc.arg(previous_end)::timestamptz,'UTC')
+           OR a.minute_at >= sqlc.arg(current_start)::timestamptz)
+      AND m.quantity > 0
     UNION ALL
     SELECT 'comments', c.user_id, c.created_at, NULL, NULL FROM comments c
     WHERE c.created_at >= sqlc.arg(previous_start) AND c.created_at < sqlc.arg(end_time)
@@ -100,14 +106,25 @@ WITH activity AS (
     UNION ALL
     SELECT p.category_id, 0, 0, a.views, a.reactions, a.favorites
     FROM analytics_post_minutes a JOIN posts p ON p.id=a.post_id
-    WHERE a.minute_at >= sqlc.arg(start_time) AND a.minute_at < sqlc.arg(end_time)
-)
+    WHERE a.minute_at >= sqlc.arg(start_time)
+      AND a.minute_at < date_trunc('minute',sqlc.arg(end_time)::timestamptz,'UTC')
+), totals AS (
 SELECT k.id, k.name, sum(a.posts)::bigint AS posts,
        sum(a.comments)::bigint AS comments, sum(a.views)::bigint AS views,
        sum(a.reactions)::bigint AS reactions, sum(a.favorites)::bigint AS favorites
 FROM activity a JOIN categories k ON k.id=a.category_id
 GROUP BY k.id, k.name
-ORDER BY sum(a.posts + a.comments) DESC, sum(a.views + a.reactions + a.favorites) DESC, k.id LIMIT 10;
+), ranked AS (
+    SELECT t.*,
+           row_number() OVER (ORDER BY posts+comments DESC,views+reactions+favorites DESC,id) AS activity_rank,
+           row_number() OVER (ORDER BY posts DESC,id) AS post_rank
+    FROM totals t
+)
+-- The activity tables use the first ten rows. Also include the three post
+-- leaders for the share chart when comments push them out of that list.
+SELECT id,name,posts,comments,views,reactions,favorites FROM ranked
+WHERE activity_rank <= 10 OR (posts > 0 AND post_rank <= 3)
+ORDER BY activity_rank;
 
 -- Use the same publication window as the dashboard, including hidden posts.
 -- name: DashboardRankings :many
@@ -129,7 +146,7 @@ WITH selected AS (
 ), reactions_by_author AS (
     SELECT p.user_id, sum(m.reactions) AS received
     FROM analytics_post_minutes m JOIN posts p ON p.id=m.post_id
-    WHERE m.minute_at >= sqlc.arg(start_time) AND m.minute_at < sqlc.arg(end_time) AND m.reactions > 0
+    WHERE m.minute_at >= sqlc.arg(start_time) AND m.minute_at < date_trunc('minute',sqlc.arg(end_time)::timestamptz,'UTC') AND m.reactions > 0
     GROUP BY p.user_id
 )
 SELECT true::boolean AS is_author, a.name::text AS name, a.post_count::bigint AS post_count,
@@ -144,7 +161,7 @@ ORDER BY is_author DESC, post_count DESC, name;
 WITH activity AS (
     SELECT m.post_id, m.views, m.reactions, m.favorites, 0 AS comments
     FROM analytics_post_minutes m
-    WHERE m.minute_at >= sqlc.arg(start_time)::timestamptz AND m.minute_at < sqlc.arg(end_time)::timestamptz
+    WHERE m.minute_at >= sqlc.arg(start_time)::timestamptz AND m.minute_at < date_trunc('minute',sqlc.arg(end_time)::timestamptz,'UTC')
     UNION ALL
     SELECT c.post_id, 0, 0, 0, 1
     FROM comments c
