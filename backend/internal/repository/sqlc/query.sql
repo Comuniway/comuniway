@@ -393,16 +393,23 @@ RETURNING post_id;
 -- name: AnalyticsVisitBatchInsert :exec
 INSERT INTO analytics_visit_batches (
     user_id, client_batch_id, active_duration_ms, visible_duration_ms,
-    is_mobile, had_compose_activity, had_read_activity, batch_start_at, batch_end_at
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    is_mobile, had_compose_activity, had_read_activity, batch_start_at, batch_end_at,
+    session_id, visitor_id, device, source, referrer_domain, utm_source, utm_medium, utm_campaign
+) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
 ON CONFLICT (client_batch_id) DO NOTHING;
 
 -- name: AnalyticsAvgDurations :one
+WITH visits AS (
+    SELECT session_id,
+           LEAST(sum(active_duration_ms), extract(epoch FROM max(batch_end_at)-min(batch_start_at))*1000) AS active_duration_ms,
+           LEAST(sum(visible_duration_ms), extract(epoch FROM max(batch_end_at)-min(batch_start_at))*1000) AS visible_duration_ms
+    FROM analytics_visit_batches WHERE session_id IS NOT NULL GROUP BY session_id
+)
 SELECT
     COALESCE(AVG(active_duration_ms), 0)::double precision AS avg_active_ms,
     COALESCE(AVG(visible_duration_ms), 0)::double precision AS avg_visible_ms,
     COALESCE(MAX(active_duration_ms), 0)::bigint AS max_active_ms
-FROM analytics_visit_batches;
+FROM visits;
 
 -- name: AnalyticsConnectionDensity :one
 SELECT
@@ -437,6 +444,12 @@ SELECT
 FROM eligible;
 
 -- name: AnalyticsMobileSessionShares :one
+WITH visits AS (
+    SELECT session_id, bool_or(is_mobile) AS is_mobile,
+           bool_or(had_read_activity) AS had_read_activity,
+           bool_or(had_compose_activity) AS had_compose_activity
+    FROM analytics_visit_batches WHERE session_id IS NOT NULL GROUP BY session_id
+)
 SELECT
     CASE WHEN COUNT(*) FILTER (WHERE had_read_activity) = 0 THEN 0::float8
     ELSE 100.0 * COUNT(*) FILTER (WHERE had_read_activity AND is_mobile)::float8
@@ -449,7 +462,7 @@ SELECT
     CASE WHEN COUNT(*) = 0 THEN 0::float8
     ELSE 100.0 * COUNT(*) FILTER (WHERE is_mobile)::float8 / COUNT(*)::float8
     END::float8 AS pct_mobile_sessions
-FROM analytics_visit_batches;
+FROM visits;
 
 -- name: AnalyticsMobileUserPercent :one
 WITH u AS (
@@ -465,9 +478,12 @@ SELECT
 FROM u;
 
 -- name: AnalyticsActivityHourDistribution :many
-WITH hourly AS (
+WITH visits AS (
+    SELECT min(batch_start_at) AS batch_start_at
+    FROM analytics_visit_batches WHERE session_id IS NOT NULL GROUP BY session_id
+), hourly AS (
     SELECT EXTRACT(HOUR FROM batch_start_at AT TIME ZONE 'UTC')::int AS hr, COUNT(*) AS cnt
-    FROM analytics_visit_batches
+    FROM visits
     GROUP BY 1
 ),
 tot AS (SELECT COALESCE(SUM(cnt), 0)::float8 AS total FROM hourly)

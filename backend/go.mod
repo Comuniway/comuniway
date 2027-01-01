@@ -4,6 +4,7 @@ go 1.27
 
 require (
 	github.com/HugoSmits86/nativewebp v1.3.0
+	github.com/felixge/httpsnoop v1.1.0
 	github.com/gavv/httpexpect/v2 v2.17.0
 	github.com/go-faster/errors v0.8.0
 	github.com/go-faster/jx v1.2.0
@@ -44,7 +45,6 @@ require (
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/fatih/color v1.19.0 // indirect
 	github.com/fatih/structs v1.1.0 // indirect
-	github.com/felixge/httpsnoop v1.1.0 // indirect
 	github.com/go-faster/yaml v0.4.6 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect

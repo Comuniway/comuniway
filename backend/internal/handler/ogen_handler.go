@@ -230,6 +230,7 @@ func RegisterOgenRoutes(mux *http.ServeMux, cfg *config.AppConfig) {
 
 	ogenHandler := NewOgenHandler(authH, userH, categoriesH, postsH, mediaH, analyticsH, versionH)
 	if adminEnabled(cfg.Server.BaseURL) {
+		analyticsH.sessions = true
 		ogenHandler.admin, err = admin.New(cfg.Database.DSN())
 		if err != nil {
 			panic(err)

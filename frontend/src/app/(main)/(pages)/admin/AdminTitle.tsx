@@ -38,6 +38,7 @@ export function AdminTabs<T extends string>({
   onChange,
   counts,
   icons,
+  compact = false,
   label = 'Разделы',
 }: {
   items: readonly T[];
@@ -45,13 +46,17 @@ export function AdminTabs<T extends string>({
   onChange: (value: T) => void;
   counts?: Partial<Record<T, number>>;
   icons?: Partial<Record<T, IconType>>;
+  compact?: boolean;
   label?: string;
 }) {
   return (
     <div
       role='group'
       aria-label={label}
-      className='mt-2.5 mb-7 flex min-w-0 [scrollbar-width:thin] gap-5 overflow-x-auto border-b border-[#292d3f] xl:gap-9'
+      className={cn(
+        compact ? 'mt-2 mb-5' : 'mt-2.5 mb-7',
+        'flex min-w-0 [scrollbar-width:thin] gap-5 overflow-x-auto border-b border-[#292d3f] xl:gap-9',
+      )}
     >
       {items.map((item) => {
         const Icon: IconType | undefined = icons?.[item];

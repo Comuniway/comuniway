@@ -3436,7 +3436,7 @@ components:
       type: object
       required: [kind, receipt, title, at, count, read]
       properties:
-        kind: { type: string, enum: [urgent, appeal, assignment, overdue, spike, disk, staff] }
+        kind: { type: string, enum: [urgent, appeal, assignment, overdue, spike, disk, staff, server] }
         receipt: { $ref: '#/components/schemas/AdminAlertReceipt' }
         title: { type: string }
         caseKey: { type: string }
@@ -3453,6 +3453,112 @@ components:
         items:
           type: array
           items: { $ref: '#/components/schemas/AdminAlert' }
+    AdminModeratorStats:
+      type: object
+      required: [name, checks, warnings, transfers]
+      properties:
+        name: { type: string }
+        checks: { type: integer }
+        warnings: { type: integer }
+        transfers: { type: integer }
+    AdminModerationStats:
+      type: object
+      required: [confirmed, dismissed, repeated, upheld, reversed, shortened, pending, moderators]
+      properties:
+        confirmed: { type: integer }
+        dismissed: { type: integer }
+        repeated: { type: integer }
+        upheld: { type: integer }
+        reversed: { type: integer }
+        shortened: { type: integer }
+        pending: { type: integer }
+        moderators: { type: array, items: { $ref: '#/components/schemas/AdminModeratorStats' } }
+    AdminTraffic:
+      type: object
+      required: [since, visitors, members, guests, online, onlineMembers, onlineGuests, averageSeconds, desktop, smartphone, tablet, search, direct, social, referral, domains, campaigns]
+      properties:
+        since: { type: string, format: date-time }
+        visitors: { type: integer }
+        members: { type: integer }
+        guests: { type: integer }
+        online: { type: integer }
+        onlineMembers: { type: integer }
+        onlineGuests: { type: integer }
+        averageSeconds: { type: integer }
+        desktop: { type: integer }
+        smartphone: { type: integer }
+        tablet: { type: integer }
+        search: { type: integer }
+        direct: { type: integer }
+        social: { type: integer }
+        referral: { type: integer }
+        domains: { type: array, items: { $ref: '#/components/schemas/AdminDashboardRank' } }
+        campaigns: { type: array, items: { $ref: '#/components/schemas/AdminDashboardRank' } }
+    AdminPopularPost:
+      type: object
+      required: [id, title, comments, views, reactions, favorites]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        comments: { type: integer }
+        views: { type: integer }
+        reactions: { type: integer }
+        favorites: { type: integer }
+    AdminAudience:
+      type: object
+      required: [since, dau, wau, mau, readers, writers, reactors, postAuthors, commentAuthors, converted, eligible1, returned1, eligible7, returned7, eligible30, returned30, underMonth, underYear, overYear, topPosts]
+      properties:
+        since: { type: string, format: date-time }
+        dau: { type: integer }
+        wau: { type: integer }
+        mau: { type: integer }
+        readers: { type: integer }
+        writers: { type: integer }
+        reactors: { type: integer }
+        postAuthors: { type: integer }
+        commentAuthors: { type: integer }
+        converted: { type: integer }
+        eligible1: { type: integer }
+        returned1: { type: integer }
+        eligible7: { type: integer }
+        returned7: { type: integer }
+        eligible30: { type: integer }
+        returned30: { type: integer }
+        underMonth: { type: integer }
+        underYear: { type: integer }
+        overYear: { type: integer }
+        topPosts: { type: array, items: { $ref: '#/components/schemas/AdminPopularPost' } }
+    AdminServerPoint:
+      type: object
+      required: [requests, errors, p95Ms, samples, expected, peakMemoryBytes, peakConnections]
+      properties:
+        requests: { type: integer, format: int64 }
+        errors: { type: integer, format: int64 }
+        p95Ms: { type: integer, format: int64 }
+        samples: { type: integer, format: int64 }
+        expected: { type: integer, format: int64 }
+        cpuPercent: { type: number, format: double }
+        peakCpuPercent: { type: number, format: double }
+        peakMemoryBytes: { type: integer, format: int64 }
+        peakConnections: { type: integer, format: int64 }
+    AdminServerStats:
+      type: object
+      required: [databaseBytes, memoryBytes, memoryTotalBytes, processOnly, connections, maxConnections, dbLatencyMs, current, previous, series, comparison]
+      properties:
+        since: { type: string, format: date-time }
+        lastSeen: { type: string, format: date-time }
+        databaseBytes: { type: integer, format: int64 }
+        memoryBytes: { type: integer, format: int64 }
+        memoryTotalBytes: { type: integer, format: int64 }
+        cpuPercent: { type: number, format: double }
+        processOnly: { type: boolean }
+        connections: { type: integer, format: int64 }
+        maxConnections: { type: integer, format: int64 }
+        dbLatencyMs: { type: integer, format: int64 }
+        current: { $ref: '#/components/schemas/AdminServerPoint' }
+        previous: { $ref: '#/components/schemas/AdminServerPoint' }
+        series: { type: array, items: { $ref: '#/components/schemas/AdminServerPoint' } }
+        comparison: { type: array, items: { $ref: '#/components/schemas/AdminServerPoint' } }
     AdminDashboardCounts:
       type: object
       required: [registrations, active, posts, comments, signals]
@@ -3467,6 +3573,7 @@ components:
         reports: { type: integer }
         visits: { type: integer }
         mobileVisits: { type: integer }
+        favorites: { type: integer }
         views: { type: integer }
         reactions: { type: integer }
         returning: { type: integer }
@@ -3480,6 +3587,8 @@ components:
       properties:
         name: { type: string }
         count: { type: integer }
+        comments: { type: integer }
+        reactions: { type: integer }
     AdminDashboardCategory:
       type: object
       required: [id, name, posts, comments, views]
@@ -3490,7 +3599,9 @@ components:
         comments: { type: integer }
         views:
           type: integer
-          description: Lifetime views of posts created within this interval
+          description: Views recorded during the interval, including older posts
+        reactions: { type: integer }
+        favorites: { type: integer }
     AdminDashboardEvent:
       type: object
       required: [id, at, actor, action, label]
@@ -3528,6 +3639,10 @@ components:
           description: Up to five tags by number of posts created in the selected UTC period
           type: array
           items: { $ref: '#/components/schemas/AdminDashboardRank' }
+        traffic: { $ref: '#/components/schemas/AdminTraffic' }
+        moderation: { $ref: '#/components/schemas/AdminModerationStats' }
+        audience: { $ref: '#/components/schemas/AdminAudience' }
+        server: { $ref: '#/components/schemas/AdminServerStats' }
         openTickets: { type: integer }
         pendingReports: { type: integer }
         pendingAppeals: { type: integer }
@@ -5260,6 +5375,14 @@ components:
         clientBatchId:
           type: string
           format: uuid
+        visitorId: { type: string, format: uuid }
+        sessionId: { type: string, format: uuid }
+        device: { type: string, maxLength: 12 }
+        source: { type: string, maxLength: 12 }
+        referrerDomain: { type: string, maxLength: 253 }
+        utmSource: { type: string, maxLength: 48 }
+        utmMedium: { type: string, maxLength: 48 }
+        utmCampaign: { type: string, maxLength: 48 }
         activeDurationMs:
           type: integer
           format: int64

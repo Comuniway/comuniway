@@ -133,3 +133,29 @@ it('does not request alert data without permission', async () => {
   await screen.findByText(/доступен только главному/);
   expect(run).not.toHaveBeenCalled();
 });
+
+it('ведёт из пассивного предупреждения к показателям сервера', async () => {
+  server.use(
+    http.get(admin + '/alerts', () =>
+      HttpResponse.json({
+        total: 1,
+        unread: 1,
+        settings,
+        items: [
+          {
+            ...item,
+            caseKey: undefined,
+            kind: 'server',
+            title: 'Пропущены замеры',
+          },
+        ],
+      }),
+    ),
+  );
+  const user = await openFeed();
+  await user.click(await screen.findByRole('button', { name: 'К серверу' }));
+  expect(await screen.findByRole('button', { name: 'Сервер' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});

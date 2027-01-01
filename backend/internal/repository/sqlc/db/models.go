@@ -213,6 +213,43 @@ type AdminReportItem struct {
 	MediaLinkID     pgtype.Int4
 }
 
+type AdminServerHour struct {
+	StartAt         pgtype.Timestamptz
+	Samples         int64
+	Requests        int64
+	Errors          int64
+	Histogram       []int64
+	CpuSum          float64
+	CpuSamples      int64
+	PeakCpu         pgtype.Float8
+	PeakMemory      int64
+	PeakConnections int64
+}
+
+type AdminServerSample struct {
+	Minute         pgtype.Timestamptz
+	ObservedAt     pgtype.Timestamptz
+	Requests       int64
+	Errors         int64
+	Histogram      []int64
+	Cpu            pgtype.Float8
+	MemoryBytes    int64
+	MemoryTotal    int64
+	ProcessOnly    bool
+	Connections    int64
+	MaxConnections int64
+	DbLatencyMs    int64
+	DatabaseBytes  int64
+}
+
+type AdminServerWarning struct {
+	Kind      string
+	Version   string
+	Label     string
+	AtTime    pgtype.Timestamptz
+	ItemCount int32
+}
+
 type AdminStaffCategory struct {
 	UserID     int32
 	CategoryID int32
@@ -258,6 +295,36 @@ type AdminStaffWarning struct {
 	Latest  interface{}
 }
 
+type AnalyticsPostMinute struct {
+	MinuteAt  pgtype.Timestamptz
+	PostID    int32
+	Views     int32
+	Reactions int32
+	Favorites int32
+}
+
+type AnalyticsReactingMember struct {
+	ActiveDay pgtype.Date
+	UserID    int32
+}
+
+type AnalyticsSessionEntry struct {
+	SessionID      pgtype.UUID
+	VisitorID      pgtype.UUID
+	BatchStartAt   pgtype.Timestamptz
+	Device         pgtype.Text
+	Source         pgtype.Text
+	ReferrerDomain pgtype.Text
+	UtmSource      pgtype.Text
+	UtmMedium      pgtype.Text
+	UtmCampaign    pgtype.Text
+}
+
+type AnalyticsTrackingStart struct {
+	Feature string
+	Since   pgtype.Timestamptz
+}
+
 type AnalyticsVisitBatch struct {
 	ID                 int64
 	UserID             pgtype.Int4
@@ -270,6 +337,14 @@ type AnalyticsVisitBatch struct {
 	BatchStartAt       pgtype.Timestamptz
 	BatchEndAt         pgtype.Timestamptz
 	CreatedAt          pgtype.Timestamptz
+	SessionID          pgtype.UUID
+	VisitorID          pgtype.UUID
+	Device             pgtype.Text
+	Source             pgtype.Text
+	ReferrerDomain     pgtype.Text
+	UtmSource          pgtype.Text
+	UtmMedium          pgtype.Text
+	UtmCampaign        pgtype.Text
 }
 
 type Appeal struct {

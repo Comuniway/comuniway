@@ -476,7 +476,7 @@ export type AdminAlertReceipt = {
 };
 
 export type AdminAlert = {
-    kind: 'urgent' | 'appeal' | 'assignment' | 'overdue' | 'spike' | 'disk' | 'staff';
+    kind: 'urgent' | 'appeal' | 'assignment' | 'overdue' | 'spike' | 'disk' | 'staff' | 'server';
     receipt: AdminAlertReceipt;
     title: string;
     caseKey?: string;
@@ -492,6 +492,105 @@ export type AdminAlertPage = {
     items: Array<AdminAlert>;
 };
 
+export type AdminModeratorStats = {
+    name: string;
+    checks: number;
+    warnings: number;
+    transfers: number;
+};
+
+export type AdminModerationStats = {
+    confirmed: number;
+    dismissed: number;
+    repeated: number;
+    upheld: number;
+    reversed: number;
+    shortened: number;
+    pending: number;
+    moderators: Array<AdminModeratorStats>;
+};
+
+export type AdminTraffic = {
+    since: string;
+    visitors: number;
+    members: number;
+    guests: number;
+    online: number;
+    onlineMembers: number;
+    onlineGuests: number;
+    averageSeconds: number;
+    desktop: number;
+    smartphone: number;
+    tablet: number;
+    search: number;
+    direct: number;
+    social: number;
+    referral: number;
+    domains: Array<AdminDashboardRank>;
+    campaigns: Array<AdminDashboardRank>;
+};
+
+export type AdminPopularPost = {
+    id: number;
+    title: string;
+    comments: number;
+    views: number;
+    reactions: number;
+    favorites: number;
+};
+
+export type AdminAudience = {
+    since: string;
+    dau: number;
+    wau: number;
+    mau: number;
+    readers: number;
+    writers: number;
+    reactors: number;
+    postAuthors: number;
+    commentAuthors: number;
+    converted: number;
+    eligible1: number;
+    returned1: number;
+    eligible7: number;
+    returned7: number;
+    eligible30: number;
+    returned30: number;
+    underMonth: number;
+    underYear: number;
+    overYear: number;
+    topPosts: Array<AdminPopularPost>;
+};
+
+export type AdminServerPoint = {
+    requests: number;
+    errors: number;
+    p95Ms: number;
+    samples: number;
+    expected: number;
+    cpuPercent?: number;
+    peakCpuPercent?: number;
+    peakMemoryBytes: number;
+    peakConnections: number;
+};
+
+export type AdminServerStats = {
+    since?: string;
+    lastSeen?: string;
+    databaseBytes: number;
+    memoryBytes: number;
+    memoryTotalBytes: number;
+    cpuPercent?: number;
+    processOnly: boolean;
+    connections: number;
+    maxConnections: number;
+    dbLatencyMs: number;
+    current: AdminServerPoint;
+    previous: AdminServerPoint;
+    series: Array<AdminServerPoint>;
+    comparison: Array<AdminServerPoint>;
+};
+
 export type AdminDashboardCounts = {
     registrations: number;
     /**
@@ -504,6 +603,7 @@ export type AdminDashboardCounts = {
     reports?: number;
     visits?: number;
     mobileVisits?: number;
+    favorites?: number;
     views?: number;
     reactions?: number;
     returning?: number;
@@ -516,6 +616,8 @@ export type AdminDashboardCounts = {
 export type AdminDashboardRank = {
     name: string;
     count: number;
+    comments?: number;
+    reactions?: number;
 };
 
 export type AdminDashboardCategory = {
@@ -524,9 +626,11 @@ export type AdminDashboardCategory = {
     posts: number;
     comments: number;
     /**
-     * Lifetime views of posts created within this interval
+     * Views recorded during the interval, including older posts
      */
     views: number;
+    reactions?: number;
+    favorites?: number;
 };
 
 export type AdminDashboardEvent = {
@@ -558,6 +662,10 @@ export type AdminDashboard = {
      * Up to five tags by number of posts created in the selected UTC period
      */
     topTags?: Array<AdminDashboardRank>;
+    traffic?: AdminTraffic;
+    moderation?: AdminModerationStats;
+    audience?: AdminAudience;
+    server?: AdminServerStats;
     openTickets?: number;
     pendingReports: number;
     pendingAppeals: number;
@@ -1680,6 +1788,14 @@ export type MediaUploadResponse = {
 
 export type AnalyticsVisitBatchRequest = {
     clientBatchId: string;
+    visitorId?: string;
+    sessionId?: string;
+    device?: string;
+    source?: string;
+    referrerDomain?: string;
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
     activeDurationMs: number;
     visibleDurationMs: number;
     isMobile: boolean;

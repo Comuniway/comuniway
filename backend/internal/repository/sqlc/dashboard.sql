@@ -16,11 +16,16 @@ ORDER BY e.happened_at DESC,e.event_id DESC LIMIT 5;
 -- A member writing on multiple days only counts once for the period.
 -- name: DashboardTrend :many
 WITH events AS (
-    SELECT 'registrations'::text AS kind, NULL::int AS author, u.created_at AS instant, NULL::int AS post_id, NULL::float8 AS delay
+    SELECT 'registrations'::text AS kind, NULL::int AS author, u.created_at AS instant, NULL::int AS quantity, NULL::float8 AS delay
     FROM users u WHERE u.created_at >= sqlc.arg(previous_start)::timestamptz AND u.created_at < sqlc.arg(end_time)::timestamptz
     UNION ALL
-    SELECT 'posts', p.user_id, p.created_at, p.id, NULL FROM posts p
+    SELECT 'posts', p.user_id, p.created_at, NULL, NULL FROM posts p
     WHERE p.created_at >= sqlc.arg(previous_start) AND p.created_at < sqlc.arg(end_time)
+    UNION ALL
+    SELECT m.kind, NULL::int, a.minute_at, m.quantity, NULL
+    FROM analytics_post_minutes a
+    CROSS JOIN LATERAL (VALUES ('views',a.views),('reactions',a.reactions),('favorites',a.favorites)) m(kind,quantity)
+    WHERE a.minute_at >= sqlc.arg(previous_start) AND a.minute_at < sqlc.arg(end_time) AND m.quantity > 0
     UNION ALL
     SELECT 'comments', c.user_id, c.created_at, NULL, NULL FROM comments c
     WHERE c.created_at >= sqlc.arg(previous_start) AND c.created_at < sqlc.arg(end_time)
@@ -31,8 +36,12 @@ WITH events AS (
     SELECT 'reports', NULL::int, r.created_at, NULL, NULL FROM reviewed_reports r
     WHERE r.created_at >= sqlc.arg(previous_start) AND r.created_at < sqlc.arg(end_time)
     UNION ALL
-    SELECT CASE WHEN v.is_mobile THEN 'mobile' ELSE 'desktop' END,
-           CASE WHEN v.active_duration_ms > 0 THEN v.user_id END, v.batch_start_at, NULL, NULL FROM analytics_visit_batches v
+    SELECT 'active', v.user_id, v.batch_start_at, NULL, NULL
+    FROM analytics_visit_batches v
+    WHERE v.batch_start_at >= sqlc.arg(previous_start) AND v.batch_start_at < sqlc.arg(end_time)
+      AND v.user_id IS NOT NULL AND v.active_duration_ms > 0
+    UNION ALL
+    SELECT v.device, NULL, v.batch_start_at, NULL, NULL FROM analytics_session_entries v
     WHERE v.batch_start_at >= sqlc.arg(previous_start) AND v.batch_start_at < sqlc.arg(end_time)
     UNION ALL
     SELECT 'signals', NULL::int, s.detected_at, NULL, NULL FROM moderation_signals s
@@ -52,7 +61,7 @@ WITH events AS (
       AND NOT EXISTS (SELECT 1 FROM posts old WHERE old.user_id = p.user_id
                       AND (old.created_at, old.id) < (p.created_at,p.id))
 ), buckets AS (
-    SELECT e.kind, e.author, e.post_id, e.delay, (e.instant < sqlc.arg(current_start)::timestamptz) AS previous,
+    SELECT e.kind, e.author, e.quantity, e.delay, (e.instant < sqlc.arg(current_start)::timestamptz) AS previous,
            floor(extract(epoch FROM e.instant - CASE WHEN e.instant < sqlc.arg(current_start)
                THEN sqlc.arg(previous_start)::timestamptz ELSE sqlc.arg(current_start)::timestamptz END)
                / sqlc.arg(bucket_seconds)::int)::int AS bucket
@@ -65,10 +74,11 @@ SELECT b.previous::boolean AS previous, COALESCE(b.bucket,-1)::int AS bucket,
        count(*) FILTER (WHERE b.kind='posts') AS posts,
        count(*) FILTER (WHERE b.kind='comments') AS comments,
        count(*) FILTER (WHERE b.kind='reports') AS reports,
-       count(*) FILTER (WHERE b.kind IN ('mobile','desktop')) AS visits,
+       count(*) FILTER (WHERE b.kind IN ('mobile','desktop','tablet')) AS visits,
        count(*) FILTER (WHERE b.kind='mobile') AS mobile_visits,
-       COALESCE(sum(x.views_count),0)::bigint AS views,
-       COALESCE(sum(x.likes_count),0)::bigint AS reactions,
+       COALESCE(sum(b.quantity) FILTER (WHERE b.kind='views'),0)::bigint AS views,
+       COALESCE(sum(b.quantity) FILTER (WHERE b.kind='reactions'),0)::bigint AS reactions,
+       COALESCE(sum(b.quantity) FILTER (WHERE b.kind='favorites'),0)::bigint AS favorites,
        count(DISTINCT b.author) FILTER (WHERE u.created_at < CASE WHEN b.previous THEN sqlc.arg(previous_start)
            ELSE sqlc.arg(current_start) END) AS returning_members,
        count(*) FILTER (WHERE b.kind='newAuthors') AS new_authors,
@@ -76,22 +86,28 @@ SELECT b.previous::boolean AS previous, COALESCE(b.bucket,-1)::int AS bucket,
        count(*) FILTER (WHERE b.kind='decisions') AS decisions,
        COALESCE(percentile_cont(0.5) WITHIN GROUP (ORDER BY b.delay),0)::bigint AS median_seconds,
        count(*) FILTER (WHERE b.kind='signals') AS signals
-FROM buckets b LEFT JOIN users u ON u.id=b.author LEFT JOIN posts_extras x ON x.post_id=b.post_id
+FROM buckets b LEFT JOIN users u ON u.id=b.author
 GROUP BY GROUPING SETS ((b.previous,b.bucket), (b.previous));
 
 -- name: DashboardCategories :many
 WITH activity AS (
-    SELECT p.category_id, 1 AS posts, 0 AS comments, COALESCE(e.views_count,0) AS views
-    FROM posts p LEFT JOIN posts_extras e ON e.post_id=p.id
+    SELECT p.category_id, 1 AS posts, 0 AS comments, 0 AS views, 0 AS reactions, 0 AS favorites
+    FROM posts p
     WHERE p.created_at >= sqlc.arg(start_time)::timestamptz AND p.created_at < sqlc.arg(end_time)::timestamptz
     UNION ALL
-    SELECT p.category_id, 0, 1, 0 FROM comments c JOIN posts p ON p.id=c.post_id
+    SELECT p.category_id, 0, 1, 0, 0, 0 FROM comments c JOIN posts p ON p.id=c.post_id
     WHERE c.created_at >= sqlc.arg(start_time) AND c.created_at < sqlc.arg(end_time)
+    UNION ALL
+    SELECT p.category_id, 0, 0, a.views, a.reactions, a.favorites
+    FROM analytics_post_minutes a JOIN posts p ON p.id=a.post_id
+    WHERE a.minute_at >= sqlc.arg(start_time) AND a.minute_at < sqlc.arg(end_time)
 )
 SELECT k.id, k.name, sum(a.posts)::bigint AS posts,
-       sum(a.comments)::bigint AS comments, sum(a.views)::bigint AS views
+       sum(a.comments)::bigint AS comments, sum(a.views)::bigint AS views,
+       sum(a.reactions)::bigint AS reactions, sum(a.favorites)::bigint AS favorites
 FROM activity a JOIN categories k ON k.id=a.category_id
-GROUP BY k.id, k.name ORDER BY count(*) DESC,k.id LIMIT 10;
+GROUP BY k.id, k.name
+ORDER BY sum(a.posts + a.comments) DESC, sum(a.views + a.reactions + a.favorites) DESC, k.id LIMIT 10;
 
 -- Use the same publication window as the dashboard, including hidden posts.
 -- name: DashboardRankings :many
@@ -99,18 +115,114 @@ WITH selected AS (
     SELECT p.id, p.user_id FROM posts p
     WHERE p.created_at >= sqlc.arg(start_time)::timestamptz AND p.created_at < sqlc.arg(end_time)::timestamptz
 ), authors AS (
-    SELECT u.name, count(*) AS post_count
+    SELECT u.id, u.name, count(*) AS post_count
     FROM selected p JOIN users u ON u.id=p.user_id
-    GROUP BY u.name ORDER BY post_count DESC, u.name LIMIT 5
+    GROUP BY u.id, u.name ORDER BY post_count DESC, u.name LIMIT 5
 ), tags AS (
     SELECT t.tag, count(*) AS post_count
     FROM selected p JOIN post_tags t ON t.post_id=p.id
     GROUP BY t.tag ORDER BY post_count DESC, t.tag LIMIT 5
+), comments_by_author AS (
+    SELECT c.user_id, count(*) AS written FROM comments c
+    WHERE c.created_at >= sqlc.arg(start_time) AND c.created_at < sqlc.arg(end_time)
+    GROUP BY c.user_id
+), reactions_by_author AS (
+    SELECT p.user_id, sum(m.reactions) AS received
+    FROM analytics_post_minutes m JOIN posts p ON p.id=m.post_id
+    WHERE m.minute_at >= sqlc.arg(start_time) AND m.minute_at < sqlc.arg(end_time) AND m.reactions > 0
+    GROUP BY p.user_id
 )
-SELECT true::boolean AS is_author, a.name::text AS name, a.post_count::bigint AS post_count FROM authors a
+SELECT true::boolean AS is_author, a.name::text AS name, a.post_count::bigint AS post_count,
+       COALESCE(c.written,0)::bigint AS comments, COALESCE(r.received,0)::bigint AS reactions
+FROM authors a LEFT JOIN comments_by_author c ON c.user_id = a.id LEFT JOIN reactions_by_author r ON r.user_id = a.id
 UNION ALL
-SELECT false, t.tag, t.post_count FROM tags t
+SELECT false, t.tag, t.post_count, 0, 0 FROM tags t
 ORDER BY is_author DESC, post_count DESC, name;
+
+-- Rank activity in the interval, including on publications from earlier periods.
+-- name: DashboardPopular :many
+WITH activity AS (
+    SELECT m.post_id, m.views, m.reactions, m.favorites, 0 AS comments
+    FROM analytics_post_minutes m
+    WHERE m.minute_at >= sqlc.arg(start_time)::timestamptz AND m.minute_at < sqlc.arg(end_time)::timestamptz
+    UNION ALL
+    SELECT c.post_id, 0, 0, 0, 1
+    FROM comments c
+    WHERE c.created_at >= sqlc.arg(start_time) AND c.created_at < sqlc.arg(end_time)
+), popular AS (
+    SELECT a.post_id, sum(a.views) AS views, sum(a.reactions) AS reactions,
+           sum(a.favorites) AS favorites, sum(a.comments) AS comments,
+           sum(a.views + a.reactions + a.favorites + a.comments) AS score
+    FROM activity a
+    GROUP BY a.post_id
+    ORDER BY score DESC, a.post_id DESC LIMIT 5
+)
+SELECT p.id, p.title, a.views::bigint AS views, a.reactions::bigint AS reactions,
+       a.favorites::bigint AS favorites, a.comments::bigint AS comments
+FROM popular a JOIN posts p ON p.id=a.post_id
+ORDER BY a.score DESC, a.post_id DESC;
+
+-- DAU/WAU/MAU end at the same instant, regardless of the cohort selected.
+-- Deduplicate a member's activity per UTC day before joining registrations.
+-- name: DashboardAudience :one
+WITH bounds AS (
+    SELECT sqlc.arg(start_time)::timestamptz AS since,
+           sqlc.arg(end_time)::timestamptz AS until_time,
+           (sqlc.arg(end_time)::timestamptz AT TIME ZONE 'UTC')::date AS today,
+           LEAST(sqlc.arg(start_time)::timestamptz,
+                 date_trunc('day',sqlc.arg(end_time)::timestamptz,'UTC') - 29 * interval '24 hours') AS scan_start
+), activity AS (
+    SELECT v.user_id, v.batch_start_at AS instant, false AS posted, false AS commented
+    FROM analytics_visit_batches v CROSS JOIN bounds b
+    WHERE v.batch_start_at >= b.scan_start AND v.batch_start_at < b.until_time
+          AND v.user_id IS NOT NULL AND v.active_duration_ms > 0
+    UNION ALL
+    SELECT p.user_id, p.created_at, true, false FROM posts p CROSS JOIN bounds b
+    WHERE p.created_at >= b.scan_start AND p.created_at < b.until_time
+    UNION ALL
+    SELECT c.user_id, c.created_at, false, true FROM comments c CROSS JOIN bounds b
+    WHERE c.created_at >= b.scan_start AND c.created_at < b.until_time
+), daily AS (
+    SELECT a.user_id, (a.instant AT TIME ZONE 'UTC')::date AS active_day,
+           max(a.instant) AS latest, max(a.instant) FILTER (WHERE a.posted) AS latest_post, bool_or(a.commented) AS commented
+    FROM activity a
+    GROUP BY a.user_id, (a.instant AT TIME ZONE 'UTC')::date
+), members AS (
+    SELECT u.id, (u.created_at >= b.since AND u.created_at < b.until_time) AS registered,
+           b.today - (u.created_at AT TIME ZONE 'UTC')::date AS age_days,
+           b.today - max(d.active_day) AS days_inactive,
+           max(d.latest) >= b.since AS active,
+           COALESCE(max(d.latest_post) >= b.since,false) AS posted,
+           COALESCE(bool_or(d.commented AND d.latest >= b.since),false) AS commented,
+           max(d.latest_post) >= u.created_at AS converted,
+           bool_or(d.active_day = (u.created_at AT TIME ZONE 'UTC')::date + 1) AS retained1,
+           bool_or(d.active_day = (u.created_at AT TIME ZONE 'UTC')::date + 7) AS retained7,
+           bool_or(d.active_day = (u.created_at AT TIME ZONE 'UTC')::date + 30) AS retained30
+    FROM users u CROSS JOIN bounds b LEFT JOIN daily d ON d.user_id=u.id
+    WHERE (u.created_at >= b.since AND u.created_at < b.until_time) OR d.user_id IS NOT NULL
+    GROUP BY u.id, u.created_at, b.since, b.until_time, b.today
+)
+SELECT (SELECT s.since FROM analytics_tracking_start s WHERE s.feature='content')::timestamptz AS since,
+       count(*) FILTER (WHERE m.days_inactive=0) AS dau,
+       count(*) FILTER (WHERE m.days_inactive<7) AS wau,
+       count(*) FILTER (WHERE m.days_inactive<30) AS mau,
+       count(*) FILTER (WHERE m.active AND NOT m.posted AND NOT m.commented) AS readers,
+       count(*) FILTER (WHERE m.posted OR m.commented) AS writers,
+       count(*) FILTER (WHERE m.posted) AS post_authors,
+       count(*) FILTER (WHERE m.commented) AS comment_authors,
+       (SELECT count(DISTINCT r.user_id) FROM analytics_reacting_members r JOIN members m ON m.id=r.user_id AND m.active CROSS JOIN bounds b
+        WHERE r.active_day >= (b.since AT TIME ZONE 'UTC')::date AND r.active_day <= b.today)::bigint AS reactors,
+       count(*) FILTER (WHERE m.active AND m.age_days < 30) AS under_month,
+       count(*) FILTER (WHERE m.active AND m.age_days BETWEEN 30 AND 364) AS under_year,
+       count(*) FILTER (WHERE m.active AND m.age_days >= 365) AS over_year,
+       count(*) FILTER (WHERE m.registered AND m.converted) AS converted,
+       count(*) FILTER (WHERE m.registered AND m.age_days>1) AS eligible1,
+       count(*) FILTER (WHERE m.registered AND m.age_days>1 AND m.retained1) AS returned1,
+       count(*) FILTER (WHERE m.registered AND m.age_days>7) AS eligible7,
+       count(*) FILTER (WHERE m.registered AND m.age_days>7 AND m.retained7) AS returned7,
+       count(*) FILTER (WHERE m.registered AND m.age_days>30) AS eligible30,
+       count(*) FILTER (WHERE m.registered AND m.age_days>30 AND m.retained30) AS returned30
+FROM members m;
 
 -- name: DashboardDetails :many
 WITH activity AS (

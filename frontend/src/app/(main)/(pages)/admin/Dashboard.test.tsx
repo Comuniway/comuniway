@@ -51,7 +51,7 @@ function DashboardWithPeriod({ navigate }: { navigate: () => void }) {
   );
 }
 
-function setup(failure = false) {
+function setup(failure = false, extra: Partial<AdminDashboard> = {}) {
   const navigate = vi.fn();
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -64,6 +64,7 @@ function setup(failure = false) {
         ...summary,
         ...(failure ? {} : { diskTotal: 100, diskAvailable: 15 }),
         current: period === 'today' ? { ...counts, comments: 17 } : counts,
+        ...extra,
       });
     }),
     http.get(admin + '/dashboard/details', ({ request }) => {
@@ -254,4 +255,121 @@ it('сравнивает все 365 дней и запрашивает подр�
   await user.click(screen.getByRole('button', { name: 'Модерация' }));
   await screen.findByText('Предупреждения');
   expect(moderation).toHaveBeenLastCalledWith('year');
+});
+
+it('отличает начало сбора от нулей и показывает источники, аудиторию и события', async () => {
+  const since = '2026-03-03T08:30:00Z';
+  const { user } = setup(false, {
+    moderation: {
+      confirmed: 2,
+      dismissed: 1,
+      repeated: 1,
+      upheld: 2,
+      reversed: 1,
+      shortened: 1,
+      pending: 3,
+      moderators: [
+        { name: 'Модератор 1', checks: 4, warnings: 1, transfers: 2 },
+      ],
+    },
+    traffic: {
+      since,
+      visitors: 8,
+      members: 5,
+      guests: 3,
+      online: 3,
+      onlineMembers: 1,
+      onlineGuests: 2,
+      averageSeconds: 83,
+      desktop: 6,
+      smartphone: 3,
+      tablet: 1,
+      search: 4,
+      direct: 3,
+      social: 2,
+      referral: 1,
+      domains: [{ name: 'example.org', count: 1 }],
+      campaigns: [{ name: 'blog / social / launch', count: 2 }],
+    },
+    audience: {
+      since,
+      dau: 3,
+      wau: 5,
+      mau: 8,
+      readers: 3,
+      writers: 2,
+      reactors: 2,
+      postAuthors: 1,
+      commentAuthors: 2,
+      converted: 2,
+      eligible1: 2,
+      returned1: 1,
+      eligible7: 0,
+      returned7: 0,
+      eligible30: 0,
+      returned30: 0,
+      underMonth: 3,
+      underYear: 1,
+      overYear: 1,
+      topPosts: [
+        {
+          id: 2,
+          title: 'Ранее опубликовано',
+          views: 8,
+          reactions: 4,
+          favorites: 3,
+          comments: 1,
+        },
+      ],
+    },
+    current: { ...counts, returning: 2, visits: 10, favorites: 3 },
+    series: [
+      { ...counts, visits: 0 },
+      { ...counts, visits: 0 },
+      { ...counts, visits: 10 },
+    ],
+  });
+  expect(await screen.findByText('1 мин 23 с')).toBeVisible();
+  expect(screen.getByText('example.org')).toBeVisible();
+  expect(screen.getByText('blog / social / launch')).toBeVisible();
+  expect(screen.getByText('Планшет').parentElement).toHaveTextContent('10 %');
+  expect(screen.getByText('Поисковые системы').parentElement).toHaveTextContent(
+    '40 %',
+  );
+  await user.click(screen.getByRole('button', { name: /Сеансы · 10/ }));
+  await user.click(screen.getByText('Данные графика'));
+  const table = await within(
+    screen.getByRole('figure'),
+  ).findByRole<HTMLTableElement>('table');
+  expect(table.rows[1].cells[1]).toHaveTextContent('—');
+  expect(table.rows[2].cells[1]).toHaveTextContent('0');
+  expect(table.rows[3].cells[1]).toHaveTextContent('10');
+  await user.click(screen.getByRole('button', { name: 'Участники' }));
+  expect(screen.getByText(/На следующий день/).parentElement).toHaveTextContent(
+    '1 из 2 · 50 %',
+  );
+  expect(screen.getByText(/На 30-й день/).parentElement).toHaveTextContent('—');
+  expect(screen.getByText('Конверсия').parentElement).toHaveTextContent(
+    '66,7 %',
+  );
+  expect(
+    screen.getByRole('button', { name: /Вернулись на сайт/ }),
+  ).toHaveTextContent('40 %');
+  await user.click(screen.getByRole('button', { name: 'Контент' }));
+  expect(screen.getAllByText('Ранее опубликовано')).toHaveLength(2);
+  await user.click(
+    screen.getByRole('button', { name: /Добавления в избранное · 3/ }),
+  );
+  expect(screen.getByRole('figure')).toHaveAccessibleName(
+    'Динамика · Добавления в избранное',
+  );
+
+  await user.click(screen.getByRole('button', { name: 'Модерация' }));
+  expect(screen.getByText('Подтверждены').parentElement).toHaveTextContent(
+    '50 %',
+  );
+  expect(
+    screen.getByText('Ограничение сокращено').parentElement,
+  ).toHaveTextContent('1');
+  expect(screen.getByText('Модератор 1')).toBeVisible();
 });

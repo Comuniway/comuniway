@@ -2,6 +2,7 @@ import { type IconType } from 'react-icons';
 import {
   LuActivity,
   LuArrowLeftRight,
+  LuBookmark,
   LuClock,
   LuEye,
   LuFiles,
@@ -17,10 +18,10 @@ import {
 import { AdminTabs } from './AdminTitle';
 import {
   DashboardPeriod,
+  type Period,
   type PeriodSelection,
   periodText,
 } from './DashboardPeriod';
-import { Disk } from './MediaStats';
 
 import { categoryLabel } from '@/entities/category';
 
@@ -53,11 +54,7 @@ const labels: Record<Indicator, [string, IconType, string?]> = {
     'Уникальные участники, которые зашли на форум, написали пост или комментарий.',
   ],
   posts: ['Публикации', LuFiles, 'Учитываются и скрытые публикации.'],
-  views: [
-    'Просмотры',
-    LuEye,
-    'Всего просмотров у публикаций, созданных за период.',
-  ],
+  views: ['Просмотры', LuEye, 'Новые просмотры любых публикаций за период.'],
   reports: ['Жалобы', LuFlag],
   registrations: ['Регистрации', LuUserPlus],
   newAuthors: ['Новые авторы', LuUsers, 'Опубликовали первый пост за период.'],
@@ -67,11 +64,7 @@ const labels: Record<Indicator, [string, IconType, string?]> = {
     'Активные участники, зарегистрированные до начала периода.',
   ],
   comments: ['Комментарии', LuMessageSquareText],
-  reactions: [
-    'Реакции',
-    LuHeart,
-    'Текущее число лайков у публикаций, созданных за период.',
-  ],
+  reactions: ['Реакции', LuHeart, 'Новые лайки любых публикаций за период.'],
   decisions: ['Рассмотрено дел', LuShieldCheck],
   appeals: ['Апелляции', LuScale],
   medianSeconds: [
@@ -81,13 +74,15 @@ const labels: Record<Indicator, [string, IconType, string?]> = {
   ],
   signals: ['Сигналы фильтров', LuActivity],
   visits: ['Сеансы', LuActivity],
+  favorites: ['Добавления в избранное', LuBookmark],
 };
 export const titleFor = (m: Indicator) => labels[m][0];
-const num = (n: number) =>
+export const num = (n: number) =>
   n.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
 export const panel =
   'min-w-0 rounded-2xl border border-[#292d3f] bg-[#151925] px-4 py-[18px] xl:px-[25px]';
-const h = 'text-lg font-semibold leading-8 text-[#f8f9fe] xl:text-[21px]';
+export const h =
+  'text-lg font-semibold leading-8 text-[#f8f9fe] xl:text-[21px]';
 export function StatsHeader({
   data,
   section,
@@ -110,27 +105,26 @@ export function StatsHeader({
           <h1 className='text-[27px] leading-[50px] font-semibold lg:text-[33px]'>
             Статистика
           </h1>
-          {section !== 'Сервер' && (
-            <label className='flex cursor-pointer items-center gap-2 text-sm text-[#a2a9c0] hover:text-white has-focus-visible:outline xl:text-[15px]'>
-              <input
-                type='checkbox'
-                className='sr-only'
-                aria-label='Сравнить периоды'
-                checked={compare}
-                onChange={(e) => setCompare(e.target.checked)}
-              />
-              <LuArrowLeftRight aria-hidden size={16} />
-              {compare && data
-                ? 'Сравнение с ' + periodText(data, true)
-                : 'Сравнить периоды'}
-            </label>
-          )}
+
+          <label className='flex cursor-pointer items-center gap-2 text-sm text-[#a2a9c0] hover:text-white has-focus-visible:outline xl:text-[15px]'>
+            <input
+              type='checkbox'
+              className='sr-only'
+              aria-label='Сравнить периоды'
+              checked={compare}
+              onChange={(e) => setCompare(e.target.checked)}
+            />
+            <LuArrowLeftRight aria-hidden size={16} />
+            {compare && data
+              ? 'Сравнение с ' + periodText(data, true)
+              : 'Сравнить периоды'}
+          </label>
         </div>
-        {section !== 'Сервер' && (
-          <DashboardPeriod data={data} period={period} setPeriod={setPeriod} />
-        )}
+
+        <DashboardPeriod data={data} period={period} setPeriod={setPeriod} />
       </div>
       <AdminTabs
+        compact
         items={tabs}
         label='Вкладки статистики'
         value={section}
@@ -138,6 +132,41 @@ export function StatsHeader({
       />
     </>
   );
+}
+function trackedFrom(data: AdminDashboard, metric: Indicator) {
+  if (metric === 'visits') return data.traffic?.since;
+  if (metric === 'views' || metric === 'reactions' || metric === 'favorites')
+    return data.audience?.since;
+}
+function measurement(c: AdminDashboardCounts, metric: Indicator) {
+  if (metric === 'returning')
+    return c.active && c.returning !== undefined
+      ? (c.returning * 100) / c.active
+      : undefined;
+  if (metric === 'medianSeconds' && !c.decisions) return undefined;
+  return c[metric];
+}
+
+export function valuesFor(
+  data: AdminDashboard,
+  metric: Indicator,
+  period: Period,
+) {
+  const step = (period === 'today' ? 1 : 24) * 3600000;
+  const since = Date.parse(trackedFrom(data, metric) ?? '');
+  function series(rows: AdminDashboardCounts[], start: string) {
+    return rows.map((row, i) =>
+      Date.parse(start) + step * (i + 1) <= since
+        ? undefined
+        : measurement(row, metric),
+    );
+  }
+  return {
+    values: series(data.series, data.since),
+    priorValues: series(data.comparison, data.previousSince),
+    unit:
+      metric === 'returning' ? ' %' : metric === 'medianSeconds' ? ' с' : '',
+  };
 }
 export function Kpis({
   data,
@@ -156,17 +185,26 @@ export function Kpis({
     <div className='grid min-w-0 grid-cols-2 gap-3 min-[82.5rem]:grid-cols-4 min-[98.75rem]:gap-5'>
       {groups[section].map((m) => {
         const [label, Icon, tip] = labels[m];
-        const value = data.current[m] ?? 0,
-          previous = data.previous[m] ?? 0;
+        const current = measurement(data.current, m);
+        const before = measurement(data.previous, m);
+        const value = current ?? 0,
+          previous = before ?? 0;
         const diff = value - previous;
+        const partial =
+          Date.parse(trackedFrom(data, m) ?? '') >
+          Date.parse(data.previousSince);
+        const comparable =
+          current !== undefined && before !== undefined && !partial;
         const good =
           m === 'reports' || m === 'medianSeconds' ? diff <= 0 : diff >= 0;
         const formatted =
-          m === 'medianSeconds'
-            ? data.current.decisions
-              ? num(value) + ' с'
-              : '—'
-            : num(value);
+          current === undefined
+            ? '—'
+            : m === 'medianSeconds'
+              ? current >= 60
+                ? num(current / 60) + ' мин'
+                : num(current) + ' с'
+              : num(current) + (m === 'returning' ? ' %' : '');
         return (
           <button
             key={m}
@@ -200,14 +238,16 @@ export function Kpis({
                       : 'bg-[#ff778a]/10 text-[#ff8995]',
                   )}
                 >
-                  {previous
+                  {comparable && previous
                     ? (diff > 0 ? '+' : '') +
                       num((100 * diff) / previous) +
                       ' %'
                     : '—'}
-                  <span className='sr-only'>
-                    {(diff > 0 ? '+' : '') + num(diff)} · было {num(previous)}
-                  </span>
+                  {comparable && (
+                    <span className='sr-only'>
+                      {(diff > 0 ? '+' : '') + num(diff)} · было {num(previous)}
+                    </span>
+                  )}
                 </span>
               )}
             </span>
@@ -215,51 +255,6 @@ export function Kpis({
         );
       })}
     </div>
-  );
-}
-export function Devices({ data }: { data: AdminDashboard }) {
-  const total = data.current.visits ?? 0;
-  const mobile = total ? ((data.current.mobileVisits ?? 0) * 100) / total : 0;
-  const values = [
-    ['Компьютер', total ? 100 - mobile : 0, '#a26aff'],
-    ['Мобильные', mobile, '#78aeff'],
-  ] as const;
-  return (
-    <section className={cn(panel, '@container min-h-[349px]')}>
-      <h2 className={h}>Устройства</h2>
-      <div className='flex min-h-[265px] flex-wrap items-center justify-evenly gap-4 py-4'>
-        <div
-          style={{
-            background: total
-              ? 'conic-gradient(#a26aff ' + (100 - mobile) + '%, #78aeff 0)'
-              : '#292d3f',
-          }}
-          className='grid aspect-square w-[min(100%,178px)] shrink-0 place-items-center rounded-full @[458px]:w-[208px]'
-        >
-          <div className='grid aspect-square w-[76%] place-content-center rounded-full bg-[#151925] text-center'>
-            <b className='text-[26px] leading-10 font-semibold'>{num(total)}</b>
-            <span className='text-sm text-[#b7bbd0]'>сеансов</span>
-          </div>
-        </div>
-        <div className='grid min-w-0 basis-[195px] gap-5'>
-          {values.map(([label, percent, color]) => (
-            <div
-              key={label}
-              className='flex items-center gap-2 text-[15px] text-[#b7bbd0]'
-            >
-              <span
-                style={{ backgroundColor: color }}
-                className='size-2.5 rounded-full'
-              />
-              {label}
-              <b className='ml-auto font-semibold text-[#f8f9fe]'>
-                {num(percent)} %
-              </b>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
   );
 }
 export function SectionTable({
@@ -317,37 +312,9 @@ export function SectionTable({
         </div>
       ) : (
         <p className='py-9 text-[#a2a9c0]'>
-          За выбранный период публикаций и комментариев нет.
+          За выбранный период активности нет.
         </p>
       )}
     </section>
-  );
-}
-export function ServiceStatus({ data }: { data: AdminDashboard }) {
-  return (
-    <div className='grid min-w-0 gap-5 xl:grid-cols-2'>
-      <section className={panel}>
-        <h2 className={h}>Ресурсы сервера сейчас</h2>
-        <div className='mt-4'>
-          <Disk data={data} />
-        </div>
-      </section>
-      <section className={panel}>
-        <h2 className={h}>Состояние сервисов сейчас</h2>
-        <p className='mt-5 text-[#62dbaf]'>
-          API и база данных ответили на запрос статистики
-        </p>
-        <p className='mt-2 text-sm text-[#b7bbd0]'>
-          Проверено {new Date(data.until).toLocaleString('ru-RU')}
-        </p>
-      </section>
-      <section className={cn(panel, 'xl:col-span-2')}>
-        <h2 className={h}>Мониторинг сервера</h2>
-        <p className='mt-3 text-[#a2a9c0]'>
-          Время доступности, нагрузка процессора, задержки и ошибки API пока не
-          передаются в админку.
-        </p>
-      </section>
-    </div>
   );
 }

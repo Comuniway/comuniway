@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -18,6 +19,10 @@ type Dashboard struct {
 	Latest              []db.DashboardLatestRow
 	Sections            []db.DashboardCategoriesRow
 	Rankings            []db.DashboardRankingsRow
+	Traffic             Traffic
+	Audience            Audience
+	Moderation          ModerationStats
+	Server              ServerStats
 	Capacity, Available int64
 }
 
@@ -44,7 +49,8 @@ func dashboardWindow(period string, now time.Time) (db.DashboardTrendParams, err
 }
 
 func (s *Store) Dashboard(ctx context.Context, session Session, period string) (out Dashboard, err error) {
-	err = s.authorized(ctx, session, read, func(q *db.Queries) error {
+	err = s.transaction(ctx, session, read, true, func(tx pgx.Tx, _ string) error {
+		q := db.New(tx)
 		window, e := dashboardWindow(period, time.Now())
 		if e != nil {
 			return e
@@ -78,6 +84,22 @@ func (s *Store) Dashboard(ctx context.Context, session Session, period string) (
 			return e
 		}
 		out.Rankings, e = q.DashboardRankings(ctx, db.DashboardRankingsParams{StartTime: window.CurrentStart, EndTime: window.EndTime})
+		if e != nil {
+			return e
+		}
+		out.Traffic, e = loadTraffic(ctx, tx, window)
+		if e != nil {
+			return e
+		}
+		out.Audience, e = loadAudience(ctx, q, window)
+		if e != nil {
+			return e
+		}
+		out.Moderation, e = loadModerationStats(ctx, tx, window)
+		if e != nil {
+			return e
+		}
+		out.Server, e = loadServerStats(ctx, tx, window)
 		if e != nil {
 			return e
 		}

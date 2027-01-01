@@ -139,7 +139,9 @@ function FullPanel({
     setNotice('');
     setDialog(action);
   }
+  const [serverFocus, setServerFocus] = useState(false);
   function navigate(next: Tab, initial?: DeskFilter) {
+    setServerFocus(false);
     open(null);
     setReportAuthor(null);
     setTarget(undefined);
@@ -300,12 +302,17 @@ function FullPanel({
           />
         ) : tab === 'statistics' ? (
           <Dashboard
+            initialServer={serverFocus}
             navigate={navigate}
             period={period}
             setPeriod={setPeriod}
           />
         ) : tab === 'alerts' ? (
           <Alerts
+            onServer={() => {
+              navigate('statistics');
+              setServerFocus(true);
+            }}
             feed={alerts}
             page={page}
             navigate={navigate}

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"errors"
 
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
 	analyticsService "github.com/comuniway/comuniway/backend/internal/service/analytics"
@@ -9,7 +10,8 @@ import (
 )
 
 type AnalyticsHandler struct {
-	svc *analyticsService.AnalyticsService
+	svc      *analyticsService.AnalyticsService
+	sessions bool
 }
 
 func NewAnalyticsHandler(svc *analyticsService.AnalyticsService) *AnalyticsHandler {
@@ -33,7 +35,7 @@ func (h *AnalyticsHandler) AnalyticsVisitBatchSubmit(ctx context.Context, req *a
 		read = req.HadReadActivity.Value
 	}
 
-	if err := h.svc.RecordVisitBatch(ctx, model.AnalyticsVisitBatchInsert{
+	batch := model.AnalyticsVisitBatchInsert{
 		UserID:             uid,
 		ClientBatchID:      req.ClientBatchId,
 		ActiveDurationMs:   req.ActiveDurationMs,
@@ -43,7 +45,25 @@ func (h *AnalyticsHandler) AnalyticsVisitBatchSubmit(ctx context.Context, req *a
 		HadReadActivity:    read,
 		BatchStartAt:       req.BatchStartAt,
 		BatchEndAt:         req.BatchEndAt,
-	}); err != nil {
+	}
+	if h.sessions {
+		if (req.SessionId.IsSet() && req.SessionId.Value == [16]byte{}) ||
+			(req.VisitorId.IsSet() && req.VisitorId.Value == [16]byte{}) {
+			return apiError("Invalid visit batch"), nil
+		}
+		batch.SessionID = req.SessionId.Value
+		batch.VisitorID = req.VisitorId.Value
+		batch.Device = req.Device.Value
+		batch.Source = req.Source.Value
+		batch.ReferrerDomain = req.ReferrerDomain.Value
+		batch.UTMSource = req.UtmSource.Value
+		batch.UTMMedium = req.UtmMedium.Value
+		batch.UTMCampaign = req.UtmCampaign.Value
+	}
+	if err := h.svc.RecordVisitBatch(ctx, batch); err != nil {
+		if errors.Is(err, analyticsService.ErrInvalidBatch) {
+			return apiError("Invalid visit batch"), nil
+		}
 		return nil, err
 	}
 	return &api.AnalyticsVisitBatchSubmitNoContent{}, nil

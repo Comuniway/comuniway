@@ -134,7 +134,7 @@ func TestAdminDashboardYear(t *testing.T) {
 	require.Equal(t, before.Current.Posts+n, current.Current.Posts)
 	require.Equal(t, before.Series[0].Posts+n, current.Series[0].Posts)
 	require.Equal(t, before.Current.Active+1, current.Current.Active)
-	author := api.AdminDashboardRank{Name: member.Name, Count: n}
+	author := api.AdminDashboardRank{Name: member.Name, Count: n, Comments: api.NewOptInt(0), Reactions: api.NewOptInt(0)}
 	rank := api.AdminDashboardRank{Name: tag, Count: n}
 	require.NotEmpty(t, current.TopAuthors)
 	require.NotEmpty(t, current.TopTags)

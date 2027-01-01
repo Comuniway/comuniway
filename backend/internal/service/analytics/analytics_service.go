@@ -2,6 +2,7 @@ package analytics
 
 import (
 	"context"
+	"time"
 
 	"github.com/comuniway/comuniway/backend/internal/service/model"
 )
@@ -20,6 +21,9 @@ func NewAnalyticsService(repo AnalyticsRepo) *AnalyticsService {
 }
 
 func (s *AnalyticsService) RecordVisitBatch(ctx context.Context, batch model.AnalyticsVisitBatchInsert) error {
+	if !prepareVisit(&batch, time.Now()) {
+		return ErrInvalidBatch
+	}
 	return s.repo.InsertVisitBatch(ctx, batch)
 }
 

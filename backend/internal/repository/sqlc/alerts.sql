@@ -38,6 +38,8 @@ WITH activity AS (
         CASE WHEN sqlc.arg(used_percent)::int>=90 THEN '90' ELSE '80' END,'','',
         statement_timestamp(),sqlc.arg(used_percent)::int
     WHERE sqlc.arg(used_percent)>=80
+    UNION ALL
+    SELECT 'server','server:'||w.kind,w.version,'',w.label,w.at_time,w.item_count FROM admin_server_warnings w
 ), filtered AS (
     SELECT a.*,COALESCE(r.version=a.version,false) AS seen
     FROM active a LEFT JOIN admin_alert_reads r ON r.actor_id=sqlc.arg(actor_id) AND r.alert_key=a.alert_key

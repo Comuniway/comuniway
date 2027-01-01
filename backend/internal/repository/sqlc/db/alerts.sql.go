@@ -67,6 +67,8 @@ WITH activity AS (
         CASE WHEN $4::int>=90 THEN '90' ELSE '80' END,'','',
         statement_timestamp(),$4::int
     WHERE $4>=80
+    UNION ALL
+    SELECT 'server','server:'||w.kind,w.version,'',w.label,w.at_time,w.item_count FROM admin_server_warnings w
 ), filtered AS (
     SELECT a.kind, a.alert_key, a.version, a.case_key, a.label, a.at_time, a.item_count,COALESCE(r.version=a.version,false) AS seen
     FROM active a LEFT JOIN admin_alert_reads r ON r.actor_id=$3 AND r.alert_key=a.alert_key

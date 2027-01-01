@@ -25,6 +25,8 @@ func main() {
 
 	mux := http.NewServeMux()
 	handler.RegisterOgenRoutes(mux, appConfig)
+	api, stopMonitoring := handler.MonitorServer(mux, appConfig)
+	defer stopMonitoring()
 
 	addr := net.JoinHostPort(appConfig.Server.Host, strconv.Itoa(appConfig.Server.Port))
 	if addr == "" {
@@ -32,7 +34,7 @@ func main() {
 	}
 	srv := &http.Server{
 		Addr:    addr,
-		Handler: mux,
+		Handler: api,
 	}
 
 	go func() {
