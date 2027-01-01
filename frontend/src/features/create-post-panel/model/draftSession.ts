@@ -68,6 +68,18 @@ type Editor = {
 // this tab must adopt that same queue, including unsent edits and the revision.
 const writing = new Map<number, ReturnType<typeof draftQueue>>();
 
+function resume(userId: number) {
+  const queue = writing.get(userId);
+  if (queue && !queue.matchesBackup()) {
+    // The tab's saved state was cleared or replaced since the last edit.
+    // The old PUT may still settle, but may no longer drain or update the queue.
+    writing.delete(userId);
+    queue.close();
+    return;
+  }
+  return queue;
+}
+
 export function draftSession(
   userId: number | null,
   restore: Editor['restore'],
@@ -78,8 +90,7 @@ export function draftSession(
   return {
     start() {
       queue =
-        (userId === null ? undefined : writing.get(userId)) ??
-        draftQueue(userId);
+        (userId === null ? undefined : resume(userId)) ?? draftQueue(userId);
       queue.attach(view);
     },
     change(draft?: CreatePostTypes) {
@@ -105,6 +116,14 @@ function draftQueue(userId: number | null) {
   const key = guestKey + ':' + userId;
   let revision: number | null = null;
   let pending: Backup | undefined;
+  let persisted = true;
+  function matchesBackup() {
+    // If storage was disabled the in-memory copy is the only one available.
+    return (
+      !persisted ||
+      JSON.stringify(read(key, backupSchema)) === JSON.stringify(pending)
+    );
+  }
   let conflict: PostDraftState | undefined;
   let busy = false;
   let editor: Editor | undefined;
@@ -176,6 +195,8 @@ function draftQueue(userId: number | null) {
             signal: AbortSignal.timeout(10000),
           },
         );
+        if (writing.get(userId) !== queue || (!editor && !matchesBackup()))
+          return;
         if (response?.status === 409) {
           revision = null;
           break;
@@ -189,14 +210,14 @@ function draftQueue(userId: number | null) {
           show(sent.draft ? 'saved' : 'idle');
         } else {
           pending.revision = revision;
-          store(key, pending);
+          persisted = store(key, pending);
         }
       }
     } catch {
       return show('error');
     } finally {
       busy = false;
-      writing.delete(userId);
+      if (writing.get(userId) === queue) writing.delete(userId);
     }
     if (revision === null && editor) await load();
   }
@@ -207,7 +228,7 @@ function draftQueue(userId: number | null) {
       return;
     }
     pending = { revision, draft: draft && draftSchema.parse(draft) };
-    store(key, pending);
+    persisted = store(key, pending);
     if (conflict) return;
     clearTimeout(timer);
     show('saving');
@@ -217,6 +238,7 @@ function draftQueue(userId: number | null) {
   }
 
   const queue = {
+    matchesBackup,
     owns: (view: Editor) => editor === view,
     attach(view: Editor) {
       editor = view;

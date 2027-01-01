@@ -226,4 +226,66 @@ describe('Синхронизация черновика', () => {
     expect(next.restore).toHaveBeenLastCalledWith(remote.draft);
     next.session.close();
   });
+
+  it('не возобновляет старую очередь при очистке данных вкладки', async () => {
+    const first = await open();
+    const old = Promise.withResolvers<{ data: PostDraftState }>();
+    const current = Promise.withResolvers<{ data: PostDraftState }>();
+    api.savePostDraft
+      .mockReturnValueOnce(old.promise)
+      .mockReturnValueOnce(current.promise);
+    first.session.change(draft('Из прошлого сеанса'));
+    const saving = first.session.flush();
+    first.session.change(draft('Старая очередь'));
+    first.session.close();
+    sessionStorage.clear();
+    const next = await open();
+    expect(next.restore).toHaveBeenLastCalledWith(undefined);
+    next.session.change(draft('Новый сеанс'));
+    const fresh = next.session.flush();
+    expect(api.savePostDraft).toHaveBeenCalledTimes(2);
+    old.resolve({
+      data: { userId: 1, revision: 1, draft: draft('Из прошлого сеанса') },
+    });
+    await saving;
+    expect(api.savePostDraft).toHaveBeenCalledTimes(2);
+    expect(sessionStorage.getItem('communicore_post_draft:1')).toContain(
+      'Новый сеанс',
+    );
+    next.session.close();
+    const third = await open();
+    expect(third.restore).toHaveBeenCalledExactlyOnceWith(draft('Новый сеанс'));
+    expect(api.myPostDraft).toHaveBeenCalledTimes(2);
+    current.resolve({
+      data: { userId: 1, revision: 2, draft: draft('Новый сеанс') },
+    });
+    await fresh;
+    expect(third.status).toHaveBeenLastCalledWith('saved');
+    third.session.close();
+  });
+  it('передаёт правки в памяти, если браузер не разрешил запись копии', async () => {
+    const first = await open();
+    const response = Promise.withResolvers<{ data: PostDraftState }>();
+    api.savePostDraft.mockReturnValueOnce(response.promise);
+    const disabled = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new DOMException('Full', 'QuotaExceededError');
+      });
+    try {
+      first.session.change(draft('Без хранилища'));
+      const saving = first.session.flush();
+      first.session.close();
+      const next = await open();
+      expect(next.restore).toHaveBeenLastCalledWith(draft('Без хранилища'));
+      response.resolve({
+        data: { userId: 1, revision: 1, draft: draft('Без хранилища') },
+      });
+      await saving;
+      expect(next.status).toHaveBeenLastCalledWith('saved');
+      next.session.close();
+    } finally {
+      disabled.mockRestore();
+    }
+  });
 });
