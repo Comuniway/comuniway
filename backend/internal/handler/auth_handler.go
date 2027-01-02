@@ -9,9 +9,13 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/comuniway/comuniway/backend/internal/apperror"
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
 	urlencode "github.com/comuniway/comuniway/backend/internal/lib/urlEncode"
+	"github.com/comuniway/comuniway/backend/internal/repository/admin"
+	authRepo "github.com/comuniway/comuniway/backend/internal/repository/auth"
 	authService "github.com/comuniway/comuniway/backend/internal/service/auth"
 	"github.com/comuniway/comuniway/backend/internal/service/model"
 )
@@ -34,13 +38,50 @@ func NewAuthHandler(
 	}
 }
 
-func (u *AuthHandler) AuthLogin(ctx context.Context, req *api.AuthLoginRequest) (api.AuthLoginRes, error) {
+func restricted(ctx context.Context, err error) *api.AccountRestriction {
+	r, ok := errors.AsType[*apperror.AccountRestriction](err)
+	if !ok {
+		return nil
+	}
+	GlobalContextFromContext(ctx).ResponseWriter.Header().Set("Cache-Control", "private, no-store")
+	result := &api.AccountRestriction{Kind: api.AccountRestrictionKind(r.Kind), Reason: r.Reason}
+	if !r.ExpiresAt.IsZero() {
+		result.ExpiresAt.SetTo(r.ExpiresAt)
+	}
+	return result
+}
+
+func (u *AuthHandler) AuthLogin(ctx context.Context, req *api.AuthLoginRequest, preview *admin.Store) (api.AuthLoginRes, error) {
 	user, session, err := u.authService.Login(ctx, req.Login, req.Password, req.RememberMe.Or(false))
+	if r := restricted(ctx, err); r != nil {
+		if ban, ok := errors.AsType[*apperror.AccountRestriction](err); ok && preview != nil && ban.Kind == "ban" {
+			latest, ticket, e := preview.BanAppeal(ctx, ban.ActionID)
+			if e != nil {
+				return nil, e
+			}
+			if latest.ID > 0 {
+				r.Appeal.SetTo(publicAppeal(latest))
+			}
+			if ticket != uuid.Nil {
+				r.AppealToken.SetTo(ticket)
+			}
+		}
+		denied := api.NewAccountRestrictionAuthLoginForbidden(*r)
+		return &denied, nil
+	}
 	if err != nil {
 		return nil, err
 	}
-	u.setSessionCookie(GlobalContextFromContext(ctx).ResponseWriter, session)
+	u.setLoginCookies(ctx, session)
 	return account(user), nil
+}
+
+func (u *AuthHandler) setLoginCookies(ctx context.Context, session model.Session) {
+	w := GlobalContextFromContext(ctx).ResponseWriter
+	u.setSessionCookie(w, session)
+	if c := authRepo.CurrentClient(ctx); c != nil && c.Marker != "" {
+		http.SetCookie(w, &http.Cookie{Name: deviceCookie, Value: c.Marker, Path: "/api/auth", HttpOnly: true, Secure: u.cookieSecure, SameSite: u.cookieSameSite, MaxAge: 180 * 24 * 3600})
+	}
 }
 
 func (u *AuthHandler) AuthLogout(ctx context.Context) error {

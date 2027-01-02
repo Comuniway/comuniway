@@ -20,6 +20,8 @@ import {
   userMeQueryKey,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
 import { AppRouter } from '@/shared/config/app-router';
+import { useSiteSettings } from '@/shared/config/site-settings';
+import { restrictionMessage } from '@/shared/lib/helpers/accountRestriction';
 
 const apiType: Record<PostTypeOption, PostCreateRequest['type']> = {
   discussion: 'Обсуждение',
@@ -28,6 +30,7 @@ const apiType: Record<PostTypeOption, PostCreateRequest['type']> = {
 };
 
 export function usePublishPost(defaults: CreatePostTypes) {
+  const { posts } = useSiteSettings();
   const router = useRouter();
   const client = useQueryClient();
   const methods = useFormContext<CreatePostTypes>();
@@ -36,7 +39,28 @@ export function usePublishPost(defaults: CreatePostTypes) {
   const { data: categories, refetch: refreshCategories } = useCategories();
   const initialCategory = useSearchParams().get('category');
   const categoryApplied = useRef(false);
-  const { getValues, setValue } = methods;
+  const { getValues, setValue, setError } = methods;
+  // Saved drafts belong to a section ID. A reused name is not the same section.
+  useEffect(() => {
+    if (
+      !categories ||
+      draft.status === 'loading' ||
+      draft.status === 'conflict'
+    )
+      return;
+    const saved = getValues('category');
+    if (!saved.id) return;
+    categoryApplied.current = true;
+    const current = categories.find(({ id }) => String(id) === saved.id);
+    if (!current) {
+      setValue('category', { id: '', name: '' });
+      setError('category.id', {
+        message: 'Раздел из черновика удалён. Выберите другой.',
+      });
+    } else if (current.name !== saved.name) {
+      setValue('category.name', current.name);
+    }
+  }, [categories, draft.status, getValues, setValue, setError]);
   useEffect(() => {
     if (
       draft.status === 'loading' ||
@@ -68,6 +92,7 @@ export function usePublishPost(defaults: CreatePostTypes) {
 
   const publish = async (data: CreatePostTypes) => {
     if (
+      !posts ||
       submitting.current ||
       status === 'loading' ||
       draft.status === 'loading' ||
@@ -78,7 +103,7 @@ export function usePublishPost(defaults: CreatePostTypes) {
 
     // A draft may reference a section that no longer exists.
     const category = categories?.find(
-      ({ name }) => name === data.category.name,
+      ({ id }) => String(id) === data.category.id,
     );
     if (!category) {
       methods.setError('root.publish', {
@@ -93,6 +118,7 @@ export function usePublishPost(defaults: CreatePostTypes) {
       const post = await mutation.mutateAsync({
         body: {
           category: category.name,
+          categoryId: category.id,
           type: apiType[data.type],
           title: data.title,
           contentMd: data.description,
@@ -123,6 +149,11 @@ export function usePublishPost(defaults: CreatePostTypes) {
       router.replace(AppRouter.posts.getRoute(String(post.id)));
     } catch (error) {
       submitting.current = false;
+      const restriction = restrictionMessage(error);
+      if (restriction) {
+        methods.setError('root.publish', { message: restriction });
+        return;
+      }
       if (
         error &&
         typeof error === 'object' &&
@@ -147,6 +178,7 @@ export function usePublishPost(defaults: CreatePostTypes) {
 
   return {
     publish,
+    canPublish: posts,
     draft,
     signIn,
     status,

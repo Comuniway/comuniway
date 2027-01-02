@@ -1,9 +1,11 @@
 'use client';
 
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import Link from 'next/link';
 
 import { PostComment } from '../model/post-comment.types';
+
+import { ReportButton } from '@/features/report';
 
 import { CommentCard } from '@/entities/comment';
 import { selectIsAuthenticated, useAuthStore } from '@/entities/session';
@@ -17,19 +19,25 @@ const replyStyles =
 
 interface CommentListProps {
   postId: number;
+  locked?: boolean;
   comments: PostComment[];
   onReply: (comment: PostComment) => void;
 }
 
 export const CommentList = memo(
-  ({ comments, onReply, postId }: CommentListProps) => {
+  ({ comments, onReply, postId, locked }: CommentListProps) => {
     const isAuthenticated = useAuthStore(selectIsAuthenticated);
 
+    const visibleIds = useMemo(
+      () => new Set(comments.map((c) => c.id)),
+      [comments],
+    );
     const renderActions = (comment: PostComment) => {
       if (comment.isPending) {
         return <span className='text-gray-9e text-sm'>Отправляется…</span>;
       }
 
+      if (locked) return null;
       if (!isAuthenticated) {
         return (
           <Link href={postLoginRoute(postId)} className={replyStyles}>
@@ -59,6 +67,7 @@ export const CommentList = memo(
             <li key={id}>
               <CommentCard
                 commentId={id}
+                visibleIds={visibleIds}
                 className={isPending ? 'opacity-60' : undefined}
                 avatar={
                   <Link
@@ -80,7 +89,18 @@ export const CommentList = memo(
                   </>
                 }
                 text={text}
-                actions={renderActions(comment)}
+                actions={
+                  <div className='flex flex-wrap items-center gap-x-5 gap-y-1'>
+                    {renderActions(comment)}
+                    {!isPending && (
+                      <ReportButton
+                        kind='comment'
+                        id={Number(id)}
+                        authorId={Number(author.id)}
+                      />
+                    )}
+                  </div>
+                }
               />
             </li>
           );

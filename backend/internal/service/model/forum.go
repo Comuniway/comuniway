@@ -13,6 +13,7 @@ type ForumOverview struct {
 type ForumCategory struct {
 	ID           int
 	Name         string
+	Description  string
 	PostCount    int
 	CommentCount int
 }

@@ -15,12 +15,16 @@ interface Props {
 }
 
 export function PostReactions({ postId, stats, compact = false }: Props) {
-  const { setReaction, busy, failed } = usePostReaction(postId);
+  const { setReaction, likesEnabled, busy, failed } = usePostReaction(postId);
   const { liked, favorited, likesCount } = stats;
   const bookmarkLabel = favorited
     ? 'Убрать из избранного'
     : 'Добавить в избранное';
-  const likeLabel = liked ? 'Убрать лайк' : 'Нравится';
+  const likeLabel = !likesEnabled
+    ? 'Лайки временно отключены'
+    : liked
+      ? 'Убрать лайк'
+      : 'Нравится';
   const iconSize = compact ? 17 : 24;
   const button = cn(
     'text-gray-9e hover:text-light aria-pressed:text-pink-d5 aria-pressed:bg-purple-67/15 flex items-center gap-1.5 rounded-[0.625rem] transition-colors disabled:cursor-wait disabled:opacity-70',
@@ -41,12 +45,12 @@ export function PostReactions({ postId, stats, compact = false }: Props) {
     >
       <button
         type='button'
-        disabled={busy}
+        disabled={busy || !likesEnabled}
         aria-pressed={liked}
         aria-label={`${likeLabel}, лайков ${likesCount}`}
         title={likeLabel}
         onClick={() => setReaction('like', !liked)}
-        className={button}
+        className={cn(button, !likesEnabled && 'disabled:cursor-not-allowed')}
       >
         <LuThumbsUp
           size={iconSize}

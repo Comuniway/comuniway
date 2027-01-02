@@ -15,6 +15,7 @@ import (
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
 	"github.com/comuniway/comuniway/backend/internal/lib/config"
 	"github.com/comuniway/comuniway/backend/internal/lib/ratelimit"
+	"github.com/comuniway/comuniway/backend/internal/repository/auth"
 )
 
 func clientIP(r *http.Request) string {
@@ -48,7 +49,7 @@ func writeRateLimit(w http.ResponseWriter, err error) bool {
 	return true
 }
 
-func protectAccounts(cfg config.ServerConfig, next http.Handler) http.Handler {
+func protectAccounts(cfg config.ServerConfig, next http.Handler, accounts ...*auth.AuthRepo) http.Handler {
 	if cfg.LoginPerMinute <= 0 {
 		cfg.LoginPerMinute = 30
 	}
@@ -57,6 +58,8 @@ func protectAccounts(cfg config.ServerConfig, next http.Handler) http.Handler {
 	}
 	logins := ratelimit.New(cfg.LoginPerMinute, time.Minute)
 	registrations := ratelimit.New(cfg.RegistrationsPerMinute, time.Minute)
+	banAppeals := ratelimit.New(15, time.Minute)
+	siteEvents := ratelimit.New(180, time.Minute)
 	origins := http.NewCrossOriginProtection()
 	if cfg.PermittedOrigin != "" {
 		if err := origins.AddTrustedOrigin(strings.TrimSuffix(cfg.PermittedOrigin, "/")); err != nil {
@@ -64,22 +67,48 @@ func protectAccounts(cfg config.ServerConfig, next http.Handler) http.Handler {
 		}
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		limited := func(err error) bool {
+			if !writeRateLimit(w, err) {
+				return false
+			}
+			if len(accounts) > 0 && accounts[0] != nil {
+				accounts[0].Count(r.Context(), "limited")
+			}
+			return true
+		}
 		path := strings.TrimSuffix(r.URL.Path, "/")
-		if strings.HasPrefix(path, "/api/auth/") || path == "/api/user" || strings.HasPrefix(path, "/api/user/") {
+		adminRoute := strings.HasPrefix(path, "/api/admin/") || path == "/api/analytics/metrics"
+		reportRoute := strings.HasSuffix(path, "/report")
+		supportRoute := path == "/api/support" || strings.HasPrefix(path, "/api/support/")
+		siteRoute := strings.HasPrefix(path, "/api/site/")
+		if siteRoute || adminRoute || supportRoute || reportRoute || path == "/api/media" || strings.HasPrefix(path, "/api/auth/") || path == "/api/user" || strings.HasPrefix(path, "/api/user/") {
 			w.Header().Set("Cache-Control", "private, no-store")
 			if err := origins.Check(r); err != nil {
 				sendErrorStringMessage(w, http.StatusForbidden, "Untrusted request origin")
 				return
 			}
-			if r.Method == http.MethodPost {
+			if siteRoute && r.Method != http.MethodGet && writeRateLimit(w, siteEvents.Take(clientIP(r))) {
+				return
+			}
+			if path == "/api/admin/site/documents" {
+				r.Body = http.MaxBytesReader(w, r.Body, 256<<10)
+			} else if path == "/api/support/images" {
+				r.Body = http.MaxBytesReader(w, r.Body, maxMediaSize+(1<<20))
+			} else if siteRoute || adminRoute || reportRoute || supportRoute || path == "/api/auth/security/keys/finish" || path == "/api/auth/security/keys/login" || path == "/api/auth/security/keys/verify" {
+				r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+			} else if r.Method == http.MethodPost && path != "/api/media" {
 				r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
 				switch path {
+				case "/api/auth/ban-appeal":
+					if writeRateLimit(w, banAppeals.Take(clientIP(r))) {
+						return
+					}
 				case "/api/auth/login":
-					if writeRateLimit(w, logins.Take(clientIP(r))) {
+					if limited(logins.Take(clientIP(r))) {
 						return
 					}
 				case "/api/user":
-					if writeRateLimit(w, registrations.Take(clientIP(r))) {
+					if limited(registrations.Take(clientIP(r))) {
 						return
 					}
 				}

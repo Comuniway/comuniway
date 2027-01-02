@@ -1,0 +1,67 @@
+name: Dev security compatibility
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    name: Dev migrations, access and account protection
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_USER: fixture
+          POSTGRES_PASSWORD: local_fixture
+          POSTGRES_DB: forum_security_ci_dev
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U fixture -d forum_security_ci_dev"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27'
+          cache-dependency-path: backend/go.sum
+      - name: Check upgrade and idempotence in a disposable database
+        env:
+          PGHOST: '127.0.0.1'
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGDATABASE: forum_security_ci_dev
+          PGUSER: fixture
+          PGPASSWORD: local_fixture
+        run: python3 -B tools/check_dev_security.py
+      - name: Check dev rollback policy, live journal receipts and manual export
+        run: python3 -B -m unittest discover -s tools -p 'test_dev_*.py'
+      - name: Check mandatory 2FA, permissions and session revocation
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          go test -count=1 -timeout 8m -v ./internal/tests/e2e \
+            -run '^Test(Security|AdminAccess$|LogoutScope$|SessionLifetimeAndCleanup$)' \
+            | tee "$RUNNER_TEMP/dev-access.log"
+          for test in SecurityAdminWindows SecurityAdminFirstLoginFromSecondBrowser \
+            SecurityDevicesAndEmail SecurityInvitation SecurityActionProof SecurityActionBinding \
+            SecurityOperatorRescue SecurityKeyCeremonies SecurityIntegrityAndDenials \
+            SecurityCases SecurityJournalReceipts SecurityStaffFactor SecurityApprovalChallenge \
+            AdminAccess LogoutScope SessionLifetimeAndCleanup; do
+            if ! grep -Fq -- "--- PASS: Test$test (" "$RUNNER_TEMP/dev-access.log"; then
+              echo "Missing or skipped security check: Test$test" >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          done
+          echo "Required access, revocation, recovery and audit scenarios passed." >> "$GITHUB_STEP_SUMMARY"
+      - name: Report incompatible candidate
+        if: failure()
+        run: echo "Dev security compatibility failed. Review the failing step before releasing this revision." >> "$GITHUB_STEP_SUMMARY"

@@ -6,5 +6,6 @@ export {
   postListOptions,
 } from './model/postQueries';
 export { selectedTags, tagRoute } from './model/tags';
+export { PostBadges } from './ui/PostBadges';
 export { PostCard } from './ui/PostCard';
 export { PostContent } from './ui/PostContent';

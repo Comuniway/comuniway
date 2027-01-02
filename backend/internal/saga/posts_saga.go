@@ -59,14 +59,15 @@ func (s *PostsSaga) postCreate(
 		var err error
 		sagaState.UUID = uuid.NewV7()
 		sagaState.postRepoInfo, err = s.postsRepo.Create(ctx, model.PostCreateRepo{
-			UUID:     sagaState.UUID,
-			Category: post.Category,
-			Type:     post.Type,
-			Title:    post.Title,
-			Content:  post.Content,
-			Files:    post.Files,
-			UserID:   post.UserID,
-			Tags:     post.Tags,
+			UUID:       sagaState.UUID,
+			Category:   post.Category,
+			CategoryID: post.CategoryID,
+			Type:       post.Type,
+			Title:      post.Title,
+			Content:    post.Content,
+			Files:      post.Files,
+			UserID:     post.UserID,
+			Tags:       post.Tags,
 		})
 		if errors.Is(err, apperror.NotUniqueError) {
 			return model.PostRepoInfo{},

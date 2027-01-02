@@ -6,9 +6,6 @@ import { TitleCounter } from './TitleCounter';
 
 import { ErrorMessage, Input } from '@/shared/ui';
 
-const TITLE_MAX_LENGHT = 100;
-const TITLE_MIN_LENGHT = 5;
-
 export function TitleInput() {
   const {
     register,
@@ -16,25 +13,33 @@ export function TitleInput() {
   } = useFormContext<CreatePostTypes>();
   return (
     <div className='grid gap-y-3.75'>
-      <h2 className='font-bold text-white'>3. Заголовок</h2>
+      <h2 className='font-bold text-white'>
+        <label htmlFor='title'>
+          <span aria-hidden>3. </span>Заголовок
+        </label>
+      </h2>
       <div className='grid gap-y-2.5'>
         <div className='relative'>
           <Input
             type='text'
             color='ghost'
             inputSize='lg'
-            maxLength={TITLE_MAX_LENGHT}
-            minLength={TITLE_MIN_LENGHT}
+            data-forum-compose=''
+            aria-invalid={!!errors.title}
+            aria-describedby={
+              errors.title ? 'title-count title-error' : 'title-count'
+            }
             {...register('title')}
             className='w-full pr-20 sm:pr-30'
             placeholder='Введите заголовок'
           />
-          <TitleCounter
-            titleMaxLenght={TITLE_MAX_LENGHT}
-            className='max-sm:text-sm'
-          />
+          <TitleCounter className='max-sm:text-sm' />
         </div>
-        {errors.title?.message && <ErrorMessage error={errors.title.message} />}
+        {errors.title?.message && (
+          <div id='title-error'>
+            <ErrorMessage error={errors.title.message} />
+          </div>
+        )}
         <p className='text-gray-9e max-sm:text-sm'>
           Короткий, но понятный заголовок может привлечь внимание.
         </p>

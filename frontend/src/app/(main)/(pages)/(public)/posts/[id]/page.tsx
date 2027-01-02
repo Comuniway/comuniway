@@ -14,6 +14,7 @@ import PostSidebar from './ui/PostSidebar';
 import { PostComments } from '@/widgets/post-comments';
 
 import { categoryLabel } from '@/entities/category';
+import { PostBadges } from '@/entities/post';
 import { useViewerId } from '@/entities/session';
 
 import { AppRouter } from '@/shared/config/app-router';
@@ -67,16 +68,22 @@ export default function PostPage({ params }: PostPageProps) {
         key={`${post.id}:${viewerId ?? 'guest'}`}
         className='flex min-w-0 flex-col gap-y-10'
       >
-        <PostArticle
-          type={post.type}
-          title={post.title}
-          content={post.content}
-          files={post.files}
-          tags={post.tags}
-          category={post.category}
-        />
+        <div className='grid min-w-0 gap-4'>
+          <PostBadges pinned={post.pinned} locked={post.locked} />
+          <PostArticle
+            id={post.id}
+            author={post.author}
+            type={post.type}
+            title={post.title}
+            content={post.content}
+            files={post.files}
+            tags={post.tags}
+            category={post.category}
+          />
+        </div>
         <PostActions postId={post.id} stats={post.stats} />
         <PostComments
+          locked={post.locked}
           postId={post.id}
           comments={post.comments}
           commentsCount={post.commentsCount}

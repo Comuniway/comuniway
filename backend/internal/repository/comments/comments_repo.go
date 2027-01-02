@@ -5,15 +5,17 @@ package comments
 
 import (
 	"context"
-
 	"github.com/comuniway/comuniway/backend/internal/apperror"
+
 	"github.com/comuniway/comuniway/backend/internal/repository"
 	commentsDb "github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
 	"github.com/comuniway/comuniway/backend/internal/service/model"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type CommentsRepo struct {
+	pool    *pgxpool.Pool
 	queries *commentsDb.Queries
 }
 
@@ -22,7 +24,7 @@ func NewCommentsRepo(dsn string) (*CommentsRepo, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &CommentsRepo{queries: commentsDb.New(pool)}, nil
+	return &CommentsRepo{pool: pool, queries: commentsDb.New(pool)}, nil
 }
 
 // create comment in post
@@ -35,9 +37,18 @@ func (r *CommentsRepo) Create(ctx context.Context, comment model.CommentCreate) 
 	if comment.ParentCommentID != 0 {
 		params.ParentID = pgtype.Int4{Int32: int32(comment.ParentCommentID), Valid: true}
 	}
-	row, err := r.queries.CommentCreate(ctx, params)
+	row, err := repository.Publish(ctx, r.pool, params.UserID, func(q *commentsDb.Queries) (commentsDb.CommentCreateRow, error) {
+		locked, err := q.CommentThread(ctx, params.PostID)
+		if err != nil {
+			return commentsDb.CommentCreateRow{}, err
+		}
+		if locked {
+			return commentsDb.CommentCreateRow{}, apperror.ErrDiscussionClosed
+		}
+		return q.CommentCreate(ctx, params)
+	})
 	if err != nil {
-		return model.Comment{}, apperror.AppErrorFromPgError(err)
+		return model.Comment{}, err
 	}
 	commentRes := model.Comment{
 		ID:        int(row.ID),

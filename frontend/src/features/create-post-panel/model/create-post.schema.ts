@@ -4,6 +4,9 @@ import { isMediaUrl } from '@/shared/guards/isMediaUrl';
 
 export const postType = z.enum(['discussion', 'question', 'guide']);
 
+export const titleMinLength = 5;
+export const titleMaxLength = 100;
+
 export const createPostSchema = z.object({
   category: z.object({
     id: z.string().trim().min(1, { message: 'Выберите категорию' }),
@@ -18,8 +21,12 @@ export const createPostSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(5, { message: 'Заголовок должен содержать минимум 5 символов' })
-    .max(100, { message: 'Заголовок не должен превышать 100 символов' }),
+    .min(titleMinLength, {
+      message: `Заголовок должен содержать минимум ${titleMinLength} символов`,
+    })
+    .max(titleMaxLength, {
+      message: `Заголовок не должен превышать ${titleMaxLength} символов`,
+    }),
 
   description: z
     .string()

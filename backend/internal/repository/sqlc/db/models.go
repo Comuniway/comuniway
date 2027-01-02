@@ -8,6 +8,363 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type AccountAction struct {
+	ID            int32
+	UserID        int32
+	ActorID       int32
+	Action        string
+	Reason        string
+	CreatedAt     pgtype.Timestamptz
+	ExpiresAt     pgtype.Timestamptz
+	LiftedID      pgtype.Int4
+	PreviousRole  pgtype.Text
+	NewRole       pgtype.Text
+	EndedSessions int32
+	NoticeID      pgtype.Int4
+	ReadAt        pgtype.Timestamptz
+}
+
+type AccountDecision struct {
+	ID             int32
+	UserID         int32
+	ActorID        int32
+	Action         string
+	Reason         string
+	CreatedAt      pgtype.Timestamptz
+	OriginalExpiry pgtype.Timestamptz
+	ExpiresAt      pgtype.Timestamptz
+	Lifted         pgtype.Bool
+}
+
+type AccountLogin struct {
+	UserID    int32
+	LastLogin pgtype.Timestamptz
+}
+
+type ActiveRestriction struct {
+	ID        int32
+	UserID    int32
+	Action    string
+	Reason    string
+	ExpiresAt pgtype.Timestamptz
+}
+
+type AdminAccount struct {
+	ID              int32
+	Name            string
+	DisplayName     string
+	Email           string
+	AvatarUrl       pgtype.Text
+	Role            string
+	CreatedAt       pgtype.Timestamptz
+	Revision        int32
+	MuteID          pgtype.Int4
+	MutedUntil      pgtype.Timestamptz
+	MuteReason      pgtype.Text
+	BanID           pgtype.Int4
+	BannedUntil     pgtype.Timestamptz
+	BanReason       pgtype.Text
+	SessionCount    int64
+	PostCount       int64
+	CommentCount    int64
+	PendingReports  int64
+	ReviewedReports int64
+	LastActivity    pgtype.Timestamptz
+}
+
+type AdminActiveStaff struct {
+	UserID        int32
+	RoleID        pgtype.Int4
+	Rank          int32
+	Permissions   interface{}
+	AllCategories bool
+}
+
+type AdminAlertRead struct {
+	ActorID  int32
+	AlertKey string
+	Version  string
+}
+
+type AdminAlertSetting struct {
+	ActorID    int32
+	Revision   int32
+	Urgent     bool
+	Appeal     bool
+	Assignment bool
+	Overdue    bool
+	Spike      bool
+	Disk       bool
+}
+
+type AdminBackupCheck struct {
+	ID          pgtype.UUID
+	StartedAt   pgtype.Timestamptz
+	CompletedAt pgtype.Timestamptz
+	State       string
+	DbBytes     int64
+	MediaBytes  int64
+	Files       int64
+	CheckedAt   pgtype.Timestamptz
+	Restored    pgtype.Bool
+}
+
+type AdminCaseAlert struct {
+	CaseKey   string
+	Title     string
+	Kind      string
+	Version   string
+	AtTime    pgtype.Timestamptz
+	ItemCount int32
+	Recipient pgtype.Int4
+}
+
+type AdminDeskCase struct {
+	DeskID         int32
+	CaseKey        string
+	Revision       string
+	OpenedAt       pgtype.Timestamptz
+	Kind           string
+	TargetID       int32
+	AssigneeID     pgtype.Int4
+	AssignedAt     pgtype.Timestamptz
+	AuthorID       int32
+	Title          string
+	CategoryID     int32
+	ReportCount    int32
+	SignalCount    int32
+	AppealCount    int32
+	LatestReportAt pgtype.Timestamptz
+	LatestReportID int32
+	Recommended    string
+	Priority       string
+	DueAt          pgtype.Timestamptz
+}
+
+type AdminDeskSource struct {
+	Source     string
+	SourceID   pgtype.Int4
+	ReceivedAt pgtype.Timestamptz
+	Kind       string
+	TargetID   int32
+	AuthorID   int32
+	CategoryID pgtype.Int4
+	Title      string
+	Detail     string
+	Urgency    int32
+}
+
+type AdminEscalatedReport struct {
+	ReportID     pgtype.Int4
+	EscalationID int32
+}
+
+type AdminEscalation struct {
+	ID           int32
+	ActorID      int32
+	Kind         string
+	SourceID     int32
+	OpenReportID pgtype.Int4
+	Reason       string
+	CreatedAt    pgtype.Timestamptz
+}
+
+type AdminEvent struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
+}
+
+type AdminJournal struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
+}
+
+type AdminMonitorIncident struct {
+	Kind       string
+	StartedAt  pgtype.Timestamptz
+	ResolvedAt pgtype.Timestamptz
+}
+
+type AdminQueueItem struct {
+	ID              pgtype.Int4
+	ReporterID      int32
+	CreatedAt       pgtype.Timestamptz
+	Reason          string
+	ProfileSnapshot pgtype.Text
+	PostID          int32
+	CommentID       pgtype.Int4
+	ProfileID       pgtype.Int4
+	AuthorID        int32
+	DecisionID      pgtype.Int4
+	SortAt          pgtype.Timestamptz
+	MediaLinkID     pgtype.Int4
+}
+
+type AdminReleaseHistory struct {
+	StartedAt    pgtype.Timestamptz
+	Revision     string
+	CoreVersion  int64
+	AdminVersion int64
+	Protection   int32
+}
+
+type AdminReportItem struct {
+	ID              pgtype.Int4
+	ReporterID      int32
+	CreatedAt       pgtype.Timestamptz
+	Reason          string
+	ProfileSnapshot pgtype.Text
+	PostID          int32
+	CommentID       pgtype.Int4
+	ProfileID       pgtype.Int4
+	AuthorID        int32
+	DecisionID      pgtype.Int4
+	SortAt          pgtype.Timestamptz
+	MediaLinkID     pgtype.Int4
+}
+
+type AdminServerHour struct {
+	StartAt         pgtype.Timestamptz
+	Samples         int64
+	Requests        int64
+	Errors          int64
+	Histogram       []int64
+	CpuSum          float64
+	CpuSamples      int64
+	PeakCpu         pgtype.Float8
+	PeakMemory      int64
+	PeakConnections int64
+}
+
+type AdminServerSample struct {
+	Minute         pgtype.Timestamptz
+	ObservedAt     pgtype.Timestamptz
+	Requests       int64
+	Errors         int64
+	Histogram      []int64
+	Cpu            pgtype.Float8
+	MemoryBytes    int64
+	MemoryTotal    int64
+	ProcessOnly    bool
+	Connections    int64
+	MaxConnections int64
+	DbLatencyMs    int64
+	DatabaseBytes  int64
+}
+
+type AdminServerWarning struct {
+	Kind      string
+	Version   string
+	Label     string
+	AtTime    pgtype.Timestamptz
+	ItemCount int32
+}
+
+type AdminStaffCategory struct {
+	UserID     int32
+	CategoryID int32
+}
+
+type AdminStaffGrant struct {
+	UserID        int32
+	RoleID        pgtype.Int4
+	GrantedAt     pgtype.Timestamptz
+	GrantedBy     int32
+	AllCategories bool
+	ExpiresAt     pgtype.Timestamptz
+	Suspended     bool
+	Revision      int32
+}
+
+type AdminStaffHistory struct {
+	ID        int32
+	ActorID   int32
+	UserID    pgtype.Int4
+	RoleID    int32
+	Action    string
+	Subject   string
+	Detail    string
+	Reason    string
+	CreatedAt pgtype.Timestamptz
+}
+
+type AdminStaffRole struct {
+	ID          int32
+	Name        string
+	Rank        int32
+	Permissions []string
+	Revision    int32
+	Preset      bool
+}
+
+type AdminStaffWarning struct {
+	ActorID int32
+	Kind    string
+	Label   string
+	Amount  int32
+	Latest  interface{}
+}
+
+type AdminStorageDaily struct {
+	Day          pgtype.Date
+	RelationName string
+	TotalBytes   int64
+}
+
+type AnalyticsPostMinute struct {
+	MinuteAt  pgtype.Timestamptz
+	PostID    int32
+	Views     int32
+	Reactions int32
+	Favorites int32
+}
+
+type AnalyticsReactingMember struct {
+	ActiveDay pgtype.Date
+	UserID    int32
+}
+
+type AnalyticsSessionEntry struct {
+	SessionID      pgtype.UUID
+	VisitorID      pgtype.UUID
+	BatchStartAt   pgtype.Timestamptz
+	Device         pgtype.Text
+	Source         pgtype.Text
+	ReferrerDomain pgtype.Text
+	UtmSource      pgtype.Text
+	UtmMedium      pgtype.Text
+	UtmCampaign    pgtype.Text
+}
+
+type AnalyticsSessionRollup struct {
+	SessionID pgtype.UUID
+	FirstID   int64
+	StartedAt pgtype.Timestamptz
+	EndedAt   pgtype.Timestamptz
+	ActiveMs  int64
+}
+
+type AnalyticsTrackingStart struct {
+	Feature string
+	Since   pgtype.Timestamptz
+}
+
 type AnalyticsVisitBatch struct {
 	ID                 int64
 	UserID             pgtype.Int4
@@ -20,6 +377,30 @@ type AnalyticsVisitBatch struct {
 	BatchStartAt       pgtype.Timestamptz
 	BatchEndAt         pgtype.Timestamptz
 	CreatedAt          pgtype.Timestamptz
+	SessionID          pgtype.UUID
+	VisitorID          pgtype.UUID
+	Device             pgtype.Text
+	Source             pgtype.Text
+	ReferrerDomain     pgtype.Text
+	UtmSource          pgtype.Text
+	UtmMedium          pgtype.Text
+	UtmCampaign        pgtype.Text
+}
+
+type Appeal struct {
+	ID              int32
+	AccountActionID pgtype.Int4
+	HideID          pgtype.Int4
+	Message         string
+	CreatedAt       pgtype.Timestamptz
+	Status          string
+	Revision        int32
+	InternalNote    string
+	ReviewerID      pgtype.Int4
+	Resolution      pgtype.Text
+	Reply           pgtype.Text
+	ResolvedAt      pgtype.Timestamptz
+	ShortenedUntil  pgtype.Timestamptz
 }
 
 type AuthPassword struct {
@@ -28,19 +409,79 @@ type AuthPassword struct {
 	PasswordHash string
 }
 
+type BanAppealTicket struct {
+	ActionID  int32
+	Token     pgtype.UUID
+	ExpiresAt pgtype.Timestamptz
+}
+
 type Category struct {
-	ID   int32
-	Name string
+	ID          int32
+	Name        string
+	Description string
+	SortOrder   int32
+	Revision    int32
 }
 
 type Comment struct {
-	ID        int32
-	ParentID  pgtype.Int4
-	PostID    int32
-	UserID    int32
-	Content   string
-	CreatedAt pgtype.Timestamptz
-	UpdatedAt pgtype.Timestamptz
+	ID                 int32
+	ParentID           pgtype.Int4
+	PostID             int32
+	UserID             int32
+	Content            string
+	CreatedAt          pgtype.Timestamptz
+	UpdatedAt          pgtype.Timestamptz
+	HiddenByReportID   pgtype.Int4
+	ModerationRevision int32
+}
+
+type DecisionTemplate struct {
+	ID       int32
+	Name     string
+	Body     string
+	Revision int32
+}
+
+type DeskCase struct {
+	ID             int32
+	Kind           string
+	TargetID       int32
+	OpenedAt       pgtype.Timestamptz
+	Pending        int32
+	Revision       int32
+	AssigneeID     pgtype.Int4
+	AssignedAt     pgtype.Timestamptz
+	ManualPriority pgtype.Text
+}
+
+type DeskDeadline struct {
+	Singleton bool
+	Revision  int32
+	Critical  int32
+	High      int32
+	Medium    int32
+	Low       int32
+}
+
+type DeskEvent struct {
+	ID         int32
+	DeskID     pgtype.Int4
+	ActorID    int32
+	HappenedAt pgtype.Timestamptz
+	Action     string
+	Label      string
+	Note       string
+}
+
+type ForumChange struct {
+	ID         int32
+	ActorID    int32
+	HappenedAt pgtype.Timestamptz
+	Scope      string
+	Action     string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
 }
 
 type ForumMember struct {
@@ -75,18 +516,182 @@ type ForumNotification struct {
 	ReadAt      pgtype.Timestamptz
 }
 
-type Post struct {
+type MediaAsset struct {
+	ID            int32
+	FileName      string
+	SizeBytes     int64
+	StoredAt      pgtype.Timestamptz
+	LastUsedAt    pgtype.Timestamptz
+	Revision      int32
+	QuarantinedAt pgtype.Timestamptz
+	RemovedAt     pgtype.Timestamptz
+}
+
+type MediaCatalog struct {
+	ID              int32
+	FileName        string
+	SizeBytes       int64
+	StoredAt        pgtype.Timestamptz
+	LastUsedAt      pgtype.Timestamptz
+	Revision        int32
+	QuarantinedAt   pgtype.Timestamptz
+	Format          string
+	UploadCount     int64
+	SavedBytes      int64
+	ReferencesCount int64
+	VisibleCount    int64
+	Drafts          int64
+	HiddenCount     int64
+	State           string
+	CanQuarantine   bool
+	CanPurge        bool
+}
+
+type MediaEvent struct {
 	ID         int32
-	Uuid       pgtype.UUID
-	CategoryID int32
-	Type       string
-	Title      string
-	Content    string
-	UserID     int32
-	SeoMeta    []byte
-	Files      []byte
-	CreatedAt  pgtype.Timestamptz
-	UpdatedAt  pgtype.Timestamptz
+	ActorID    int32
+	HappenedAt pgtype.Timestamptz
+	AssetID    int32
+	Action     string
+	Note       string
+}
+
+type MediaLink struct {
+	ID         int32
+	FileName   string
+	Kind       string
+	SubjectID  int32
+	AuthorID   int32
+	ProfileUrl pgtype.Text
+	DetachedAt pgtype.Timestamptz
+}
+
+type MediaPlace struct {
+	ID           int32
+	FileName     string
+	Kind         string
+	SubjectID    int32
+	AuthorID     int32
+	ProfileUrl   pgtype.Text
+	DetachedAt   pgtype.Timestamptz
+	HideID       pgtype.Int4
+	Title        string
+	Visible      bool
+	ParentHidden bool
+	Pending      bool
+}
+
+type MediaPreview struct {
+	Token     pgtype.UUID
+	ActorID   int32
+	ExpiresAt pgtype.Timestamptz
+	Snapshot  []byte
+}
+
+type MediaUpload struct {
+	ID            int64
+	AssetID       int32
+	UserID        int32
+	UploadedAt    pgtype.Timestamptz
+	OriginalBytes int64
+	StoredBytes   int64
+}
+
+type ModerationDecision struct {
+	ID              int32
+	Kind            string
+	UserID          int32
+	ActorID         int32
+	Reason          string
+	CreatedAt       pgtype.Timestamptz
+	OriginalExpiry  pgtype.Timestamptz
+	ExpiresAt       pgtype.Timestamptz
+	State           string
+	ItemID          int32
+	Title           string
+	Excerpt         string
+	AccountActionID int32
+	HideID          pgtype.Int4
+}
+
+type ModerationEvent struct {
+	ID         int32
+	ActorID    int32
+	HappenedAt pgtype.Timestamptz
+	Subject    string
+	Action     string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+}
+
+type ModerationItem struct {
+	Kind         string
+	ID           int32
+	AuthorID     int32
+	PostID       int32
+	Title        string
+	Excerpt      string
+	CreatedAt    pgtype.Timestamptz
+	Revision     int32
+	HiddenID     pgtype.Int4
+	ParentHidden bool
+	BatchID      pgtype.Int4
+	Available    bool
+}
+
+type ModerationNotice struct {
+	ID        int32
+	UserID    int32
+	Kind      string
+	Message   string
+	CreatedAt pgtype.Timestamptz
+	ReadAt    pgtype.Timestamptz
+}
+
+type ModerationPolicy struct {
+	Singleton bool
+	Version   int32
+	Settings  []byte
+}
+
+type ModerationPreview struct {
+	Token     pgtype.UUID
+	ActorID   int32
+	ExpiresAt pgtype.Timestamptz
+	Snapshot  []byte
+}
+
+type ModerationSignal struct {
+	ID            int32
+	Kind          string
+	SubjectID     int32
+	AuthorID      int32
+	PolicyVersion int32
+	DetectedAt    pgtype.Timestamptz
+	Matches       []byte
+	Status        string
+	ReviewedBy    pgtype.Int4
+	ReviewedAt    pgtype.Timestamptz
+	Note          pgtype.Text
+}
+
+type Post struct {
+	ID                 int32
+	Uuid               pgtype.UUID
+	CategoryID         int32
+	Type               string
+	Title              string
+	Content            string
+	UserID             int32
+	SeoMeta            []byte
+	Files              []byte
+	CreatedAt          pgtype.Timestamptz
+	UpdatedAt          pgtype.Timestamptz
+	HiddenByReportID   pgtype.Int4
+	Pinned             bool
+	Locked             bool
+	ModerationRevision int32
 }
 
 type PostDraft struct {
@@ -108,10 +713,15 @@ type PostLike struct {
 }
 
 type PostReport struct {
-	PostID    int32
-	UserID    int32
-	Reason    string
-	CreatedAt pgtype.Timestamptz
+	PostID          pgtype.Int4
+	UserID          int32
+	Reason          string
+	CreatedAt       pgtype.Timestamptz
+	ID              pgtype.Int4
+	CommentID       pgtype.Int4
+	ProfileID       pgtype.Int4
+	ProfileSnapshot pgtype.Text
+	MediaLinkID     pgtype.Int4
 }
 
 type PostTag struct {
@@ -126,12 +736,452 @@ type PostsExtra struct {
 	CommentsCount int32
 }
 
+type PreDeskEvent struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
+}
+
+type PreSiteEvent struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
+}
+
+type PreSiteMediaCatalog struct {
+	ID              int32
+	FileName        string
+	SizeBytes       int64
+	StoredAt        pgtype.Timestamptz
+	LastUsedAt      pgtype.Timestamptz
+	Revision        int32
+	QuarantinedAt   pgtype.Timestamptz
+	Format          string
+	UploadCount     int64
+	SavedBytes      int64
+	ReferencesCount int64
+	VisibleCount    int64
+	Drafts          int64
+	HiddenCount     int64
+	State           string
+	CanQuarantine   bool
+	CanPurge        bool
+}
+
+type PreStaffEvent struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
+}
+
+type PreSupportEvent struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
+}
+
+type PreSupportTemplateEvent struct {
+	EventID    string
+	HappenedAt pgtype.Timestamptz
+	ActorID    int32
+	Scope      string
+	Action     string
+	Subject    string
+	TargetID   pgtype.Int4
+	Label      string
+	Note       string
+	ReportID   pgtype.Int4
+}
+
+type ReportDecision struct {
+	ID              int32
+	PostID          pgtype.Int4
+	Action          string
+	Note            string
+	ActorID         int32
+	DecidedAt       pgtype.Timestamptz
+	RestoredBy      pgtype.Int4
+	RestoredAt      pgtype.Timestamptz
+	RestoreNote     pgtype.Text
+	CommentID       pgtype.Int4
+	ProfileID       pgtype.Int4
+	AccountActionID pgtype.Int4
+	BatchID         pgtype.Int4
+	PublicReason    pgtype.Text
+	MediaLinkID     pgtype.Int4
+	ReviewDueAt     pgtype.Timestamptz
+}
+
+type ReviewEvent struct {
+	ID         int32
+	ActorID    int32
+	HappenedAt pgtype.Timestamptz
+	Subject    string
+	Action     string
+	TargetID   int32
+	Label      string
+	Note       string
+}
+
+type ReviewedReport struct {
+	ID              int32
+	DecisionID      int32
+	UserID          int32
+	Reason          string
+	CreatedAt       pgtype.Timestamptz
+	ProfileSnapshot pgtype.Text
+}
+
+type SecurityActionPermit struct {
+	TokenDigest []byte
+	SessionID   pgtype.UUID
+	Signature   []byte
+	ExpiresAt   pgtype.Timestamptz
+}
+
+type SecurityAdminAdmission struct {
+	UserID int32
+}
+
+type SecurityCase struct {
+	ID         int64
+	EventID    int64
+	Revision   int32
+	Severity   string
+	State      string
+	AssigneeID pgtype.Int4
+	UpdatedAt  pgtype.Timestamptz
+}
+
+type SecurityCaseEvent struct {
+	CaseID  int64
+	EventID int64
+}
+
+type SecurityCaseHistory struct {
+	CaseID     int64
+	Revision   int32
+	At         pgtype.Timestamptz
+	ActorID    int32
+	AssigneeID pgtype.Int4
+	Severity   string
+	State      string
+	Note       string
+}
+
+type SecurityCode struct {
+	UserID    int32
+	Digest    []byte
+	Wrapped   []byte
+	ExpiresAt pgtype.Timestamptz
+}
+
+type SecurityCount struct {
+	Minute pgtype.Timestamptz
+	Kind   string
+	Hits   int64
+}
+
+type SecurityEnrollment struct {
+	SessionID pgtype.UUID
+	Sealed    []byte
+	ExpiresAt pgtype.Timestamptz
+	Invited   bool
+}
+
+type SecurityEvent struct {
+	ID        int64
+	At        pgtype.Timestamptz
+	Kind      string
+	SubjectID pgtype.Int4
+	ActorID   pgtype.Int4
+	Device    string
+	Network   string
+	Previous  []byte
+	Following []byte
+	Operation string
+	Level     string
+}
+
+type SecurityFactor struct {
+	UserID    int32
+	Sealed    []byte
+	LastStep  int64
+	ChangedAt pgtype.Timestamptz
+}
+
+type SecurityJournal struct {
+	EventID   int64
+	Payload   string
+	Seq       pgtype.Int8
+	Previous  []byte
+	Digest    []byte
+	EmittedAt pgtype.Timestamptz
+}
+
+type SecurityJournalAnchor struct {
+	ID             int64
+	ExpectedSeq    int64
+	ExpectedDigest []byte
+}
+
+type SecurityJournalCheck struct {
+	ID             int64
+	CheckedAt      pgtype.Timestamptz
+	Status         string
+	ExpectedSeq    int64
+	ExpectedDigest []byte
+	AfterSeq       int64
+	Repeats        int64
+	OperatorName   string
+}
+
+type SecurityJournalHead struct {
+	Singleton bool
+	Seq       int64
+	Digest    []byte
+}
+
+type SecurityKey struct {
+	Handle       pgtype.UUID
+	UserID       int32
+	Label        string
+	CredentialID []byte
+	Credential   []byte
+	CreatedAt    pgtype.Timestamptz
+	UsedAt       pgtype.Timestamptz
+}
+
+type SecurityKeyOwner struct {
+	UserID     int32
+	UserHandle pgtype.UUID
+}
+
+type SecurityKnownDevice struct {
+	UserID    int32
+	Marker    []byte
+	LastLogin pgtype.Timestamptz
+}
+
+type SecurityOperatorTicket struct {
+	UserID       int32
+	Purpose      string
+	Digest       []byte
+	ExpiresAt    pgtype.Timestamptz
+	OperatorName string
+}
+
+type SecurityReceipt struct {
+	UserID   int32
+	LastSeen int64
+}
+
+type SecurityRescue struct {
+	UserID    int32
+	ID        pgtype.UUID
+	Sealed    []byte
+	ExpiresAt pgtype.Timestamptz
+}
+
+type SecuritySession struct {
+	SessionID     pgtype.UUID
+	Handle        pgtype.UUID
+	Device        string
+	Network       string
+	SeenAt        pgtype.Timestamptz
+	Verified      bool
+	NoticeThrough int64
+	AdminUntil    pgtype.Timestamptz
+	StepUntil     pgtype.Timestamptz
+}
+
 type Session struct {
 	SessionID  pgtype.UUID
 	UserID     int32
 	CreatedAt  pgtype.Timestamptz
 	ExpiresAt  pgtype.Timestamptz
 	RememberMe bool
+}
+
+type SiteAnnouncement struct {
+	ID        int32
+	Revision  int32
+	Title     string
+	Body      string
+	Placement string
+	Audience  []string
+	StartsAt  pgtype.Timestamptz
+	EndsAt    pgtype.Timestamptz
+	Published bool
+	UpdatedAt pgtype.Timestamptz
+}
+
+type SiteAnnouncementEvent struct {
+	AnnouncementID int32
+	Revision       int32
+	VisitorID      pgtype.UUID
+	Dismissed      bool
+}
+
+type SiteAudit struct {
+	ID        int32
+	ActorID   int32
+	Action    string
+	EntityID  int32
+	Detail    string
+	CreatedAt pgtype.Timestamptz
+}
+
+type SiteDocRelease struct {
+	VersionID      int32
+	ActorID        int32
+	PrivacyChecked bool
+	CreatedAt      pgtype.Timestamptz
+}
+
+type SiteDocVersion struct {
+	ID         int32
+	DocumentID int32
+	CategoryID pgtype.Int4
+	ActorID    int32
+	Title      string
+	Body       string
+	CreatedAt  pgtype.Timestamptz
+}
+
+type SiteDocument struct {
+	ID                 int32
+	PageKey            string
+	SourceTicketID     pgtype.Int4
+	DraftVersionID     pgtype.Int4
+	PublishedVersionID pgtype.Int4
+	PublishedAt        pgtype.Timestamptz
+	Revision           int32
+	UpdatedAt          pgtype.Timestamptz
+}
+
+type SiteHelpCategory struct {
+	ID       int32
+	Name     string
+	Revision int32
+}
+
+type SiteHelpVote struct {
+	VersionID int32
+	UserID    int32
+	Helpful   bool
+}
+
+type SitePublicDocument struct {
+	ID          int32
+	PageKey     string
+	Title       string
+	Body        string
+	CategoryID  pgtype.Int4
+	PublishedAt pgtype.Timestamptz
+	VersionID   int32
+}
+
+type SiteRevision struct {
+	Revision  int32
+	ActorID   pgtype.Int4
+	Settings  []byte
+	Summary   string
+	CreatedAt pgtype.Timestamptz
+}
+
+type SupportEvent struct {
+	ID        int32
+	TicketID  int32
+	ActorID   int32
+	Action    string
+	Detail    string
+	CreatedAt pgtype.Timestamptz
+}
+
+type SupportImage struct {
+	ID         int32
+	OwnerID    int32
+	MessageID  pgtype.Int4
+	StorageKey pgtype.UUID
+	ByteSize   int32
+	CreatedAt  pgtype.Timestamptz
+}
+
+type SupportMessage struct {
+	ID        int32
+	TicketID  int32
+	ActorID   int32
+	Body      string
+	Private   bool
+	CreatedAt pgtype.Timestamptz
+}
+
+type SupportTemplate struct {
+	ID       int32
+	Title    string
+	Body     string
+	Revision int32
+}
+
+type SupportTemplateEvent struct {
+	ID         int32
+	ActorID    int32
+	TemplateID int32
+	Title      string
+	Note       string
+	CreatedAt  pgtype.Timestamptz
+}
+
+type SupportTicket struct {
+	ID              int32
+	RequesterID     int32
+	TargetID        pgtype.Int4
+	Category        string
+	Subject         string
+	Status          string
+	Priority        string
+	AssigneeID      pgtype.Int4
+	Escalated       bool
+	CreatedAt       pgtype.Timestamptz
+	UpdatedAt       pgtype.Timestamptz
+	PublicUpdatedAt pgtype.Timestamptz
+	DueAt           pgtype.Timestamptz
+	FirstReplyAt    pgtype.Timestamptz
+	ResolvedAt      pgtype.Timestamptz
+	ResolvedBy      pgtype.Int4
+	Rating          pgtype.Int4
+	RatedAt         pgtype.Timestamptz
+	Revision        int32
+	PublicRevision  int32
 }
 
 type User struct {
@@ -151,4 +1201,60 @@ type User struct {
 	BannerUrl        string
 	BirthDate        pgtype.Date
 	PolicyAcceptedAt pgtype.Timestamptz
+}
+
+type UserInbox struct {
+	ID          int32
+	RecipientID int32
+	ActorID     int32
+	Kind        string
+	CreatedAt   pgtype.Timestamptz
+	ReadAt      pgtype.Timestamptz
+	PostID      int32
+	CommentID   pgtype.Int4
+	Reason      pgtype.Text
+	ExpiresAt   pgtype.Timestamptz
+}
+
+type VisibleComment struct {
+	ID               int32
+	ParentID         pgtype.Int4
+	PostID           int32
+	UserID           int32
+	Content          string
+	CreatedAt        pgtype.Timestamptz
+	UpdatedAt        pgtype.Timestamptz
+	HiddenByReportID pgtype.Int4
+}
+
+type VisibleNotification struct {
+	ID          int32
+	RecipientID int32
+	ActorID     int32
+	PostID      int32
+	CommentID   pgtype.Int4
+	Kind        string
+	CreatedAt   pgtype.Timestamptz
+	ReadAt      pgtype.Timestamptz
+}
+
+type VisiblePost struct {
+	ID         int32
+	Uuid       pgtype.UUID
+	CategoryID int32
+	Type       string
+	Title      string
+	Content    string
+	UserID     int32
+	SeoMeta    []byte
+	Files      []byte
+	CreatedAt  pgtype.Timestamptz
+	UpdatedAt  pgtype.Timestamptz
+	Pinned     bool
+	Locked     bool
+}
+
+type VisibleTag struct {
+	PostID int32
+	Tag    string
 }

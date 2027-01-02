@@ -16,6 +16,7 @@ import {
 } from '@/entities/category';
 
 import { AppRouter } from '@/shared/config/app-router';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import { Button, SearchForm } from '@/shared/ui';
 
 const CATEGORY_QUERY_KEY = 'category';
@@ -26,6 +27,7 @@ export function PostsHeader({
   guides,
 }: PostScope) {
   const searchParams = useSearchParams();
+  const { posts } = useSiteSettings();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -36,6 +38,9 @@ export function PostsHeader({
     refetch,
   } = useCategories();
   const currentCategory = searchParams.get(CATEGORY_QUERY_KEY) || '';
+  const description = categories.find(
+    ({ name }) => name === currentCategory,
+  )?.description;
   const options = [
     { name: '', label: 'Все разделы', icon: BsGrid3X2GapFill },
     ...categories.map(({ name }) => ({
@@ -83,16 +88,22 @@ export function PostsHeader({
               К профилю
             </Button>
           )}
-          <Button
-            size='lg'
-            color='purple'
-            href={
-              favorites ? AppRouter.posts.root : newPostRoute(currentCategory)
-            }
-            className='w-full max-w-120 whitespace-nowrap xl:w-fit'
-          >
-            {favorites ? 'Ко всем постам' : 'Создать новый пост'}
-          </Button>
+          {favorites || posts ? (
+            <Button
+              size='lg'
+              color='purple'
+              href={
+                favorites ? AppRouter.posts.root : newPostRoute(currentCategory)
+              }
+              className='w-full max-w-120 whitespace-nowrap xl:w-fit'
+            >
+              {favorites ? 'Ко всем постам' : 'Создать новый пост'}
+            </Button>
+          ) : (
+            <p className='text-sm text-slate-400'>
+              Публикация постов временно отключена.
+            </p>
+          )}
         </div>
       </div>
       <SearchForm
@@ -133,6 +144,11 @@ export function PostsHeader({
             </li>
           )}
         </ul>
+      )}
+      {description && (
+        <p className='text-sm leading-6 wrap-anywhere whitespace-pre-line text-slate-300'>
+          {description}
+        </p>
       )}
       <SelectedTags />
     </header>

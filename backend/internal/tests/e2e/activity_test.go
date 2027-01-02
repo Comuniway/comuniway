@@ -160,7 +160,7 @@ func TestActivityAndReadState(t *testing.T) {
 	reply := notifications(owner).Notifications[0]
 	require.Equal(t, "reply", string(reply.Kind))
 	require.Equal(t, answer, reply.CommentId.Value)
-	require.Equal(t, postID, reply.PostId)
+	require.Equal(t, postID, reply.PostId.Or(0))
 	comment(another, postID, answer, "Ещё ответ")
 	unread(owner, 2)
 	unread(reader, 1)

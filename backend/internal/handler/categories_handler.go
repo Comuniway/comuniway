@@ -30,6 +30,9 @@ func (h *CategoriesHandler) CategoriesList(ctx context.Context) (api.CategoriesL
 			ID:   category.ID,
 			Name: category.Name,
 		}
+		if category.Description != "" {
+			response[i].Description.SetTo(category.Description)
+		}
 	}
 	return &response, nil
 }

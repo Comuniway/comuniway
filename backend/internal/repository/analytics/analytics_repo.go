@@ -30,7 +30,11 @@ func NewAnalyticsRepo(dsn string) (*AnalyticsRepo, error) {
 }
 
 func pgUUID(u uuid.UUID) pgtype.UUID {
-	return pgtype.UUID{Bytes: u, Valid: true}
+	return pgtype.UUID{Bytes: u, Valid: u != (uuid.UUID{})}
+}
+
+func visitText(s string) pgtype.Text {
+	return pgtype.Text{String: s, Valid: s != ""}
 }
 
 func pgTimestamptz(t time.Time) pgtype.Timestamptz {
@@ -45,6 +49,14 @@ func (r *AnalyticsRepo) InsertVisitBatch(ctx context.Context, batch model.Analyt
 	return r.queries.AnalyticsVisitBatchInsert(ctx, analyticsDb.AnalyticsVisitBatchInsertParams{
 		UserID:             uid,
 		ClientBatchID:      pgUUID(batch.ClientBatchID),
+		SessionID:          pgUUID(batch.SessionID),
+		VisitorID:          pgUUID(batch.VisitorID),
+		Device:             visitText(batch.Device),
+		Source:             visitText(batch.Source),
+		ReferrerDomain:     visitText(batch.ReferrerDomain),
+		UtmSource:          visitText(batch.UTMSource),
+		UtmMedium:          visitText(batch.UTMMedium),
+		UtmCampaign:        visitText(batch.UTMCampaign),
 		ActiveDurationMs:   batch.ActiveDurationMs,
 		VisibleDurationMs:  batch.VisibleDurationMs,
 		IsMobile:           batch.IsMobile,

@@ -65,6 +65,7 @@ type MyComment struct {
 }
 
 type Notification struct {
+	ExpiresAt time.Time
 	ID        int
 	Kind      string
 	CreatedAt time.Time

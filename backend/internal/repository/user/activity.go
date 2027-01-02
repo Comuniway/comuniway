@@ -111,7 +111,8 @@ func (r *UserRepo) Notifications(ctx context.Context, userID, offset, limit int)
 	}
 	for _, row := range rows {
 		result.Items = append(result.Items, model.Notification{
-			ID: int(row.ID), Kind: row.Kind, CreatedAt: row.CreatedAt.Time, Read: row.IsRead,
+			ExpiresAt: row.ExpiresAt.Time,
+			ID:        int(row.ID), Kind: row.Kind, CreatedAt: row.CreatedAt.Time, Read: row.IsRead,
 			Actor:  repository.Author(row.ActorID, row.Username, row.DisplayName, row.AvatarUrl.String, row.Role, row.Rank),
 			PostID: int(row.PostID), Title: row.Title, CommentID: int(row.CommentID.Int32), Excerpt: row.Excerpt,
 		})

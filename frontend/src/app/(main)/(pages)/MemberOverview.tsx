@@ -8,6 +8,7 @@ import { ProfileChapterList, ProfileSidebar } from '@/widgets/profile-sidebar';
 import { ProfileStats } from '@/widgets/profile-stats';
 
 import { MemberPosts, ProfileDashboard } from '@/features/profile-dashboard';
+import { ImageReportButton, ReportButton } from '@/features/report';
 
 import { useMemberProfile } from '@/entities/user';
 
@@ -94,7 +95,30 @@ export function MemberOverview({
       <ProfileLoader id={id}>
         {(profile) => (
           <>
-            <ProfileHero profile={profile} own={own} />
+            <div className='grid min-w-0 gap-2'>
+              <ProfileHero profile={profile} own={own} />
+              {!own && (
+                <div className='flex flex-wrap justify-end gap-x-5 gap-y-1'>
+                  <ImageReportButton
+                    placement='avatar'
+                    id={profile.author.id}
+                    authorId={profile.author.id}
+                    urls={[profile.author.avatarUrl]}
+                  />
+                  <ImageReportButton
+                    placement='banner'
+                    id={profile.author.id}
+                    authorId={profile.author.id}
+                    urls={[profile.bannerUrl]}
+                  />
+                  <ReportButton
+                    kind='profile'
+                    id={profile.author.id}
+                    authorId={profile.author.id}
+                  />
+                </div>
+              )}
+            </div>
             {own ? (
               <ProfileStats rank={profile.author.rank} />
             ) : (

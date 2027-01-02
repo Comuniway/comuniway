@@ -12,6 +12,14 @@ import (
 type AnalyticsVisitBatchInsert struct {
 	UserID             *int
 	ClientBatchID      uuid.UUID
+	SessionID          uuid.UUID
+	VisitorID          uuid.UUID
+	Device             string
+	Source             string
+	ReferrerDomain     string
+	UTMSource          string
+	UTMMedium          string
+	UTMCampaign        string
 	ActiveDurationMs   int64
 	VisibleDurationMs  int64
 	IsMobile           bool

@@ -10,6 +10,7 @@ import { parseCommentText } from '@/entities/comment';
 import { selectIsAuthenticated, useAuthStore } from '@/entities/session';
 import { mapUserToMessageAuthor, useUser } from '@/entities/user';
 
+import { restrictionMessage } from '@/shared/lib/helpers/accountRestriction';
 import { postLoginRoute } from '@/shared/lib/helpers/authReturn';
 import { Input } from '@/shared/ui';
 
@@ -31,8 +32,8 @@ export function AddCommentForm({
   const currentUser = user?.user ?? null;
   const author = currentUser ? mapUserToMessageAuthor(currentUser) : null;
 
-  const { mutate, isPending } = useAddComment(postId, author);
-  const [hasError, setHasError] = useState(false);
+  const { mutateAsync, isPending } = useAddComment(postId, author);
+  const [errorText, setErrorText] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
 
   if (!isAuthenticated) {
@@ -46,7 +47,7 @@ export function AddCommentForm({
     );
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const contentMd = text.trim();
@@ -57,17 +58,26 @@ export function AddCommentForm({
     const parentCommentId = reference ? Number(reference.commentId) : undefined;
 
     onTextChange('');
-    setHasError(false);
+    setErrorText('');
 
-    mutate(
-      { path: { postId }, body: { contentMd, parentCommentId } },
-      {
-        onError: () => {
-          onTextChange(contentMd);
-          setHasError(true);
-        },
-      },
-    );
+    try {
+      await mutateAsync({
+        path: { postId },
+        body: { contentMd, parentCommentId },
+      });
+    } catch (error) {
+      // A refetch can replace the editor with a closed thread before the error arrives.
+      onTextChange(text);
+      setErrorText(
+        error &&
+          typeof error === 'object' &&
+          'message' in error &&
+          error.message === 'discussion_closed'
+          ? 'Обсуждение закрыто. Новые комментарии недоступны.'
+          : (restrictionMessage(error) ??
+              'Не удалось отправить комментарий. Попробуйте ещё раз.'),
+      );
+    }
   };
 
   return (
@@ -82,6 +92,7 @@ export function AddCommentForm({
       </label>
       <Input
         isTextarea
+        data-forum-compose=''
         disabled={isPending}
         maxLength={10000}
         ref={inputRef}
@@ -97,9 +108,9 @@ export function AddCommentForm({
         actionIconLabel='Отправить комментарий'
         onActionIconClick={() => formRef.current?.requestSubmit()}
       />
-      {hasError && (
-        <p role='alert' className='text-red-ff text-sm'>
-          Не удалось отправить комментарий. Попробуйте ещё раз.
+      {errorText && (
+        <p role='alert' className='text-red-ff text-sm wrap-anywhere'>
+          {errorText}
         </p>
       )}
     </form>

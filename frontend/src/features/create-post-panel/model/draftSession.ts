@@ -59,21 +59,77 @@ function store(key: string, value?: unknown) {
   }
 }
 
-// One editor per viewer. Only pending changes live in tab storage for a signed-in user.
+type Editor = {
+  restore: (draft?: CreatePostTypes) => void;
+  status: (state: DraftStatus) => void;
+};
+
+// A closing editor can still have a keepalive PUT in flight. Its successor in
+// this tab must adopt that same queue, including unsent edits and the revision.
+const writing = new Map<number, ReturnType<typeof draftQueue>>();
+
+function resume(userId: number) {
+  const queue = writing.get(userId);
+  if (queue && !queue.matchesBackup()) {
+    // The tab's saved state was cleared or replaced since the last edit.
+    // The old PUT may still settle, but may no longer drain or update the queue.
+    writing.delete(userId);
+    queue.close();
+    return;
+  }
+  return queue;
+}
+
 export function draftSession(
   userId: number | null,
-  restore: (draft?: CreatePostTypes) => void,
-  status: (state: DraftStatus) => void,
+  restore: Editor['restore'],
+  status: Editor['status'],
 ) {
+  const view = { restore, status };
+  let queue: ReturnType<typeof draftQueue> | undefined;
+  return {
+    start() {
+      queue =
+        (userId === null ? undefined : resume(userId)) ?? draftQueue(userId);
+      queue.attach(view);
+    },
+    change(draft?: CreatePostTypes) {
+      if (queue?.owns(view)) queue.change(draft);
+    },
+    async flush() {
+      if (queue?.owns(view)) await queue.flush();
+    },
+    retry() {
+      if (queue?.owns(view)) queue.retry();
+    },
+    resolve(local: boolean) {
+      if (queue?.owns(view)) queue.resolve(local);
+    },
+    close() {
+      if (queue?.owns(view)) queue.close();
+      queue = undefined;
+    },
+  };
+}
+
+function draftQueue(userId: number | null) {
   const key = guestKey + ':' + userId;
   let revision: number | null = null;
   let pending: Backup | undefined;
+  let persisted = true;
+  function matchesBackup() {
+    // If storage was disabled the in-memory copy is the only one available.
+    return (
+      !persisted ||
+      JSON.stringify(read(key, backupSchema)) === JSON.stringify(pending)
+    );
+  }
   let conflict: PostDraftState | undefined;
   let busy = false;
-  let closed = false;
+  let editor: Editor | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const show = (state: DraftStatus) => {
-    if (!closed) status(state);
+    editor?.status(state);
   };
 
   function accept(server: PostDraftState) {
@@ -81,7 +137,7 @@ export function draftSession(
     conflict = undefined;
     revision = server.revision;
     store(key);
-    restore(server.draft);
+    editor?.restore(server.draft);
     show(server.draft ? 'saved' : 'idle');
   }
 
@@ -92,7 +148,7 @@ export function draftSession(
       const { data } = await myPostDraft({
         signal: AbortSignal.timeout(10000),
       });
-      if (closed) return;
+      if (!editor) return;
       if (data?.userId !== userId) return show('error');
       if (
         !pending ||
@@ -123,6 +179,7 @@ export function draftSession(
     if (userId === null || !pending || conflict || busy) return;
     if (revision === null) return load();
     busy = true;
+    writing.set(userId, queue);
     show('saving');
     try {
       // Serialize PUTs so typing while a save is in flight uses the returned revision.
@@ -138,6 +195,8 @@ export function draftSession(
             signal: AbortSignal.timeout(10000),
           },
         );
+        if (writing.get(userId) !== queue || (!editor && !matchesBackup()))
+          return;
         if (response?.status === 409) {
           revision = null;
           break;
@@ -151,15 +210,16 @@ export function draftSession(
           show(sent.draft ? 'saved' : 'idle');
         } else {
           pending.revision = revision;
-          store(key, pending);
+          persisted = store(key, pending);
         }
       }
     } catch {
       return show('error');
     } finally {
       busy = false;
+      if (writing.get(userId) === queue) writing.delete(userId);
     }
-    if (revision === null && !closed) await load();
+    if (revision === null && editor) await load();
   }
 
   function change(draft?: CreatePostTypes) {
@@ -168,18 +228,28 @@ export function draftSession(
       return;
     }
     pending = { revision, draft: draft && draftSchema.parse(draft) };
-    store(key, pending);
+    persisted = store(key, pending);
     if (conflict) return;
     clearTimeout(timer);
     show('saving');
-    timer = setTimeout(flush, 800);
+    // An in-flight save drains pending edits itself. Don't leave a timer
+    // that would retry an error behind the user's back.
+    if (!busy) timer = setTimeout(flush, 800);
   }
 
-  return {
-    start() {
+  const queue = {
+    matchesBackup,
+    owns: (view: Editor) => editor === view,
+    attach(view: Editor) {
+      editor = view;
+      if (busy) {
+        view.restore(pending?.draft);
+        show('saving');
+        return;
+      }
       if (userId === null) {
         const guest = read(guestKey, draftSchema);
-        if (guest) restore(guest);
+        if (guest) view.restore(guest);
         show('idle');
         return;
       }
@@ -194,7 +264,7 @@ export function draftSession(
           store(guestKey);
         store(transferKey);
       }
-      if (pending) restore(pending.draft);
+      if (pending) view.restore(pending.draft);
       void load();
     },
     change,
@@ -211,11 +281,12 @@ export function draftSession(
       void flush();
     },
     close() {
-      closed = true;
+      editor = undefined;
       clearTimeout(timer);
       if (revision !== null) void flush();
     },
   };
+  return queue;
 }
 
 export const transferDraft = (draft: CreatePostTypes) =>

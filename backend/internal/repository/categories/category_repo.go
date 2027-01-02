@@ -15,6 +15,7 @@ import (
 )
 
 type dataCache struct {
+	ordered  []model.Category
 	idToName map[int]string
 	nameToID map[string]int
 }
@@ -76,15 +77,18 @@ func (r *CategoryRepo) loadCacheFromDB(ctx context.Context) (*dataCache, error) 
 	}
 
 	res := &dataCache{
+		ordered:  make([]model.Category, 0, len(rows)),
 		idToName: make(map[int]string, len(rows)+1),
 		nameToID: make(map[string]int, len(rows)+1),
 	}
 	for _, row := range rows {
 		id := int(row.ID)
+		res.ordered = append(res.ordered, model.Category{ID: id, Name: row.Name, Description: row.Description})
 		res.idToName[id] = row.Name
 		res.nameToID[row.Name] = id
 	}
 	if _, ok := res.idToName[defaultCategory.ID]; !ok {
+		res.ordered = append([]model.Category{defaultCategory}, res.ordered...)
 		res.idToName[defaultCategory.ID] = defaultCategory.Name
 		res.nameToID[defaultCategory.Name] = defaultCategory.ID
 	}
@@ -111,14 +115,7 @@ func (r *CategoryRepo) GetAllList(ctx context.Context) ([]model.Category, error)
 	}
 	r.atomicCache.Store(cache)
 
-	categories := make([]model.Category, 0, len(cache.idToName))
-	for id, name := range cache.idToName {
-		categories = append(categories, model.Category{
-			ID:   id,
-			Name: name,
-		})
-	}
-	return categories, nil
+	return cache.ordered, nil
 }
 
 // get categories (id, name) by list of category IDs

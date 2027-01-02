@@ -11,6 +11,9 @@ import AccountSection from '../../AccountSection';
 
 import AccountSecurity from './AccountSecurity';
 
+import { AccountProtection } from '@/features/account-security/AccountProtection';
+
+import { useSecurityState } from '@/entities/account-protection';
 import { useViewerId } from '@/entities/session';
 import { invalidateMembers, useUser } from '@/entities/user';
 
@@ -27,7 +30,9 @@ import {
   profileUpdateMutation,
   userMeQueryKey,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
+import { moderationAvailable } from '@/shared/config/admin';
 import { AppRouter } from '@/shared/config/app-router';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import { isApiUrl } from '@/shared/guards/isApiUrl.guard';
 import { isMediaUrl } from '@/shared/guards/isMediaUrl';
 import { cn } from '@/shared/lib/classNames';
@@ -53,12 +58,14 @@ const photoFields = [
 function SettingsForm({ profile }: { profile: MemberProfile }) {
   const client = useQueryClient();
   const { user } = useUser();
+  const security = useSecurityState(String(profile.author.id));
   const [values, setValues] = useState<ProfileUpdateRequest>(() => ({
     ...fields(profile),
     birthDate: user?.user.birthDate ?? '',
   }));
   const [photoError, setPhotoError] = useState('');
   const [validation, setValidation] = useState('');
+  const site = useSiteSettings();
   const upload = useMutation(mediaUploadMutation());
   const save = useMutation({
     ...profileUpdateMutation(),
@@ -96,10 +103,11 @@ function SettingsForm({ profile }: { profile: MemberProfile }) {
       !['image/jpeg', 'image/webp', 'image/png', 'image/gif'].includes(
         file.type,
       ) ||
-      file.size > 5 * 1024 * 1024
+      !site.images ||
+      file.size > site.uploadLimitMiB * 1024 * 1024
     ) {
       setPhotoError(
-        'Выберите изображение JPG, PNG, GIF или WebP размером до 5 МБ.',
+        `Выберите изображение JPG, PNG, GIF или WebP размером до ${site.uploadLimitMiB} МБ.`,
       );
       return;
     }
@@ -171,20 +179,22 @@ function SettingsForm({ profile }: { profile: MemberProfile }) {
               <div className='min-w-0'>
                 <p className='mb-1 font-medium'>{label}</p>
                 <div className='flex flex-wrap gap-3 text-sm'>
-                  <label className='text-purple-86 cursor-pointer rounded focus-within:outline-2 hover:underline'>
-                    {values[key] ? 'Заменить' : 'Загрузить'}
-                    <input
-                      type='file'
-                      className='sr-only'
-                      aria-label={label}
-                      accept='image/jpeg,image/png,image/webp,image/gif'
-                      onChange={(event) => {
-                        const file = event.target.files?.[0];
-                        event.target.value = '';
-                        if (file) void uploadPhoto(key, file);
-                      }}
-                    />
-                  </label>
+                  {site.images && (
+                    <label className='text-purple-86 cursor-pointer rounded focus-within:outline-2 hover:underline'>
+                      {values[key] ? 'Заменить' : 'Загрузить'}
+                      <input
+                        type='file'
+                        className='sr-only'
+                        aria-label={label}
+                        accept='image/jpeg,image/png,image/webp,image/gif'
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          event.target.value = '';
+                          if (file) void uploadPhoto(key, file);
+                        }}
+                      />
+                    </label>
+                  )}
                   {values[key] && (
                     <button
                       type='button'
@@ -205,8 +215,10 @@ function SettingsForm({ profile }: { profile: MemberProfile }) {
           <div className='text-gray-9e text-sm md:col-span-2'>
             {upload.isPending ? (
               <span role='status'>Загрузка изображения…</span>
+            ) : site.images ? (
+              `JPG, PNG, GIF или WebP до ${site.uploadLimitMiB} МБ. Изменения появятся в профиле после сохранения.`
             ) : (
-              'JPG, PNG, GIF или WebP до 5 МБ. Изменения появятся в профиле после сохранения.'
+              'Загрузка изображений временно отключена.'
             )}
             {photoError && (
               <p role='alert' className='text-red-ff mt-2'>
@@ -323,7 +335,54 @@ function SettingsForm({ profile }: { profile: MemberProfile }) {
   return (
     <div className='grid min-w-0 grid-cols-1 gap-6'>
       {profileForm}
-      <AccountSecurity disabled={busy} username={profile.author.username} />
+      {moderationAvailable() &&
+        (security.data && user?.user.email ? (
+          <AccountProtection
+            id={profile.author.id}
+            username={profile.author.username}
+            email={user.user.email}
+            state={security.data}
+            refresh={() => void security.refetch()}
+            disabled={busy}
+          />
+        ) : (
+          <Tile size='xl'>
+            {security.isError ? (
+              <p role='alert'>
+                Не удалось получить настройки безопасности.{' '}
+                <button
+                  className='text-violet-300 underline'
+                  onClick={() => void security.refetch()}
+                >
+                  Повторить
+                </button>
+              </p>
+            ) : (
+              <p role='status'>Загружаем настройки безопасности…</p>
+            )}
+          </Tile>
+        ))}
+      <AccountSecurity
+        disabled={busy}
+        username={profile.author.username}
+        enabled={security.data?.enabled}
+        onChange={() => void security.refetch()}
+      />
+      {moderationAvailable() && (
+        <Tile className='flex flex-wrap items-center justify-between gap-4'>
+          <h2 className='text-xl font-semibold'>Поддержка</h2>
+          <div className='flex flex-wrap gap-3'>
+            <Button href={AppRouter.profile.support} color='bordered'>
+              Мои обращения
+            </Button>
+            {site.support && (
+              <Button href={AppRouter.support} color='purple'>
+                Написать в поддержку
+              </Button>
+            )}
+          </div>
+        </Tile>
+      )}
     </div>
   );
 }

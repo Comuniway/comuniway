@@ -9,7 +9,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import logo from '@/shared/assets/images/logo.svg';
+import { moderationAvailable } from '@/shared/config/admin';
 import { AppRouter } from '@/shared/config/app-router';
+import { brandUrl, useSiteSettings } from '@/shared/config/site-settings';
 import { Button, Container, Input, Label } from '@/shared/ui';
 
 const navigationLinks = [
@@ -17,18 +19,33 @@ const navigationLinks = [
   { label: 'Участники', href: AppRouter.participants },
   { label: 'Блог', href: AppRouter.blog.root },
   { label: 'Правила', href: AppRouter.rules.root },
+  ...(moderationAvailable()
+    ? [{ label: 'О проекте', href: AppRouter.about }]
+    : []),
 ];
 
 const supportLinks = [
-  { label: 'Помощь', href: AppRouter.support },
+  ...(moderationAvailable()
+    ? [
+        { label: 'База знаний', href: AppRouter.help },
+        { label: 'Написать в поддержку', href: AppRouter.support },
+        { label: 'Мои обращения', href: AppRouter.profile.support },
+      ]
+    : []),
   { label: 'Правила форума', href: AppRouter.rules.root },
-  { label: 'Обратная связь', href: AppRouter.support },
-  { label: 'Баг-трекер', href: AppRouter.support },
 ];
 
 const legalLinks = [
-  { label: 'Политика конфиденциальности', href: AppRouter.main },
-  { label: 'Условия использования', href: AppRouter.main },
+  {
+    label: 'Политика конфиденциальности',
+    href: moderationAvailable() ? AppRouter.policy.privacy : AppRouter.main,
+  },
+  {
+    label: 'Условия использования',
+    href: moderationAvailable()
+      ? AppRouter.policy.userAgreement
+      : AppRouter.main,
+  },
 ];
 
 const socialLinks = [
@@ -40,23 +57,31 @@ const socialLinks = [
 ];
 
 export function Footer() {
+  const site = useSiteSettings();
   return (
     <footer className='bg-dark-0e relative after:absolute after:top-0 after:right-0 after:left-0 after:h-px after:bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--color-light)_15%,transparent),transparent)] after:content-[""]'>
       <Container>
         <div className='grid grid-cols-1 justify-between gap-10 py-8 sm:grid-cols-2 lg:py-12.5 xl:grid-cols-[auto_auto_auto_auto]'>
           <section>
             <Link href={AppRouter.main} className='inline-flex'>
-              <Image
-                src={logo}
-                alt='Comuniway'
-                width={180}
-                height={33}
-                className='w-34 lg:w-42'
-              />
+              {!site.logo && site.name !== 'Comuniway' ? (
+                <span className='max-w-60 text-xl font-bold wrap-anywhere text-violet-300'>
+                  {site.name}
+                </span>
+              ) : (
+                <Image
+                  unoptimized={!!site.logo}
+                  src={site.logo ? brandUrl(site.logo) : logo}
+                  alt={site.name}
+                  width={180}
+                  height={33}
+                  className='max-h-12 w-34 object-contain object-left lg:w-42'
+                />
+              )}
             </Link>
 
             <p className='text-gray-9e mt-4 max-w-64 text-[16px] leading-5'>
-              Место, где идеи становятся реальностью, а люди - друзьями
+              {site.description}
             </p>
 
             <ul className='mt-5 flex items-center gap-5'>
@@ -90,13 +115,17 @@ export function Footer() {
           <nav aria-label='Поддержка' className='flex flex-col gap-y-3.75'>
             <h2 className='text-[18px] font-bold'>Поддержка</h2>
             <ul className='text-gray-9e flex flex-col gap-y-1.25 text-[16px] leading-5'>
-              {supportLinks.map(({ label, href }) => (
-                <li key={label}>
-                  <Link href={href} className='hover:text-purple-86'>
-                    {label}
-                  </Link>
-                </li>
-              ))}
+              {supportLinks
+                .filter(
+                  (link) => site.support || link.href !== AppRouter.support,
+                )
+                .map(({ label, href }) => (
+                  <li key={label}>
+                    <Link href={href} className='hover:text-purple-86'>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
             </ul>
           </nav>
 
@@ -130,7 +159,7 @@ export function Footer() {
 
         <div className='text-gray-9e flex flex-col gap-6 py-5 text-[16px] lg:flex-row lg:items-center lg:justify-between'>
           <p>
-            © 2024 <span className='font-medium'>Comuniway</span>. Все права
+            © 2024 <span className='font-medium'>{site.name}</span>. Все права
             защищены.
           </p>
 

@@ -11,10 +11,10 @@ import (
 )
 
 func TestPasswordRules(t *testing.T) {
-	for _, value := range []string{"abc1234", "onlyletters", "ABCDEFG1", strings.Repeat("x", 128) + "1", "a1🙂🙂🙂"} {
+	for _, value := range []string{"abc1234", "onlyletters", "ABCDEFG1", strings.Repeat("x", 128) + "1", "a1🙂🙂🙂", "shortnewpass12", "PASSWORD123456789", "comuniway123456", strings.Repeat("ж", 20), strings.Repeat(" ", 26)} {
 		require.False(t, ValidNew(value))
 	}
-	for _, value := range []string{"a1🙂🙂🙂🙂🙂🙂", "a1привет", strings.Repeat("x", 127) + "1"} {
+	for _, value := range []string{"моя тихая зимняя улица", "вечер на озере🍃", "A gentle violet sunrise", strings.Repeat("x", 127) + "1"} {
 		require.True(t, ValidNew(value))
 	}
 }

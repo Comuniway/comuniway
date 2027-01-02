@@ -14,6 +14,7 @@ import { Burger } from './Burger';
 
 import logo from '@/shared/assets/images/logo.svg';
 import { AppRouter } from '@/shared/config/app-router';
+import { brandUrl, useSiteSettings } from '@/shared/config/site-settings';
 import {
   useMenuActions,
   useMenuIsOpen,
@@ -29,6 +30,7 @@ interface HeaderProps {
 
 export function Header(props: HeaderProps) {
   const { menuRef, burgerRef } = props;
+  const site = useSiteSettings();
   const pathname = usePathname();
 
   const isOpen = useMenuIsOpen();
@@ -58,21 +60,28 @@ export function Header(props: HeaderProps) {
   return (
     <header className='bg-dark-0e sticky top-0 z-50 w-full py-2.5 after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--color-light)_15%,transparent),transparent)] after:content-[""]'>
       <Container className='flex items-center justify-between gap-x-5'>
-        <h1 className='visually-hidden'>Comuniway</h1>
+        <h1 className='visually-hidden'>{site.name}</h1>
         <Link href={AppRouter.main} className='flex w-fit lg:shrink-0'>
-          <Image
-            src={logo}
-            alt='Comuniway'
-            width={240}
-            height={44}
-            loading='eager'
-            fetchPriority='high'
-            className='min-w-18'
-          />
+          {!site.logo && site.name !== 'Comuniway' ? (
+            <span className='max-w-36 truncate text-xl font-bold text-violet-300 md:max-w-56'>
+              {site.name}
+            </span>
+          ) : (
+            <Image
+              unoptimized={!!site.logo}
+              src={site.logo ? brandUrl(site.logo) : logo}
+              alt={site.name}
+              width={240}
+              height={44}
+              loading='eager'
+              fetchPriority='high'
+              className='max-h-11 min-w-18 object-contain object-left xl:max-2xl:w-48'
+            />
+          )}
         </Link>
 
         <ScrollX className='py-2'>
-          <nav className='[&_a:hover]:text-purple-67 hidden shrink gap-x-5 text-[18px] font-medium xl:flex [&_a]:transition-colors'>
+          <nav className='[&_a:hover]:text-purple-67 hidden shrink gap-x-4 font-medium xl:flex 2xl:gap-x-5 2xl:text-[18px] [&_a]:transition-colors'>
             {navLinks.map(({ label, href }) => {
               const isActive = isNavLinkActive(pathname, href);
 
@@ -96,7 +105,7 @@ export function Header(props: HeaderProps) {
           </nav>
         </ScrollX>
 
-        <div className='flex shrink-0 items-center gap-x-6.25'>
+        <div className='flex shrink-0 items-center gap-x-6.25 xl:max-2xl:gap-x-4'>
           <Link
             href={`${AppRouter.posts.root}#post-search`}
             title='Поиск по форуму'

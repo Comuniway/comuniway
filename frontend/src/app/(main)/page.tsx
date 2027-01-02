@@ -7,6 +7,7 @@ import {
   CommunityStats,
   ForumHighlights,
   HomeAction,
+  SiteName,
 } from './ui/ForumHighlights';
 import RecentGuides from './ui/RecentGuides';
 import HeroSection from './HeroCards';
@@ -73,13 +74,18 @@ export default function Home() {
               <br />
               Будь частью
               <br />
-              <span className='text-purple-67'>Comuniway</span>
+              <span className='text-purple-67 wrap-anywhere'>
+                <SiteName />
+              </span>
             </h1>
 
             <p className='text-gray-light leading-6'>
-              <span className='font-medium'>Comuniway</span> — это форум для
-              тех, кто ценит живое общение, обмен знаниями и поддержку
-              сообщества. Присоединяйся и стань частью чего-то большего.
+              <span className='font-medium wrap-anywhere'>
+                <SiteName />
+              </span>{' '}
+              — это форум для тех, кто ценит живое общение, обмен знаниями и
+              поддержку сообщества. Присоединяйся и стань частью чего-то
+              большего.
             </p>
 
             <HomeAction />

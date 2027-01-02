@@ -18,6 +18,8 @@ import (
 
 type MediaRepo struct {
 	uploadDir string
+	// On tracked instances the catalogue locks the object before publication.
+	Publish func(ctx context.Context, name string, size int64, save func() error) error
 }
 
 // Only serve completed uploads (raw URL-safe SHA-256, with optional extension).
@@ -91,7 +93,7 @@ func (r *MediaRepo) MediaUpload(ctx context.Context, reader io.Reader) (string, 
 	mimeWriter := NewBufferWriter(mimeBuffer)
 
 	multiWriter := io.MultiWriter(dstFile, hash, mimeWriter)
-	_, copyErr := io.Copy(multiWriter, reader)
+	size, copyErr := io.Copy(multiWriter, reader)
 	// Windows won't rename an open file. Check for delayed write errors too.
 	closeErr := dstFile.Close()
 	if copyErr != nil {
@@ -110,13 +112,23 @@ func (r *MediaRepo) MediaUpload(ctx context.Context, reader io.Reader) (string, 
 	fileName += fileExtention
 
 	newFileName := path.Join(r.uploadDir, fileName)
-	if err := os.Rename(temporaryFileName, newFileName); err != nil {
-		return "", fmt.Errorf("failed to rename uploaded file: %w", err)
+	save := func() error {
+		if err := os.Chmod(temporaryFileName, 0644); err != nil {
+			return fmt.Errorf("failed to set file permissions: %w", err)
+		}
+		if err := os.Rename(temporaryFileName, newFileName); err != nil {
+			return fmt.Errorf("failed to rename uploaded file: %w", err)
+		}
+		fileRenamed = true
+		return nil
 	}
-	fileRenamed = true
-	err = os.Chmod(newFileName, 0644)
+	if r.Publish == nil {
+		err = save()
+	} else {
+		err = r.Publish(ctx, fileName, size, save)
+	}
 	if err != nil {
-		return "", fmt.Errorf("failed to change file permissions")
+		return "", err
 	}
 
 	return fileName, nil

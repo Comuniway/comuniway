@@ -8,6 +8,7 @@ import AccountSection from '../AccountSection';
 
 import { getCommentElementId, parseCommentText } from '@/entities/comment';
 import { useViewerId } from '@/entities/session';
+import { supportNotificationRoute } from '@/entities/support';
 import { useMyNotifications } from '@/entities/user';
 
 import type { ForumNotification } from '@/shared/api/generated';
@@ -16,12 +17,14 @@ import {
   readNotificationsMutation,
   unreadNotificationsQueryKey,
 } from '@/shared/api/generated/@tanstack/react-query.gen';
+import { moderationAvailable } from '@/shared/config/admin';
 import { AppRouter } from '@/shared/config/app-router';
 import {
   usePageNavigation,
   usePageNumber,
 } from '@/shared/hooks/usePageNavigation';
 import { cn } from '@/shared/lib/classNames';
+import { restrictionTime } from '@/shared/lib/helpers/accountRestriction';
 import { formatTimeAgo } from '@/shared/lib/helpers/formatTimeAgo';
 import { Bone, Pagination, ProfileAvatar, Tile } from '@/shared/ui';
 
@@ -29,6 +32,19 @@ const actions: Record<ForumNotification['kind'], string> = {
   like: 'оценил(а) ваш пост',
   comment: 'оставил(а) комментарий к вашему посту',
   reply: 'ответил(а) на ваш комментарий',
+  warn: 'Предупреждение от администрации',
+  mute: 'Публикация постов и комментариев ограничена',
+  unmute: 'Ограничение на публикации снято',
+  ban: 'Блокировка аккаунта',
+  unban: 'Блокировка аккаунта снята',
+  report_received: 'Жалоба принята',
+  report_accepted: 'По жалобе приняты меры',
+  report_dismissed: 'Нарушений не обнаружено',
+  content_hidden: 'Публикация скрыта',
+  content_restored: 'Публикация восстановлена',
+  appeal_result: 'Решение по апелляции',
+  support_update: 'Обновление обращения',
+  support_staff: 'Обращение в поддержку',
 };
 const limit = 20;
 
@@ -77,8 +93,7 @@ export default function NotificationsPage() {
           <LuBell className='text-purple-86' size={32} aria-hidden />
           <h2 className='text-xl font-medium'>Уведомлений пока нет</h2>
           <p className='text-gray-9e'>
-            Здесь появятся лайки, комментарии к вашим постам и ответы на ваши
-            комментарии.
+            Здесь появятся реакции, ответы и сообщения администрации.
           </p>
         </Tile>
       ) : (
@@ -112,16 +127,20 @@ export default function NotificationsPage() {
                 title,
                 kind,
                 createdAt,
+                expiresAt,
                 excerpt,
                 commentId,
                 read: seen,
               }) => {
                 const name = actor.displayName || actor.username;
-                const href =
-                  AppRouter.posts.getRoute(String(postId)) +
-                  (commentId
-                    ? `#${getCommentElementId(String(commentId))}`
-                    : '');
+                const support =
+                  kind === 'support_update' || kind === 'support_staff';
+                const href = postId
+                  ? AppRouter.posts.getRoute(String(postId)) +
+                    (commentId
+                      ? `#${getCommentElementId(String(commentId))}`
+                      : '')
+                  : null;
                 return (
                   <li key={id}>
                     <Tile
@@ -140,36 +159,78 @@ export default function NotificationsPage() {
                       <div className='grid min-w-0 grow grid-cols-1 gap-1.5 wrap-anywhere'>
                         <p className='text-gray-9e text-sm'>
                           {!seen && <span className='sr-only'>Новое. </span>}
-                          <Link
-                            className='text-light font-medium hover:underline'
-                            href={AppRouter.user.getRoute(String(actor.id))}
-                          >
-                            {name}
-                          </Link>{' '}
-                          {actions[kind]}
-                        </p>
-                        <Link
-                          className='group grid gap-1'
-                          href={href}
-                          onClick={() => {
-                            if (!seen && !markRead.isPending) read(id);
-                          }}
-                        >
-                          <span className='group-hover:text-purple-86 font-medium md:text-lg'>
-                            {title}
-                          </span>
-                          {excerpt && (
-                            <span className='text-gray-9e line-clamp-2'>
-                              {parseCommentText(excerpt)
-                                .map((part) =>
-                                  part.type === 'text'
-                                    ? part.value
-                                    : '@' + part.authorName,
-                                )
-                                .join('')}
+                          {actor.id > 0 ? (
+                            <Link
+                              className='text-light font-medium hover:underline'
+                              href={AppRouter.user.getRoute(String(actor.id))}
+                            >
+                              {name}
+                            </Link>
+                          ) : (
+                            <span className='font-medium text-violet-200'>
+                              {support ? 'Поддержка' : 'Модерация'}
                             </span>
-                          )}
-                        </Link>
+                          )}{' '}
+                          {postId
+                            ? actions[kind]
+                            : actor.id > 0 && '· Администрация'}
+                        </p>
+                        {!href ? (
+                          <div className='grid gap-1.5'>
+                            <strong className='font-medium text-violet-200 md:text-lg'>
+                              {actions[kind]}
+                              {(kind === 'ban' || kind === 'mute') &&
+                                ' ' + restrictionTime(expiresAt)}
+                            </strong>
+                            <p className='whitespace-pre-line text-slate-300'>
+                              {excerpt}
+                            </p>
+                            {moderationAvailable() &&
+                              !kind.startsWith('report_') && (
+                                <Link
+                                  href={
+                                    support
+                                      ? supportNotificationRoute(
+                                          kind === 'support_staff',
+                                          excerpt,
+                                        )
+                                      : AppRouter.profile.moderation
+                                  }
+                                  className='w-fit text-sm text-violet-300 hover:underline'
+                                  onClick={() => {
+                                    if (!seen && !markRead.isPending) read(id);
+                                  }}
+                                >
+                                  {support
+                                    ? 'Открыть обращение'
+                                    : 'Мои решения и апелляции'}
+                                </Link>
+                              )}
+                          </div>
+                        ) : (
+                          <Link
+                            className='group grid gap-1'
+                            href={href}
+                            onClick={() => {
+                              if (!seen && !markRead.isPending) read(id);
+                            }}
+                          >
+                            <span className='group-hover:text-purple-86 font-medium md:text-lg'>
+                              {title}
+                            </span>
+                            {excerpt && (
+                              <span className='text-gray-9e line-clamp-2'>
+                                {parseCommentText(excerpt)
+                                  .map((part) =>
+                                    part.type === 'text'
+                                      ? part.value
+                                      : '@' + part.authorName,
+                                  )
+                                  .join('')}
+                              </span>
+                            )}
+                          </Link>
+                        )}
                         <div className='flex flex-wrap items-center justify-between gap-2 text-sm'>
                           <time dateTime={createdAt} className='text-gray-9e'>
                             {formatTimeAgo(createdAt)}

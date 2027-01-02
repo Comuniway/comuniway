@@ -38,45 +38,51 @@ export function FileInput({
         </span>
       </h2>
       <div className='grid gap-y-2.5'>
-        <label
-          className='block cursor-pointer'
-          onDragOver={(e) => {
-            handleDragOver(e);
-            setIsDragActive(true);
-          }}
-          onDragLeave={() => setIsDragActive(false)}
-          onDrop={(e) => {
-            setIsDragActive(false);
-            handleDrop(e);
-          }}
-        >
-          <input
-            type='file'
-            className='peer sr-only z-50'
-            onChange={handleFileChange}
-            onDragOver={handleDragOver}
-            onDrop={handleDrop}
-            multiple
-            disabled={isUploading}
-            accept='image/*,.pdf,.doc,.docx'
-          />
-
-          <div
-            className={cn(
-              'border-gray-9e/20 bg-dark-1b/5 flex h-30 w-full items-center justify-center gap-x-2.5 rounded-[0.625rem] border border-dashed transition-all select-none',
-              'hover:border-gray-9e/40 hover:bg-white/5',
-              'peer-focus-visible:ring-offset-dark-1b peer-focus-visible:ring-2 peer-focus-visible:ring-white peer-focus-visible:ring-offset-2',
-              'sm:px-5',
-              isDragActive && 'bg-white/10 ring-2 ring-white',
-            )}
+        {upload.enabled ? (
+          <label
+            className='block cursor-pointer'
+            onDragOver={(e) => {
+              handleDragOver(e);
+              setIsDragActive(true);
+            }}
+            onDragLeave={() => setIsDragActive(false)}
+            onDrop={(e) => {
+              setIsDragActive(false);
+              handleDrop(e);
+            }}
           >
-            <LuUpload size={26} className='text-gray-9e min-w-6.5' />
+            <input
+              type='file'
+              className='peer sr-only z-50'
+              onChange={handleFileChange}
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+              multiple
+              disabled={isUploading}
+              accept='image/*,.pdf,.doc,.docx'
+            />
 
-            <p className='text-gray-9e font-md max-w-61 text-lg leading-5.5'>
-              Перетащите файлы сюда или нажмите для выбора
-            </p>
-          </div>
-        </label>
+            <div
+              className={cn(
+                'border-gray-9e/20 bg-dark-1b/5 flex h-30 w-full items-center justify-center gap-x-2.5 rounded-[0.625rem] border border-dashed transition-all select-none',
+                'hover:border-gray-9e/40 hover:bg-white/5',
+                'peer-focus-visible:ring-offset-dark-1b peer-focus-visible:ring-2 peer-focus-visible:ring-white peer-focus-visible:ring-offset-2',
+                'sm:px-5',
+                isDragActive && 'bg-white/10 ring-2 ring-white',
+              )}
+            >
+              <LuUpload size={26} className='text-gray-9e min-w-6.5' />
+
+              <p className='text-gray-9e font-md max-w-61 text-lg leading-5.5'>
+                Перетащите файлы сюда или нажмите для выбора
+              </p>
+            </div>
+          </label>
+        ) : (
+          <p role='status' className='text-gray-9e'>
+            Загрузка файлов временно отключена.
+          </p>
+        )}
         {errors.fileUrl?.message && (
           <ErrorMessage error={errors.fileUrl.message} />
         )}
@@ -93,9 +99,11 @@ export function FileInput({
           </div>
         )}
 
-        <p className='text-gray-9e max-sm:text-sm'>
-          Изображения и документы до 5 МБ каждый
-        </p>
+        {upload.enabled && (
+          <p className='text-gray-9e max-sm:text-sm'>
+            Изображения и документы до {upload.uploadLimitMiB} МБ каждый
+          </p>
+        )}
         <PreviewImageList
           className='flex-wrap gap-y-5'
           urls={fileUrls}

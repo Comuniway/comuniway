@@ -26,6 +26,9 @@ func (h *PostsHandler) ForumOverview(ctx context.Context) (api.ForumOverviewRes,
 			ID: category.ID, Name: category.Name,
 			PostCount: category.PostCount, CommentCount: category.CommentCount,
 		}
+		if category.Description != "" {
+			result.Categories[i].Description.SetTo(category.Description)
+		}
 	}
 	return result, nil
 }

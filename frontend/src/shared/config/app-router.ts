@@ -2,6 +2,7 @@ import { routeGroup } from '../lib/helpers/routeGroup';
 
 export const AppRouter = {
   main: '/',
+  admin: '/admin',
   verification: '/verification',
   settings: '/settings',
   questions: '/questions',
@@ -10,6 +11,8 @@ export const AppRouter = {
   notification: '/notifications',
   participants: '/participants',
   faq: '/faq',
+  help: '/help',
+  about: '/about',
   favorites: '/favorites',
   editor: '/editor',
 
@@ -23,6 +26,8 @@ export const AppRouter = {
   blog: routeGroup('/blog'),
 
   profile: routeGroup('/profile', {
+    moderation: '/moderation',
+    support: '/support',
     notifications: '/notifications',
     messages: '/messages',
     settings: '/settings',
@@ -41,6 +46,4 @@ export const AppRouter = {
     privacy: '/privacy', // Конфиденциальность
     userAgreement: '/user-agreement', // Пользовательское соглашение
   }),
-
-  recovery: routeGroup('/recovery', { password: '/password' }),
 } as const;

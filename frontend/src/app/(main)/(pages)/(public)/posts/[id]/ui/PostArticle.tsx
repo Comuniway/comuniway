@@ -2,6 +2,8 @@ import Link from 'next/link';
 
 import { PostDetailsData } from '../model/post-details.types';
 
+import { ImageReportButton } from '@/features/report';
+
 import { categoryLabel, categoryRoute } from '@/entities/category';
 import { PostContent, tagRoute } from '@/entities/post';
 
@@ -9,10 +11,12 @@ import { PreviewImageList, Tag, Tile } from '@/shared/ui';
 
 type PostArticleProps = Pick<
   PostDetailsData,
-  'type' | 'title' | 'content' | 'category' | 'files' | 'tags'
+  'id' | 'author' | 'type' | 'title' | 'content' | 'category' | 'files' | 'tags'
 >;
 
 export default function PostArticle({
+  id,
+  author,
   type,
   title,
   content,
@@ -56,6 +60,15 @@ export default function PostArticle({
         <Tile color='solid' radius='md' size='xs'>
           <PostContent content={content} />
           <PreviewImageList urls={files} className='mt-5 flex-wrap gap-y-5' />
+          <div className='flex justify-end'>
+            <ImageReportButton
+              placement='post'
+              id={id}
+              authorId={Number(author.id)}
+              urls={files}
+              content={content}
+            />
+          </div>
         </Tile>
       </div>
     </article>

@@ -116,11 +116,23 @@ func (h *UserHandler) MyNotifications(ctx context.Context, params api.MyNotifica
 	res := &api.NotificationPage{Notifications: make([]api.ForumNotification, len(page.Items)), Total: page.Total, Unread: page.Unread}
 	for i, n := range page.Items {
 		item := api.ForumNotification{
-			ID: n.ID, Kind: api.ForumNotificationKind(n.Kind), Actor: apiAuthor(n.Actor), PostId: n.PostID,
+			ID: n.ID, Kind: api.ForumNotificationKind(n.Kind), Actor: apiAuthor(n.Actor),
 			Title: n.Title, Read: n.Read, CreatedAt: n.CreatedAt,
+		}
+		switch n.Kind {
+		case "report_received", "report_accepted", "report_dismissed", "appeal_result", "content_hidden", "content_restored":
+			item.Actor = api.MessageAuthor{Username: "forum", DisplayName: "Модерация", Role: "member"}
+		}
+		if n.PostID > 0 {
+			item.PostId.SetTo(n.PostID)
+		}
+		if !n.ExpiresAt.IsZero() {
+			item.ExpiresAt.SetTo(n.ExpiresAt)
 		}
 		if n.CommentID > 0 {
 			item.CommentId.SetTo(n.CommentID)
+		}
+		if n.Excerpt != "" {
 			item.Excerpt.SetTo(n.Excerpt)
 		}
 		res.Notifications[i] = item

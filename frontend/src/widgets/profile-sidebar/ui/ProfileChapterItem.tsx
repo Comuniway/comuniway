@@ -21,7 +21,7 @@ export const ProfileChapterItem = memo(
     const pathname = usePathname();
     const isActive = pathname.replace(/\/$/, '') === href;
     return (
-      <li className='w-full max-sm:last:col-span-2'>
+      <li className='w-full min-w-0 max-sm:last:odd:col-span-2'>
         <Button
           href={href}
           size='xl'

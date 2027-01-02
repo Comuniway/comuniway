@@ -50,8 +50,14 @@ func (h *PostsHandler) PostAddComment(
 	}
 
 	comment, err := h.postsService.AddComment(ctx, commentToCreate)
+	if r := restricted(ctx, err); r != nil {
+		return r, nil
+	}
+	if errors.Is(err, apperror.ErrDiscussionClosed) {
+		return (*api.PostAddCommentConflict)(apiError(apperror.ErrDiscussionClosed.Error())), nil
+	}
 	if errors.Is(err, apperror.NotFoundError) {
-		return apiError("Post or parent comment not found"), nil
+		return (*api.PostAddCommentNotFound)(apiError("Post or parent comment not found")), nil
 	}
 	if err != nil {
 		return nil, err
@@ -94,11 +100,17 @@ func (h *PostsHandler) PostCreate(
 		UserID:   globalCtx.UserID,
 		Tags:     req.Tags,
 	}
+	if id, ok := req.CategoryId.Get(); ok {
+		modelPostCreate.CategoryID = mo.Some(id)
+	}
 	if len(req.Files) > 0 {
 		modelPostCreate.Files = mo.Some(req.Files)
 	}
 
 	post, err := h.postsService.Create(ctx, modelPostCreate)
+	if r := restricted(ctx, err); r != nil {
+		return r, nil
+	}
 	if errors.Is(err, apperror.NotFoundError) {
 		return &api.ErrorStringMessage{
 			Code: api.ErrorStringMessageCodeErrorStringMessage, Message: "Unknown category",
@@ -178,7 +190,8 @@ func (h *PostsHandler) PostGet(ctx context.Context, params api.PostGetParams) (a
 		return a.CreatedAt.Compare(b.CreatedAt)
 	})
 	apiPost := &api.PostWithCommentsListResponse{
-		ID:        postWithComments.ID,
+		ID:     postWithComments.ID,
+		Pinned: api.NewOptBool(postWithComments.Pinned), Locked: api.NewOptBool(postWithComments.Locked),
 		UUID:      [16]byte(postWithComments.UUID),
 		Category:  postWithComments.Category,
 		Type:      postWithComments.Type,
@@ -245,6 +258,7 @@ func (h *PostsHandler) PostsList(ctx context.Context, params api.PostsListParams
 	resPosts := make([]api.PostListItem, len(postsList.Posts))
 	for i, post := range postsList.Posts {
 		resPosts[i] = api.PostListItem{
+			Pinned: api.NewOptBool(post.Pinned), Locked: api.NewOptBool(post.Locked),
 			ID:        post.ID,
 			UUID:      [16]byte(post.UUID),
 			Category:  post.Category,

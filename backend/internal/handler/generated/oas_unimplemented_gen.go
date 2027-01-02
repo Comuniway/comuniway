@@ -13,9 +13,549 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// AdminAlertRead implements adminAlertRead operation.
+//
+// Acknowledge this exact version of an active alert.
+//
+// POST /api/admin/alerts/read
+func (UnimplementedHandler) AdminAlertRead(ctx context.Context, req *AdminAlertReceipt) (r AdminAlertReadRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminAlertsConfigure implements adminAlertsConfigure operation.
+//
+// Configure personal service alerts.
+//
+// PUT /api/admin/alerts/preferences
+func (UnimplementedHandler) AdminAlertsConfigure(ctx context.Context, req *AdminAlertSettings) (r AdminAlertsConfigureRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminAlertsList implements adminAlertsList operation.
+//
+// Current grouped service notices for the signed-in administrator.
+//
+// GET /api/admin/alerts
+func (UnimplementedHandler) AdminAlertsList(ctx context.Context, params AdminAlertsListParams) (r AdminAlertsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminAppealReview implements adminAppealReview operation.
+//
+// Take an appeal, save a private note or resolve the decision.
+//
+// PUT /api/admin/appeals/{appealId}
+func (UnimplementedHandler) AdminAppealReview(ctx context.Context, req *AppealReview, params AdminAppealReviewParams) (r AdminAppealReviewRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminAppealsList implements adminAppealsList operation.
+//
+// Review and filter participant appeals.
+//
+// GET /api/admin/appeals
+func (UnimplementedHandler) AdminAppealsList(ctx context.Context, params AdminAppealsListParams) (r AdminAppealsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminBatchApply implements adminBatchApply operation.
+//
+// Confirm an unchanged preview once, with a reason.
+//
+// PUT /api/admin/automod/batch
+func (UnimplementedHandler) AdminBatchApply(ctx context.Context, req *AdminConfirmation) (r AdminBatchApplyRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminBatchPreview implements adminBatchPreview operation.
+//
+// Preview a selection for ten minutes, without applying it.
+//
+// POST /api/admin/automod/preview
+func (UnimplementedHandler) AdminBatchPreview(ctx context.Context, req *AdminSelection) (r AdminBatchPreviewRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminCaseGet implements adminCaseGet operation.
+//
+// Read incident evidence and paginated decision history.
+//
+// GET /api/admin/security/incidents/{id}
+func (UnimplementedHandler) AdminCaseGet(ctx context.Context, params AdminCaseGetParams) (r AdminCaseGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminCaseSave implements adminCaseSave operation.
+//
+// Manually open or update a security incident.
+//
+// POST /api/admin/security/incidents
+func (UnimplementedHandler) AdminCaseSave(ctx context.Context, req *SecurityCaseChange) (r AdminCaseSaveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminCasesList implements adminCasesList operation.
+//
+// List manually opened security incidents for a superAdmin.
+//
+// GET /api/admin/security/incidents
+func (UnimplementedHandler) AdminCasesList(ctx context.Context, params AdminCasesListParams) (r AdminCasesListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminCategoryCreate implements adminCategoryCreate operation.
+//
+// Create a section at the end of the list.
+//
+// POST /api/admin/categories
+func (UnimplementedHandler) AdminCategoryCreate(ctx context.Context, req *AdminCategoryInput) (r AdminCategoryCreateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminCategoryDelete implements adminCategoryDelete operation.
+//
+// Remove an empty non-default section including a check for hidden posts.
+//
+// DELETE /api/admin/categories/{categoryId}
+func (UnimplementedHandler) AdminCategoryDelete(ctx context.Context, params AdminCategoryDeleteParams) (r AdminCategoryDeleteRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminCategoryOrder implements adminCategoryOrder operation.
+//
+// Reorder sections with the default section pinned first.
+//
+// PUT /api/admin/categories/order
+func (UnimplementedHandler) AdminCategoryOrder(ctx context.Context, req *AdminOrder) (r AdminCategoryOrderRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminCategoryUpdate implements adminCategoryUpdate operation.
+//
+// Update a non-default section.
+//
+// PUT /api/admin/categories/{categoryId}
+func (UnimplementedHandler) AdminCategoryUpdate(ctx context.Context, req *AdminCategoryInput, params AdminCategoryUpdateParams) (r AdminCategoryUpdateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminDashboardDetails implements adminDashboardDetails operation.
+//
+// List contributions to a dashboard indicator in the current UTC period.
+//
+// GET /api/admin/dashboard/details
+func (UnimplementedHandler) AdminDashboardDetails(ctx context.Context, params AdminDashboardDetailsParams) (r AdminDashboardDetailsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminDashboardGet implements adminDashboardGet operation.
+//
+// Compare forum activity with the previous equivalent UTC period.
+//
+// GET /api/admin/dashboard
+func (UnimplementedHandler) AdminDashboardGet(ctx context.Context, params AdminDashboardGetParams) (r AdminDashboardGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminDeskAction implements adminDeskAction operation.
+//
+// Assign a reviewer, adjust urgency or add a private comment.
+//
+// POST /api/admin/desk/action
+func (UnimplementedHandler) AdminDeskAction(ctx context.Context, req *DeskAction) (r AdminDeskActionRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminDeskDeadlines implements adminDeskDeadlines operation.
+//
+// Set review targets in hours, from critical to low.
+//
+// PUT /api/admin/desk/deadlines
+func (UnimplementedHandler) AdminDeskDeadlines(ctx context.Context, req *DeskDeadlines) (r AdminDeskDeadlinesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminDeskGet implements adminDeskGet operation.
+//
+// Group outstanding reports, appeals and observation signals.
+//
+// GET /api/admin/desk
+func (UnimplementedHandler) AdminDeskGet(ctx context.Context, params AdminDeskGetParams) (r AdminDeskGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminEscalate implements adminEscalate operation.
+//
+// Hand off a pending case to the super administrators.
+//
+// POST /api/admin/workspace/escalate
+func (UnimplementedHandler) AdminEscalate(ctx context.Context, req *EscalationInput) (r AdminEscalateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminItemsList implements adminItemsList operation.
+//
+// Find material or open complaints for a manual action.
+//
+// GET /api/admin/automod/items
+func (UnimplementedHandler) AdminItemsList(ctx context.Context, params AdminItemsListParams) (r AdminItemsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminJournalHistory implements adminJournalHistory operation.
+//
+// Read independently recorded dev journal checkpoints.
+//
+// GET /api/admin/security/journal
+func (UnimplementedHandler) AdminJournalHistory(ctx context.Context, params AdminJournalHistoryParams) (r AdminJournalHistoryRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminJournalList implements adminJournalList operation.
+//
+// Read the unified history of administrator decisions.
+//
+// GET /api/admin/journal
+func (UnimplementedHandler) AdminJournalList(ctx context.Context, params AdminJournalListParams) (r AdminJournalListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminMediaApply implements adminMediaApply operation.
+//
+// Confirm an unchanged preview once.
+//
+// POST /api/admin/media/apply
+func (UnimplementedHandler) AdminMediaApply(ctx context.Context, req *AdminMediaConfirmation) (r AdminMediaApplyRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminMediaImage implements adminMediaImage operation.
+//
+// Private image preview, including quarantined files.
+//
+// GET /api/admin/media/{assetId}/image
+func (UnimplementedHandler) AdminMediaImage(ctx context.Context, params AdminMediaImageParams) (r AdminMediaImageRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminMediaList implements adminMediaList operation.
+//
+// List stored files with usages and recorded uploaders.
+//
+// GET /api/admin/media
+func (UnimplementedHandler) AdminMediaList(ctx context.Context, params AdminMediaListParams) (r AdminMediaListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminMediaPreview implements adminMediaPreview operation.
+//
+// Prepare a private and expiring preview of an exact selection.
+//
+// POST /api/admin/media/preview
+func (UnimplementedHandler) AdminMediaPreview(ctx context.Context, req *AdminMediaSelection) (r AdminMediaPreviewRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminMediaStats implements adminMediaStats operation.
+//
+// Storage and upload statistics.
+//
+// GET /api/admin/media/stats
+func (UnimplementedHandler) AdminMediaStats(ctx context.Context) (r AdminMediaStatsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminOperationsGet implements adminOperationsGet operation.
+//
+// Read release, backup verification, incident and database history (superAdmin).
+//
+// GET /api/admin/operations
+func (UnimplementedHandler) AdminOperationsGet(ctx context.Context) (r AdminOperationsGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminOverviewGet implements adminOverviewGet operation.
+//
+// Section list and moderation counters.
+//
+// GET /api/admin/overview
+func (UnimplementedHandler) AdminOverviewGet(ctx context.Context) (r AdminOverviewGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminPolicyGet implements adminPolicyGet operation.
+//
+// Read observation settings.
+//
+// GET /api/admin/automod
+func (UnimplementedHandler) AdminPolicyGet(ctx context.Context) (r AdminPolicyGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminPolicySave implements adminPolicySave operation.
+//
+// Replace observation settings at the expected version.
+//
+// PUT /api/admin/automod
+func (UnimplementedHandler) AdminPolicySave(ctx context.Context, req *AdminPolicy) (r AdminPolicySaveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminPostEdit implements adminPostEdit operation.
+//
+// Move, pin or lock a post, or undo pinning or locking.
+//
+// PUT /api/admin/posts/{postId}
+func (UnimplementedHandler) AdminPostEdit(ctx context.Context, req *AdminPostEdit, params AdminPostEditParams) (r AdminPostEditRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminPostsList implements adminPostsList operation.
+//
+// List forum materials for moderation. Defaults to visible posts.
+//
+// GET /api/admin/posts
+func (UnimplementedHandler) AdminPostsList(ctx context.Context, params AdminPostsListParams) (r AdminPostsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminReportDecide implements adminReportDecide operation.
+//
+// Review a report with an optional sanction in a single transaction.
+//
+// PUT /api/admin/reports/{reportId}/decision
+func (UnimplementedHandler) AdminReportDecide(ctx context.Context, req *AdminDecisionInput, params AdminReportDecideParams) (r AdminReportDecideRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminReportRestore implements adminReportRestore operation.
+//
+// Restore the post or comment still hidden by this decision.
+//
+// PUT /api/admin/reports/{reportId}/restore
+func (UnimplementedHandler) AdminReportRestore(ctx context.Context, req *AdminRestoreInput, params AdminReportRestoreParams) (r AdminReportRestoreRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminReportsList implements adminReportsList operation.
+//
+// List pending reports, hidden content or report history.
+//
+// GET /api/admin/reports
+func (UnimplementedHandler) AdminReportsList(ctx context.Context, params AdminReportsListParams) (r AdminReportsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSecurityGet implements adminSecurityGet operation.
+//
+// Security events, signals and activity for the selected period.
+//
+// GET /api/admin/security
+func (UnimplementedHandler) AdminSecurityGet(ctx context.Context, params AdminSecurityGetParams) (r AdminSecurityGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSignalReview implements adminSignalReview operation.
+//
+// Record a verdict without changing the material or account.
+//
+// PUT /api/admin/automod/signals/{signalId}
+func (UnimplementedHandler) AdminSignalReview(ctx context.Context, req *AdminVerdict, params AdminSignalReviewParams) (r AdminSignalReviewRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSignalsList implements adminSignalsList operation.
+//
+// List observations with matched rules and manual decisions.
+//
+// GET /api/admin/automod/signals
+func (UnimplementedHandler) AdminSignalsList(ctx context.Context, params AdminSignalsListParams) (r AdminSignalsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteAnnouncementSave implements adminSiteAnnouncementSave operation.
+//
+// Save a draft, publish or withdraw an announcement.
+//
+// PUT /api/admin/site/announcements
+func (UnimplementedHandler) AdminSiteAnnouncementSave(ctx context.Context, req *SiteAnnouncementEdit) (r AdminSiteAnnouncementSaveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteAnnouncements implements adminSiteAnnouncements operation.
+//
+// List scheduled, draft, active and expired announcements.
+//
+// GET /api/admin/site/announcements
+func (UnimplementedHandler) AdminSiteAnnouncements(ctx context.Context, params AdminSiteAnnouncementsParams) (r AdminSiteAnnouncementsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteDocumentGet implements adminSiteDocumentGet operation.
+//
+// Review the private revision history of a document.
+//
+// GET /api/admin/site/documents/{documentId}
+func (UnimplementedHandler) AdminSiteDocumentGet(ctx context.Context, params AdminSiteDocumentGetParams) (r AdminSiteDocumentGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteDocumentSave implements adminSiteDocumentSave operation.
+//
+// Save a draft, restore a revision, publish or withdraw a document.
+//
+// POST /api/admin/site/documents
+func (UnimplementedHandler) AdminSiteDocumentSave(ctx context.Context, req *SiteDocumentChange) (r AdminSiteDocumentSaveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteDocuments implements adminSiteDocuments operation.
+//
+// List managed pages and help articles.
+//
+// GET /api/admin/site/documents
+func (UnimplementedHandler) AdminSiteDocuments(ctx context.Context) (r AdminSiteDocumentsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteHelpCategorySave implements adminSiteHelpCategorySave operation.
+//
+// Create, rename or remove an empty help category.
+//
+// POST /api/admin/site/help/categories
+func (UnimplementedHandler) AdminSiteHelpCategorySave(ctx context.Context, req *SiteHelpCategoryChange) (r AdminSiteHelpCategorySaveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteSettings implements adminSiteSettings operation.
+//
+// Get the active site configuration and recent revisions.
+//
+// GET /api/admin/site/settings
+func (UnimplementedHandler) AdminSiteSettings(ctx context.Context) (r AdminSiteSettingsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSiteSettingsSave implements adminSiteSettingsSave operation.
+//
+// Apply new settings or restore a revision.
+//
+// PUT /api/admin/site/settings
+func (UnimplementedHandler) AdminSiteSettingsSave(ctx context.Context, req *SiteSettingsChange) (r AdminSiteSettingsSaveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminStatsGet implements adminStatsGet operation.
+//
+// Summarize moderation over one, seven or thirty UTC calendar days.
+//
+// GET /api/admin/automod/stats
+func (UnimplementedHandler) AdminStatsGet(ctx context.Context, params AdminStatsGetParams) (r AdminStatsGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSupportAction implements adminSupportAction operation.
+//
+// Update a support ticket.
+//
+// POST /api/admin/support/{ticketId}
+func (UnimplementedHandler) AdminSupportAction(ctx context.Context, req *SupportAction, params AdminSupportActionParams) (r AdminSupportActionRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSupportGet implements adminSupportGet operation.
+//
+// Read a support conversation.
+//
+// GET /api/admin/support/{ticketId}
+func (UnimplementedHandler) AdminSupportGet(ctx context.Context, params AdminSupportGetParams) (r AdminSupportGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminSupportList implements adminSupportList operation.
+//
+// List visible support tickets.
+//
+// GET /api/admin/support
+func (UnimplementedHandler) AdminSupportList(ctx context.Context, params AdminSupportListParams) (r AdminSupportListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminTemplateCreate implements adminTemplateCreate operation.
+//
+// Create a reusable reply.
+//
+// POST /api/admin/templates
+func (UnimplementedHandler) AdminTemplateCreate(ctx context.Context, req *AdminTemplateInput) (r AdminTemplateCreateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminTemplateDelete implements adminTemplateDelete operation.
+//
+// Delete a reusable reply.
+//
+// DELETE /api/admin/templates/{templateId}
+func (UnimplementedHandler) AdminTemplateDelete(ctx context.Context, params AdminTemplateDeleteParams) (r AdminTemplateDeleteRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminTemplateUpdate implements adminTemplateUpdate operation.
+//
+// Edit a reusable reply.
+//
+// PUT /api/admin/templates/{templateId}
+func (UnimplementedHandler) AdminTemplateUpdate(ctx context.Context, req *AdminTemplateInput, params AdminTemplateUpdateParams) (r AdminTemplateUpdateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminTemplatesList implements adminTemplatesList operation.
+//
+// Reusable public replies and moderation reasons.
+//
+// GET /api/admin/templates
+func (UnimplementedHandler) AdminTemplatesList(ctx context.Context) (r AdminTemplatesListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminUserAct implements adminUserAct operation.
+//
+// Record a reasoned moderation decision, update a role or revoke sessions.
+//
+// POST /api/admin/users/{userId}/actions
+func (UnimplementedHandler) AdminUserAct(ctx context.Context, req *AdminUserActionInput, params AdminUserActParams) (r AdminUserActRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminUserGet implements adminUserGet operation.
+//
+// Get the current account and its moderation history.
+//
+// GET /api/admin/users/{userId}
+func (UnimplementedHandler) AdminUserGet(ctx context.Context, params AdminUserGetParams) (r AdminUserGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminUsersSearch implements adminUsersSearch operation.
+//
+// Search terms stay in the request body to keep email addresses out of URL logs.
+//
+// POST /api/admin/users/search
+func (UnimplementedHandler) AdminUsersSearch(ctx context.Context, req *AdminUserSearch, params AdminUsersSearchParams) (r AdminUsersSearchRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminWorkspace implements adminWorkspace operation.
+//
+// Pending reports and appeals in the current scope or escalations for a super administrator.
+//
+// GET /api/admin/workspace
+func (UnimplementedHandler) AdminWorkspace(ctx context.Context, params AdminWorkspaceParams) (r AdminWorkspaceRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AnalyticsMetricsGet implements analyticsMetricsGet operation.
 //
-// Aggregated analytics (requires login).
+// Aggregated analytics for superAdmin.
 //
 // GET /api/analytics/metrics
 func (UnimplementedHandler) AnalyticsMetricsGet(ctx context.Context, params AnalyticsMetricsGetParams) (r AnalyticsMetricsGetRes, _ error) {
@@ -68,12 +608,228 @@ func (UnimplementedHandler) AuthLogoutAll(ctx context.Context) (r AuthLogoutAllR
 	return r, ht.ErrNotImplemented
 }
 
+// AuthSecurityActivate implements authSecurityActivate operation.
+//
+// Verify the new authenticator and rotate sessions and recovery codes.
+//
+// POST /api/auth/security/activate
+func (UnimplementedHandler) AuthSecurityActivate(ctx context.Context, req *SecurityProof) (r AuthSecurityActivateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityActivity implements authSecurityActivity operation.
+//
+// Report active interaction in the unlocked panel.
+//
+// POST /api/auth/security/activity
+func (UnimplementedHandler) AuthSecurityActivity(ctx context.Context) (r AuthSecurityActivityRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityAuthorize implements authSecurityAuthorize operation.
+//
+// Approve one exact request for the current administrator session.
+//
+// POST /api/auth/security/authorize
+func (UnimplementedHandler) AuthSecurityAuthorize(ctx context.Context, req *ActionProof) (r AuthSecurityAuthorizeRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityCodes implements authSecurityCodes operation.
+//
+// Replace all recovery codes.
+//
+// POST /api/auth/security/codes
+func (UnimplementedHandler) AuthSecurityCodes(ctx context.Context, req *SecurityProof) (r AuthSecurityCodesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityConfirm implements authSecurityConfirm operation.
+//
+// Confirm an administrative session or sensitive change.
+//
+// POST /api/auth/security/confirm
+func (UnimplementedHandler) AuthSecurityConfirm(ctx context.Context, req *SecurityProof) (r AuthSecurityConfirmRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityDisable implements authSecurityDisable operation.
+//
+// Remove an optional authenticator and revoke remaining sessions.
+//
+// POST /api/auth/security/disable
+func (UnimplementedHandler) AuthSecurityDisable(ctx context.Context, req *SecurityProof) (r AuthSecurityDisableRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityGet implements authSecurityGet operation.
+//
+// Own devices, second factor and recent login events.
+//
+// GET /api/auth/security
+func (UnimplementedHandler) AuthSecurityGet(ctx context.Context) (r AuthSecurityGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyApprove implements authSecurityKeyApprove operation.
+//
+// Request a WebAuthn assertion for a specific action.
+//
+// POST /api/auth/security/keys/approve
+func (UnimplementedHandler) AuthSecurityKeyApprove(ctx context.Context, req *KeyApproval) (r AuthSecurityKeyApproveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyAuthorize implements authSecurityKeyAuthorize operation.
+//
+// Exchange a verified action assertion for one short-lived permit.
+//
+// POST /api/auth/security/keys/authorize
+func (UnimplementedHandler) AuthSecurityKeyAuthorize(ctx context.Context, req *KeyVerification) (r AuthSecurityKeyAuthorizeRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyCheck implements authSecurityKeyCheck operation.
+//
+// Start a session-bound readiness test for one registered passkey.
+//
+// POST /api/auth/security/keys/check
+func (UnimplementedHandler) AuthSecurityKeyCheck(ctx context.Context, req *KeySelection) (r AuthSecurityKeyCheckRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyFinish implements authSecurityKeyFinish operation.
+//
+// Bind a verified public key to the current administrator.
+//
+// POST /api/auth/security/keys/finish
+func (UnimplementedHandler) AuthSecurityKeyFinish(ctx context.Context, req *KeyRegistration) (r AuthSecurityKeyFinishRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyLogin implements authSecurityKeyLogin operation.
+//
+// Verify the signed assertion and issue a new administrator session.
+//
+// POST /api/auth/security/keys/login
+func (UnimplementedHandler) AuthSecurityKeyLogin(ctx context.Context, req *KeyAssertion) (r AuthSecurityKeyLoginRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyOptions implements authSecurityKeyOptions operation.
+//
+// Start account-independent WebAuthn sign-in.
+//
+// POST /api/auth/security/keys/options
+func (UnimplementedHandler) AuthSecurityKeyOptions(ctx context.Context) (r AuthSecurityKeyOptionsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyRegister implements authSecurityKeyRegister operation.
+//
+// Begin adding a discoverable credential after a fresh password and factor check.
+//
+// POST /api/auth/security/keys/register
+func (UnimplementedHandler) AuthSecurityKeyRegister(ctx context.Context, req *SecurityProof) (r AuthSecurityKeyRegisterRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyRevoke implements authSecurityKeyRevoke operation.
+//
+// Remove one of the signed-in administrator credentials.
+//
+// POST /api/auth/security/keys/revoke
+func (UnimplementedHandler) AuthSecurityKeyRevoke(ctx context.Context, req *KeyRevocation) (r AuthSecurityKeyRevokeRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyVerify implements authSecurityKeyVerify operation.
+//
+// Verify the selected backup key without starting or extending a session.
+//
+// POST /api/auth/security/keys/verify
+func (UnimplementedHandler) AuthSecurityKeyVerify(ctx context.Context, req *KeyVerification) (r AuthSecurityKeyVerifyRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityNotice implements authSecurityNotice operation.
+//
+// Newest unseen account security notification.
+//
+// GET /api/auth/security/notice
+func (UnimplementedHandler) AuthSecurityNotice(ctx context.Context) (r AuthSecurityNoticeRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityRead implements authSecurityRead operation.
+//
+// Acknowledge displayed login notices.
+//
+// POST /api/auth/security/read
+func (UnimplementedHandler) AuthSecurityRead(ctx context.Context, req *SecurityReceipt) (r AuthSecurityReadRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityRecover implements authSecurityRecover operation.
+//
+// Reset a forgotten password with an offline code and TOTP if enrolled.
+//
+// POST /api/auth/security/recover
+func (UnimplementedHandler) AuthSecurityRecover(ctx context.Context, req *SecurityRecovery) (r AuthSecurityRecoverRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityRescueFinish implements authSecurityRescueFinish operation.
+//
+// Replace lost factors after verifying the new TOTP device.
+//
+// POST /api/auth/security/rescue/finish
+func (UnimplementedHandler) AuthSecurityRescueFinish(ctx context.Context, req *RescueProof) (r AuthSecurityRescueFinishRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityRescueStart implements authSecurityRescueStart operation.
+//
+// Verify an operator-issued ticket and current password to start recovery.
+//
+// POST /api/auth/security/rescue/start
+func (UnimplementedHandler) AuthSecurityRescueStart(ctx context.Context, req *RescueRequest) (r AuthSecurityRescueStartRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityRevoke implements authSecurityRevoke operation.
+//
+// End another session of the caller by its public handle.
+//
+// POST /api/auth/security/revoke
+func (UnimplementedHandler) AuthSecurityRevoke(ctx context.Context, req *SecurityRevoke) (r AuthSecurityRevokeRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecuritySetup implements authSecuritySetup operation.
+//
+// Start or replace an authenticator with a ten-minute challenge.
+//
+// POST /api/auth/security/setup
+func (UnimplementedHandler) AuthSecuritySetup(ctx context.Context, req *SecurityProof) (r AuthSecuritySetupRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CategoriesList implements categoriesList operation.
 //
 // Get list of all categories.
 //
 // GET /api/categories
 func (UnimplementedHandler) CategoriesList(ctx context.Context) (r CategoriesListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CommentReport implements commentReport operation.
+//
+// Submit or update my report for a comment.
+//
+// PUT /api/comments/{commentId}/report
+func (UnimplementedHandler) CommentReport(ctx context.Context, req *PostReportRequest, params CommentReportParams) (r CommentReportRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -86,12 +842,30 @@ func (UnimplementedHandler) ForumOverview(ctx context.Context) (r ForumOverviewR
 	return r, ht.ErrNotImplemented
 }
 
+// GetStaffQuality implements getStaffQuality operation.
+//
+// Decision quality and unusual staff activity for the chief administrator.
+//
+// GET /api/admin/staff/quality
+func (UnimplementedHandler) GetStaffQuality(ctx context.Context) (r GetStaffQualityRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // MediaGet implements mediaGet operation.
 //
 // Get media file by name.
 //
 // GET /storage/media/{fileName}
 func (UnimplementedHandler) MediaGet(ctx context.Context, params MediaGetParams) (r MediaGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MediaReport implements mediaReport operation.
+//
+// Report one visible image placement.
+//
+// PUT /api/media/report
+func (UnimplementedHandler) MediaReport(ctx context.Context, req *MediaComplaint) (r MediaReportRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -128,6 +902,15 @@ func (UnimplementedHandler) MembersList(ctx context.Context, params MembersListP
 //
 // GET /api/user/me/comments
 func (UnimplementedHandler) MyComments(ctx context.Context, params MyCommentsParams) (r MyCommentsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MyModeration implements myModeration operation.
+//
+// Personal moderation history and latest appeals.
+//
+// GET /api/user/me/moderation
+func (UnimplementedHandler) MyModeration(ctx context.Context, params MyModerationParams) (r MyModerationRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -255,6 +1038,15 @@ func (UnimplementedHandler) PostsList(ctx context.Context, params PostsListParam
 	return r, ht.ErrNotImplemented
 }
 
+// ProfileReport implements profileReport operation.
+//
+// Submit or update my report for a profile.
+//
+// PUT /api/members/{userId}/report
+func (UnimplementedHandler) ProfileReport(ctx context.Context, req *PostReportRequest, params ProfileReportParams) (r ProfileReportRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ProfileUpdate implements profileUpdate operation.
 //
 // Save my public profile and optionally set or clear my private birth date.
@@ -280,6 +1072,213 @@ func (UnimplementedHandler) ReadNotifications(ctx context.Context, req *ReadNoti
 //
 // PUT /api/user/me/post-draft
 func (UnimplementedHandler) SavePostDraft(ctx context.Context, req *PostDraftState) (r SavePostDraftRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAnnouncementTrack implements siteAnnouncementTrack operation.
+//
+// Deduplicate a visible announcement impression or dismissal.
+//
+// POST /api/site/announcements/events
+func (UnimplementedHandler) SiteAnnouncementTrack(ctx context.Context, req *SiteAnnouncementEvent) (r SiteAnnouncementTrackRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAnnouncements implements siteAnnouncements operation.
+//
+// Read currently visible notices for this viewer.
+//
+// GET /api/site/announcements
+func (UnimplementedHandler) SiteAnnouncements(ctx context.Context, params SiteAnnouncementsParams) (r SiteAnnouncementsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteDocumentGet implements siteDocumentGet operation.
+//
+// Read a published site page.
+//
+// GET /api/site/documents/{key}
+func (UnimplementedHandler) SiteDocumentGet(ctx context.Context, params SiteDocumentGetParams) (r SiteDocumentGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteHelpGet implements siteHelpGet operation.
+//
+// Read a published help article.
+//
+// GET /api/site/help/{documentId}
+func (UnimplementedHandler) SiteHelpGet(ctx context.Context, params SiteHelpGetParams) (r SiteHelpGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteHelpList implements siteHelpList operation.
+//
+// Search the published help articles.
+//
+// GET /api/site/help
+func (UnimplementedHandler) SiteHelpList(ctx context.Context, params SiteHelpListParams) (r SiteHelpListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteHelpSuggest implements siteHelpSuggest operation.
+//
+// Find related articles without storing the request text.
+//
+// POST /api/site/help/suggest
+func (UnimplementedHandler) SiteHelpSuggest(ctx context.Context, req *SiteHelpQuery) (r SiteHelpSuggestRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteHelpVote implements siteHelpVote operation.
+//
+// Vote once per published article version.
+//
+// PUT /api/site/help/{documentId}/vote
+func (UnimplementedHandler) SiteHelpVote(ctx context.Context, req *SiteHelpVoteInput, params SiteHelpVoteParams) (r SiteHelpVoteRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSettings implements siteSettings operation.
+//
+// Read the active site configuration.
+//
+// GET /api/site/settings
+func (UnimplementedHandler) SiteSettings(ctx context.Context) (r SiteSettingsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffAccessGet implements staffAccessGet operation.
+//
+// View your current permissions and category scope.
+//
+// GET /api/admin/access
+func (UnimplementedHandler) StaffAccessGet(ctx context.Context) (r StaffAccessGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffGrantPut implements staffGrantPut operation.
+//
+// Assign, suspend or revoke staff powers after reauthentication.
+//
+// PUT /api/admin/staff/grants
+func (UnimplementedHandler) StaffGrantPut(ctx context.Context, req *StaffGrantChange) (r StaffGrantPutRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffRolePut implements staffRolePut operation.
+//
+// Create, edit or remove a delegated role after reauthentication.
+//
+// PUT /api/admin/staff/roles
+func (UnimplementedHandler) StaffRolePut(ctx context.Context, req *StaffRoleChange) (r StaffRolePutRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffTeamGet implements staffTeamGet operation.
+//
+// Review team access, role definitions and audit history.
+//
+// GET /api/admin/staff
+func (UnimplementedHandler) StaffTeamGet(ctx context.Context) (r StaffTeamGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SubmitAppeal implements submitAppeal operation.
+//
+// Appeal a decision affecting the current participant.
+//
+// POST /api/user/me/appeals
+func (UnimplementedHandler) SubmitAppeal(ctx context.Context, req *AppealInput) (r SubmitAppealRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SubmitBanAppeal implements submitBanAppeal operation.
+//
+// Appeal the verified ban without issuing a forum session.
+//
+// POST /api/auth/ban-appeal
+func (UnimplementedHandler) SubmitBanAppeal(ctx context.Context, req *BanAppealInput) (r SubmitBanAppealRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportAction implements supportAction operation.
+//
+// Update a support ticket.
+//
+// POST /api/support/{ticketId}
+func (UnimplementedHandler) SupportAction(ctx context.Context, req *SupportAction, params SupportActionParams) (r SupportActionRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportCreate implements supportCreate operation.
+//
+// Open a support ticket.
+//
+// POST /api/support
+func (UnimplementedHandler) SupportCreate(ctx context.Context, req *SupportCreate) (r SupportCreateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportGet implements supportGet operation.
+//
+// Read a support conversation.
+//
+// GET /api/support/{ticketId}
+func (UnimplementedHandler) SupportGet(ctx context.Context, params SupportGetParams) (r SupportGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportImageGet implements supportImageGet operation.
+//
+// View an image with its parent message's visibility.
+//
+// GET /api/support/images/{imageId}
+func (UnimplementedHandler) SupportImageGet(ctx context.Context, params SupportImageGetParams) (r SupportImageGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportImageUpload implements supportImageUpload operation.
+//
+// Upload a private ticket attachment.
+//
+// POST /api/support/images
+func (UnimplementedHandler) SupportImageUpload(ctx context.Context, req *MediaUploadRequestMultipart) (r SupportImageUploadRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportList implements supportList operation.
+//
+// List visible support tickets.
+//
+// GET /api/support
+func (UnimplementedHandler) SupportList(ctx context.Context, params SupportListParams) (r SupportListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportStats implements supportStats operation.
+//
+// Support activity for tickets created in the given period.
+//
+// GET /api/admin/support/stats
+func (UnimplementedHandler) SupportStats(ctx context.Context, params SupportStatsParams) (r SupportStatsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportTemplateSave implements supportTemplateSave operation.
+//
+// Create, update or remove a support reply template.
+//
+// PUT /api/admin/support/templates
+func (UnimplementedHandler) SupportTemplateSave(ctx context.Context, req *SupportTemplateInput) (r SupportTemplateSaveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SupportTemplates implements supportTemplates operation.
+//
+// Shared reply templates for support agents.
+//
+// GET /api/admin/support/templates
+func (UnimplementedHandler) SupportTemplates(ctx context.Context) (r SupportTemplatesRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

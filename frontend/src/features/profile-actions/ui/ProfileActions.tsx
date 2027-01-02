@@ -5,6 +5,7 @@ import {
   IoChatboxSharp,
   IoNotificationsSharp,
   IoSettingsSharp,
+  IoShieldCheckmarkSharp,
 } from 'react-icons/io5';
 import Link from 'next/link';
 
@@ -18,12 +19,13 @@ import {
 } from '@/entities/session';
 import { useUnreadCount, useUser } from '@/entities/user';
 
+import { useStaffAccess } from '@/shared/api/useStaffAccess';
 import { AppRouter } from '@/shared/config/app-router';
 import { useMenuActions } from '@/shared/hooks/useMenu.selectors';
 import { cn } from '@/shared/lib/classNames';
 import { Button, ProfileAvatar } from '@/shared/ui';
 
-const navigations = [
+const profileLinks = [
   {
     name: 'Уведомления',
     Icon: IoNotificationsSharp,
@@ -47,6 +49,12 @@ const navigations = [
   },
 ] satisfies NavigationItem[];
 
+const adminLink = {
+  name: 'Управление форумом',
+  Icon: IoShieldCheckmarkSharp,
+  href: AppRouter.admin,
+};
+
 interface Props {
   className?: string;
   // снимок сессии: показываем его, пока /user/me не ответил
@@ -56,7 +64,12 @@ interface Props {
 export function ProfileActions({ className, fallbackUser }: Props) {
   const { setIsOpen } = useMenuActions();
   const isAuthenticated = useAuthStore(selectIsAuthenticated);
-  const { user } = useUser({ enabled: isAuthenticated });
+  const { user, isError } = useUser({ enabled: isAuthenticated });
+  const access = useStaffAccess(isAuthenticated ? user?.user.id : null);
+  const navigations =
+    isAuthenticated && !isError && access.isSuccess && !!access.data.rank
+      ? [...profileLinks, adminLink]
+      : profileLinks;
   const userData = user?.user ?? fallbackUser;
   const unread = useUnreadCount(useViewerId()).data ?? 0;
   const label = (name: string, href: string) =>
@@ -75,7 +88,7 @@ export function ProfileActions({ className, fallbackUser }: Props) {
 
   return (
     <nav className={cn(className)}>
-      <div className='flex justify-between gap-x-5 xl:hidden'>
+      <div className='flex justify-between gap-x-1 xl:hidden'>
         {navigations.map(({ name, Icon, href }) => (
           <Button
             key={name.toLowerCase()}
@@ -96,12 +109,15 @@ export function ProfileActions({ className, fallbackUser }: Props) {
           </Button>
         ))}
       </div>
-      <div className='hidden gap-x-6 xl:flex'>
+      <div className='hidden gap-x-4 xl:flex 2xl:gap-x-6'>
         {navigations
           .filter(({ href }) => href !== AppRouter.profile.settings)
           .map(({ name, Icon, href }) => (
             <Link
-              className='relative'
+              className={cn(
+                'hover:text-pink-d5 relative',
+                href === AppRouter.admin && 'text-pink-d5',
+              )}
               key={name.toLowerCase()}
               href={href}
               aria-label={label(name, href)}
@@ -131,7 +147,7 @@ export function ProfileActions({ className, fallbackUser }: Props) {
             suppressHydrationWarning
           />
           <p
-            className='max-w-32 truncate'
+            className='max-w-24 truncate 2xl:max-w-32'
             data-session-name=''
             suppressHydrationWarning
           >

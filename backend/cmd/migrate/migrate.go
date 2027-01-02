@@ -37,18 +37,23 @@ func main() {
 		appConfig.Database.Port,
 		appConfig.Database.Name)
 
-	m, err := migrate.New(
-		"file://migrations",
-		dsn,
-	)
+	apply("file://migrations", dsn)
+	// dev also runs builds from main. Do not advance their migration
+	// version to one that those builds cannot read.
+	apply("file://migrations/admin", dsn+"&x-migrations-table=admin_schema_migrations")
+	log.Println("migrations applied successfully")
+}
+
+func apply(source, dsn string) {
+	m, err := migrate.New(source, dsn)
 	if err != nil {
 		log.Fatalf("failed to create migrate instance: %v", err)
 		return
 	}
 
+	defer m.Close()
 	if err := m.Up(); err != nil && err != migrate.ErrNoChange {
 		log.Fatalf("failed to apply migrations: %v", err)
 		return
 	}
-	log.Println("migrations applied successfully")
 }

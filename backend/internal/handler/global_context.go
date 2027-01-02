@@ -19,6 +19,7 @@ type GlobalContext struct {
 	SessionID   uuid.UUID
 	UserID      int
 	UserIDIsSet bool
+	UploadBytes int64
 }
 
 // WithGlobalContext is a middleware that stores GlobalContext in the request context.

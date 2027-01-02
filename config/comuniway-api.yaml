@@ -305,6 +305,666 @@ paths:
       responses:
         '204':
           description: No Content
+  /api/auth/security:
+    get:
+      operationId: authSecurityGet
+      summary: Own devices, second factor and recent login events
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountSecurityState'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/notice:
+    get:
+      operationId: authSecurityNotice
+      summary: Newest unseen account security notification
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityNotice'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/read:
+    post:
+      operationId: authSecurityRead
+      summary: Acknowledge displayed login notices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityReceipt'
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/setup:
+    post:
+      operationId: authSecuritySetup
+      summary: Start or replace an authenticator with a ten-minute challenge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityProof'
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityEnrollment'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/activate:
+    post:
+      operationId: authSecurityActivate
+      summary: Verify the new authenticator and rotate sessions and recovery codes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityProof'
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityCodeList'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/codes:
+    post:
+      operationId: authSecurityCodes
+      summary: Replace all recovery codes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityProof'
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityCodeList'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/disable:
+    post:
+      operationId: authSecurityDisable
+      summary: Remove an optional authenticator and revoke remaining sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityProof'
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/confirm:
+    post:
+      operationId: authSecurityConfirm
+      summary: Confirm an administrative session or sensitive change
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityProof'
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/activity:
+    post:
+      operationId: authSecurityActivity
+      summary: Report active interaction in the unlocked panel
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/revoke:
+    post:
+      operationId: authSecurityRevoke
+      summary: End another session of the caller by its public handle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityRevoke'
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/recover:
+    post:
+      operationId: authSecurityRecover
+      summary: Reset a forgotten password with an offline code and TOTP if enrolled
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityRecovery'
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/authorize:
+    post:
+      operationId: authSecurityAuthorize
+      summary: Approve one exact request for the current administrator session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionProof'
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionPermit'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/keys/approve:
+    post:
+      operationId: authSecurityKeyApprove
+      summary: Request a WebAuthn assertion for a specific action
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyApproval'
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeyChallenge'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/keys/authorize:
+    post:
+      operationId: authSecurityKeyAuthorize
+      summary: Exchange a verified action assertion for one short-lived permit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyVerification'
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionPermit'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/admin/security/incidents:
+    get:
+      operationId: adminCasesList
+      summary: List manually opened security incidents for a superAdmin
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000000, default: 1 }
+        - name: state
+          in: query
+          schema: { type: string, enum: [all, new, investigating, closed, falsePositive], default: all }
+        - name: severity
+          in: query
+          schema: { type: string, enum: [all, low, medium, high, critical], default: all }
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityCaseList'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    post:
+      operationId: adminCaseSave
+      summary: Manually open or update a security incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityCaseChange'
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityCase'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/admin/security/incidents/{id}:
+    get:
+      operationId: adminCaseGet
+      summary: Read incident evidence and paginated decision history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000000, default: 1 }
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityCaseDetail'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/admin/security/journal:
+    get:
+      operationId: adminJournalHistory
+      summary: Read independently recorded dev journal checkpoints
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000000, default: 1 }
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalHistory'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/keys/register:
+    post:
+      operationId: authSecurityKeyRegister
+      summary: Begin adding a discoverable credential after a fresh password and factor check
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityProof'
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeyChallenge'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/keys/finish:
+    post:
+      operationId: authSecurityKeyFinish
+      summary: Bind a verified public key to the current administrator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyRegistration'
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/keys/check:
+    post:
+      operationId: authSecurityKeyCheck
+      summary: Start a session-bound readiness test for one registered passkey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeySelection'
+      responses:
+        '200':
+          description: A challenge limited to the selected credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeyChallenge'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/keys/verify:
+    post:
+      operationId: authSecurityKeyVerify
+      summary: Verify the selected backup key without starting or extending a session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyVerification'
+      responses:
+        '204':
+          description: The key is usable
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/keys/revoke:
+    post:
+      operationId: authSecurityKeyRevoke
+      summary: Remove one of the signed-in administrator credentials
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyRevocation'
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/keys/options:
+    post:
+      operationId: authSecurityKeyOptions
+      summary: Start account-independent WebAuthn sign-in
+      security: []
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeyChallenge'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/keys/login:
+    post:
+      operationId: authSecurityKeyLogin
+      summary: Verify the signed assertion and issue a new administrator session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyAssertion'
+      responses:
+        '204':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/rescue/start:
+    post:
+      operationId: authSecurityRescueStart
+      summary: Verify an operator-issued ticket and current password to start recovery
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RescueRequest'
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RescueEnrollment'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/security/rescue/finish:
+    post:
+      operationId: authSecurityRescueFinish
+      summary: Replace lost factors after verifying the new TOTP device
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RescueProof'
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityCodeList'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/admin/security:
+    get:
+      operationId: adminSecurityGet
+      summary: Security events, signals and activity for the selected period
+      parameters:
+        - name: period
+          in: query
+          required: true
+          schema: { type: string, enum: [today, week, month, year] }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000000, default: 1 }
+        - name: group
+          in: query
+          schema: { type: string, enum: [all, logins, factors, permissions, risk, denied], default: all }
+        - name: actor
+          in: query
+          schema: { type: string, maxLength: 40 }
+        - name: operation
+          in: query
+          schema: { type: string, maxLength: 80 }
+        - name: level
+          in: query
+          schema: { type: string, enum: [all, info, warning, high], default: all }
+      responses:
+        '200':
+          description: Private response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSecurityReport'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/SecurityDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/auth/login:
     post:
       operationId: authLogin
@@ -318,6 +978,14 @@ paths:
             schema:
               $ref: '#/components/schemas/AuthLoginRequest'
       responses:
+        '403':
+          description: The account is restricted or requires a valid second factor. No session was issued.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AccountRestriction'
+                  - $ref: '#/components/schemas/ErrorStringMessage'
         '200':
           description: Authenticated account and HTTP-only session cookie
           content:
@@ -383,6 +1051,1858 @@ paths:
       responses:
         '204':
           description: No Content
+  /api/user/me/moderation:
+    get:
+      operationId: myModeration
+      summary: Personal moderation history and latest appeals
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerationPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/user/me/appeals:
+    post:
+      operationId: submitAppeal
+      summary: Appeal a decision affecting the current participant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppealInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appeal'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/auth/ban-appeal:
+    post:
+      operationId: submitBanAppeal
+      summary: Appeal the verified ban without issuing a forum session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BanAppealInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appeal'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/media/report:
+    put:
+      operationId: mediaReport
+      summary: Report one visible image placement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaComplaint'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/site/settings:
+    get:
+      operationId: siteSettings
+      security: []
+      summary: Read the active site configuration
+      responses:
+        '200':
+          description: Public settings, without history
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SiteSettings' }
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/site/settings:
+    get:
+      operationId: adminSiteSettings
+      summary: Get the active site configuration and recent revisions
+      responses:
+        '200':
+          description: Most recent revision first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SiteHistory' }
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    put:
+      operationId: adminSiteSettingsSave
+      summary: Apply new settings or restore a revision
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SiteSettingsChange' }
+      responses:
+        '204':
+          description: Settings committed
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/site/documents:
+    get:
+      operationId: adminSiteDocuments
+      summary: List managed pages and help articles
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteDocuments'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    post:
+      operationId: adminSiteDocumentSave
+      summary: Save a draft, restore a revision, publish or withdraw a document
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SiteDocumentChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteDocumentDetail'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/site/documents/{documentId}:
+    get:
+      operationId: adminSiteDocumentGet
+      summary: Review the private revision history of a document
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteDocumentDetail'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/site/help/categories:
+    post:
+      operationId: adminSiteHelpCategorySave
+      summary: Create, rename or remove an empty help category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SiteHelpCategoryChange'
+      responses:
+        '204':
+          description: OK
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/site/documents/{key}:
+    get:
+      operationId: siteDocumentGet
+      summary: Read a published site page
+      security: []
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema: { type: string, enum: [rules, agreement, privacy, about] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SitePublicDocument'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '404':
+          description: No public document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
+  /api/site/help:
+    get:
+      operationId: siteHelpList
+      summary: Search the published help articles
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: categoryId
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteHelpPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/site/help/suggest:
+    post:
+      operationId: siteHelpSuggest
+      summary: Find related articles without storing the request text
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SiteHelpQuery'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteHelpPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/site/help/{documentId}:
+    get:
+      operationId: siteHelpGet
+      summary: Read a published help article
+      security: []
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SitePublicDocument'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '404':
+          description: No public document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
+  /api/site/help/{documentId}/vote:
+    put:
+      operationId: siteHelpVote
+      summary: Vote once per published article version
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SiteHelpVoteInput'
+      responses:
+        '204':
+          description: OK
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/site/announcements:
+    get:
+      operationId: siteAnnouncements
+      summary: Read currently visible notices for this viewer
+      security: []
+      parameters:
+        - name: home
+          in: query
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: Active announcements only
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SiteAnnouncementFeed' }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/site/announcements/events:
+    post:
+      operationId: siteAnnouncementTrack
+      summary: Deduplicate a visible announcement impression or dismissal
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SiteAnnouncementEvent' }
+      responses:
+        '204':
+          description: Received
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/site/announcements:
+    get:
+      operationId: adminSiteAnnouncements
+      summary: List scheduled, draft, active and expired announcements
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Announcements and counters
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSiteAnnouncementPage' }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    put:
+      operationId: adminSiteAnnouncementSave
+      summary: Save a draft, publish or withdraw an announcement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SiteAnnouncementEdit' }
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/support/images:
+    post:
+      operationId: supportImageUpload
+      summary: Upload a private ticket attachment
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MediaUploadRequest'
+      responses:
+        '200':
+          description: The identifier is usable once, by this uploader only
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportImageId' }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '413':
+          description: Attachment exceeds 5 MiB
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorStringMessage' }
+  /api/support/images/{imageId}:
+    get:
+      operationId: supportImageGet
+      summary: View an image with its parent message's visibility
+      parameters:
+        - name: imageId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: Private attachment
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/support/templates:
+    get:
+      operationId: supportTemplates
+      summary: Shared reply templates for support agents
+      responses:
+        '200':
+          description: Support templates
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportTemplateList' }
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    put:
+      operationId: supportTemplateSave
+      summary: Create, update or remove a support reply template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupportTemplateInput' }
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/support/stats:
+    get:
+      operationId: supportStats
+      summary: Support activity for tickets created in the given period
+      parameters:
+        - name: days
+          in: query
+          required: true
+          description: UTC days up to now, including today
+          schema: { type: integer, enum: [1, 7, 30, 90, 365] }
+      responses:
+        '200':
+          description: Support activity
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportStats' }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/support:
+    get:
+      operationId: supportList
+      summary: List visible support tickets
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    post:
+      operationId: supportCreate
+      summary: Open a support ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportCreated'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/support/{ticketId}:
+    get:
+      operationId: supportGet
+      summary: Read a support conversation
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportThread'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    post:
+      operationId: supportAction
+      summary: Update a support ticket
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportAction'
+      responses:
+        '204':
+          description: OK
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/support:
+    get:
+      operationId: adminSupportList
+      summary: List visible support tickets
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: category
+          in: query
+          schema: { $ref: '#/components/schemas/SupportCategory' }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/SupportStatus' }
+        - name: priority
+          in: query
+          schema: { $ref: '#/components/schemas/SupportPriority' }
+        - name: assigneeId
+          in: query
+          schema: { type: integer, minimum: -1, maximum: 2147483647 }
+        - name: overdue
+          in: query
+          schema: { type: boolean }
+        - name: escalated
+          in: query
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/support/{ticketId}:
+    get:
+      operationId: adminSupportGet
+      summary: Read a support conversation
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportThread'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    post:
+      operationId: adminSupportAction
+      summary: Update a support ticket
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportAction'
+      responses:
+        '204':
+          description: OK
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/staff/quality:
+    get:
+      operationId: getStaffQuality
+      summary: Decision quality and unusual staff activity for the chief administrator
+      responses:
+        '200':
+          description: Team metrics
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffQuality' }
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/access:
+    get:
+      operationId: staffAccessGet
+      summary: View your current permissions and category scope
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffAccess'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/staff:
+    get:
+      operationId: staffTeamGet
+      summary: Review team access, role definitions and audit history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTeam'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/staff/roles:
+    put:
+      operationId: staffRolePut
+      summary: Create, edit or remove a delegated role after reauthentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffRoleChange'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/staff/grants:
+    put:
+      operationId: staffGrantPut
+      summary: Assign, suspend or revoke staff powers after reauthentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffGrantChange'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/workspace:
+    get:
+      operationId: adminWorkspace
+      summary: Pending reports and appeals in the current scope or escalations for a super administrator
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Only cases the employee may review
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspacePage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/workspace/escalate:
+    post:
+      operationId: adminEscalate
+      summary: Hand off a pending case to the super administrators
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EscalationInput'
+      responses:
+        '204':
+          description: Escalated
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/alerts:
+    get:
+      operationId: adminAlertsList
+      summary: Current grouped service notices for the signed-in administrator
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Active alerts and personal preferences
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminAlertPage' }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/alerts/read:
+    post:
+      operationId: adminAlertRead
+      summary: Acknowledge this exact version of an active alert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminAlertReceipt' }
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/alerts/preferences:
+    put:
+      operationId: adminAlertsConfigure
+      summary: Configure personal service alerts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminAlertSettings' }
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/operations:
+    get:
+      operationId: adminOperationsGet
+      summary: Read release, backup verification, incident and database history (superAdmin)
+      responses:
+        '200':
+          description: Diagnostics for this environment, without credentials or backup paths
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOperations'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/dashboard:
+    get:
+      operationId: adminDashboardGet
+      summary: Compare forum activity with the previous equivalent UTC period
+      parameters:
+        - name: period
+          in: query
+          required: true
+          description: UTC days up to now, including today (1, 7, 30 or 365 days respectively)
+          schema: { type: string, enum: [today, week, month, year] }
+      responses:
+        '200':
+          description: Current activity, comparison and open cases
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDashboard'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/dashboard/details:
+    get:
+      operationId: adminDashboardDetails
+      summary: List contributions to a dashboard indicator in the current UTC period
+      parameters:
+        - name: period
+          in: query
+          required: true
+          description: UTC days up to now, including today (1, 7, 30 or 365 days respectively)
+          schema: { type: string, enum: [today, week, month, year] }
+        - name: metric
+          in: query
+          required: true
+          schema: { type: string, enum: [registrations, active, posts, comments, signals] }
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Records contributing to the selected metric
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDashboardDetailsPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/desk:
+    get:
+      operationId: adminDeskGet
+      summary: Group outstanding reports, appeals and observation signals
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: source
+          in: query
+          description: The media filter selects reports about individual image placements
+          schema: { type: string, enum: [report, signal, appeal, media] }
+        - name: categoryId
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 2147483647 }
+        - name: assigneeId
+          in: query
+          description: A specific administrator, 0 for unassigned, -1 for mine
+          schema: { type: integer, minimum: -1, maximum: 2147483647 }
+        - name: status
+          in: query
+          schema: { type: string, enum: [new, reviewing, overdue] }
+        - name: priority
+          in: query
+          schema: { $ref: '#/components/schemas/DeskPriority' }
+        - name: caseKey
+          in: query
+          schema: { type: string, minLength: 1, maxLength: 50 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDeskPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/desk/action:
+    post:
+      operationId: adminDeskAction
+      summary: Assign a reviewer, adjust urgency or add a private comment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeskAction'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/desk/deadlines:
+    put:
+      operationId: adminDeskDeadlines
+      summary: Set review targets in hours, from critical to low
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeskDeadlines'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/media:
+    get:
+      operationId: adminMediaList
+      summary: List stored files with usages and recorded uploaders
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: state
+          in: query
+          schema: { type: string, enum: [active, blocked, unused, hidden, duplicates, quarantine, cleanup] }
+        - name: kind
+          in: query
+          schema: { type: string, enum: [avatar, banner, post, comment, draft] }
+        - name: format
+          in: query
+          schema: { type: string, enum: [jpeg, png, gif, webp, other] }
+        - name: since
+          in: query
+          schema: { type: string, format: date-time }
+        - name: until
+          in: query
+          schema: { type: string, format: date-time }
+        - name: minBytes
+          in: query
+          schema: { type: integer, format: int64, minimum: 0 }
+        - name: maxBytes
+          in: query
+          schema: { type: integer, format: int64, minimum: 0 }
+        - name: largest
+          in: query
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMediaPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/media/stats:
+    get:
+      operationId: adminMediaStats
+      summary: Storage and upload statistics
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMediaStatsResult'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/media/{assetId}/image:
+    get:
+      operationId: adminMediaImage
+      summary: Private image preview, including quarantined files
+      parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '404':
+          description: Image not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
+  /api/admin/media/preview:
+    post:
+      operationId: adminMediaPreview
+      summary: Prepare a private and expiring preview of an exact selection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMediaSelection'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMediaPlan'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/media/apply:
+    post:
+      operationId: adminMediaApply
+      summary: Confirm an unchanged preview once
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMediaConfirmation'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/appeals:
+    get:
+      operationId: adminAppealsList
+      summary: Review and filter participant appeals
+      parameters:
+        - $ref: '#/components/parameters/AdminSourceId'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          schema: { type: string, enum: [open, new, reviewing, approved, rejected] }
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/ModerationKind'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAppealPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/appeals/{appealId}:
+    put:
+      operationId: adminAppealReview
+      summary: Take an appeal, save a private note or resolve the decision
+      parameters:
+        - name: appealId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppealReview'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/templates:
+    get:
+      operationId: adminTemplatesList
+      summary: Reusable public replies and moderation reasons
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTemplates'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    post:
+      operationId: adminTemplateCreate
+      summary: Create a reusable reply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminTemplateInput'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/templates/{templateId}:
+    put:
+      operationId: adminTemplateUpdate
+      summary: Edit a reusable reply
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+        - $ref: '#/components/parameters/AdminRevision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminTemplateInput'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+    delete:
+      operationId: adminTemplateDelete
+      summary: Delete a reusable reply
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+        - $ref: '#/components/parameters/AdminRevision'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/users/search:
+    post:
+      operationId: adminUsersSearch
+      summary: Find accounts by ID, username, display name or email
+      description: Search terms stay in the request body to keep email addresses out of URL logs.
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserSearch'
+      responses:
+        '200':
+          description: Matching accounts, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/users/{userId}:
+    get:
+      operationId: adminUserGet
+      summary: Get the current account and its moderation history
+      parameters:
+        - $ref: '#/components/parameters/AdminUserId'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Account details and decisions, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserDetails'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '404':
+          $ref: '#/components/responses/AdminUserNotFound'
+  /api/admin/users/{userId}/actions:
+    post:
+      operationId: adminUserAct
+      summary: Record a reasoned moderation decision, update a role or revoke sessions
+      parameters:
+        - $ref: '#/components/parameters/AdminUserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserActionInput'
+      responses:
+        '204':
+          description: Decision saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '404':
+          $ref: '#/components/responses/AdminUserNotFound'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/admin/overview:
+    get:
+      operationId: adminOverviewGet
+      summary: Section list and moderation counters
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOverview'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/categories:
+    post:
+      operationId: adminCategoryCreate
+      summary: Create a section at the end of the list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCategoryInput'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/categories/{categoryId}:
+    put:
+      operationId: adminCategoryUpdate
+      summary: Update a non-default section
+      parameters:
+        - $ref: '#/components/parameters/AdminCategoryId'
+        - $ref: '#/components/parameters/AdminRevision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCategoryInput'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+    delete:
+      operationId: adminCategoryDelete
+      summary: Remove an empty non-default section including a check for hidden posts
+      parameters:
+        - $ref: '#/components/parameters/AdminCategoryId'
+        - $ref: '#/components/parameters/AdminRevision'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/categories/order:
+    put:
+      operationId: adminCategoryOrder
+      summary: Reorder sections with the default section pinned first
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminOrder'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/posts:
+    get:
+      operationId: adminPostsList
+      summary: List forum materials for moderation. Defaults to visible posts.
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: state
+          in: query
+          schema: { type: string, enum: [pinned, locked] }
+        - name: kind
+          in: query
+          schema: { type: string, enum: [post, comment] }
+        - name: visibility
+          in: query
+          description: Hidden items require explicit all or hidden. Review means a pending report.
+          schema: { type: string, enum: [all, published, review, hidden] }
+        - name: oldest
+          in: query
+          schema: { type: boolean }
+        - name: categoryId
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPostPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/posts/{postId}:
+    put:
+      operationId: adminPostEdit
+      summary: Move, pin or lock a post, or undo pinning or locking
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminPostEdit'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/automod:
+    get:
+      operationId: adminPolicyGet
+      summary: Read observation settings
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPolicy'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+    put:
+      operationId: adminPolicySave
+      summary: Replace observation settings at the expected version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminPolicy'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPolicy'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/automod/signals:
+    get:
+      operationId: adminSignalsList
+      summary: List observations with matched rules and manual decisions
+      parameters:
+        - $ref: '#/components/parameters/AdminSourceId'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - name: status
+          in: query
+          required: true
+          schema: { type: string, enum: [pending, confirmed, falsePositive] }
+        - name: kind
+          in: query
+          schema: { type: string, enum: [post, comment, report] }
+        - name: rule
+          in: query
+          schema: { type: string, enum: [postInterval, commentInterval, postsHour, reportsHour, duplicate, newAccountLink, phrase, blockedDomain, suspiciousLink] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSignalPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/automod/signals/{signalId}:
+    put:
+      operationId: adminSignalReview
+      summary: Record a verdict without changing the material or account
+      parameters:
+        - name: signalId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminVerdict'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/automod/stats:
+    get:
+      operationId: adminStatsGet
+      summary: Summarize moderation over one, seven or thirty UTC calendar days
+      parameters:
+        - name: period
+          in: query
+          required: true
+          description: UTC days up to now, including today (1, 7, 30 or 365 days respectively)
+          schema: { type: string, enum: [today, week, month, year] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStats'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/automod/items:
+    get:
+      operationId: adminItemsList
+      summary: Find material or open complaints for a manual action
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: action
+          in: query
+          required: true
+          schema: { type: string, enum: [hide, restore, dismiss] }
+        - name: kind
+          in: query
+          schema: { type: string, enum: [post, comment, report] }
+        - name: authorId
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+        - name: hours
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 720 }
+        - name: batchId
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminItemPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/automod/preview:
+    post:
+      operationId: adminBatchPreview
+      summary: Preview a selection for ten minutes, without applying it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSelection'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPreview'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/automod/batch:
+    put:
+      operationId: adminBatchApply
+      summary: Confirm an unchanged preview once, with a reason
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminConfirmation'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBatchResult'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/journal:
+    get:
+      operationId: adminJournalList
+      summary: Read the unified history of administrator decisions
+      parameters:
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: scope
+          in: query
+          schema: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk, staff, support, site] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminJournalPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/reports:
+    get:
+      operationId: adminReportsList
+      summary: List pending reports, hidden content or report history
+      parameters:
+        - $ref: '#/components/parameters/AdminSourceId'
+        - $ref: '#/components/parameters/AdminQueue'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminReportPage'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+  /api/admin/reports/{reportId}/decision:
+    put:
+      operationId: adminReportDecide
+      summary: Review a report with an optional sanction in a single transaction
+      parameters:
+        - $ref: '#/components/parameters/AdminReportId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminDecisionInput'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
+  /api/admin/reports/{reportId}/restore:
+    put:
+      operationId: adminReportRestore
+      summary: Restore the post or comment still hidden by this decision
+      parameters:
+        - $ref: '#/components/parameters/AdminReportId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminRestoreInput'
+      responses:
+        '204':
+          description: Saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/AdminConflict'
   /api/categories:
     get:
       operationId: categoriesList
@@ -560,6 +3080,8 @@ paths:
             schema:
               $ref: '#/components/schemas/PostCreateRequest'
       responses:
+        '403':
+          $ref: '#/components/responses/AccountRestricted'
         '201':
           description: Created
           content:
@@ -656,6 +3178,54 @@ paths:
                 $ref: '#/components/schemas/ViewCount'
         '404':
           $ref: '#/components/responses/PostNotFound'
+  /api/comments/{commentId}/report:
+    put:
+      operationId: commentReport
+      summary: Submit or update my report for a comment
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostReportRequest'
+      responses:
+        '204':
+          description: Report saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/PostNotFound'
+  /api/members/{userId}/report:
+    put:
+      operationId: profileReport
+      summary: Submit or update my report for a profile
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostReportRequest'
+      responses:
+        '204':
+          description: Report saved
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/PostNotFound'
   /api/posts/{postId}/report:
     put:
       operationId: postReport
@@ -690,6 +3260,14 @@ paths:
             schema:
               $ref: '#/components/schemas/PostCreateCommentRequest'
       responses:
+        '409':
+          description: The discussion has been closed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorStringMessage'
+        '403':
+          $ref: '#/components/responses/AccountRestricted'
         '201':
           description: Created
           content:
@@ -730,7 +3308,7 @@ paths:
   /api/analytics/metrics:
     get:
       operationId: analyticsMetricsGet
-      summary: Aggregated analytics (requires login)
+      summary: Aggregated analytics for superAdmin
       parameters:
         - name: dropoffAfterMessages
           in: query
@@ -754,6 +3332,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnalyticsMetricsResponse'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
         '401':
           description: Authentication required
           content:
@@ -856,6 +3436,35 @@ paths:
           $ref: '#/components/responses/ErrorStringDescription'
 components:
   parameters:
+    AdminUserId:
+      name: userId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    AdminCategoryId:
+      name: categoryId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 0, maximum: 2147483647 }
+    AdminRevision:
+      name: revision
+      in: query
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    AdminReportId:
+      name: reportId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    AdminSourceId:
+      name: sourceId
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    AdminQueue:
+      name: queue
+      in: query
+      required: true
+      schema: { type: string, enum: [pending, hidden, history] }
     PostId:
       name: postId
       in: path
@@ -898,6 +3507,36 @@ components:
       in: cookie
       name: sid
   responses:
+    AdminUserNotFound:
+      description: The target account does not exist
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorStringMessage'
+    AccountRestricted:
+      description: Publishing or login is restricted for the authenticated account
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AccountRestriction'
+    SecurityDenied:
+      description: Access denied, second factor required, or verification failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorStringMessage'
+    AdminForbidden:
+      description: Missing administrator permissions or recent verification
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorStringMessage'
+    AdminConflict:
+      description: Conflict with the current sections, report or post state
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorStringMessage'
     RateLimited:
       description: Too many attempts. Retry after the indicated number of seconds.
       headers:
@@ -939,6 +3578,1678 @@ components:
           schema:
             type: string
   schemas:
+    SiteSettings:
+      type: object
+      required: [name, description, logo, icon, maintenanceMessage, uploadLimitMiB, registration, posts, comments, likes, images, support, maintenance]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 60 }
+        description: { type: string, minLength: 1, maxLength: 250 }
+        logo: { type: string, maxLength: 52 }
+        icon: { type: string, maxLength: 52 }
+        maintenanceMessage: { type: string, minLength: 1, maxLength: 500 }
+        uploadLimitMiB: { type: integer, minimum: 1, maximum: 5 }
+        registration: { type: boolean }
+        posts: { type: boolean }
+        comments: { type: boolean }
+        likes: { type: boolean }
+        images: { type: boolean }
+        support: { type: boolean }
+        maintenance: { type: boolean }
+    SiteRevision:
+      type: object
+      required: [revision, createdAt, author, settings, summary]
+      properties:
+        revision: { type: integer }
+        createdAt: { type: string, format: date-time }
+        author: { type: string }
+        summary: { type: string }
+        settings: { $ref: '#/components/schemas/SiteSettings' }
+    SiteHistory:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/SiteRevision' } }
+    SiteSettingsChange:
+      type: object
+      required: [revision, password]
+      properties:
+        revision: { type: integer, minimum: 1 }
+        password: { type: string, minLength: 1, maxLength: 256 }
+        settings: { $ref: '#/components/schemas/SiteSettings' }
+        restoreRevision: { type: integer, minimum: 1 }
+    SiteDocumentKey:
+      type: string
+      enum: [rules, agreement, privacy, about, faq]
+    SiteDocuments:
+      type: object
+      required: [items, categories]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/SiteDocument' } }
+        categories: { type: array, items: { $ref: '#/components/schemas/SiteHelpCategory' } }
+    SiteDocument:
+      type: object
+      required: [id, title, key, revision, published, updatedAt, fromSupport, helpful, unhelpful]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        categoryId: { type: integer }
+        key: { $ref: '#/components/schemas/SiteDocumentKey' }
+        revision: { type: integer }
+        published: { type: boolean }
+        publishedVersionId: { type: integer }
+        draftVersionId: { type: integer }
+        updatedAt: { type: string, format: date-time }
+        fromSupport: { type: boolean }
+        helpful: { type: integer }
+        unhelpful: { type: integer }
+    SiteDocVersion:
+      type: object
+      required: [id, title, body, createdAt, author]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        categoryId: { type: integer }
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
+        author: { type: string }
+    SiteDocumentDetail:
+      type: object
+      required: [document, versions]
+      properties:
+        document: { $ref: '#/components/schemas/SiteDocument' }
+        versions: { type: array, items: { $ref: '#/components/schemas/SiteDocVersion' } }
+    SiteDocumentChange:
+      type: object
+      required: [id, revision, action]
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        action: { type: string, enum: [save, publish, unpublish, restore] }
+        title: { type: string, minLength: 2, maxLength: 150 }
+        body: { type: string, minLength: 1, maxLength: 30000 }
+        categoryId: { type: integer, minimum: 1, maximum: 2147483647 }
+        versionId: { type: integer, minimum: 1, maximum: 2147483647 }
+        sourceTicketId: { type: integer, minimum: 1, maximum: 2147483647 }
+        privacyChecked: { type: boolean }
+        password: { type: string, minLength: 1, maxLength: 256, writeOnly: true }
+    SiteHelpCategory:
+      type: object
+      required: [id, name, revision]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        revision: { type: integer }
+    SiteHelpCategoryChange:
+      type: object
+      required: [id, revision, name, remove]
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        name: { type: string, maxLength: 70 }
+        remove: { type: boolean }
+    SitePublicDocument:
+      type: object
+      required: [id, title, key, body, publishedAt, versionId]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        categoryId: { type: integer }
+        key: { $ref: '#/components/schemas/SiteDocumentKey' }
+        body: { type: string }
+        publishedAt: { type: string, format: date-time }
+        versionId: { type: integer }
+    SiteHelpPage:
+      type: object
+      required: [categories, items, total]
+      properties:
+        categories: { type: array, items: { $ref: '#/components/schemas/SiteHelpCategory' } }
+        items: { type: array, items: { $ref: '#/components/schemas/SitePublicDocument' } }
+        total: { type: integer }
+    SiteHelpQuery:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 4200 }
+    SiteHelpVoteInput:
+      type: object
+      required: [versionId, helpful]
+      properties:
+        versionId: { type: integer, minimum: 1, maximum: 2147483647 }
+        helpful: { type: boolean }
+    SiteAnnouncementPlacement:
+      type: string
+      enum: [home, global]
+    SiteAnnouncementAudience:
+      type: string
+      enum: [guest, member, moderator, rude, superAdmin]
+    SiteAnnouncementEvent:
+      type: object
+      required: [id, revision, visitorId, action]
+      additionalProperties: false
+      properties:
+        id: { type: integer, minimum: 1, maximum: 2147483647 }
+        revision: { type: integer, minimum: 1, maximum: 2147483647 }
+        visitorId: { type: string, format: uuid }
+        action: { type: string, enum: [view, dismiss] }
+    SiteAnnouncement:
+      type: object
+      required: [id, revision, placement, title, body, endsAt]
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        placement: { $ref: '#/components/schemas/SiteAnnouncementPlacement' }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        body: { type: string, minLength: 1, maxLength: 1000 }
+        endsAt: { type: string, format: date-time }
+    SiteAnnouncementFeed:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/SiteAnnouncement' }
+    SiteAnnouncementEdit:
+      type: object
+      required: [id, revision, placement, title, body, endsAt, startsAt, published, audience]
+      additionalProperties: false
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        placement: { $ref: '#/components/schemas/SiteAnnouncementPlacement' }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        body: { type: string, minLength: 1, maxLength: 1000 }
+        endsAt: { type: string, format: date-time }
+        startsAt: { type: string, format: date-time }
+        published: { type: boolean }
+        audience:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items: { $ref: '#/components/schemas/SiteAnnouncementAudience' }
+        password: { type: string, writeOnly: true, maxLength: 256 }
+    AdminSiteAnnouncement:
+      type: object
+      required: [id, revision, placement, title, body, endsAt, startsAt, published, audience, views, dismissals]
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        placement: { $ref: '#/components/schemas/SiteAnnouncementPlacement' }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        body: { type: string, minLength: 1, maxLength: 1000 }
+        endsAt: { type: string, format: date-time }
+        startsAt: { type: string, format: date-time }
+        published: { type: boolean }
+        audience:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items: { $ref: '#/components/schemas/SiteAnnouncementAudience' }
+        views: { type: integer }
+        dismissals: { type: integer }
+    AdminSiteAnnouncementPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AdminSiteAnnouncement' }
+    SupportImageId:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer }
+    SupportTemplate:
+      type: object
+      required: [id, revision, title, body]
+      properties:
+        id: { type: integer }
+        revision: { type: integer }
+        title: { type: string }
+        body: { type: string }
+    SupportTemplateList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/SupportTemplate' } }
+    SupportTemplateInput:
+      type: object
+      required: [id, revision, title, body]
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        title: { type: string, maxLength: 100 }
+        body: { type: string, maxLength: 4000 }
+        remove: { type: boolean }
+    SupportCategoryStats:
+      type: object
+      required: [category, count]
+      properties:
+        category: { type: string }
+        count: { type: integer }
+    SupportStaffStats:
+      type: object
+      required: [userId, name, assigned, resolved, overdue, averageRating, ratings]
+      properties:
+        userId: { type: integer }
+        name: { type: string }
+        assigned: { type: integer }
+        resolved: { type: integer }
+        overdue: { type: integer }
+        averageRating: { type: number, format: double, nullable: true }
+        ratings: { type: integer }
+    SupportStats:
+      type: object
+      required: [total, averageFirstMinutes, averageResolutionMinutes, overdue, averageRating, ratings, staff, categories]
+      properties:
+        total: { type: integer }
+        averageFirstMinutes: { type: number, format: double, nullable: true }
+        averageResolutionMinutes: { type: number, format: double, nullable: true }
+        overdue: { type: integer }
+        averageRating: { type: number, format: double, nullable: true }
+        ratings: { type: integer }
+        staff: { type: array, items: { $ref: '#/components/schemas/SupportStaffStats' } }
+        categories: { type: array, items: { $ref: '#/components/schemas/SupportCategoryStats' } }
+    SupportCategory:
+      type: string
+      enum: [technical, account, staff, idea, other]
+    SupportStatus:
+      type: string
+      enum: [new, working, waiting, resolved, closed]
+    SupportPriority:
+      type: string
+      enum: [low, normal, high, urgent]
+    SupportCreate:
+      type: object
+      required: [subject, category, body]
+      properties:
+        subject: { type: string, minLength: 3, maxLength: 150 }
+        category: { $ref: '#/components/schemas/SupportCategory' }
+        body: { type: string, minLength: 1, maxLength: 4000 }
+        target: { type: string, maxLength: 64 }
+        imageIds: { type: array, maxItems: 3, items: { type: integer, minimum: 1, maximum: 2147483647 } }
+    SupportCreated:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer }
+    SupportAction:
+      type: object
+      required: [revision, action]
+      properties:
+        revision: { type: integer, minimum: 1, maximum: 2147483647 }
+        action: { type: string, enum: [reply, note, reopen, rate, status, assign, escalate, priority] }
+        body: { type: string, minLength: 1, maxLength: 4000 }
+        assigneeId: { type: integer, minimum: 0, maximum: 2147483647 }
+        status: { $ref: '#/components/schemas/SupportStatus' }
+        priority: { $ref: '#/components/schemas/SupportPriority' }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        imageIds: { type: array, maxItems: 3, items: { type: integer, minimum: 1, maximum: 2147483647 } }
+    SupportTicket:
+      type: object
+      required: [id, subject, category, status, priority, revision, requesterId, requester, escalated, createdAt, updatedAt, dueAt, overdue]
+      properties:
+        id: { type: integer }
+        subject: { type: string }
+        category: { $ref: '#/components/schemas/SupportCategory' }
+        status: { $ref: '#/components/schemas/SupportStatus' }
+        priority: { $ref: '#/components/schemas/SupportPriority' }
+        revision: { type: integer }
+        requesterId: { type: integer }
+        requester: { type: string }
+        target: { type: string }
+        assigneeId: { type: integer }
+        assignee: { type: string }
+        escalated: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        dueAt: { type: string, format: date-time }
+        overdue: { type: boolean }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+    SupportMessage:
+      type: object
+      required: [id, body, author, staff, private, createdAt, imageIds]
+      properties:
+        id: { type: integer }
+        body: { type: string }
+        author: { type: string }
+        staff: { type: boolean }
+        private: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        imageIds: { type: array, maxItems: 3, items: { type: integer, minimum: 1, maximum: 2147483647 } }
+    SupportEvent:
+      type: object
+      required: [id, actor, action, detail, createdAt]
+      properties:
+        id: { type: integer }
+        actor: { type: string }
+        action: { type: string }
+        detail: { type: string }
+        createdAt: { type: string, format: date-time }
+    SupportReviewer:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    SupportThread:
+      type: object
+      required: [ticket, messages, events, reviewers]
+      properties:
+        ticket: { $ref: '#/components/schemas/SupportTicket' }
+        messages: { type: array, items: { $ref: '#/components/schemas/SupportMessage' } }
+        events: { type: array, items: { $ref: '#/components/schemas/SupportEvent' } }
+        reviewers: { type: array, items: { $ref: '#/components/schemas/SupportReviewer' } }
+    SupportPage:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/SupportTicket' } }
+        total: { type: integer }
+    StaffMetrics:
+      type: object
+      required: [userId, reviewed, averageMinutes, overdue, sanctions, appealed, reversed, mistakenHides, lastActivity, recentCases, recentTemporaryBans, recentPermanentBans]
+      properties:
+        userId: { type: integer }
+        reviewed: { type: integer }
+        averageMinutes: { type: number, format: double }
+        overdue: { type: integer }
+        sanctions: { type: integer }
+        appealed: { type: integer }
+        reversed: { type: integer }
+        mistakenHides: { type: integer }
+        lastActivity: { type: string, format: date-time, nullable: true }
+        recentCases: { type: integer, description: Distinct report decisions during the last 30 days }
+        recentTemporaryBans: { type: integer, description: Decisions including a temporary ban during the last 30 days }
+        recentPermanentBans: { type: integer, description: Decisions including a permanent ban during the last 30 days }
+    StaffWarning:
+      type: object
+      required: [userId, message, createdAt]
+      properties:
+        userId: { type: integer }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+    StaffQuality:
+      type: object
+      required: [items, alerts]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/StaffMetrics' } }
+        alerts: { type: array, items: { $ref: '#/components/schemas/StaffWarning' } }
+    StaffAccess:
+      type: object
+      required: [rank, roleName, permissions, allCategories, categoryIds]
+      properties:
+        rank: { type: integer }
+        roleName: { type: string }
+        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 13 }
+        allCategories: { type: boolean }
+        categoryIds: { type: array, items: { type: integer, minimum: 0, maximum: 2147483647 }, maxItems: 1000 }
+        expiresAt: { type: string, format: date-time }
+    StaffRole:
+      type: object
+      required: [id, name, rank, permissions, revision, preset]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        rank: { type: integer, minimum: 1, maximum: 3 }
+        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 13 }
+        revision: { type: integer }
+        preset: { type: boolean }
+    StaffMember:
+      type: object
+      required: [userId, name, avatarUrl, roleId, rank, roleName, permissions, allCategories, categoryIds, grantedBy, suspended, revision, active]
+      properties:
+        userId: { type: integer }
+        name: { type: string }
+        avatarUrl: { type: string }
+        bannerUrl: { type: string }
+        online: { type: boolean, description: Active session with activity in the last five minutes }
+        roleId: { type: integer }
+        rank: { type: integer }
+        roleName: { type: string }
+        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 13 }
+        allCategories: { type: boolean }
+        categoryIds: { type: array, items: { type: integer, minimum: 0, maximum: 2147483647 }, maxItems: 1000 }
+        expiresAt: { type: string, format: date-time }
+        grantedAt: { type: string, format: date-time }
+        grantedBy: { type: string }
+        suspended: { type: boolean }
+        revision: { type: integer }
+        active: { type: boolean }
+        factorEnabled: { type: boolean }
+    StaffEvent:
+      type: object
+      required: [id, userId, subject, actor, action, detail, reason, createdAt]
+      properties:
+        id: { type: integer }
+        userId: { type: integer }
+        subject: { type: string }
+        actor: { type: string }
+        action: { type: string }
+        detail: { type: string }
+        reason: { type: string }
+        createdAt: { type: string, format: date-time }
+    StaffTeam:
+      type: object
+      required: [roles, members, history]
+      properties:
+        roles: { type: array, items: { $ref: '#/components/schemas/StaffRole' } }
+        members: { type: array, items: { $ref: '#/components/schemas/StaffMember' } }
+        history: { type: array, items: { $ref: '#/components/schemas/StaffEvent' } }
+    StaffRoleChange:
+      type: object
+      required: [id, revision, name, rank, permissions, remove, password, reason]
+      properties:
+        id: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        name: { type: string, maxLength: 60 }
+        rank: { type: integer, minimum: 1, maximum: 3 }
+        permissions: { type: array, items: { type: string, minLength: 1, maxLength: 32 }, maxItems: 13 }
+        remove: { type: boolean }
+        password: { type: string, minLength: 1, maxLength: 256, writeOnly: true }
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+    StaffGrantChange:
+      type: object
+      required: [userId, roleId, roleRevision, revision, allCategories, categoryIds, suspended, password, reason]
+      properties:
+        userId: { type: integer, minimum: 1, maximum: 2147483647 }
+        roleId: { type: integer, minimum: 0, maximum: 2147483647 }
+        roleRevision: { type: integer, minimum: 0, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        allCategories: { type: boolean }
+        categoryIds: { type: array, items: { type: integer, minimum: 0, maximum: 2147483647 }, maxItems: 1000 }
+        expiresAt: { type: string, format: date-time }
+        suspended: { type: boolean }
+        password: { type: string, minLength: 1, maxLength: 256, writeOnly: true }
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+    EscalationInput:
+      type: object
+      additionalProperties: false
+      required: [kind, id, revision, reason]
+      properties:
+        kind: { type: string, enum: [report, appeal] }
+        id: { type: integer, minimum: 1, maximum: 2147483647 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+    WorkspaceItem:
+      type: object
+      required: [kind, id, revision, createdAt, subject, title, category, content, message, author, authorId, authorRole, canModerate, decisionReason, decisionActive, escalatedBy, escalationReason]
+      properties:
+        kind: { type: string, enum: [report, appeal] }
+        id: { type: integer }
+        revision: { type: integer }
+        createdAt: { type: string, format: date-time }
+        subject:
+          $ref: '#/components/schemas/ModerationKind'
+        title: { type: string }
+        category: { type: string }
+        content: { type: string }
+        message: { type: string }
+        author: { type: string }
+        authorId: { type: integer }
+        authorRole:
+          $ref: '#/components/schemas/UserRole'
+        canModerate: { type: boolean }
+        decisionReason: { type: string }
+        decisionActive: { type: boolean }
+        escalatedBy: { type: string }
+        escalationReason: { type: string }
+    WorkspacePage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkspaceItem'
+    AdminAlertSettings:
+      type: object
+      required: [revision, urgent, appeal, assignment, overdue, spike, disk]
+      properties:
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        urgent: { type: boolean }
+        appeal: { type: boolean }
+        assignment: { type: boolean }
+        overdue: { type: boolean }
+        spike: { type: boolean }
+        disk: { type: boolean }
+    AdminAlertReceipt:
+      type: object
+      required: [key, version]
+      properties:
+        key: { type: string, minLength: 1, maxLength: 90 }
+        version: { type: string, minLength: 1, maxLength: 100 }
+    AdminAlert:
+      type: object
+      required: [kind, receipt, title, at, count, read]
+      properties:
+        kind: { type: string, enum: [urgent, appeal, assignment, overdue, spike, disk, staff, server] }
+        receipt: { $ref: '#/components/schemas/AdminAlertReceipt' }
+        title: { type: string }
+        caseKey: { type: string }
+        at: { type: string, format: date-time }
+        count: { type: integer }
+        read: { type: boolean }
+    AdminAlertPage:
+      type: object
+      required: [unread, total, settings, items]
+      properties:
+        unread: { type: integer }
+        total: { type: integer }
+        settings: { $ref: '#/components/schemas/AdminAlertSettings' }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AdminAlert' }
+    AdminModeratorStats:
+      type: object
+      required: [name, checks, warnings, transfers]
+      properties:
+        name: { type: string }
+        checks: { type: integer }
+        warnings: { type: integer }
+        transfers: { type: integer }
+    AdminModerationStats:
+      type: object
+      required: [confirmed, dismissed, repeated, upheld, reversed, shortened, pending, moderators]
+      properties:
+        confirmed: { type: integer }
+        dismissed: { type: integer }
+        repeated: { type: integer }
+        upheld: { type: integer }
+        reversed: { type: integer }
+        shortened: { type: integer }
+        pending: { type: integer }
+        moderators: { type: array, items: { $ref: '#/components/schemas/AdminModeratorStats' } }
+    AdminTraffic:
+      type: object
+      required: [since, visitors, members, guests, online, onlineMembers, onlineGuests, averageSeconds, desktop, smartphone, tablet, search, direct, social, referral, domains, campaigns]
+      properties:
+        since: { type: string, format: date-time }
+        visitors: { type: integer }
+        members: { type: integer }
+        guests: { type: integer }
+        online: { type: integer }
+        onlineMembers: { type: integer }
+        onlineGuests: { type: integer }
+        averageSeconds: { type: integer }
+        desktop: { type: integer }
+        smartphone: { type: integer }
+        tablet: { type: integer }
+        search: { type: integer }
+        direct: { type: integer }
+        social: { type: integer }
+        referral: { type: integer }
+        domains: { type: array, items: { $ref: '#/components/schemas/AdminDashboardRank' } }
+        campaigns: { type: array, items: { $ref: '#/components/schemas/AdminDashboardRank' } }
+    AdminPopularPost:
+      type: object
+      required: [id, title, comments, views, reactions, favorites]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        comments: { type: integer }
+        views: { type: integer }
+        reactions: { type: integer }
+        favorites: { type: integer }
+    AdminAudience:
+      type: object
+      required: [since, dau, wau, mau, readers, writers, reactors, postAuthors, commentAuthors, converted, eligible1, returned1, eligible7, returned7, eligible30, returned30, underMonth, underYear, overYear, topPosts]
+      properties:
+        since: { type: string, format: date-time }
+        dau: { type: integer }
+        wau: { type: integer }
+        mau: { type: integer }
+        readers: { type: integer }
+        writers: { type: integer }
+        reactors: { type: integer }
+        postAuthors: { type: integer }
+        commentAuthors: { type: integer }
+        converted: { type: integer }
+        eligible1: { type: integer }
+        returned1: { type: integer }
+        eligible7: { type: integer }
+        returned7: { type: integer }
+        eligible30: { type: integer }
+        returned30: { type: integer }
+        underMonth: { type: integer }
+        underYear: { type: integer }
+        overYear: { type: integer }
+        topPosts: { type: array, items: { $ref: '#/components/schemas/AdminPopularPost' } }
+    AdminServerPoint:
+      type: object
+      required: [requests, errors, p95Ms, samples, expected, peakMemoryBytes, peakConnections]
+      properties:
+        requests: { type: integer, format: int64 }
+        errors: { type: integer, format: int64 }
+        p95Ms: { type: integer, format: int64 }
+        samples: { type: integer, format: int64 }
+        expected: { type: integer, format: int64 }
+        cpuPercent: { type: number, format: double }
+        peakCpuPercent: { type: number, format: double }
+        peakMemoryBytes: { type: integer, format: int64 }
+        peakConnections: { type: integer, format: int64 }
+    AdminSchemaState:
+      type: object
+      required: [expected]
+      properties:
+        expected: { type: integer, format: int64 }
+        applied: { type: integer, format: int64 }
+        dirty: { type: boolean }
+    AdminReleaseRecord:
+      type: object
+      required: [startedAt, revision, core, admin]
+      properties:
+        startedAt: { type: string, format: date-time }
+        revision: { type: string }
+        core: { type: integer, format: int64 }
+        admin: { type: integer, format: int64 }
+        protection: { type: integer }
+    AdminBackupCheck:
+      type: object
+      required: [startedAt, state, dbBytes, mediaBytes, files]
+      properties:
+        startedAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time }
+        state: { type: string, enum: [running, complete, failed] }
+        dbBytes: { type: integer, format: int64 }
+        mediaBytes: { type: integer, format: int64 }
+        files: { type: integer, format: int64 }
+        checkedAt: { type: string, format: date-time }
+        restored: { type: boolean }
+    AdminMonitorIncident:
+      type: object
+      required: [kind, startedAt]
+      properties:
+        kind: { type: string, enum: [errors, cpu, ram, db, slow, heartbeat] }
+        startedAt: { type: string, format: date-time }
+        resolvedAt: { type: string, format: date-time }
+    AdminTableUsage:
+      type: object
+      required: [name, bytes]
+      properties:
+        name: { type: string }
+        bytes: { type: integer, format: int64 }
+        weekBytes: { type: integer, format: int64 }
+        monthBytes: { type: integer, format: int64 }
+    AdminOperations:
+      type: object
+      required: [at, dbLatencyMs, environment, core, admin, historyAvailable, releases, backups, incidents, tables]
+      properties:
+        at: { type: string, format: date-time }
+        environment: { type: string, enum: [dev, local] }
+        dbLatencyMs: { type: integer, format: int64 }
+        revision: { type: string }
+        core: { $ref: '#/components/schemas/AdminSchemaState' }
+        admin: { $ref: '#/components/schemas/AdminSchemaState' }
+        historyAvailable: { type: boolean }
+        releases:
+          type: array
+          items: { $ref: '#/components/schemas/AdminReleaseRecord' }
+        lastBackup: { $ref: '#/components/schemas/AdminBackupCheck' }
+        backups:
+          type: array
+          items: { $ref: '#/components/schemas/AdminBackupCheck' }
+        incidents:
+          type: array
+          items: { $ref: '#/components/schemas/AdminMonitorIncident' }
+        tablesAt: { type: string, format: date-time }
+        tables:
+          type: array
+          items: { $ref: '#/components/schemas/AdminTableUsage' }
+    AdminServerStats:
+      type: object
+      required: [databaseBytes, memoryBytes, memoryTotalBytes, processOnly, connections, maxConnections, dbLatencyMs, current, previous, series, comparison]
+      properties:
+        since: { type: string, format: date-time }
+        lastSeen: { type: string, format: date-time }
+        databaseBytes: { type: integer, format: int64 }
+        memoryBytes: { type: integer, format: int64 }
+        memoryTotalBytes: { type: integer, format: int64 }
+        cpuPercent: { type: number, format: double }
+        processOnly: { type: boolean }
+        connections: { type: integer, format: int64 }
+        maxConnections: { type: integer, format: int64 }
+        dbLatencyMs: { type: integer, format: int64 }
+        current: { $ref: '#/components/schemas/AdminServerPoint' }
+        previous: { $ref: '#/components/schemas/AdminServerPoint' }
+        series: { type: array, items: { $ref: '#/components/schemas/AdminServerPoint' } }
+        comparison: { type: array, items: { $ref: '#/components/schemas/AdminServerPoint' } }
+    AdminDashboardCounts:
+      type: object
+      required: [registrations, active, posts, comments, signals]
+      properties:
+        registrations: { type: integer }
+        active:
+          type: integer
+          description: Distinct members with an active visit, post or comment during this interval
+        posts: { type: integer }
+        comments: { type: integer }
+        signals: { type: integer }
+        reports: { type: integer }
+        visits: { type: integer }
+        mobileVisits: { type: integer }
+        favorites: { type: integer }
+        views: { type: integer }
+        reactions: { type: integer }
+        returning: { type: integer }
+        newAuthors: { type: integer }
+        decisions: { type: integer }
+        appeals: { type: integer }
+        medianSeconds: { type: integer }
+    AdminDashboardRank:
+      type: object
+      required: [name, count]
+      properties:
+        name: { type: string }
+        count: { type: integer }
+        comments: { type: integer }
+        reactions: { type: integer }
+    AdminDashboardCategory:
+      type: object
+      required: [id, name, posts, comments, views]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        posts: { type: integer }
+        comments: { type: integer }
+        views:
+          type: integer
+          description: Views recorded during the interval, including older posts
+        reactions: { type: integer }
+        favorites: { type: integer }
+    AdminDashboardEvent:
+      type: object
+      required: [id, at, actor, action, label]
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        actor: { type: string }
+        action: { type: string }
+        label: { type: string }
+    AdminDashboard:
+      type: object
+      required: [since, until, previousSince, previousUntil, current, previous, series, comparison, pendingReports, pendingAppeals, latest]
+      properties:
+        since: { type: string, format: date-time }
+        until: { type: string, format: date-time }
+        previousSince: { type: string, format: date-time }
+        previousUntil: { type: string, format: date-time }
+        current: { $ref: '#/components/schemas/AdminDashboardCounts' }
+        previous: { $ref: '#/components/schemas/AdminDashboardCounts' }
+        series:
+          description: Consecutive UTC buckets from since, hourly for today and daily otherwise
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardCounts' }
+        comparison:
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardCounts' }
+        sections:
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardCategory' }
+        topAuthors:
+          description: Up to five authors by number of posts created in the selected UTC period
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardRank' }
+        topTags:
+          description: Up to five tags by number of posts created in the selected UTC period
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardRank' }
+        traffic: { $ref: '#/components/schemas/AdminTraffic' }
+        moderation: { $ref: '#/components/schemas/AdminModerationStats' }
+        audience: { $ref: '#/components/schemas/AdminAudience' }
+        server: { $ref: '#/components/schemas/AdminServerStats' }
+        openTickets: { type: integer }
+        pendingReports: { type: integer }
+        pendingAppeals: { type: integer }
+        diskTotal: { type: integer, format: int64 }
+        diskAvailable: { type: integer, format: int64 }
+        latest:
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardEvent' }
+    AdminDashboardDetail:
+      type: object
+      required: [id, author, label, at]
+      properties:
+        id: { type: integer }
+        author: { type: string }
+        label: { type: string }
+        at: { type: string, format: date-time }
+    AdminDashboardDetailsPage:
+      type: object
+      required: [total, items]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AdminDashboardDetail' }
+    DeskPriority:
+      type: string
+      enum: [critical, high, medium, low]
+    DeskDeadlines:
+      type: object
+      required: [revision, critical, high, medium, low]
+      properties:
+        revision: { type: integer, minimum: 1, maximum: 2147483647 }
+        critical: { type: integer, minimum: 1, maximum: 720 }
+        high: { type: integer, minimum: 1, maximum: 720 }
+        medium: { type: integer, minimum: 1, maximum: 720 }
+        low: { type: integer, minimum: 1, maximum: 720 }
+    DeskAction:
+      type: object
+      required: [caseKey, revision, action]
+      properties:
+        caseKey: { type: string, minLength: 1, maxLength: 50 }
+        revision: { type: string, minLength: 1, maxLength: 200 }
+        action: { type: string, enum: [assign, priority, note] }
+        assigneeId: { type: integer, minimum: 0, maximum: 2147483647 }
+        priority: { $ref: '#/components/schemas/DeskPriority' }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+    DeskAdmin:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    DeskEvent:
+      type: object
+      required: [actor, action, at, note]
+      properties:
+        actor: { type: string }
+        action: { type: string }
+        at: { type: string, format: date-time }
+        note: { type: string }
+    DeskSource:
+      type: object
+      required: [id, source, at, detail]
+      properties:
+        id: { type: integer }
+        source: { type: string, enum: [report, signal, appeal] }
+        at: { type: string, format: date-time }
+        detail: { type: string }
+    DeskCase:
+      type: object
+      required: [caseKey, revision, kind, targetId, title, author, authorId, priority, recommended, openedAt, dueAt, overdue, sources, history]
+      properties:
+        caseKey: { type: string }
+        revision: { type: string }
+        kind: { type: string, enum: [post, comment, profile, media, report, appeal] }
+        targetId: { type: integer }
+        title: { type: string }
+        author: { type: string }
+        authorId: { type: integer }
+        categoryId: { type: integer }
+        assigneeId: { type: integer }
+        assignee: { type: string }
+        priority: { $ref: '#/components/schemas/DeskPriority' }
+        recommended: { $ref: '#/components/schemas/DeskPriority' }
+        openedAt: { type: string, format: date-time }
+        dueAt: { type: string, format: date-time }
+        overdue: { type: boolean }
+        sources:
+          type: array
+          items: { $ref: '#/components/schemas/DeskSource' }
+        history:
+          type: array
+          items: { $ref: '#/components/schemas/DeskEvent' }
+    AdminDeskPage:
+      type: object
+      required: [total, items, admins, deadlines, viewerId]
+      properties:
+        total: { type: integer }
+        viewerId: { type: integer }
+        deadlines: { $ref: '#/components/schemas/DeskDeadlines' }
+        admins:
+          type: array
+          items: { $ref: '#/components/schemas/DeskAdmin' }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/DeskCase' }
+    MediaComplaint:
+      type: object
+      additionalProperties: false
+      required: [kind, subjectId, fileName, reason]
+      properties:
+        kind: { type: string, enum: [avatar, banner, post] }
+        subjectId: { type: integer, minimum: 1, maximum: 2147483647 }
+        fileName: { type: string, minLength: 43, maxLength: 64 }
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+    MediaPlacement:
+      type: object
+      required: [id, kind, subjectId, authorId, author, title, visible, detached, parentHidden, pending]
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [avatar, banner, post, comment] }
+        subjectId: { type: integer }
+        authorId: { type: integer }
+        author: { type: string }
+        title: { type: string }
+        visible: { type: boolean }
+        detached: { type: boolean }
+        parentHidden: { type: boolean }
+        pending: { type: boolean }
+        hideId: { type: integer }
+    MediaUploader:
+      type: object
+      required: [userId, name, uploads]
+      properties:
+        userId: { type: integer }
+        name: { type: string }
+        uploads: { type: integer, format: int64 }
+    AdminMediaItem:
+      type: object
+      required: [id, fileName, revision, format, bytes, storedAt, state, uploads, savedBytes, uses, uploaders, drafts, canQuarantine, canPurge]
+      properties:
+        id: { type: integer }
+        fileName: { type: string }
+        revision: { type: integer }
+        format: { type: string, enum: [jpeg, png, gif, webp, other] }
+        bytes: { type: integer, format: int64 }
+        storedAt: { type: string, format: date-time }
+        state: { type: string, enum: [active, unused, blocked, quarantine] }
+        uploads: { type: integer, format: int64 }
+        savedBytes: { type: integer, format: int64 }
+        uses: { type: array, items: { $ref: '#/components/schemas/MediaPlacement' } }
+        uploaders: { type: array, items: { $ref: '#/components/schemas/MediaUploader' } }
+        drafts: { type: integer, format: int64 }
+        canQuarantine: { type: boolean }
+        canPurge: { type: boolean }
+        quarantinedAt: { type: string, format: date-time }
+        purgeAfter: { type: string, format: date-time }
+    AdminMediaPage:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AdminMediaItem' } }
+        total: { type: integer }
+    AdminMediaSelection:
+      type: object
+      additionalProperties: false
+      required: [action, ids]
+      properties:
+        action: { type: string, enum: [hide, block, quarantine, release, purge] }
+        ids: { type: array, minItems: 1, maxItems: 50, items: { type: integer, minimum: 1, maximum: 2147483647 } }
+        linkId: { type: integer, minimum: 1, maximum: 2147483647 }
+    AdminMediaPlan:
+      type: object
+      required: [action, token, expiresAt, items]
+      properties:
+        action: { type: string, enum: [hide, block, quarantine, release, purge] }
+        token: { type: string, format: uuid }
+        expiresAt: { type: string, format: date-time }
+        items: { type: array, items: { $ref: '#/components/schemas/AdminMediaItem' } }
+        linkId: { type: integer }
+    AdminMediaConfirmation:
+      type: object
+      additionalProperties: false
+      required: [token, note]
+      properties:
+        token: { type: string, format: uuid }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+        publicReason: { type: string, minLength: 1, maxLength: 1000 }
+        password: { type: string, maxLength: 256 }
+    MediaDay:
+      type: object
+      required: [day, uploads, bytes, savedBytes]
+      properties:
+        day: { type: string }
+        uploads: { type: integer, format: int64 }
+        bytes: { type: integer, format: int64 }
+        savedBytes: { type: integer, format: int64 }
+    MediaUserTotal:
+      type: object
+      required: [id, name, files, bytes]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        files: { type: integer, format: int64 }
+        bytes: { type: integer, format: int64 }
+    AdminMediaStatsResult:
+      type: object
+      required: [files, bytes, images, quarantined, quarantineBytes, unused, unusedBytes, duplicates, savedBytes, uploads, trend, top]
+      properties:
+        files: { type: integer, format: int64 }
+        bytes: { type: integer, format: int64 }
+        images: { type: integer, format: int64 }
+        quarantined: { type: integer, format: int64 }
+        quarantineBytes: { type: integer, format: int64 }
+        unused: { type: integer, format: int64 }
+        unusedBytes: { type: integer, format: int64 }
+        duplicates: { type: integer, format: int64 }
+        savedBytes: { type: integer, format: int64 }
+        uploads: { type: integer, format: int64 }
+        diskTotal: { type: integer, format: int64 }
+        diskAvailable: { type: integer, format: int64 }
+        trend: { type: array, items: { $ref: '#/components/schemas/MediaDay' } }
+        top: { type: array, items: { $ref: '#/components/schemas/MediaUserTotal' } }
+    ModerationKind:
+      type: string
+      enum: [warn, mute, ban, post, comment, media]
+    Appeal:
+      type: object
+      required: [id, status, message, createdAt]
+      properties:
+        id: { type: integer }
+        status: { type: string, enum: [new, reviewing, approved, rejected] }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+        resolvedAt: { type: string, format: date-time }
+        resolution: { type: string, enum: [reverse, shorten, uphold] }
+        reply: { type: string }
+        shortenedUntil: { type: string, format: date-time }
+    AppealInput:
+      type: object
+      additionalProperties: false
+      required: [kind, decisionId, message]
+      properties:
+        kind:
+          $ref: '#/components/schemas/ModerationKind'
+        decisionId: { type: integer, minimum: 1, maximum: 2147483647 }
+        message: { type: string, minLength: 1, maxLength: 1000 }
+    BanAppealInput:
+      type: object
+      additionalProperties: false
+      required: [token, message]
+      properties:
+        token: { type: string, format: uuid }
+        message: { type: string, minLength: 1, maxLength: 1000 }
+    ModerationDecision:
+      type: object
+      required: [id, kind, reason, createdAt, state]
+      properties:
+        id: { type: integer }
+        kind:
+          $ref: '#/components/schemas/ModerationKind'
+        reason: { type: string }
+        createdAt: { type: string, format: date-time }
+        originalExpiry: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        state: { type: string, enum: [active, expired, reversed] }
+        itemId: { type: integer }
+        title: { type: string }
+        excerpt: { type: string }
+        latestAppeal:
+          $ref: '#/components/schemas/Appeal'
+    ModerationPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModerationDecision'
+        total: { type: integer }
+    AdminAppeal:
+      type: object
+      required: [appeal, decision, authorId, author, decidedBy, internalNote, revision]
+      properties:
+        mediaId: { type: integer, description: 'Private preview for an image decision' }
+        appeal:
+          $ref: '#/components/schemas/Appeal'
+        decision:
+          $ref: '#/components/schemas/ModerationDecision'
+        authorId: { type: integer }
+        author: { type: string }
+        decidedBy: { type: string }
+        reviewer: { type: string }
+        privateReason: { type: string }
+        internalNote: { type: string }
+        revision: { type: integer }
+    AdminAppealPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminAppeal'
+        total: { type: integer }
+    AppealReview:
+      type: object
+      additionalProperties: false
+      required: [action, revision]
+      properties:
+        revision: { type: integer, minimum: 1, maximum: 2147483647 }
+        action: { type: string, enum: [review, note, reverse, shorten, uphold] }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+        reply: { type: string, minLength: 1, maxLength: 1000 }
+        durationMinutes: { type: integer, minimum: 1, maximum: 5256000 }
+    AdminTemplateInput:
+      type: object
+      additionalProperties: false
+      required: [name, body]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        body: { type: string, minLength: 1, maxLength: 1000 }
+    AdminTemplate:
+      type: object
+      required: [id, revision, name, body]
+      properties:
+        id: { type: integer }
+        revision: { type: integer }
+        name: { type: string }
+        body: { type: string }
+    AdminTemplates:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminTemplate'
+    AppealStats:
+      type: object
+      required: [submitted, reviewed, approved, reviewedSanctions, reversedSanctions, averageSeconds, repeatViolations]
+      properties:
+        submitted: { type: integer }
+        reviewed: { type: integer }
+        approved: { type: integer }
+        reviewedSanctions: { type: integer }
+        reversedSanctions: { type: integer }
+        averageSeconds: { type: integer }
+        repeatViolations: { type: integer }
+    AccountRestriction:
+      type: object
+      required: [kind, reason]
+      properties:
+        kind: { type: string, enum: [mute, ban] }
+        reason: { type: string }
+        expiresAt: { type: string, format: date-time }
+        appealToken: { type: string, format: uuid }
+        appeal:
+          $ref: '#/components/schemas/Appeal'
+    AdminUserSearch:
+      type: object
+      properties:
+        search: { type: string, maxLength: 320 }
+        role:
+          $ref: '#/components/schemas/UserRole'
+        status: { type: string, enum: [active, mute, ban] }
+        scope: { type: string, enum: [online, restricted, team] }
+        order: { type: string, enum: [oldest, name], description: Defaults to newest accounts first. }
+        withCounts: { type: boolean, description: Include account totals for the filter buttons. }
+    AdminUser:
+      type: object
+      required: [id, username, displayName, email, role, revision, createdAt, lastActivity, sessionCount, postCount, commentCount, pendingReports, reviewedReports]
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        displayName: { type: string }
+        email: { type: string }
+        avatarUrl: { type: string }
+        bannerUrl: { type: string }
+        online: { type: boolean, description: Active session with recent login or visit in the past five minutes. }
+        role:
+          $ref: '#/components/schemas/UserRole'
+        revision: { type: integer }
+        createdAt: { type: string, format: date-time }
+        lastActivity: { type: string, format: date-time }
+        sessionCount: { type: integer }
+        postCount: { type: integer }
+        commentCount: { type: integer }
+        pendingReports: { type: integer }
+        reviewedReports: { type: integer }
+        mute:
+          $ref: '#/components/schemas/AdminRestriction'
+        ban:
+          $ref: '#/components/schemas/AdminRestriction'
+    AdminRestriction:
+      type: object
+      required: [id, reason]
+      properties:
+        id: { type: integer }
+        reason: { type: string }
+        expiresAt: { type: string, format: date-time }
+    AdminUserPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        counts:
+          $ref: '#/components/schemas/AdminUserCounts'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUser'
+    AdminUserCounts:
+      type: object
+      description: Forum-wide counts before applying any search filters.
+      required: [all, online, members, rude, restricted]
+      properties:
+        all: { type: integer }
+        online: { type: integer }
+        members: { type: integer }
+        rude: { type: integer }
+        restricted: { type: integer }
+    AdminUserActionKind:
+      type: string
+      enum: [warn, mute, unmute, ban, unban, logout, role]
+    AssignableRole:
+      type: string
+      enum: [member, moderator, rude]
+    AdminUserActionInput:
+      type: object
+      required: [action, reason, revision, expectedRole]
+      description: A mute needs a duration. A ban needs a duration or explicit permanent=true. Lifting requires the original restriction ID. Role changes require the acting administrator's current password.
+      properties:
+        action:
+          $ref: '#/components/schemas/AdminUserActionKind'
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        expectedRole:
+          $ref: '#/components/schemas/UserRole'
+        durationMinutes: { type: integer, minimum: 1, maximum: 5256000 }
+        permanent: { type: boolean }
+        restrictionId: { type: integer, minimum: 1, maximum: 2147483647 }
+        newRole:
+          $ref: '#/components/schemas/AssignableRole'
+        currentPassword: { type: string, minLength: 1, maxLength: 256, writeOnly: true }
+    AdminUserAction:
+      type: object
+      required: [id, action, actorId, actor, createdAt, reason, endedSessions]
+      properties:
+        id: { type: integer }
+        action:
+          $ref: '#/components/schemas/AdminUserActionKind'
+        actorId: { type: integer }
+        actor: { type: string }
+        createdAt: { type: string, format: date-time }
+        reason: { type: string }
+        endedSessions: { type: integer }
+        expiresAt: { type: string, format: date-time }
+        liftedId: { type: integer }
+        appealId: { type: integer }
+        appealStatus: { type: string, enum: [new, reviewing, approved, rejected] }
+        appealResolution: { type: string, enum: [reverse, shorten, uphold] }
+        appealReply: { type: string }
+        shortenedUntil: { type: string, format: date-time }
+        previousRole:
+          $ref: '#/components/schemas/UserRole'
+        newRole:
+          $ref: '#/components/schemas/UserRole'
+    AdminUserDetails:
+      type: object
+      required: [account, history, total]
+      properties:
+        account:
+          $ref: '#/components/schemas/AdminUser'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUserAction'
+        total: { type: integer }
+    AdminCategoryInput:
+      type: object
+      required: [name, description]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        description: { type: string, maxLength: 300 }
+    AdminCategory:
+      type: object
+      required: [id, name, description, revision, postCount]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        revision: { type: integer }
+        postCount: { type: integer, description: Includes hidden posts }
+    AdminRuleCode:
+      type: string
+      enum: [postInterval, commentInterval, postsHour, reportsHour, duplicate, newAccountLink, phrase, blockedDomain, suspiciousLink]
+    AdminForecast:
+      type: string
+      enum: [review, warn, block]
+    AdminRule:
+      type: object
+      additionalProperties: false
+      required: [code, enabled, threshold, action]
+      properties:
+        code:
+          $ref: '#/components/schemas/AdminRuleCode'
+        enabled: { type: boolean }
+        threshold: { type: integer, minimum: 0, maximum: 86400 }
+        action:
+          $ref: '#/components/schemas/AdminForecast'
+    AdminPolicy:
+      type: object
+      additionalProperties: false
+      required: [version, mode, rules, phrases, blockedDomains, trustedDomains]
+      properties:
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
+        mode: { type: string, enum: [observe] }
+        rules:
+          type: array
+          minItems: 9
+          maxItems: 9
+          items:
+            $ref: '#/components/schemas/AdminRule'
+        phrases: { type: array, maxItems: 100, items: { type: string, minLength: 1, maxLength: 100 } }
+        blockedDomains: { type: array, maxItems: 100, items: { type: string, minLength: 1, maxLength: 253 } }
+        trustedDomains: { type: array, maxItems: 100, items: { type: string, minLength: 1, maxLength: 253 } }
+    AdminMatch:
+      type: object
+      required: [code, action, detail]
+      properties:
+        code:
+          $ref: '#/components/schemas/AdminRuleCode'
+        action:
+          $ref: '#/components/schemas/AdminForecast'
+        detail: { type: string }
+    AdminSignal:
+      type: object
+      required: [id, status, detectedAt, policyVersion, matches, item]
+      properties:
+        id: { type: integer }
+        status: { type: string, enum: [pending, confirmed, falsePositive] }
+        detectedAt: { type: string, format: date-time }
+        policyVersion: { type: integer }
+        matches:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminMatch'
+        item:
+          $ref: '#/components/schemas/AdminItem'
+        review:
+          $ref: '#/components/schemas/AdminAudit'
+    AdminVerdict:
+      type: object
+      additionalProperties: false
+      required: [status, note]
+      properties:
+        status: { type: string, enum: [confirmed, falsePositive] }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+    AdminStats:
+      type: object
+      required: [since, reports, bans, mutes, warnings, hidden, restored, signals, matches, confirmed, falsePositives, pending, rules]
+      properties:
+        since: { type: string, format: date-time }
+        reports: { type: integer }
+        bans: { type: integer }
+        mutes: { type: integer }
+        warnings: { type: integer }
+        hidden: { type: integer }
+        restored: { type: integer }
+        signals: { type: integer }
+        matches: { type: integer }
+        confirmed: { type: integer }
+        falsePositives: { type: integer }
+        pending: { type: integer }
+        appeals:
+          $ref: '#/components/schemas/AppealStats'
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminRuleStats'
+    AdminRuleStats:
+      type: object
+      required: [code, matches, falsePositives]
+      properties:
+        code:
+          $ref: '#/components/schemas/AdminRuleCode'
+        matches: { type: integer }
+        falsePositives: { type: integer }
+    AdminItem:
+      type: object
+      required: [kind, id, revision, authorId, author, title, excerpt, createdAt, hidden, parentHidden, available]
+      properties:
+        kind: { type: string, enum: [post, comment, report] }
+        id: { type: integer }
+        revision: { type: integer }
+        authorId: { type: integer }
+        author: { type: string }
+        title: { type: string }
+        excerpt: { type: string }
+        createdAt: { type: string, format: date-time }
+        hidden: { type: boolean }
+        parentHidden: { type: boolean }
+        available: { type: boolean }
+        postId: { type: integer }
+        batchId: { type: integer }
+        reports: { type: integer }
+        comments: { type: integer }
+    AdminItemPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminItem'
+    AdminSignalPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminSignal'
+    AdminTarget:
+      type: object
+      additionalProperties: false
+      required: [kind, id, revision]
+      properties:
+        kind: { type: string, enum: [post, comment, report] }
+        id: { type: integer, minimum: 1, maximum: 2147483647 }
+        revision: { type: integer, minimum: 1, maximum: 2147483647 }
+    AdminSelection:
+      type: object
+      additionalProperties: false
+      required: [action]
+      properties:
+        action: { type: string, enum: [hide, restore, dismiss] }
+        targets:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/AdminTarget'
+        authorId: { type: integer, minimum: 1, maximum: 2147483647 }
+        hours: { type: integer, minimum: 1, maximum: 720 }
+        batchId: { type: integer, minimum: 1, maximum: 2147483647 }
+        signalId: { type: integer, minimum: 1, maximum: 2147483647 }
+    AdminPreview:
+      type: object
+      required: [token, expiresAt, action, items]
+      properties:
+        token: { type: string, format: uuid }
+        expiresAt: { type: string, format: date-time }
+        action: { type: string, enum: [hide, restore, dismiss] }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminItem'
+        banAuthorId: { type: integer }
+    AdminConfirmation:
+      type: object
+      additionalProperties: false
+      required: [token, note]
+      properties:
+        password: { type: string, maxLength: 256, writeOnly: true }
+        token: { type: string, format: uuid }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+        publicReason: { type: string, minLength: 1, maxLength: 1000 }
+        sanction:
+          $ref: '#/components/schemas/AdminSanction'
+    AdminBatchResult:
+      type: object
+      required: [batchId, count]
+      properties:
+        batchId: { type: integer }
+        count: { type: integer }
+    AdminOverview:
+      type: object
+      required: [categories, pending, hidden, history, users]
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminCategory'
+        pending: { type: integer }
+        hidden: { type: integer }
+        automodPending: { type: integer }
+        appealsPending: { type: integer }
+        history: { type: integer }
+        users: { type: integer }
+    AdminOrder:
+      type: object
+      required: [previous, ids]
+      properties:
+        previous:
+          description: Full list of IDs before the change, for optimistic concurrency control
+          type: array
+          minItems: 1
+          items: { type: integer, minimum: 0, maximum: 2147483647 }
+        ids:
+          type: array
+          minItems: 1
+          items: { type: integer, minimum: 0, maximum: 2147483647 }
+    AdminSanction:
+      type: object
+      required: [action, reason, revision, expectedRole, authorId]
+      additionalProperties: false
+      properties:
+        action: { type: string, enum: [warn, mute, ban] }
+        reason: { type: string, minLength: 1, maxLength: 1000, description: Private notification to the subject of the report }
+        revision: { type: integer, minimum: 0, maximum: 2147483647 }
+        expectedRole:
+          $ref: '#/components/schemas/UserRole'
+        authorId: { type: integer, minimum: 1, maximum: 2147483647 }
+        durationMinutes: { type: integer, minimum: 1, maximum: 5256000 }
+        permanent: { type: boolean }
+    AdminPost:
+      type: object
+      required: [id, author, authorId, categoryId, title, createdAt, pinned, locked, revision]
+      properties:
+        id: { type: integer }
+        author: { type: string }
+        authorId: { type: integer }
+        categoryId: { type: integer }
+        title: { type: string }
+        createdAt: { type: string, format: date-time }
+        pinned: { type: boolean }
+        locked: { type: boolean }
+        revision: { type: integer }
+        commentId: { type: integer, description: For comment results id identifies the parent post. Author and revision refer to the comment. }
+        avatarUrl: { type: string }
+        postType: { type: string }
+        excerpt: { type: string }
+        tags: { type: array, items: { type: string } }
+        views: { type: integer }
+        replies: { type: integer }
+        hidden: { type: boolean }
+        reportId: { type: integer, description: First pending report against this material. }
+        reportReason: { type: string }
+    AdminPostPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        published: { type: integer }
+        review: { type: integer }
+        hidden: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminPost'
+    AdminPostEdit:
+      type: object
+      required: [action, revision, note]
+      properties:
+        action: { type: string, enum: [pin, unpin, lock, unlock, move] }
+        revision: { type: integer, minimum: 1, maximum: 2147483647 }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+        categoryId: { type: integer, minimum: 0, maximum: 2147483647 }
+    AdminJournalEntry:
+      type: object
+      required: [id, actorId, actor, scope, subject, label, action, note, at]
+      properties:
+        id: { type: string }
+        actorId: { type: integer }
+        actor: { type: string }
+        scope: { type: string, enum: [categories, posts, accounts, reports, automod, appeals, media, desk, staff, support, site] }
+        subject: { type: string, enum: [category, post, comment, profile, settings, signal, batch, appeal, template, media, desk, staff, support, site] }
+        targetId: { type: integer }
+        reportId: { type: integer }
+        label: { type: string }
+        action: { type: string, enum: [warn, mute, ban, unmute, unban, role, logout, dismiss, hide, resolve, restore, create, edit, delete, order, pin, unpin, lock, unlock, move, configure, confirm, clear, batch_hide, batch_restore, batch_dismiss, submit, review, note, reverse, shorten, uphold, template_create, template_edit, template_delete, block, quarantine, release, purge, desk_assign, desk_priority, desk_note, desk_deadlines, staff_role, staff_grant, staff_escalate, support_update, support_template, site_settings, site_document, site_help, site_announcement] }
+        note: { type: string }
+        at: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        previousRole:
+          $ref: '#/components/schemas/UserRole'
+        newRole:
+          $ref: '#/components/schemas/UserRole'
+    AdminJournalPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminJournalEntry'
+    AdminDecisionInput:
+      type: object
+      required: [action, note]
+      properties:
+        password: { type: string, maxLength: 256, writeOnly: true }
+        action: { type: string, enum: [dismiss, hide, resolve] }
+        publicReason: { type: string, minLength: 1, maxLength: 1000 }
+        sanction:
+          $ref: '#/components/schemas/AdminSanction'
+        note: { type: string, minLength: 1, maxLength: 1000 }
+    AdminRestoreInput:
+      type: object
+      required: [note]
+      properties:
+        note: { type: string, minLength: 1, maxLength: 1000 }
+    AdminAudit:
+      type: object
+      required: [actor, note, at]
+      properties:
+        actor: { type: string }
+        note: { type: string }
+        at: { type: string, format: date-time }
+    AdminReport:
+      type: object
+      required: [id, kind, title, author, authorId, contentMd, hidden, reporter, reason, createdAt]
+      properties:
+        kind: { type: string, enum: [post, comment, profile, media] }
+        mediaId: { type: integer }
+        mediaChanged: { type: boolean }
+        mediaLinkId: { type: integer }
+        commentId: { type: integer }
+        batchId: { type: integer }
+        parentContent: { type: string }
+        postHidden: { type: boolean }
+        sanction: { type: string, enum: [warn, mute, ban] }
+        id: { type: integer }
+        postId: { type: integer }
+        title: { type: string }
+        author: { type: string }
+        authorId: { type: integer }
+        contentMd: { type: string }
+        hidden: { type: boolean }
+        reporter: { type: string }
+        reason: { type: string }
+        createdAt: { type: string, format: date-time }
+        decisionId: { type: integer }
+        action: { type: string, enum: [dismiss, hide, resolve] }
+        decision:
+          $ref: '#/components/schemas/AdminAudit'
+        restore:
+          $ref: '#/components/schemas/AdminAudit'
+    AdminReportPage:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminReport'
     UserRole:
       type: string
       enum: [member, moderator, superAdmin, rude]
@@ -1055,10 +5366,11 @@ components:
         unread: { type: integer }
     ForumNotification:
       type: object
-      required: [id, kind, createdAt, actor, postId, title, read]
+      required: [id, kind, createdAt, actor, title, read]
       properties:
         id: { type: integer }
-        kind: { type: string, enum: [like, comment, reply] }
+        kind: { type: string, enum: [like, comment, reply, warn, mute, unmute, ban, unban, report_received, report_accepted, report_dismissed, content_hidden, content_restored, appeal_result, support_update, support_staff] }
+        expiresAt: { type: string, format: date-time }
         createdAt: { type: string, format: date-time }
         actor:
           $ref: '#/components/schemas/MessageAuthor'
@@ -1101,10 +5413,10 @@ components:
         password:
           type: string
           format: password
-          minLength: 8
+          minLength: 15
           maxLength: 128
           writeOnly: true
-          description: Must include a lowercase Latin letter and a digit
+          description: New passphrase of 15 to 128 characters
       required:
         - name
         - email
@@ -1171,6 +5483,8 @@ components:
     UserUpdateRequest:
       type: object
       properties:
+        code: { type: string, maxLength: 80, writeOnly: true }
+        confirmEmail: { type: string, format: email, writeOnly: true }
         name:
           type: string
         email:
@@ -1200,17 +5514,303 @@ components:
       type: object
       required: [currentPassword, newPassword]
       properties:
+        code: { type: string, maxLength: 80, writeOnly: true }
         currentPassword: { type: string, format: password, minLength: 1, writeOnly: true }
         newPassword:
           type: string
           format: password
-          minLength: 8
+          minLength: 15
           maxLength: 128
           writeOnly: true
-          description: Must differ from the current password and include a lowercase Latin letter and a digit
+          description: A different passphrase of 15 to 128 characters
+    KeyApproval:
+      type: object
+      required: [fingerprint]
+      properties:
+        fingerprint: { type: string, minLength: 64, maxLength: 64, writeOnly: true }
+    SecurityCase:
+      type: object
+      required: [id, eventId, kind, subject, revision, state, severity, assignee, updatedAt]
+      properties:
+        id: { type: integer, format: int64 }
+        eventId: { type: integer, format: int64 }
+        kind: { type: string }
+        subject: { type: string }
+        revision: { type: integer }
+        state: { type: string }
+        severity: { type: string }
+        assignee: { type: string }
+        updatedAt: { type: string, format: date-time }
+    SecurityCaseNote:
+      type: object
+      required: [revision, actor, assignee, at, state, severity, note]
+      properties:
+        revision: { type: integer }
+        actor: { type: string }
+        assignee: { type: string }
+        at: { type: string, format: date-time }
+        state: { type: string }
+        severity: { type: string }
+        note: { type: string }
+    SecurityCaseChange:
+      type: object
+      required: [id, revision, eventId, state, severity, assignee, note]
+      properties:
+        id: { type: integer, format: int64, minimum: 0 }
+        revision: { type: integer, minimum: 0, maximum: 2147483646 }
+        eventId: { type: integer, format: int64, minimum: 1 }
+        state: { type: string, enum: [new, investigating, closed, falsePositive] }
+        severity: { type: string, enum: [low, medium, high, critical] }
+        assignee: { type: string, maxLength: 40 }
+        note: { type: string, minLength: 1, maxLength: 1000 }
+    SecurityCaseList:
+      type: object
+      required: [cases, total, owners]
+      properties:
+        cases: { type: array, items: { $ref: '#/components/schemas/SecurityCase' } }
+        total: { type: integer }
+        owners: { type: array, items: { type: string } }
+    SecurityCaseDetail:
+      type: object
+      required: [item, events, history, totalNotes]
+      properties:
+        item: { $ref: '#/components/schemas/SecurityCase' }
+        events: { type: array, items: { $ref: '#/components/schemas/SecurityEvent' } }
+        history: { type: array, items: { $ref: '#/components/schemas/SecurityCaseNote' } }
+        totalNotes: { type: integer }
+    JournalCheck:
+      type: object
+      required: [id, checkedAt, status, through, after, head, repeats]
+      properties:
+        id: { type: integer, format: int64 }
+        checkedAt: { type: string, format: date-time }
+        status: { type: string }
+        through: { type: integer, format: int64 }
+        after: { type: integer, format: int64 }
+        head: { type: string }
+        repeats: { type: integer, format: int64 }
+    JournalHistory:
+      type: object
+      required: [checks, total, confirmed, outstanding, consistent, reviewRequired, integrity]
+      properties:
+        checks: { type: array, items: { $ref: '#/components/schemas/JournalCheck' } }
+        latest: { $ref: '#/components/schemas/JournalCheck' }
+        integrity: { $ref: '#/components/schemas/SecurityIntegrity' }
+        reviewRequired: { type: boolean, description: An operator reported a discrepancy and has not reverified the affected interval }
+        total: { type: integer }
+        confirmed: { type: integer, format: int64 }
+        outstanding: { type: integer, format: int64 }
+        consistent: { type: boolean }
+    ActionProof:
+      type: object
+      required: [password, fingerprint]
+      properties:
+        password: { type: string, format: password, minLength: 1, maxLength: 256, writeOnly: true }
+        code: { type: string, maxLength: 80, writeOnly: true }
+        fingerprint: { type: string, minLength: 64, maxLength: 64, writeOnly: true, description: SHA256 in hex of the method and origin-relative request URI and raw body joined with LF }
+    ActionPermit:
+      type: object
+      required: [token, expiresAt]
+      properties:
+        token: { type: string, description: Single-use X-Action-Proof header }
+        expiresAt: { type: string, format: date-time }
+    KeyChallenge:
+      type: object
+      required: [id, options]
+      properties:
+        id: { type: string, format: uuid }
+        options: { type: string, description: Serialized publicKey options using WebAuthn JSON }
+    KeyRegistration:
+      type: object
+      required: [id, credential, label]
+      properties:
+        id: { type: string, format: uuid }
+        credential: { type: string, minLength: 1, maxLength: 49152, writeOnly: true }
+        label: { type: string, minLength: 1, maxLength: 64 }
+    KeyAssertion:
+      type: object
+      required: [id, credential]
+      properties:
+        id: { type: string, format: uuid }
+        credential: { type: string, minLength: 1, maxLength: 49152, writeOnly: true }
+        rememberMe: { type: boolean }
+    KeySelection:
+      type: object
+      required: [handle]
+      properties:
+        handle: { type: string, format: uuid }
+    KeyVerification:
+      type: object
+      required: [id, credential]
+      properties:
+        id: { type: string, format: uuid }
+        credential: { type: string, minLength: 1, maxLength: 49152, writeOnly: true }
+    KeyRevocation:
+      type: object
+      required: [handle, password, code]
+      properties:
+        handle: { type: string, format: uuid }
+        password: { type: string, format: password, minLength: 1, maxLength: 256, writeOnly: true }
+        code: { type: string, minLength: 1, maxLength: 80, writeOnly: true }
+    SecurityKey:
+      type: object
+      required: [handle, label, createdAt]
+      properties:
+        handle: { type: string, format: uuid }
+        label: { type: string }
+        createdAt: { type: string, format: date-time }
+        usedAt: { type: string, format: date-time }
+    RescueRequest:
+      type: object
+      required: [login, password, ticket]
+      properties:
+        login: { type: string, minLength: 1, maxLength: 256 }
+        password: { type: string, format: password, minLength: 1, maxLength: 256, writeOnly: true }
+        ticket: { type: string, minLength: 1, maxLength: 100, writeOnly: true }
+    RescueEnrollment:
+      type: object
+      required: [id, secret, qr, expiresAt]
+      properties:
+        id: { type: string, format: uuid }
+        secret: { type: string }
+        qr: { type: string }
+        expiresAt: { type: string, format: date-time }
+    RescueProof:
+      type: object
+      required: [id, password, code]
+      properties:
+        id: { type: string, format: uuid }
+        password: { type: string, format: password, minLength: 1, maxLength: 256, writeOnly: true }
+        code: { type: string, minLength: 6, maxLength: 6, writeOnly: true }
+    SecurityIntegrity:
+      type: object
+      required: [archived, pending, problems, head]
+      properties:
+        archived: { type: integer, format: int64 }
+        pending: { type: integer, format: int64 }
+        problems: { type: integer, format: int64 }
+        head: { type: string }
+        checkedAt: { type: string, format: date-time }
+    SecurityProof:
+      type: object
+      required: [password]
+      properties:
+        password: { type: string, format: password, minLength: 1, maxLength: 256, writeOnly: true }
+        code: { type: string, maxLength: 80, writeOnly: true }
+        invitation: { type: string, maxLength: 100, writeOnly: true }
+    SecurityRevoke:
+      type: object
+      required: [handle]
+      properties:
+        handle: { type: string, format: uuid }
+    SecurityReceipt:
+      type: object
+      required: [through]
+      properties:
+        through: { type: integer, format: int64, minimum: 1 }
+    SecurityRecovery:
+      type: object
+      required: [login, recoveryCode, newPassword]
+      properties:
+        login: { type: string, minLength: 1, maxLength: 256 }
+        recoveryCode: { type: string, minLength: 1, maxLength: 80, writeOnly: true }
+        code: { type: string, maxLength: 8, writeOnly: true }
+        newPassword: { type: string, format: password, minLength: 15, maxLength: 128, writeOnly: true }
+    SecurityNotice:
+      type: object
+      required: [pending]
+      properties:
+        pending: { type: integer }
+        latest: { $ref: '#/components/schemas/SecurityEvent' }
+    SecurityEnrollment:
+      type: object
+      required: [secret, qr, expiresAt]
+      properties:
+        secret: { type: string }
+        qr: { type: string, description: Base64 PNG rendered locally }
+        expiresAt: { type: string, format: date-time }
+    SecurityCodeList:
+      type: object
+      required: [codes, expiresAt]
+      properties:
+        codes: { type: array, items: { type: string } }
+        expiresAt: { type: string, format: date-time }
+    AccountSecurityState:
+      type: object
+      required: [enabled, mandatory, remaining, sessions, events, adminSeconds, confirmSeconds, inviteRequired, keys]
+      properties:
+        enabled: { type: boolean }
+        mandatory: { type: boolean }
+        remaining: { type: integer }
+        codesExpireAt: { type: string, format: date-time }
+        adminSeconds: { type: integer }
+        confirmSeconds: { type: integer }
+        staffRequired: { type: boolean }
+        inviteRequired: { type: boolean }
+        keys: { type: array, items: { $ref: '#/components/schemas/SecurityKey' } }
+        sessions: { type: array, items: { $ref: '#/components/schemas/SecurityDevice' } }
+        events: { type: array, items: { $ref: '#/components/schemas/SecurityEvent' } }
+    SecurityDevice:
+      type: object
+      required: [handle, current, device, network, createdAt, seenAt, expiresAt]
+      properties:
+        handle: { type: string, format: uuid }
+        current: { type: boolean }
+        device: { type: string }
+        network: { type: string }
+        createdAt: { type: string, format: date-time }
+        seenAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+    SecurityEvent:
+      type: object
+      required: [id, at, kind, device, network, subject, actor, previous, following, operation, level]
+      properties:
+        id: { type: integer, format: int64 }
+        at: { type: string, format: date-time }
+        kind: { type: string }
+        device: { type: string }
+        network: { type: string }
+        subject: { type: string }
+        actor: { type: string }
+        previous: { type: string }
+        following: { type: string }
+        operation: { type: string }
+        level: { type: string }
+    SecurityBucket:
+      type: object
+      required: [at, success, failures, limited]
+      properties:
+        at: { type: string, format: date-time }
+        success: { type: integer, format: int64 }
+        failures: { type: integer, format: int64 }
+        limited: { type: integer, format: int64 }
+    AdminSecurityReport:
+      type: object
+      required: [at, since, series, events, total, alerts, admins, protectedAdmins, integrity]
+      properties:
+        integrity: { $ref: '#/components/schemas/SecurityIntegrity' }
+        at: { type: string, format: date-time }
+        since: { type: string, format: date-time }
+        series: { type: array, items: { $ref: '#/components/schemas/SecurityBucket' } }
+        events: { type: array, items: { $ref: '#/components/schemas/SecurityEvent' } }
+        total: { type: integer }
+        alerts: { type: array, items: { $ref: '#/components/schemas/SecurityAlert' } }
+        protection: { type: integer }
+        staffChanges: { type: array, items: { $ref: '#/components/schemas/SecurityEvent' } }
+        admins: { type: integer }
+        protectedAdmins: { type: integer }
+    SecurityAlert:
+      type: object
+      required: [kind, subject, count, at]
+      properties:
+        kind: { type: string }
+        subject: { type: string }
+        count: { type: integer, format: int64 }
+        at: { type: string, format: date-time }
     AuthLoginRequest:
       type: object
       properties:
+        code: { type: string, maxLength: 80, writeOnly: true }
         login:
           type: string
           description: Account email or username
@@ -1419,6 +6019,8 @@ components:
             type: integer
           name:
             type: string
+          description:
+            type: string
         required:
           - id
           - name
@@ -1461,6 +6063,8 @@ components:
           type: integer
         name:
           type: string
+        description:
+          type: string
         postCount:
           type: integer
         commentCount:
@@ -1481,6 +6085,8 @@ components:
     PostListItem:
       type: object
       properties:
+        pinned: { type: boolean }
+        locked: { type: boolean }
         id:
           type: integer
         uuid:
@@ -1553,6 +6159,8 @@ components:
     PostWithCommentsListResponse:
       type: object
       properties:
+        pinned: { type: boolean }
+        locked: { type: boolean }
         id:
           type: integer
         uuid:
@@ -1716,6 +6324,11 @@ components:
     PostCreateRequest:
       type: object
       properties:
+        categoryId:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: When supplied, both ID and name must still refer to the same section.
         category:
           type: string
           minLength: 1
@@ -1806,6 +6419,14 @@ components:
         clientBatchId:
           type: string
           format: uuid
+        visitorId: { type: string, format: uuid }
+        sessionId: { type: string, format: uuid }
+        device: { type: string, maxLength: 12 }
+        source: { type: string, maxLength: 12 }
+        referrerDomain: { type: string, maxLength: 253 }
+        utmSource: { type: string, maxLength: 48 }
+        utmMedium: { type: string, maxLength: 48 }
+        utmCampaign: { type: string, maxLength: 48 }
         activeDurationMs:
           type: integer
           format: int64

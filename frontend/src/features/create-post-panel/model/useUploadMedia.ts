@@ -5,11 +5,11 @@ import { useMutation } from '@tanstack/react-query';
 import type { CreatePostTypes } from './create-post.schema';
 
 import { mediaUploadMutation } from '@/shared/api/generated/@tanstack/react-query.gen';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import { isMediaUrl } from '@/shared/guards/isMediaUrl';
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-
 export const useUploadMedia = () => {
+  const { images, uploadLimitMiB } = useSiteSettings();
   const {
     getValues,
     setValue,
@@ -20,12 +20,14 @@ export const useUploadMedia = () => {
   const [isUploading, setUploading] = useState(false);
 
   const uploadFiles = async (files: File[]) => {
-    if (!files.length || isUploading || isSubmitting) return;
+    if (!images || !files.length || isUploading || isSubmitting) return;
 
-    const oversized = files.find((file) => file.size > MAX_FILE_SIZE);
+    const oversized = files.find(
+      (file) => file.size > uploadLimitMiB * 1024 * 1024,
+    );
     if (oversized) {
       setError(
-        `Файл «${oversized.name}» превышает 5 МБ. Выберите файлы заново.`,
+        `Файл «${oversized.name}» превышает ${uploadLimitMiB} МБ. Выберите файлы заново.`,
       );
       return;
     }
@@ -79,6 +81,8 @@ export const useUploadMedia = () => {
   };
 
   return {
+    enabled: images,
+    uploadLimitMiB,
     isUploading,
     error,
     clearError: () => setError(null),

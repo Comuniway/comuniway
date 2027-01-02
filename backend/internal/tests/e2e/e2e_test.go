@@ -6,6 +6,7 @@ package e2e
 import (
 	"context"
 	"net/http"
+	"os"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -54,7 +55,13 @@ func TestMain(m *testing.M) { // for global setup and teardown
 	stop := postgresStart(context.Background())
 	defer stop()
 
-	server := testServerStart()
+	// Media moderation tests must never touch a developer's real uploads.
+	uploads, err := os.MkdirTemp("", "forum-media-e2e-*")
+	if err != nil {
+		panic(err)
+	}
+	defer os.RemoveAll(uploads)
+	server := testServerStart(uploads)
 	defer server.Close()
 	globalConfig.URL = server.URL
 

@@ -1,27 +1,8 @@
-'use client';
-
-import { useRouter, useSearchParams } from 'next/navigation';
-
 import { VerificationForm } from '@/features/auth';
 
-import { AppRouter } from '@/shared/config/app-router';
-
-const PARAM_EMAIL_KEY = 'email';
-
-export const VerificationBody = () => {
-  const searchParams = useSearchParams();
-  const email = searchParams.get(PARAM_EMAIL_KEY);
-
-  const router = useRouter();
-
-  if (!email) {
-    router.push(AppRouter.auth.registration);
-    return;
-  }
-
-  return (
-    <section className='flex flex-col gap-y-5'>
-      <VerificationForm email={email} />
-    </section>
-  );
-};
+export const VerificationBody = () => (
+  <section className='flex flex-col items-center gap-y-5 text-center'>
+    <h1 className='text-2xl font-bold md:text-3xl'>Подтверждение почты</h1>
+    <VerificationForm />
+  </section>
+);

@@ -26,7 +26,7 @@ func testUserCreateOk(t *testing.T, baseURL string) ForumUser {
 	user := ForumUser{
 		Name:     "test" + tests.RandomString(8),
 		Email:    tests.RandomString(10) + "@example.com",
-		Password: "p1" + tests.RandomString(12),
+		Password: "p1" + tests.RandomString(18),
 	}
 	t.Run("Test UserCreate OK", func(t *testing.T) {
 		exp := expectCreate(t, baseURL)
@@ -111,14 +111,14 @@ func TestUserCreateBad(t *testing.T) {
 			name: "no name",
 			payload: map[string]any{
 				"email":    "test@example.com",
-				"password": "testpassword",
+				"password": "example-test-phrase",
 			},
 		},
 		{
 			name: "no email",
 			payload: map[string]any{
 				"name":     "testUser",
-				"password": "testpassword",
+				"password": "example-test-phrase",
 			},
 		},
 		{
@@ -158,9 +158,10 @@ func testUserUpdateOk(t *testing.T, baseURL string, cookie *http.Cookie, userID 
 
 		res := auth.POST(userUpdatePath, userIdStr).
 			WithJSON(map[string]any{
-				"name":     "tester",
-				"email":    "new@mail.ru",
-				"password": currentPassword,
+				"name":         "tester",
+				"email":        "new@mail.ru",
+				"confirmEmail": "new@mail.ru",
+				"password":     currentPassword,
 			}).
 			Expect().
 			Status(http.StatusOK).JSON().Object()

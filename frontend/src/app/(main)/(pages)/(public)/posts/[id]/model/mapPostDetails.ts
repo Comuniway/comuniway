@@ -28,6 +28,8 @@ const mapPostDetails = (
 
   return {
     id: post.id,
+    pinned: post.pinned,
+    locked: post.locked,
     type: post.type,
     title: post.title,
     content: post.contentMd,

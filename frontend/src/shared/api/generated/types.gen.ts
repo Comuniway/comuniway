@@ -4,6 +4,1420 @@ export type ClientOptions = {
     baseUrl: 'https://comuniway.com/' | (string & {});
 };
 
+export type SiteSettings = {
+    name: string;
+    description: string;
+    logo: string;
+    icon: string;
+    maintenanceMessage: string;
+    uploadLimitMiB: number;
+    registration: boolean;
+    posts: boolean;
+    comments: boolean;
+    likes: boolean;
+    images: boolean;
+    support: boolean;
+    maintenance: boolean;
+};
+
+export type SiteRevision = {
+    revision: number;
+    createdAt: string;
+    author: string;
+    summary: string;
+    settings: SiteSettings;
+};
+
+export type SiteHistory = {
+    items: Array<SiteRevision>;
+};
+
+export type SiteSettingsChange = {
+    revision: number;
+    password: string;
+    settings?: SiteSettings;
+    restoreRevision?: number;
+};
+
+export type SiteDocumentKey = 'rules' | 'agreement' | 'privacy' | 'about' | 'faq';
+
+export type SiteDocuments = {
+    items: Array<SiteDocument>;
+    categories: Array<SiteHelpCategory>;
+};
+
+export type SiteDocument = {
+    id: number;
+    title: string;
+    categoryId?: number;
+    key: SiteDocumentKey;
+    revision: number;
+    published: boolean;
+    publishedVersionId?: number;
+    draftVersionId?: number;
+    updatedAt: string;
+    fromSupport: boolean;
+    helpful: number;
+    unhelpful: number;
+};
+
+export type SiteDocVersion = {
+    id: number;
+    title: string;
+    categoryId?: number;
+    body: string;
+    createdAt: string;
+    author: string;
+};
+
+export type SiteDocumentDetail = {
+    document: SiteDocument;
+    versions: Array<SiteDocVersion>;
+};
+
+export type SiteDocumentChange = {
+    id: number;
+    revision: number;
+    action: 'save' | 'publish' | 'unpublish' | 'restore';
+    title?: string;
+    body?: string;
+    categoryId?: number;
+    versionId?: number;
+    sourceTicketId?: number;
+    privacyChecked?: boolean;
+};
+
+export type SiteHelpCategory = {
+    id: number;
+    name: string;
+    revision: number;
+};
+
+export type SiteHelpCategoryChange = {
+    id: number;
+    revision: number;
+    name: string;
+    remove: boolean;
+};
+
+export type SitePublicDocument = {
+    id: number;
+    title: string;
+    categoryId?: number;
+    key: SiteDocumentKey;
+    body: string;
+    publishedAt: string;
+    versionId: number;
+};
+
+export type SiteHelpPage = {
+    categories: Array<SiteHelpCategory>;
+    items: Array<SitePublicDocument>;
+    total: number;
+};
+
+export type SiteHelpQuery = {
+    text: string;
+};
+
+export type SiteHelpVoteInput = {
+    versionId: number;
+    helpful: boolean;
+};
+
+export type SiteAnnouncementPlacement = 'home' | 'global';
+
+export type SiteAnnouncementAudience = 'guest' | 'member' | 'moderator' | 'rude' | 'superAdmin';
+
+export type SiteAnnouncementEvent = {
+    id: number;
+    revision: number;
+    visitorId: string;
+    action: 'view' | 'dismiss';
+};
+
+export type SiteAnnouncement = {
+    id: number;
+    revision: number;
+    placement: SiteAnnouncementPlacement;
+    title: string;
+    body: string;
+    endsAt: string;
+};
+
+export type SiteAnnouncementFeed = {
+    items: Array<SiteAnnouncement>;
+};
+
+export type SiteAnnouncementEdit = {
+    id: number;
+    revision: number;
+    placement: SiteAnnouncementPlacement;
+    title: string;
+    body: string;
+    endsAt: string;
+    startsAt: string;
+    published: boolean;
+    audience: Array<SiteAnnouncementAudience>;
+};
+
+export type AdminSiteAnnouncement = {
+    id: number;
+    revision: number;
+    placement: SiteAnnouncementPlacement;
+    title: string;
+    body: string;
+    endsAt: string;
+    startsAt: string;
+    published: boolean;
+    audience: Array<SiteAnnouncementAudience>;
+    views: number;
+    dismissals: number;
+};
+
+export type AdminSiteAnnouncementPage = {
+    total: number;
+    items: Array<AdminSiteAnnouncement>;
+};
+
+export type SupportImageId = {
+    id: number;
+};
+
+export type SupportTemplate = {
+    id: number;
+    revision: number;
+    title: string;
+    body: string;
+};
+
+export type SupportTemplateList = {
+    items: Array<SupportTemplate>;
+};
+
+export type SupportTemplateInput = {
+    id: number;
+    revision: number;
+    title: string;
+    body: string;
+    remove?: boolean;
+};
+
+export type SupportCategoryStats = {
+    category: string;
+    count: number;
+};
+
+export type SupportStaffStats = {
+    userId: number;
+    name: string;
+    assigned: number;
+    resolved: number;
+    overdue: number;
+    averageRating: number;
+    ratings: number;
+};
+
+export type SupportStats = {
+    total: number;
+    averageFirstMinutes: number;
+    averageResolutionMinutes: number;
+    overdue: number;
+    averageRating: number;
+    ratings: number;
+    staff: Array<SupportStaffStats>;
+    categories: Array<SupportCategoryStats>;
+};
+
+export type SupportCategory = 'technical' | 'account' | 'staff' | 'idea' | 'other';
+
+export type SupportStatus = 'new' | 'working' | 'waiting' | 'resolved' | 'closed';
+
+export type SupportPriority = 'low' | 'normal' | 'high' | 'urgent';
+
+export type SupportCreate = {
+    subject: string;
+    category: SupportCategory;
+    body: string;
+    target?: string;
+    imageIds?: Array<number>;
+};
+
+export type SupportCreated = {
+    id: number;
+};
+
+export type SupportAction = {
+    revision: number;
+    action: 'reply' | 'note' | 'reopen' | 'rate' | 'status' | 'assign' | 'escalate' | 'priority';
+    body?: string;
+    assigneeId?: number;
+    status?: SupportStatus;
+    priority?: SupportPriority;
+    rating?: number;
+    imageIds?: Array<number>;
+};
+
+export type SupportTicket = {
+    id: number;
+    subject: string;
+    category: SupportCategory;
+    status: SupportStatus;
+    priority: SupportPriority;
+    revision: number;
+    requesterId: number;
+    requester: string;
+    target?: string;
+    assigneeId?: number;
+    assignee?: string;
+    escalated: boolean;
+    createdAt: string;
+    updatedAt: string;
+    dueAt: string;
+    overdue: boolean;
+    rating?: number;
+};
+
+export type SupportMessage = {
+    id: number;
+    body: string;
+    author: string;
+    staff: boolean;
+    private: boolean;
+    createdAt: string;
+    imageIds: Array<number>;
+};
+
+export type SupportEvent = {
+    id: number;
+    actor: string;
+    action: string;
+    detail: string;
+    createdAt: string;
+};
+
+export type SupportReviewer = {
+    id: number;
+    name: string;
+};
+
+export type SupportThread = {
+    ticket: SupportTicket;
+    messages: Array<SupportMessage>;
+    events: Array<SupportEvent>;
+    reviewers: Array<SupportReviewer>;
+};
+
+export type SupportPage = {
+    items: Array<SupportTicket>;
+    total: number;
+};
+
+export type StaffMetrics = {
+    userId: number;
+    reviewed: number;
+    averageMinutes: number;
+    overdue: number;
+    sanctions: number;
+    appealed: number;
+    reversed: number;
+    mistakenHides: number;
+    lastActivity: string;
+    /**
+     * Distinct report decisions during the last 30 days
+     */
+    recentCases: number;
+    /**
+     * Decisions including a temporary ban during the last 30 days
+     */
+    recentTemporaryBans: number;
+    /**
+     * Decisions including a permanent ban during the last 30 days
+     */
+    recentPermanentBans: number;
+};
+
+export type StaffWarning = {
+    userId: number;
+    message: string;
+    createdAt: string;
+};
+
+export type StaffQuality = {
+    items: Array<StaffMetrics>;
+    alerts: Array<StaffWarning>;
+};
+
+export type StaffAccess = {
+    rank: number;
+    roleName: string;
+    permissions: Array<string>;
+    allCategories: boolean;
+    categoryIds: Array<number>;
+    expiresAt?: string;
+};
+
+export type StaffRole = {
+    id: number;
+    name: string;
+    rank: number;
+    permissions: Array<string>;
+    revision: number;
+    preset: boolean;
+};
+
+export type StaffMember = {
+    userId: number;
+    name: string;
+    avatarUrl: string;
+    bannerUrl?: string;
+    /**
+     * Active session with activity in the last five minutes
+     */
+    online?: boolean;
+    roleId: number;
+    rank: number;
+    roleName: string;
+    permissions: Array<string>;
+    allCategories: boolean;
+    categoryIds: Array<number>;
+    expiresAt?: string;
+    grantedAt?: string;
+    grantedBy: string;
+    suspended: boolean;
+    revision: number;
+    active: boolean;
+    factorEnabled?: boolean;
+};
+
+export type StaffEvent = {
+    id: number;
+    userId: number;
+    subject: string;
+    actor: string;
+    action: string;
+    detail: string;
+    reason: string;
+    createdAt: string;
+};
+
+export type StaffTeam = {
+    roles: Array<StaffRole>;
+    members: Array<StaffMember>;
+    history: Array<StaffEvent>;
+};
+
+export type StaffRoleChange = {
+    id: number;
+    revision: number;
+    name: string;
+    rank: number;
+    permissions: Array<string>;
+    remove: boolean;
+    reason: string;
+};
+
+export type StaffGrantChange = {
+    userId: number;
+    roleId: number;
+    roleRevision: number;
+    revision: number;
+    allCategories: boolean;
+    categoryIds: Array<number>;
+    expiresAt?: string;
+    suspended: boolean;
+    reason: string;
+};
+
+export type EscalationInput = {
+    kind: 'report' | 'appeal';
+    id: number;
+    revision: number;
+    reason: string;
+};
+
+export type WorkspaceItem = {
+    kind: 'report' | 'appeal';
+    id: number;
+    revision: number;
+    createdAt: string;
+    subject: ModerationKind;
+    title: string;
+    category: string;
+    content: string;
+    message: string;
+    author: string;
+    authorId: number;
+    authorRole: UserRole;
+    canModerate: boolean;
+    decisionReason: string;
+    decisionActive: boolean;
+    escalatedBy: string;
+    escalationReason: string;
+};
+
+export type WorkspacePage = {
+    total: number;
+    items: Array<WorkspaceItem>;
+};
+
+export type AdminAlertSettings = {
+    revision: number;
+    urgent: boolean;
+    appeal: boolean;
+    assignment: boolean;
+    overdue: boolean;
+    spike: boolean;
+    disk: boolean;
+};
+
+export type AdminAlertReceipt = {
+    key: string;
+    version: string;
+};
+
+export type AdminAlert = {
+    kind: 'urgent' | 'appeal' | 'assignment' | 'overdue' | 'spike' | 'disk' | 'staff' | 'server';
+    receipt: AdminAlertReceipt;
+    title: string;
+    caseKey?: string;
+    at: string;
+    count: number;
+    read: boolean;
+};
+
+export type AdminAlertPage = {
+    unread: number;
+    total: number;
+    settings: AdminAlertSettings;
+    items: Array<AdminAlert>;
+};
+
+export type AdminModeratorStats = {
+    name: string;
+    checks: number;
+    warnings: number;
+    transfers: number;
+};
+
+export type AdminModerationStats = {
+    confirmed: number;
+    dismissed: number;
+    repeated: number;
+    upheld: number;
+    reversed: number;
+    shortened: number;
+    pending: number;
+    moderators: Array<AdminModeratorStats>;
+};
+
+export type AdminTraffic = {
+    since: string;
+    visitors: number;
+    members: number;
+    guests: number;
+    online: number;
+    onlineMembers: number;
+    onlineGuests: number;
+    averageSeconds: number;
+    desktop: number;
+    smartphone: number;
+    tablet: number;
+    search: number;
+    direct: number;
+    social: number;
+    referral: number;
+    domains: Array<AdminDashboardRank>;
+    campaigns: Array<AdminDashboardRank>;
+};
+
+export type AdminPopularPost = {
+    id: number;
+    title: string;
+    comments: number;
+    views: number;
+    reactions: number;
+    favorites: number;
+};
+
+export type AdminAudience = {
+    since: string;
+    dau: number;
+    wau: number;
+    mau: number;
+    readers: number;
+    writers: number;
+    reactors: number;
+    postAuthors: number;
+    commentAuthors: number;
+    converted: number;
+    eligible1: number;
+    returned1: number;
+    eligible7: number;
+    returned7: number;
+    eligible30: number;
+    returned30: number;
+    underMonth: number;
+    underYear: number;
+    overYear: number;
+    topPosts: Array<AdminPopularPost>;
+};
+
+export type AdminServerPoint = {
+    requests: number;
+    errors: number;
+    p95Ms: number;
+    samples: number;
+    expected: number;
+    cpuPercent?: number;
+    peakCpuPercent?: number;
+    peakMemoryBytes: number;
+    peakConnections: number;
+};
+
+export type AdminSchemaState = {
+    expected: number;
+    applied?: number;
+    dirty?: boolean;
+};
+
+export type AdminReleaseRecord = {
+    startedAt: string;
+    revision: string;
+    core: number;
+    admin: number;
+    protection?: number;
+};
+
+export type AdminBackupCheck = {
+    startedAt: string;
+    completedAt?: string;
+    state: 'running' | 'complete' | 'failed';
+    dbBytes: number;
+    mediaBytes: number;
+    files: number;
+    checkedAt?: string;
+    restored?: boolean;
+};
+
+export type AdminMonitorIncident = {
+    kind: 'errors' | 'cpu' | 'ram' | 'db' | 'slow' | 'heartbeat';
+    startedAt: string;
+    resolvedAt?: string;
+};
+
+export type AdminTableUsage = {
+    name: string;
+    bytes: number;
+    weekBytes?: number;
+    monthBytes?: number;
+};
+
+export type AdminOperations = {
+    at: string;
+    environment: 'dev' | 'local';
+    dbLatencyMs: number;
+    revision?: string;
+    core: AdminSchemaState;
+    admin: AdminSchemaState;
+    historyAvailable: boolean;
+    releases: Array<AdminReleaseRecord>;
+    lastBackup?: AdminBackupCheck;
+    backups: Array<AdminBackupCheck>;
+    incidents: Array<AdminMonitorIncident>;
+    tablesAt?: string;
+    tables: Array<AdminTableUsage>;
+};
+
+export type AdminServerStats = {
+    since?: string;
+    lastSeen?: string;
+    databaseBytes: number;
+    memoryBytes: number;
+    memoryTotalBytes: number;
+    cpuPercent?: number;
+    processOnly: boolean;
+    connections: number;
+    maxConnections: number;
+    dbLatencyMs: number;
+    current: AdminServerPoint;
+    previous: AdminServerPoint;
+    series: Array<AdminServerPoint>;
+    comparison: Array<AdminServerPoint>;
+};
+
+export type AdminDashboardCounts = {
+    registrations: number;
+    /**
+     * Distinct members with an active visit, post or comment during this interval
+     */
+    active: number;
+    posts: number;
+    comments: number;
+    signals: number;
+    reports?: number;
+    visits?: number;
+    mobileVisits?: number;
+    favorites?: number;
+    views?: number;
+    reactions?: number;
+    returning?: number;
+    newAuthors?: number;
+    decisions?: number;
+    appeals?: number;
+    medianSeconds?: number;
+};
+
+export type AdminDashboardRank = {
+    name: string;
+    count: number;
+    comments?: number;
+    reactions?: number;
+};
+
+export type AdminDashboardCategory = {
+    id: number;
+    name: string;
+    posts: number;
+    comments: number;
+    /**
+     * Views recorded during the interval, including older posts
+     */
+    views: number;
+    reactions?: number;
+    favorites?: number;
+};
+
+export type AdminDashboardEvent = {
+    id: string;
+    at: string;
+    actor: string;
+    action: string;
+    label: string;
+};
+
+export type AdminDashboard = {
+    since: string;
+    until: string;
+    previousSince: string;
+    previousUntil: string;
+    current: AdminDashboardCounts;
+    previous: AdminDashboardCounts;
+    /**
+     * Consecutive UTC buckets from since, hourly for today and daily otherwise
+     */
+    series: Array<AdminDashboardCounts>;
+    comparison: Array<AdminDashboardCounts>;
+    sections?: Array<AdminDashboardCategory>;
+    /**
+     * Up to five authors by number of posts created in the selected UTC period
+     */
+    topAuthors?: Array<AdminDashboardRank>;
+    /**
+     * Up to five tags by number of posts created in the selected UTC period
+     */
+    topTags?: Array<AdminDashboardRank>;
+    traffic?: AdminTraffic;
+    moderation?: AdminModerationStats;
+    audience?: AdminAudience;
+    server?: AdminServerStats;
+    openTickets?: number;
+    pendingReports: number;
+    pendingAppeals: number;
+    diskTotal?: number;
+    diskAvailable?: number;
+    latest: Array<AdminDashboardEvent>;
+};
+
+export type AdminDashboardDetail = {
+    id: number;
+    author: string;
+    label: string;
+    at: string;
+};
+
+export type AdminDashboardDetailsPage = {
+    total: number;
+    items: Array<AdminDashboardDetail>;
+};
+
+export type DeskPriority = 'critical' | 'high' | 'medium' | 'low';
+
+export type DeskDeadlines = {
+    revision: number;
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+};
+
+export type DeskAction = {
+    caseKey: string;
+    revision: string;
+    action: 'assign' | 'priority' | 'note';
+    assigneeId?: number;
+    priority?: DeskPriority;
+    note?: string;
+};
+
+export type DeskAdmin = {
+    id: number;
+    name: string;
+};
+
+export type DeskEvent = {
+    actor: string;
+    action: string;
+    at: string;
+    note: string;
+};
+
+export type DeskSource = {
+    id: number;
+    source: 'report' | 'signal' | 'appeal';
+    at: string;
+    detail: string;
+};
+
+export type DeskCase = {
+    caseKey: string;
+    revision: string;
+    kind: 'post' | 'comment' | 'profile' | 'media' | 'report' | 'appeal';
+    targetId: number;
+    title: string;
+    author: string;
+    authorId: number;
+    categoryId?: number;
+    assigneeId?: number;
+    assignee?: string;
+    priority: DeskPriority;
+    recommended: DeskPriority;
+    openedAt: string;
+    dueAt: string;
+    overdue: boolean;
+    sources: Array<DeskSource>;
+    history: Array<DeskEvent>;
+};
+
+export type AdminDeskPage = {
+    total: number;
+    viewerId: number;
+    deadlines: DeskDeadlines;
+    admins: Array<DeskAdmin>;
+    items: Array<DeskCase>;
+};
+
+export type MediaComplaint = {
+    kind: 'avatar' | 'banner' | 'post';
+    subjectId: number;
+    fileName: string;
+    reason: string;
+};
+
+export type MediaPlacement = {
+    id: number;
+    kind: 'avatar' | 'banner' | 'post' | 'comment';
+    subjectId: number;
+    authorId: number;
+    author: string;
+    title: string;
+    visible: boolean;
+    detached: boolean;
+    parentHidden: boolean;
+    pending: boolean;
+    hideId?: number;
+};
+
+export type MediaUploader = {
+    userId: number;
+    name: string;
+    uploads: number;
+};
+
+export type AdminMediaItem = {
+    id: number;
+    fileName: string;
+    revision: number;
+    format: 'jpeg' | 'png' | 'gif' | 'webp' | 'other';
+    bytes: number;
+    storedAt: string;
+    state: 'active' | 'unused' | 'blocked' | 'quarantine';
+    uploads: number;
+    savedBytes: number;
+    uses: Array<MediaPlacement>;
+    uploaders: Array<MediaUploader>;
+    drafts: number;
+    canQuarantine: boolean;
+    canPurge: boolean;
+    quarantinedAt?: string;
+    purgeAfter?: string;
+};
+
+export type AdminMediaPage = {
+    items: Array<AdminMediaItem>;
+    total: number;
+};
+
+export type AdminMediaSelection = {
+    action: 'hide' | 'block' | 'quarantine' | 'release' | 'purge';
+    ids: Array<number>;
+    linkId?: number;
+};
+
+export type AdminMediaPlan = {
+    action: 'hide' | 'block' | 'quarantine' | 'release' | 'purge';
+    token: string;
+    expiresAt: string;
+    items: Array<AdminMediaItem>;
+    linkId?: number;
+};
+
+export type AdminMediaConfirmation = {
+    token: string;
+    note: string;
+    publicReason?: string;
+    password?: string;
+};
+
+export type MediaDay = {
+    day: string;
+    uploads: number;
+    bytes: number;
+    savedBytes: number;
+};
+
+export type MediaUserTotal = {
+    id: number;
+    name: string;
+    files: number;
+    bytes: number;
+};
+
+export type AdminMediaStatsResult = {
+    files: number;
+    bytes: number;
+    images: number;
+    quarantined: number;
+    quarantineBytes: number;
+    unused: number;
+    unusedBytes: number;
+    duplicates: number;
+    savedBytes: number;
+    uploads: number;
+    diskTotal?: number;
+    diskAvailable?: number;
+    trend: Array<MediaDay>;
+    top: Array<MediaUserTotal>;
+};
+
+export type ModerationKind = 'warn' | 'mute' | 'ban' | 'post' | 'comment' | 'media';
+
+export type Appeal = {
+    id: number;
+    status: 'new' | 'reviewing' | 'approved' | 'rejected';
+    message: string;
+    createdAt: string;
+    resolvedAt?: string;
+    resolution?: 'reverse' | 'shorten' | 'uphold';
+    reply?: string;
+    shortenedUntil?: string;
+};
+
+export type AppealInput = {
+    kind: ModerationKind;
+    decisionId: number;
+    message: string;
+};
+
+export type BanAppealInput = {
+    token: string;
+    message: string;
+};
+
+export type ModerationDecision = {
+    id: number;
+    kind: ModerationKind;
+    reason: string;
+    createdAt: string;
+    originalExpiry?: string;
+    expiresAt?: string;
+    state: 'active' | 'expired' | 'reversed';
+    itemId?: number;
+    title?: string;
+    excerpt?: string;
+    latestAppeal?: Appeal;
+};
+
+export type ModerationPage = {
+    items: Array<ModerationDecision>;
+    total: number;
+};
+
+export type AdminAppeal = {
+    /**
+     * Private preview for an image decision
+     */
+    mediaId?: number;
+    appeal: Appeal;
+    decision: ModerationDecision;
+    authorId: number;
+    author: string;
+    decidedBy: string;
+    reviewer?: string;
+    privateReason?: string;
+    internalNote: string;
+    revision: number;
+};
+
+export type AdminAppealPage = {
+    items: Array<AdminAppeal>;
+    total: number;
+};
+
+export type AppealReview = {
+    revision: number;
+    action: 'review' | 'note' | 'reverse' | 'shorten' | 'uphold';
+    note?: string;
+    reply?: string;
+    durationMinutes?: number;
+};
+
+export type AdminTemplateInput = {
+    name: string;
+    body: string;
+};
+
+export type AdminTemplate = {
+    id: number;
+    revision: number;
+    name: string;
+    body: string;
+};
+
+export type AdminTemplates = {
+    items: Array<AdminTemplate>;
+};
+
+export type AppealStats = {
+    submitted: number;
+    reviewed: number;
+    approved: number;
+    reviewedSanctions: number;
+    reversedSanctions: number;
+    averageSeconds: number;
+    repeatViolations: number;
+};
+
+export type AccountRestriction = {
+    kind: 'mute' | 'ban';
+    reason: string;
+    expiresAt?: string;
+    appealToken?: string;
+    appeal?: Appeal;
+};
+
+export type AdminUserSearch = {
+    search?: string;
+    role?: UserRole;
+    status?: 'active' | 'mute' | 'ban';
+    scope?: 'online' | 'restricted' | 'team';
+    /**
+     * Defaults to newest accounts first.
+     */
+    order?: 'oldest' | 'name';
+    /**
+     * Include account totals for the filter buttons.
+     */
+    withCounts?: boolean;
+};
+
+export type AdminUser = {
+    id: number;
+    username: string;
+    displayName: string;
+    email: string;
+    avatarUrl?: string;
+    bannerUrl?: string;
+    /**
+     * Active session with recent login or visit in the past five minutes.
+     */
+    online?: boolean;
+    role: UserRole;
+    revision: number;
+    createdAt: string;
+    lastActivity: string;
+    sessionCount: number;
+    postCount: number;
+    commentCount: number;
+    pendingReports: number;
+    reviewedReports: number;
+    mute?: AdminRestriction;
+    ban?: AdminRestriction;
+};
+
+export type AdminRestriction = {
+    id: number;
+    reason: string;
+    expiresAt?: string;
+};
+
+export type AdminUserPage = {
+    total: number;
+    counts?: AdminUserCounts;
+    items: Array<AdminUser>;
+};
+
+/**
+ * Forum-wide counts before applying any search filters.
+ */
+export type AdminUserCounts = {
+    all: number;
+    online: number;
+    members: number;
+    rude: number;
+    restricted: number;
+};
+
+export type AdminUserActionKind = 'warn' | 'mute' | 'unmute' | 'ban' | 'unban' | 'logout' | 'role';
+
+export type AssignableRole = 'member' | 'moderator' | 'rude';
+
+/**
+ * A mute needs a duration. A ban needs a duration or explicit permanent=true. Lifting requires the original restriction ID. Role changes require the acting administrator's current password.
+ */
+export type AdminUserActionInput = {
+    action: AdminUserActionKind;
+    reason: string;
+    revision: number;
+    expectedRole: UserRole;
+    durationMinutes?: number;
+    permanent?: boolean;
+    restrictionId?: number;
+    newRole?: AssignableRole;
+};
+
+export type AdminUserAction = {
+    id: number;
+    action: AdminUserActionKind;
+    actorId: number;
+    actor: string;
+    createdAt: string;
+    reason: string;
+    endedSessions: number;
+    expiresAt?: string;
+    liftedId?: number;
+    appealId?: number;
+    appealStatus?: 'new' | 'reviewing' | 'approved' | 'rejected';
+    appealResolution?: 'reverse' | 'shorten' | 'uphold';
+    appealReply?: string;
+    shortenedUntil?: string;
+    previousRole?: UserRole;
+    newRole?: UserRole;
+};
+
+export type AdminUserDetails = {
+    account: AdminUser;
+    history: Array<AdminUserAction>;
+    total: number;
+};
+
+export type AdminCategoryInput = {
+    name: string;
+    description: string;
+};
+
+export type AdminCategory = {
+    id: number;
+    name: string;
+    description: string;
+    revision: number;
+    /**
+     * Includes hidden posts
+     */
+    postCount: number;
+};
+
+export type AdminRuleCode = 'postInterval' | 'commentInterval' | 'postsHour' | 'reportsHour' | 'duplicate' | 'newAccountLink' | 'phrase' | 'blockedDomain' | 'suspiciousLink';
+
+export type AdminForecast = 'review' | 'warn' | 'block';
+
+export type AdminRule = {
+    code: AdminRuleCode;
+    enabled: boolean;
+    threshold: number;
+    action: AdminForecast;
+};
+
+export type AdminPolicy = {
+    version: number;
+    mode: 'observe';
+    rules: [
+        AdminRule,
+        AdminRule,
+        AdminRule,
+        AdminRule,
+        AdminRule,
+        AdminRule,
+        AdminRule,
+        AdminRule,
+        AdminRule
+    ];
+    phrases: Array<string>;
+    blockedDomains: Array<string>;
+    trustedDomains: Array<string>;
+};
+
+export type AdminMatch = {
+    code: AdminRuleCode;
+    action: AdminForecast;
+    detail: string;
+};
+
+export type AdminSignal = {
+    id: number;
+    status: 'pending' | 'confirmed' | 'falsePositive';
+    detectedAt: string;
+    policyVersion: number;
+    matches: Array<AdminMatch>;
+    item: AdminItem;
+    review?: AdminAudit;
+};
+
+export type AdminVerdict = {
+    status: 'confirmed' | 'falsePositive';
+    note: string;
+};
+
+export type AdminStats = {
+    since: string;
+    reports: number;
+    bans: number;
+    mutes: number;
+    warnings: number;
+    hidden: number;
+    restored: number;
+    signals: number;
+    matches: number;
+    confirmed: number;
+    falsePositives: number;
+    pending: number;
+    appeals?: AppealStats;
+    rules: Array<AdminRuleStats>;
+};
+
+export type AdminRuleStats = {
+    code: AdminRuleCode;
+    matches: number;
+    falsePositives: number;
+};
+
+export type AdminItem = {
+    kind: 'post' | 'comment' | 'report';
+    id: number;
+    revision: number;
+    authorId: number;
+    author: string;
+    title: string;
+    excerpt: string;
+    createdAt: string;
+    hidden: boolean;
+    parentHidden: boolean;
+    available: boolean;
+    postId?: number;
+    batchId?: number;
+    reports?: number;
+    comments?: number;
+};
+
+export type AdminItemPage = {
+    total: number;
+    items: Array<AdminItem>;
+};
+
+export type AdminSignalPage = {
+    total: number;
+    items: Array<AdminSignal>;
+};
+
+export type AdminTarget = {
+    kind: 'post' | 'comment' | 'report';
+    id: number;
+    revision: number;
+};
+
+export type AdminSelection = {
+    action: 'hide' | 'restore' | 'dismiss';
+    targets?: Array<AdminTarget>;
+    authorId?: number;
+    hours?: number;
+    batchId?: number;
+    signalId?: number;
+};
+
+export type AdminPreview = {
+    token: string;
+    expiresAt: string;
+    action: 'hide' | 'restore' | 'dismiss';
+    items: Array<AdminItem>;
+    banAuthorId?: number;
+};
+
+export type AdminConfirmation = {
+    token: string;
+    note: string;
+    publicReason?: string;
+    sanction?: AdminSanction;
+};
+
+export type AdminBatchResult = {
+    batchId: number;
+    count: number;
+};
+
+export type AdminOverview = {
+    categories: Array<AdminCategory>;
+    pending: number;
+    hidden: number;
+    automodPending?: number;
+    appealsPending?: number;
+    history: number;
+    users: number;
+};
+
+export type AdminOrder = {
+    /**
+     * Full list of IDs before the change, for optimistic concurrency control
+     */
+    previous: Array<number>;
+    ids: Array<number>;
+};
+
+export type AdminSanction = {
+    action: 'warn' | 'mute' | 'ban';
+    /**
+     * Private notification to the subject of the report
+     */
+    reason: string;
+    revision: number;
+    expectedRole: UserRole;
+    authorId: number;
+    durationMinutes?: number;
+    permanent?: boolean;
+};
+
+export type AdminPost = {
+    id: number;
+    author: string;
+    authorId: number;
+    categoryId: number;
+    title: string;
+    createdAt: string;
+    pinned: boolean;
+    locked: boolean;
+    revision: number;
+    /**
+     * For comment results id identifies the parent post. Author and revision refer to the comment.
+     */
+    commentId?: number;
+    avatarUrl?: string;
+    postType?: string;
+    excerpt?: string;
+    tags?: Array<string>;
+    views?: number;
+    replies?: number;
+    hidden?: boolean;
+    /**
+     * First pending report against this material.
+     */
+    reportId?: number;
+    reportReason?: string;
+};
+
+export type AdminPostPage = {
+    total: number;
+    published?: number;
+    review?: number;
+    hidden?: number;
+    items: Array<AdminPost>;
+};
+
+export type AdminPostEdit = {
+    action: 'pin' | 'unpin' | 'lock' | 'unlock' | 'move';
+    revision: number;
+    note: string;
+    categoryId?: number;
+};
+
+export type AdminJournalEntry = {
+    id: string;
+    actorId: number;
+    actor: string;
+    scope: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk' | 'staff' | 'support' | 'site';
+    subject: 'category' | 'post' | 'comment' | 'profile' | 'settings' | 'signal' | 'batch' | 'appeal' | 'template' | 'media' | 'desk' | 'staff' | 'support' | 'site';
+    targetId?: number;
+    reportId?: number;
+    label: string;
+    action: 'warn' | 'mute' | 'ban' | 'unmute' | 'unban' | 'role' | 'logout' | 'dismiss' | 'hide' | 'resolve' | 'restore' | 'create' | 'edit' | 'delete' | 'order' | 'pin' | 'unpin' | 'lock' | 'unlock' | 'move' | 'configure' | 'confirm' | 'clear' | 'batch_hide' | 'batch_restore' | 'batch_dismiss' | 'submit' | 'review' | 'note' | 'reverse' | 'shorten' | 'uphold' | 'template_create' | 'template_edit' | 'template_delete' | 'block' | 'quarantine' | 'release' | 'purge' | 'desk_assign' | 'desk_priority' | 'desk_note' | 'desk_deadlines' | 'staff_role' | 'staff_grant' | 'staff_escalate' | 'support_update' | 'support_template' | 'site_settings' | 'site_document' | 'site_help' | 'site_announcement';
+    note: string;
+    at: string;
+    expiresAt?: string;
+    previousRole?: UserRole;
+    newRole?: UserRole;
+};
+
+export type AdminJournalPage = {
+    total: number;
+    items: Array<AdminJournalEntry>;
+};
+
+export type AdminDecisionInput = {
+    action: 'dismiss' | 'hide' | 'resolve';
+    publicReason?: string;
+    sanction?: AdminSanction;
+    note: string;
+};
+
+export type AdminRestoreInput = {
+    note: string;
+};
+
+export type AdminAudit = {
+    actor: string;
+    note: string;
+    at: string;
+};
+
+export type AdminReport = {
+    kind: 'post' | 'comment' | 'profile' | 'media';
+    mediaId?: number;
+    mediaChanged?: boolean;
+    mediaLinkId?: number;
+    commentId?: number;
+    batchId?: number;
+    parentContent?: string;
+    postHidden?: boolean;
+    sanction?: 'warn' | 'mute' | 'ban';
+    id: number;
+    postId?: number;
+    title: string;
+    author: string;
+    authorId: number;
+    contentMd: string;
+    hidden: boolean;
+    reporter: string;
+    reason: string;
+    createdAt: string;
+    decisionId?: number;
+    action?: 'dismiss' | 'hide' | 'resolve';
+    decision?: AdminAudit;
+    restore?: AdminAudit;
+};
+
+export type AdminReportPage = {
+    total: number;
+    items: Array<AdminReport>;
+};
+
 export type UserRole = 'member' | 'moderator' | 'superAdmin' | 'rude';
 
 export type PostDraftState = {
@@ -106,10 +1520,11 @@ export type NotificationPage = {
 
 export type ForumNotification = {
     id: number;
-    kind: 'like' | 'comment' | 'reply';
+    kind: 'like' | 'comment' | 'reply' | 'warn' | 'mute' | 'unmute' | 'ban' | 'unban' | 'report_received' | 'report_accepted' | 'report_dismissed' | 'content_hidden' | 'content_restored' | 'appeal_result' | 'support_update' | 'support_staff';
+    expiresAt?: string;
     createdAt: string;
     actor: MessageAuthor;
-    postId: number;
+    postId?: number;
     title: string;
     commentId?: number;
     excerpt?: string;
@@ -181,11 +1596,265 @@ export type RateLimitError = {
 };
 
 export type ChangePasswordRequest = {
+    code?: string;
     currentPassword: string;
     /**
-     * Must differ from the current password and include a lowercase Latin letter and a digit
+     * A different passphrase of 15 to 128 characters
      */
     newPassword: string;
+};
+
+export type KeyApproval = {
+    fingerprint: string;
+};
+
+export type SecurityCase = {
+    id: number;
+    eventId: number;
+    kind: string;
+    subject: string;
+    revision: number;
+    state: string;
+    severity: string;
+    assignee: string;
+    updatedAt: string;
+};
+
+export type SecurityCaseNote = {
+    revision: number;
+    actor: string;
+    assignee: string;
+    at: string;
+    state: string;
+    severity: string;
+    note: string;
+};
+
+export type SecurityCaseChange = {
+    id: number;
+    revision: number;
+    eventId: number;
+    state: 'new' | 'investigating' | 'closed' | 'falsePositive';
+    severity: 'low' | 'medium' | 'high' | 'critical';
+    assignee: string;
+    note: string;
+};
+
+export type SecurityCaseList = {
+    cases: Array<SecurityCase>;
+    total: number;
+    owners: Array<string>;
+};
+
+export type SecurityCaseDetail = {
+    item: SecurityCase;
+    events: Array<SecurityEvent>;
+    history: Array<SecurityCaseNote>;
+    totalNotes: number;
+};
+
+export type JournalCheck = {
+    id: number;
+    checkedAt: string;
+    status: string;
+    through: number;
+    after: number;
+    head: string;
+    repeats: number;
+};
+
+export type JournalHistory = {
+    checks: Array<JournalCheck>;
+    latest?: JournalCheck;
+    integrity: SecurityIntegrity;
+    /**
+     * An operator reported a discrepancy and has not reverified the affected interval
+     */
+    reviewRequired: boolean;
+    total: number;
+    confirmed: number;
+    outstanding: number;
+    consistent: boolean;
+};
+
+export type ActionProof = {
+    password: string;
+    code?: string;
+    /**
+     * SHA256 in hex of the method and origin-relative request URI and raw body joined with LF
+     */
+    fingerprint: string;
+};
+
+export type ActionPermit = {
+    /**
+     * Single-use X-Action-Proof header
+     */
+    token: string;
+    expiresAt: string;
+};
+
+export type KeyChallenge = {
+    id: string;
+    /**
+     * Serialized publicKey options using WebAuthn JSON
+     */
+    options: string;
+};
+
+export type KeyRegistration = {
+    id: string;
+    label: string;
+};
+
+export type KeyAssertion = {
+    id: string;
+    rememberMe?: boolean;
+};
+
+export type KeySelection = {
+    handle: string;
+};
+
+export type KeyVerification = {
+    id: string;
+};
+
+export type KeyRevocation = {
+    handle: string;
+};
+
+export type SecurityKey = {
+    handle: string;
+    label: string;
+    createdAt: string;
+    usedAt?: string;
+};
+
+export type RescueRequest = {
+    login: string;
+};
+
+export type RescueEnrollment = {
+    id: string;
+    secret: string;
+    qr: string;
+    expiresAt: string;
+};
+
+export type RescueProof = {
+    id: string;
+};
+
+export type SecurityIntegrity = {
+    archived: number;
+    pending: number;
+    problems: number;
+    head: string;
+    checkedAt?: string;
+};
+
+export type SecurityProof = {
+    password: string;
+    code?: string;
+    invitation?: string;
+};
+
+export type SecurityRevoke = {
+    handle: string;
+};
+
+export type SecurityReceipt = {
+    through: number;
+};
+
+export type SecurityRecovery = {
+    login: string;
+};
+
+export type SecurityNotice = {
+    pending: number;
+    latest?: SecurityEvent;
+};
+
+export type SecurityEnrollment = {
+    secret: string;
+    /**
+     * Base64 PNG rendered locally
+     */
+    qr: string;
+    expiresAt: string;
+};
+
+export type SecurityCodeList = {
+    codes: Array<string>;
+    expiresAt: string;
+};
+
+export type AccountSecurityState = {
+    enabled: boolean;
+    mandatory: boolean;
+    remaining: number;
+    codesExpireAt?: string;
+    adminSeconds: number;
+    confirmSeconds: number;
+    staffRequired?: boolean;
+    inviteRequired: boolean;
+    keys: Array<SecurityKey>;
+    sessions: Array<SecurityDevice>;
+    events: Array<SecurityEvent>;
+};
+
+export type SecurityDevice = {
+    handle: string;
+    current: boolean;
+    device: string;
+    network: string;
+    createdAt: string;
+    seenAt: string;
+    expiresAt: string;
+};
+
+export type SecurityEvent = {
+    id: number;
+    at: string;
+    kind: string;
+    device: string;
+    network: string;
+    subject: string;
+    actor: string;
+    previous: string;
+    following: string;
+    operation: string;
+    level: string;
+};
+
+export type SecurityBucket = {
+    at: string;
+    success: number;
+    failures: number;
+    limited: number;
+};
+
+export type AdminSecurityReport = {
+    integrity: SecurityIntegrity;
+    at: string;
+    since: string;
+    series: Array<SecurityBucket>;
+    events: Array<SecurityEvent>;
+    total: number;
+    alerts: Array<SecurityAlert>;
+    protection?: number;
+    staffChanges?: Array<SecurityEvent>;
+    admins: number;
+    protectedAdmins: number;
+};
+
+export type SecurityAlert = {
+    kind: string;
+    subject: string;
+    count: number;
+    at: string;
 };
 
 export type AuthLoginRequest = {
@@ -277,6 +1946,7 @@ export type PostStats = {
 export type CategoriesListResponse = Array<{
     id: number;
     name: string;
+    description?: string;
 }>;
 
 export type ForumOverview = {
@@ -304,6 +1974,7 @@ export type ForumOverview = {
 export type ForumCategory = {
     id: number;
     name: string;
+    description?: string;
     postCount: number;
     commentCount: number;
 };
@@ -319,6 +1990,8 @@ export type ForumMember = {
 };
 
 export type PostListItem = {
+    pinned?: boolean;
+    locked?: boolean;
     id: number;
     uuid: string;
     author: MessageAuthor;
@@ -337,6 +2010,8 @@ export type PostListItem = {
 };
 
 export type PostWithCommentsListResponse = {
+    pinned?: boolean;
+    locked?: boolean;
     id: number;
     uuid: string;
     category: string;
@@ -382,6 +2057,10 @@ export type PostCommentItem = {
 };
 
 export type PostCreateRequest = {
+    /**
+     * When supplied, both ID and name must still refer to the same section.
+     */
+    categoryId?: number;
     category: string;
     title: string;
     /**
@@ -418,6 +2097,14 @@ export type MediaUploadResponse = {
 
 export type AnalyticsVisitBatchRequest = {
     clientBatchId: string;
+    visitorId?: string;
+    sessionId?: string;
+    device?: string;
+    source?: string;
+    referrerDomain?: string;
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
     activeDurationMs: number;
     visibleDurationMs: number;
     isMobile: boolean;
@@ -546,6 +2233,87 @@ export type ErrorNotUnique = {
     data?: Array<string>;
 };
 
+export type SiteDocumentChangeWritable = {
+    id: number;
+    revision: number;
+    action: 'save' | 'publish' | 'unpublish' | 'restore';
+    title?: string;
+    body?: string;
+    categoryId?: number;
+    versionId?: number;
+    sourceTicketId?: number;
+    privacyChecked?: boolean;
+    password?: string;
+};
+
+export type SiteAnnouncementEditWritable = {
+    id: number;
+    revision: number;
+    placement: SiteAnnouncementPlacement;
+    title: string;
+    body: string;
+    endsAt: string;
+    startsAt: string;
+    published: boolean;
+    audience: Array<SiteAnnouncementAudience>;
+    password?: string;
+};
+
+export type StaffRoleChangeWritable = {
+    id: number;
+    revision: number;
+    name: string;
+    rank: number;
+    permissions: Array<string>;
+    remove: boolean;
+    password: string;
+    reason: string;
+};
+
+export type StaffGrantChangeWritable = {
+    userId: number;
+    roleId: number;
+    roleRevision: number;
+    revision: number;
+    allCategories: boolean;
+    categoryIds: Array<number>;
+    expiresAt?: string;
+    suspended: boolean;
+    password: string;
+    reason: string;
+};
+
+/**
+ * A mute needs a duration. A ban needs a duration or explicit permanent=true. Lifting requires the original restriction ID. Role changes require the acting administrator's current password.
+ */
+export type AdminUserActionInputWritable = {
+    action: AdminUserActionKind;
+    reason: string;
+    revision: number;
+    expectedRole: UserRole;
+    durationMinutes?: number;
+    permanent?: boolean;
+    restrictionId?: number;
+    newRole?: AssignableRole;
+    currentPassword?: string;
+};
+
+export type AdminConfirmationWritable = {
+    password?: string;
+    token: string;
+    note: string;
+    publicReason?: string;
+    sanction?: AdminSanction;
+};
+
+export type AdminDecisionInputWritable = {
+    password?: string;
+    action: 'dismiss' | 'hide' | 'resolve';
+    publicReason?: string;
+    sanction?: AdminSanction;
+    note: string;
+};
+
 export type UserCreateRequestWritable = {
     /**
      * Optional private birth date as YYYY-MM-DD
@@ -558,12 +2326,14 @@ export type UserCreateRequestWritable = {
     name: string;
     email: string;
     /**
-     * Must include a lowercase Latin letter and a digit
+     * New passphrase of 15 to 128 characters
      */
     password: string;
 };
 
 export type UserUpdateRequestWritable = {
+    code?: string;
+    confirmEmail?: string;
     name: string;
     email: string;
     /**
@@ -571,6 +2341,73 @@ export type UserUpdateRequestWritable = {
      */
     password: string;
 };
+
+export type KeyRegistrationWritable = {
+    id: string;
+    credential: string;
+    label: string;
+};
+
+export type KeyAssertionWritable = {
+    id: string;
+    credential: string;
+    rememberMe?: boolean;
+};
+
+export type KeyVerificationWritable = {
+    id: string;
+    credential: string;
+};
+
+export type KeyRevocationWritable = {
+    handle: string;
+    password: string;
+    code: string;
+};
+
+export type RescueRequestWritable = {
+    login: string;
+    password: string;
+    ticket: string;
+};
+
+export type RescueProofWritable = {
+    id: string;
+    password: string;
+    code: string;
+};
+
+export type SecurityRecoveryWritable = {
+    login: string;
+    recoveryCode: string;
+    code?: string;
+    newPassword: string;
+};
+
+export type AuthLoginRequestWritable = {
+    code?: string;
+    /**
+     * Account email or username
+     */
+    login: string;
+    /**
+     * When true, remember the session for 30 days. If false or omitted, use a browser-session cookie with a 24-hour server limit.
+     */
+    rememberMe?: boolean;
+    password: string;
+};
+
+export type AdminUserId = number;
+
+export type AdminCategoryId = number;
+
+export type AdminRevision = number;
+
+export type AdminReportId = number;
+
+export type AdminSourceId = number;
+
+export type AdminQueue = 'pending' | 'hidden' | 'history';
 
 export type PostId = number;
 
@@ -1037,8 +2874,1065 @@ export type UserUpdateResponses = {
 
 export type UserUpdateResponse = UserUpdateResponses[keyof UserUpdateResponses];
 
+export type AuthSecurityGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security';
+};
+
+export type AuthSecurityGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityGetError = AuthSecurityGetErrors[keyof AuthSecurityGetErrors];
+
+export type AuthSecurityGetResponses = {
+    /**
+     * Private response
+     */
+    200: AccountSecurityState;
+};
+
+export type AuthSecurityGetResponse = AuthSecurityGetResponses[keyof AuthSecurityGetResponses];
+
+export type AuthSecurityNoticeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/notice';
+};
+
+export type AuthSecurityNoticeErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityNoticeError = AuthSecurityNoticeErrors[keyof AuthSecurityNoticeErrors];
+
+export type AuthSecurityNoticeResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityNotice;
+};
+
+export type AuthSecurityNoticeResponse = AuthSecurityNoticeResponses[keyof AuthSecurityNoticeResponses];
+
+export type AuthSecurityReadData = {
+    body: SecurityReceipt;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/read';
+};
+
+export type AuthSecurityReadErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityReadError = AuthSecurityReadErrors[keyof AuthSecurityReadErrors];
+
+export type AuthSecurityReadResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityReadResponse = AuthSecurityReadResponses[keyof AuthSecurityReadResponses];
+
+export type AuthSecuritySetupData = {
+    body: SecurityProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/setup';
+};
+
+export type AuthSecuritySetupErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecuritySetupError = AuthSecuritySetupErrors[keyof AuthSecuritySetupErrors];
+
+export type AuthSecuritySetupResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityEnrollment;
+};
+
+export type AuthSecuritySetupResponse = AuthSecuritySetupResponses[keyof AuthSecuritySetupResponses];
+
+export type AuthSecurityActivateData = {
+    body: SecurityProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/activate';
+};
+
+export type AuthSecurityActivateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityActivateError = AuthSecurityActivateErrors[keyof AuthSecurityActivateErrors];
+
+export type AuthSecurityActivateResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityCodeList;
+};
+
+export type AuthSecurityActivateResponse = AuthSecurityActivateResponses[keyof AuthSecurityActivateResponses];
+
+export type AuthSecurityCodesData = {
+    body: SecurityProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/codes';
+};
+
+export type AuthSecurityCodesErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityCodesError = AuthSecurityCodesErrors[keyof AuthSecurityCodesErrors];
+
+export type AuthSecurityCodesResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityCodeList;
+};
+
+export type AuthSecurityCodesResponse = AuthSecurityCodesResponses[keyof AuthSecurityCodesResponses];
+
+export type AuthSecurityDisableData = {
+    body: SecurityProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/disable';
+};
+
+export type AuthSecurityDisableErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityDisableError = AuthSecurityDisableErrors[keyof AuthSecurityDisableErrors];
+
+export type AuthSecurityDisableResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityDisableResponse = AuthSecurityDisableResponses[keyof AuthSecurityDisableResponses];
+
+export type AuthSecurityConfirmData = {
+    body: SecurityProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/confirm';
+};
+
+export type AuthSecurityConfirmErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityConfirmError = AuthSecurityConfirmErrors[keyof AuthSecurityConfirmErrors];
+
+export type AuthSecurityConfirmResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityConfirmResponse = AuthSecurityConfirmResponses[keyof AuthSecurityConfirmResponses];
+
+export type AuthSecurityActivityData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/activity';
+};
+
+export type AuthSecurityActivityErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityActivityError = AuthSecurityActivityErrors[keyof AuthSecurityActivityErrors];
+
+export type AuthSecurityActivityResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityActivityResponse = AuthSecurityActivityResponses[keyof AuthSecurityActivityResponses];
+
+export type AuthSecurityRevokeData = {
+    body: SecurityRevoke;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/revoke';
+};
+
+export type AuthSecurityRevokeErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityRevokeError = AuthSecurityRevokeErrors[keyof AuthSecurityRevokeErrors];
+
+export type AuthSecurityRevokeResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityRevokeResponse = AuthSecurityRevokeResponses[keyof AuthSecurityRevokeResponses];
+
+export type AuthSecurityRecoverData = {
+    body: SecurityRecoveryWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/recover';
+};
+
+export type AuthSecurityRecoverErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityRecoverError = AuthSecurityRecoverErrors[keyof AuthSecurityRecoverErrors];
+
+export type AuthSecurityRecoverResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityRecoverResponse = AuthSecurityRecoverResponses[keyof AuthSecurityRecoverResponses];
+
+export type AuthSecurityAuthorizeData = {
+    body: ActionProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/authorize';
+};
+
+export type AuthSecurityAuthorizeErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityAuthorizeError = AuthSecurityAuthorizeErrors[keyof AuthSecurityAuthorizeErrors];
+
+export type AuthSecurityAuthorizeResponses = {
+    /**
+     * Private response
+     */
+    200: ActionPermit;
+};
+
+export type AuthSecurityAuthorizeResponse = AuthSecurityAuthorizeResponses[keyof AuthSecurityAuthorizeResponses];
+
+export type AuthSecurityKeyApproveData = {
+    body: KeyApproval;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/approve';
+};
+
+export type AuthSecurityKeyApproveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyApproveError = AuthSecurityKeyApproveErrors[keyof AuthSecurityKeyApproveErrors];
+
+export type AuthSecurityKeyApproveResponses = {
+    /**
+     * Private response
+     */
+    200: KeyChallenge;
+};
+
+export type AuthSecurityKeyApproveResponse = AuthSecurityKeyApproveResponses[keyof AuthSecurityKeyApproveResponses];
+
+export type AuthSecurityKeyAuthorizeData = {
+    body: KeyVerificationWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/authorize';
+};
+
+export type AuthSecurityKeyAuthorizeErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyAuthorizeError = AuthSecurityKeyAuthorizeErrors[keyof AuthSecurityKeyAuthorizeErrors];
+
+export type AuthSecurityKeyAuthorizeResponses = {
+    /**
+     * Private response
+     */
+    200: ActionPermit;
+};
+
+export type AuthSecurityKeyAuthorizeResponse = AuthSecurityKeyAuthorizeResponses[keyof AuthSecurityKeyAuthorizeResponses];
+
+export type AdminCasesListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        state?: 'all' | 'new' | 'investigating' | 'closed' | 'falsePositive';
+        severity?: 'all' | 'low' | 'medium' | 'high' | 'critical';
+    };
+    url: '/api/admin/security/incidents';
+};
+
+export type AdminCasesListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AdminCasesListError = AdminCasesListErrors[keyof AdminCasesListErrors];
+
+export type AdminCasesListResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityCaseList;
+};
+
+export type AdminCasesListResponse = AdminCasesListResponses[keyof AdminCasesListResponses];
+
+export type AdminCaseSaveData = {
+    body: SecurityCaseChange;
+    path?: never;
+    query?: never;
+    url: '/api/admin/security/incidents';
+};
+
+export type AdminCaseSaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AdminCaseSaveError = AdminCaseSaveErrors[keyof AdminCaseSaveErrors];
+
+export type AdminCaseSaveResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityCase;
+};
+
+export type AdminCaseSaveResponse = AdminCaseSaveResponses[keyof AdminCaseSaveResponses];
+
+export type AdminCaseGetData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: {
+        page?: number;
+    };
+    url: '/api/admin/security/incidents/{id}';
+};
+
+export type AdminCaseGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AdminCaseGetError = AdminCaseGetErrors[keyof AdminCaseGetErrors];
+
+export type AdminCaseGetResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityCaseDetail;
+};
+
+export type AdminCaseGetResponse = AdminCaseGetResponses[keyof AdminCaseGetResponses];
+
+export type AdminJournalHistoryData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+    };
+    url: '/api/admin/security/journal';
+};
+
+export type AdminJournalHistoryErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AdminJournalHistoryError = AdminJournalHistoryErrors[keyof AdminJournalHistoryErrors];
+
+export type AdminJournalHistoryResponses = {
+    /**
+     * Private response
+     */
+    200: JournalHistory;
+};
+
+export type AdminJournalHistoryResponse = AdminJournalHistoryResponses[keyof AdminJournalHistoryResponses];
+
+export type AuthSecurityKeyRegisterData = {
+    body: SecurityProof;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/register';
+};
+
+export type AuthSecurityKeyRegisterErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyRegisterError = AuthSecurityKeyRegisterErrors[keyof AuthSecurityKeyRegisterErrors];
+
+export type AuthSecurityKeyRegisterResponses = {
+    /**
+     * Private response
+     */
+    200: KeyChallenge;
+};
+
+export type AuthSecurityKeyRegisterResponse = AuthSecurityKeyRegisterResponses[keyof AuthSecurityKeyRegisterResponses];
+
+export type AuthSecurityKeyFinishData = {
+    body: KeyRegistrationWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/finish';
+};
+
+export type AuthSecurityKeyFinishErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyFinishError = AuthSecurityKeyFinishErrors[keyof AuthSecurityKeyFinishErrors];
+
+export type AuthSecurityKeyFinishResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityKeyFinishResponse = AuthSecurityKeyFinishResponses[keyof AuthSecurityKeyFinishResponses];
+
+export type AuthSecurityKeyCheckData = {
+    body: KeySelection;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/check';
+};
+
+export type AuthSecurityKeyCheckErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyCheckError = AuthSecurityKeyCheckErrors[keyof AuthSecurityKeyCheckErrors];
+
+export type AuthSecurityKeyCheckResponses = {
+    /**
+     * A challenge limited to the selected credential
+     */
+    200: KeyChallenge;
+};
+
+export type AuthSecurityKeyCheckResponse = AuthSecurityKeyCheckResponses[keyof AuthSecurityKeyCheckResponses];
+
+export type AuthSecurityKeyVerifyData = {
+    body: KeyVerificationWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/verify';
+};
+
+export type AuthSecurityKeyVerifyErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyVerifyError = AuthSecurityKeyVerifyErrors[keyof AuthSecurityKeyVerifyErrors];
+
+export type AuthSecurityKeyVerifyResponses = {
+    /**
+     * The key is usable
+     */
+    204: void;
+};
+
+export type AuthSecurityKeyVerifyResponse = AuthSecurityKeyVerifyResponses[keyof AuthSecurityKeyVerifyResponses];
+
+export type AuthSecurityKeyRevokeData = {
+    body: KeyRevocationWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/revoke';
+};
+
+export type AuthSecurityKeyRevokeErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyRevokeError = AuthSecurityKeyRevokeErrors[keyof AuthSecurityKeyRevokeErrors];
+
+export type AuthSecurityKeyRevokeResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityKeyRevokeResponse = AuthSecurityKeyRevokeResponses[keyof AuthSecurityKeyRevokeResponses];
+
+export type AuthSecurityKeyOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/options';
+};
+
+export type AuthSecurityKeyOptionsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyOptionsError = AuthSecurityKeyOptionsErrors[keyof AuthSecurityKeyOptionsErrors];
+
+export type AuthSecurityKeyOptionsResponses = {
+    /**
+     * Private response
+     */
+    200: KeyChallenge;
+};
+
+export type AuthSecurityKeyOptionsResponse = AuthSecurityKeyOptionsResponses[keyof AuthSecurityKeyOptionsResponses];
+
+export type AuthSecurityKeyLoginData = {
+    body: KeyAssertionWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/login';
+};
+
+export type AuthSecurityKeyLoginErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyLoginError = AuthSecurityKeyLoginErrors[keyof AuthSecurityKeyLoginErrors];
+
+export type AuthSecurityKeyLoginResponses = {
+    /**
+     * Completed
+     */
+    204: void;
+};
+
+export type AuthSecurityKeyLoginResponse = AuthSecurityKeyLoginResponses[keyof AuthSecurityKeyLoginResponses];
+
+export type AuthSecurityRescueStartData = {
+    body: RescueRequestWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/rescue/start';
+};
+
+export type AuthSecurityRescueStartErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityRescueStartError = AuthSecurityRescueStartErrors[keyof AuthSecurityRescueStartErrors];
+
+export type AuthSecurityRescueStartResponses = {
+    /**
+     * Private response
+     */
+    200: RescueEnrollment;
+};
+
+export type AuthSecurityRescueStartResponse = AuthSecurityRescueStartResponses[keyof AuthSecurityRescueStartResponses];
+
+export type AuthSecurityRescueFinishData = {
+    body: RescueProofWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/rescue/finish';
+};
+
+export type AuthSecurityRescueFinishErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityRescueFinishError = AuthSecurityRescueFinishErrors[keyof AuthSecurityRescueFinishErrors];
+
+export type AuthSecurityRescueFinishResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityCodeList;
+};
+
+export type AuthSecurityRescueFinishResponse = AuthSecurityRescueFinishResponses[keyof AuthSecurityRescueFinishResponses];
+
+export type AdminSecurityGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        period: 'today' | 'week' | 'month' | 'year';
+        page?: number;
+        group?: 'all' | 'logins' | 'factors' | 'permissions' | 'risk' | 'denied';
+        actor?: string;
+        operation?: string;
+        level?: 'all' | 'info' | 'warning' | 'high';
+    };
+    url: '/api/admin/security';
+};
+
+export type AdminSecurityGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AdminSecurityGetError = AdminSecurityGetErrors[keyof AdminSecurityGetErrors];
+
+export type AdminSecurityGetResponses = {
+    /**
+     * Private response
+     */
+    200: AdminSecurityReport;
+};
+
+export type AdminSecurityGetResponse = AdminSecurityGetResponses[keyof AdminSecurityGetResponses];
+
 export type AuthLoginData = {
-    body: AuthLoginRequest;
+    body: AuthLoginRequestWritable;
     path?: never;
     query?: never;
     url: '/api/auth/login';
@@ -1053,6 +3947,10 @@ export type AuthLoginErrors = {
      * incorrect login or password or login not exists
      */
     401: ErrorStringMessage;
+    /**
+     * The account is restricted or requires a valid second factor. No session was issued.
+     */
+    403: AccountRestriction | ErrorStringMessage;
     /**
      * Too many attempts. Retry after the indicated number of seconds.
      */
@@ -1151,6 +4049,3008 @@ export type AuthLogoutResponses = {
 };
 
 export type AuthLogoutResponse = AuthLogoutResponses[keyof AuthLogoutResponses];
+
+export type MyModerationData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/user/me/moderation';
+};
+
+export type MyModerationErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type MyModerationError = MyModerationErrors[keyof MyModerationErrors];
+
+export type MyModerationResponses = {
+    /**
+     * OK
+     */
+    200: ModerationPage;
+};
+
+export type MyModerationResponse = MyModerationResponses[keyof MyModerationResponses];
+
+export type SubmitAppealData = {
+    body: AppealInput;
+    path?: never;
+    query?: never;
+    url: '/api/user/me/appeals';
+};
+
+export type SubmitAppealErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type SubmitAppealError = SubmitAppealErrors[keyof SubmitAppealErrors];
+
+export type SubmitAppealResponses = {
+    /**
+     * OK
+     */
+    200: Appeal;
+};
+
+export type SubmitAppealResponse = SubmitAppealResponses[keyof SubmitAppealResponses];
+
+export type SubmitBanAppealData = {
+    body: BanAppealInput;
+    path?: never;
+    query?: never;
+    url: '/api/auth/ban-appeal';
+};
+
+export type SubmitBanAppealErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type SubmitBanAppealError = SubmitBanAppealErrors[keyof SubmitBanAppealErrors];
+
+export type SubmitBanAppealResponses = {
+    /**
+     * OK
+     */
+    200: Appeal;
+};
+
+export type SubmitBanAppealResponse = SubmitBanAppealResponses[keyof SubmitBanAppealResponses];
+
+export type MediaReportData = {
+    body: MediaComplaint;
+    path?: never;
+    query?: never;
+    url: '/api/media/report';
+};
+
+export type MediaReportErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type MediaReportError = MediaReportErrors[keyof MediaReportErrors];
+
+export type MediaReportResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type MediaReportResponse = MediaReportResponses[keyof MediaReportResponses];
+
+export type SiteSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/site/settings';
+};
+
+export type SiteSettingsErrors = {
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type SiteSettingsError = SiteSettingsErrors[keyof SiteSettingsErrors];
+
+export type SiteSettingsResponses = {
+    /**
+     * Public settings, without history
+     */
+    200: SiteSettings;
+};
+
+export type SiteSettingsResponse = SiteSettingsResponses[keyof SiteSettingsResponses];
+
+export type AdminSiteSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/site/settings';
+};
+
+export type AdminSiteSettingsErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSiteSettingsError = AdminSiteSettingsErrors[keyof AdminSiteSettingsErrors];
+
+export type AdminSiteSettingsResponses = {
+    /**
+     * Most recent revision first
+     */
+    200: SiteHistory;
+};
+
+export type AdminSiteSettingsResponse = AdminSiteSettingsResponses[keyof AdminSiteSettingsResponses];
+
+export type AdminSiteSettingsSaveData = {
+    body: SiteSettingsChange;
+    path?: never;
+    query?: never;
+    url: '/api/admin/site/settings';
+};
+
+export type AdminSiteSettingsSaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminSiteSettingsSaveError = AdminSiteSettingsSaveErrors[keyof AdminSiteSettingsSaveErrors];
+
+export type AdminSiteSettingsSaveResponses = {
+    /**
+     * Settings committed
+     */
+    204: void;
+};
+
+export type AdminSiteSettingsSaveResponse = AdminSiteSettingsSaveResponses[keyof AdminSiteSettingsSaveResponses];
+
+export type AdminSiteDocumentsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/site/documents';
+};
+
+export type AdminSiteDocumentsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSiteDocumentsError = AdminSiteDocumentsErrors[keyof AdminSiteDocumentsErrors];
+
+export type AdminSiteDocumentsResponses = {
+    /**
+     * OK
+     */
+    200: SiteDocuments;
+};
+
+export type AdminSiteDocumentsResponse = AdminSiteDocumentsResponses[keyof AdminSiteDocumentsResponses];
+
+export type AdminSiteDocumentSaveData = {
+    body: SiteDocumentChangeWritable;
+    path?: never;
+    query?: never;
+    url: '/api/admin/site/documents';
+};
+
+export type AdminSiteDocumentSaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminSiteDocumentSaveError = AdminSiteDocumentSaveErrors[keyof AdminSiteDocumentSaveErrors];
+
+export type AdminSiteDocumentSaveResponses = {
+    /**
+     * OK
+     */
+    200: SiteDocumentDetail;
+};
+
+export type AdminSiteDocumentSaveResponse = AdminSiteDocumentSaveResponses[keyof AdminSiteDocumentSaveResponses];
+
+export type AdminSiteDocumentGetData = {
+    body?: never;
+    path: {
+        documentId: number;
+    };
+    query?: never;
+    url: '/api/admin/site/documents/{documentId}';
+};
+
+export type AdminSiteDocumentGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSiteDocumentGetError = AdminSiteDocumentGetErrors[keyof AdminSiteDocumentGetErrors];
+
+export type AdminSiteDocumentGetResponses = {
+    /**
+     * OK
+     */
+    200: SiteDocumentDetail;
+};
+
+export type AdminSiteDocumentGetResponse = AdminSiteDocumentGetResponses[keyof AdminSiteDocumentGetResponses];
+
+export type AdminSiteHelpCategorySaveData = {
+    body: SiteHelpCategoryChange;
+    path?: never;
+    query?: never;
+    url: '/api/admin/site/help/categories';
+};
+
+export type AdminSiteHelpCategorySaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminSiteHelpCategorySaveError = AdminSiteHelpCategorySaveErrors[keyof AdminSiteHelpCategorySaveErrors];
+
+export type AdminSiteHelpCategorySaveResponses = {
+    /**
+     * OK
+     */
+    204: void;
+};
+
+export type AdminSiteHelpCategorySaveResponse = AdminSiteHelpCategorySaveResponses[keyof AdminSiteHelpCategorySaveResponses];
+
+export type SiteDocumentGetData = {
+    body?: never;
+    path: {
+        key: 'rules' | 'agreement' | 'privacy' | 'about';
+    };
+    query?: never;
+    url: '/api/site/documents/{key}';
+};
+
+export type SiteDocumentGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * No public document
+     */
+    404: ErrorStringMessage;
+};
+
+export type SiteDocumentGetError = SiteDocumentGetErrors[keyof SiteDocumentGetErrors];
+
+export type SiteDocumentGetResponses = {
+    /**
+     * OK
+     */
+    200: SitePublicDocument;
+};
+
+export type SiteDocumentGetResponse = SiteDocumentGetResponses[keyof SiteDocumentGetResponses];
+
+export type SiteHelpListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        q?: string;
+        categoryId?: number;
+    };
+    url: '/api/site/help';
+};
+
+export type SiteHelpListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type SiteHelpListError = SiteHelpListErrors[keyof SiteHelpListErrors];
+
+export type SiteHelpListResponses = {
+    /**
+     * OK
+     */
+    200: SiteHelpPage;
+};
+
+export type SiteHelpListResponse = SiteHelpListResponses[keyof SiteHelpListResponses];
+
+export type SiteHelpSuggestData = {
+    body: SiteHelpQuery;
+    path?: never;
+    query?: never;
+    url: '/api/site/help/suggest';
+};
+
+export type SiteHelpSuggestErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type SiteHelpSuggestError = SiteHelpSuggestErrors[keyof SiteHelpSuggestErrors];
+
+export type SiteHelpSuggestResponses = {
+    /**
+     * OK
+     */
+    200: SiteHelpPage;
+};
+
+export type SiteHelpSuggestResponse = SiteHelpSuggestResponses[keyof SiteHelpSuggestResponses];
+
+export type SiteHelpGetData = {
+    body?: never;
+    path: {
+        documentId: number;
+    };
+    query?: never;
+    url: '/api/site/help/{documentId}';
+};
+
+export type SiteHelpGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * No public document
+     */
+    404: ErrorStringMessage;
+};
+
+export type SiteHelpGetError = SiteHelpGetErrors[keyof SiteHelpGetErrors];
+
+export type SiteHelpGetResponses = {
+    /**
+     * OK
+     */
+    200: SitePublicDocument;
+};
+
+export type SiteHelpGetResponse = SiteHelpGetResponses[keyof SiteHelpGetResponses];
+
+export type SiteHelpVoteData = {
+    body: SiteHelpVoteInput;
+    path: {
+        documentId: number;
+    };
+    query?: never;
+    url: '/api/site/help/{documentId}/vote';
+};
+
+export type SiteHelpVoteErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type SiteHelpVoteError = SiteHelpVoteErrors[keyof SiteHelpVoteErrors];
+
+export type SiteHelpVoteResponses = {
+    /**
+     * OK
+     */
+    204: void;
+};
+
+export type SiteHelpVoteResponse = SiteHelpVoteResponses[keyof SiteHelpVoteResponses];
+
+export type SiteAnnouncementsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        home?: boolean;
+    };
+    url: '/api/site/announcements';
+};
+
+export type SiteAnnouncementsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type SiteAnnouncementsError = SiteAnnouncementsErrors[keyof SiteAnnouncementsErrors];
+
+export type SiteAnnouncementsResponses = {
+    /**
+     * Active announcements only
+     */
+    200: SiteAnnouncementFeed;
+};
+
+export type SiteAnnouncementsResponse = SiteAnnouncementsResponses[keyof SiteAnnouncementsResponses];
+
+export type SiteAnnouncementTrackData = {
+    body: SiteAnnouncementEvent;
+    path?: never;
+    query?: never;
+    url: '/api/site/announcements/events';
+};
+
+export type SiteAnnouncementTrackErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type SiteAnnouncementTrackError = SiteAnnouncementTrackErrors[keyof SiteAnnouncementTrackErrors];
+
+export type SiteAnnouncementTrackResponses = {
+    /**
+     * Received
+     */
+    204: void;
+};
+
+export type SiteAnnouncementTrackResponse = SiteAnnouncementTrackResponses[keyof SiteAnnouncementTrackResponses];
+
+export type AdminSiteAnnouncementsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/site/announcements';
+};
+
+export type AdminSiteAnnouncementsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSiteAnnouncementsError = AdminSiteAnnouncementsErrors[keyof AdminSiteAnnouncementsErrors];
+
+export type AdminSiteAnnouncementsResponses = {
+    /**
+     * Announcements and counters
+     */
+    200: AdminSiteAnnouncementPage;
+};
+
+export type AdminSiteAnnouncementsResponse = AdminSiteAnnouncementsResponses[keyof AdminSiteAnnouncementsResponses];
+
+export type AdminSiteAnnouncementSaveData = {
+    body: SiteAnnouncementEditWritable;
+    path?: never;
+    query?: never;
+    url: '/api/admin/site/announcements';
+};
+
+export type AdminSiteAnnouncementSaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminSiteAnnouncementSaveError = AdminSiteAnnouncementSaveErrors[keyof AdminSiteAnnouncementSaveErrors];
+
+export type AdminSiteAnnouncementSaveResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminSiteAnnouncementSaveResponse = AdminSiteAnnouncementSaveResponses[keyof AdminSiteAnnouncementSaveResponses];
+
+export type SupportImageUploadData = {
+    body: MediaUploadRequest;
+    path?: never;
+    query?: never;
+    url: '/api/support/images';
+};
+
+export type SupportImageUploadErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Attachment exceeds 5 MiB
+     */
+    413: ErrorStringMessage;
+};
+
+export type SupportImageUploadError = SupportImageUploadErrors[keyof SupportImageUploadErrors];
+
+export type SupportImageUploadResponses = {
+    /**
+     * The identifier is usable once, by this uploader only
+     */
+    200: SupportImageId;
+};
+
+export type SupportImageUploadResponse = SupportImageUploadResponses[keyof SupportImageUploadResponses];
+
+export type SupportImageGetData = {
+    body?: never;
+    path: {
+        imageId: number;
+    };
+    query?: never;
+    url: '/api/support/images/{imageId}';
+};
+
+export type SupportImageGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type SupportImageGetError = SupportImageGetErrors[keyof SupportImageGetErrors];
+
+export type SupportImageGetResponses = {
+    /**
+     * Private attachment
+     */
+    200: Blob | File;
+};
+
+export type SupportImageGetResponse = SupportImageGetResponses[keyof SupportImageGetResponses];
+
+export type SupportTemplatesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/support/templates';
+};
+
+export type SupportTemplatesErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type SupportTemplatesError = SupportTemplatesErrors[keyof SupportTemplatesErrors];
+
+export type SupportTemplatesResponses = {
+    /**
+     * Support templates
+     */
+    200: SupportTemplateList;
+};
+
+export type SupportTemplatesResponse = SupportTemplatesResponses[keyof SupportTemplatesResponses];
+
+export type SupportTemplateSaveData = {
+    body: SupportTemplateInput;
+    path?: never;
+    query?: never;
+    url: '/api/admin/support/templates';
+};
+
+export type SupportTemplateSaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type SupportTemplateSaveError = SupportTemplateSaveErrors[keyof SupportTemplateSaveErrors];
+
+export type SupportTemplateSaveResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type SupportTemplateSaveResponse = SupportTemplateSaveResponses[keyof SupportTemplateSaveResponses];
+
+export type SupportStatsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * UTC days up to now, including today
+         */
+        days: 1 | 7 | 30 | 90 | 365;
+    };
+    url: '/api/admin/support/stats';
+};
+
+export type SupportStatsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type SupportStatsError = SupportStatsErrors[keyof SupportStatsErrors];
+
+export type SupportStatsResponses = {
+    /**
+     * Support activity
+     */
+    200: SupportStats;
+};
+
+export type SupportStatsResponse = SupportStatsResponses[keyof SupportStatsResponses];
+
+export type SupportListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/support';
+};
+
+export type SupportListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type SupportListError = SupportListErrors[keyof SupportListErrors];
+
+export type SupportListResponses = {
+    /**
+     * OK
+     */
+    200: SupportPage;
+};
+
+export type SupportListResponse = SupportListResponses[keyof SupportListResponses];
+
+export type SupportCreateData = {
+    body: SupportCreate;
+    path?: never;
+    query?: never;
+    url: '/api/support';
+};
+
+export type SupportCreateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type SupportCreateError = SupportCreateErrors[keyof SupportCreateErrors];
+
+export type SupportCreateResponses = {
+    /**
+     * OK
+     */
+    201: SupportCreated;
+};
+
+export type SupportCreateResponse = SupportCreateResponses[keyof SupportCreateResponses];
+
+export type SupportGetData = {
+    body?: never;
+    path: {
+        ticketId: number;
+    };
+    query?: never;
+    url: '/api/support/{ticketId}';
+};
+
+export type SupportGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type SupportGetError = SupportGetErrors[keyof SupportGetErrors];
+
+export type SupportGetResponses = {
+    /**
+     * OK
+     */
+    200: SupportThread;
+};
+
+export type SupportGetResponse = SupportGetResponses[keyof SupportGetResponses];
+
+export type SupportActionData = {
+    body: SupportAction;
+    path: {
+        ticketId: number;
+    };
+    query?: never;
+    url: '/api/support/{ticketId}';
+};
+
+export type SupportActionErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type SupportActionError = SupportActionErrors[keyof SupportActionErrors];
+
+export type SupportActionResponses = {
+    /**
+     * OK
+     */
+    204: void;
+};
+
+export type SupportActionResponse = SupportActionResponses[keyof SupportActionResponses];
+
+export type AdminSupportListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        category?: SupportCategory;
+        status?: SupportStatus;
+        priority?: SupportPriority;
+        assigneeId?: number;
+        overdue?: boolean;
+        escalated?: boolean;
+    };
+    url: '/api/admin/support';
+};
+
+export type AdminSupportListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSupportListError = AdminSupportListErrors[keyof AdminSupportListErrors];
+
+export type AdminSupportListResponses = {
+    /**
+     * OK
+     */
+    200: SupportPage;
+};
+
+export type AdminSupportListResponse = AdminSupportListResponses[keyof AdminSupportListResponses];
+
+export type AdminSupportGetData = {
+    body?: never;
+    path: {
+        ticketId: number;
+    };
+    query?: never;
+    url: '/api/admin/support/{ticketId}';
+};
+
+export type AdminSupportGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSupportGetError = AdminSupportGetErrors[keyof AdminSupportGetErrors];
+
+export type AdminSupportGetResponses = {
+    /**
+     * OK
+     */
+    200: SupportThread;
+};
+
+export type AdminSupportGetResponse = AdminSupportGetResponses[keyof AdminSupportGetResponses];
+
+export type AdminSupportActionData = {
+    body: SupportAction;
+    path: {
+        ticketId: number;
+    };
+    query?: never;
+    url: '/api/admin/support/{ticketId}';
+};
+
+export type AdminSupportActionErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminSupportActionError = AdminSupportActionErrors[keyof AdminSupportActionErrors];
+
+export type AdminSupportActionResponses = {
+    /**
+     * OK
+     */
+    204: void;
+};
+
+export type AdminSupportActionResponse = AdminSupportActionResponses[keyof AdminSupportActionResponses];
+
+export type GetStaffQualityData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/staff/quality';
+};
+
+export type GetStaffQualityErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type GetStaffQualityError = GetStaffQualityErrors[keyof GetStaffQualityErrors];
+
+export type GetStaffQualityResponses = {
+    /**
+     * Team metrics
+     */
+    200: StaffQuality;
+};
+
+export type GetStaffQualityResponse = GetStaffQualityResponses[keyof GetStaffQualityResponses];
+
+export type StaffAccessGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/access';
+};
+
+export type StaffAccessGetErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type StaffAccessGetError = StaffAccessGetErrors[keyof StaffAccessGetErrors];
+
+export type StaffAccessGetResponses = {
+    /**
+     * OK
+     */
+    200: StaffAccess;
+};
+
+export type StaffAccessGetResponse = StaffAccessGetResponses[keyof StaffAccessGetResponses];
+
+export type StaffTeamGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/staff';
+};
+
+export type StaffTeamGetErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type StaffTeamGetError = StaffTeamGetErrors[keyof StaffTeamGetErrors];
+
+export type StaffTeamGetResponses = {
+    /**
+     * OK
+     */
+    200: StaffTeam;
+};
+
+export type StaffTeamGetResponse = StaffTeamGetResponses[keyof StaffTeamGetResponses];
+
+export type StaffRolePutData = {
+    body: StaffRoleChangeWritable;
+    path?: never;
+    query?: never;
+    url: '/api/admin/staff/roles';
+};
+
+export type StaffRolePutErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type StaffRolePutError = StaffRolePutErrors[keyof StaffRolePutErrors];
+
+export type StaffRolePutResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type StaffRolePutResponse = StaffRolePutResponses[keyof StaffRolePutResponses];
+
+export type StaffGrantPutData = {
+    body: StaffGrantChangeWritable;
+    path?: never;
+    query?: never;
+    url: '/api/admin/staff/grants';
+};
+
+export type StaffGrantPutErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type StaffGrantPutError = StaffGrantPutErrors[keyof StaffGrantPutErrors];
+
+export type StaffGrantPutResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type StaffGrantPutResponse = StaffGrantPutResponses[keyof StaffGrantPutResponses];
+
+export type AdminWorkspaceData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/workspace';
+};
+
+export type AdminWorkspaceErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminWorkspaceError = AdminWorkspaceErrors[keyof AdminWorkspaceErrors];
+
+export type AdminWorkspaceResponses = {
+    /**
+     * Only cases the employee may review
+     */
+    200: WorkspacePage;
+};
+
+export type AdminWorkspaceResponse = AdminWorkspaceResponses[keyof AdminWorkspaceResponses];
+
+export type AdminEscalateData = {
+    body: EscalationInput;
+    path?: never;
+    query?: never;
+    url: '/api/admin/workspace/escalate';
+};
+
+export type AdminEscalateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminEscalateError = AdminEscalateErrors[keyof AdminEscalateErrors];
+
+export type AdminEscalateResponses = {
+    /**
+     * Escalated
+     */
+    204: void;
+};
+
+export type AdminEscalateResponse = AdminEscalateResponses[keyof AdminEscalateResponses];
+
+export type AdminAlertsListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/alerts';
+};
+
+export type AdminAlertsListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminAlertsListError = AdminAlertsListErrors[keyof AdminAlertsListErrors];
+
+export type AdminAlertsListResponses = {
+    /**
+     * Active alerts and personal preferences
+     */
+    200: AdminAlertPage;
+};
+
+export type AdminAlertsListResponse = AdminAlertsListResponses[keyof AdminAlertsListResponses];
+
+export type AdminAlertReadData = {
+    body: AdminAlertReceipt;
+    path?: never;
+    query?: never;
+    url: '/api/admin/alerts/read';
+};
+
+export type AdminAlertReadErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminAlertReadError = AdminAlertReadErrors[keyof AdminAlertReadErrors];
+
+export type AdminAlertReadResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminAlertReadResponse = AdminAlertReadResponses[keyof AdminAlertReadResponses];
+
+export type AdminAlertsConfigureData = {
+    body: AdminAlertSettings;
+    path?: never;
+    query?: never;
+    url: '/api/admin/alerts/preferences';
+};
+
+export type AdminAlertsConfigureErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminAlertsConfigureError = AdminAlertsConfigureErrors[keyof AdminAlertsConfigureErrors];
+
+export type AdminAlertsConfigureResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminAlertsConfigureResponse = AdminAlertsConfigureResponses[keyof AdminAlertsConfigureResponses];
+
+export type AdminOperationsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/operations';
+};
+
+export type AdminOperationsGetErrors = {
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminOperationsGetError = AdminOperationsGetErrors[keyof AdminOperationsGetErrors];
+
+export type AdminOperationsGetResponses = {
+    /**
+     * Diagnostics for this environment, without credentials or backup paths
+     */
+    200: AdminOperations;
+};
+
+export type AdminOperationsGetResponse = AdminOperationsGetResponses[keyof AdminOperationsGetResponses];
+
+export type AdminDashboardGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * UTC days up to now, including today (1, 7, 30 or 365 days respectively)
+         */
+        period: 'today' | 'week' | 'month' | 'year';
+    };
+    url: '/api/admin/dashboard';
+};
+
+export type AdminDashboardGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminDashboardGetError = AdminDashboardGetErrors[keyof AdminDashboardGetErrors];
+
+export type AdminDashboardGetResponses = {
+    /**
+     * Current activity, comparison and open cases
+     */
+    200: AdminDashboard;
+};
+
+export type AdminDashboardGetResponse = AdminDashboardGetResponses[keyof AdminDashboardGetResponses];
+
+export type AdminDashboardDetailsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * UTC days up to now, including today (1, 7, 30 or 365 days respectively)
+         */
+        period: 'today' | 'week' | 'month' | 'year';
+        metric: 'registrations' | 'active' | 'posts' | 'comments' | 'signals';
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/dashboard/details';
+};
+
+export type AdminDashboardDetailsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminDashboardDetailsError = AdminDashboardDetailsErrors[keyof AdminDashboardDetailsErrors];
+
+export type AdminDashboardDetailsResponses = {
+    /**
+     * Records contributing to the selected metric
+     */
+    200: AdminDashboardDetailsPage;
+};
+
+export type AdminDashboardDetailsResponse = AdminDashboardDetailsResponses[keyof AdminDashboardDetailsResponses];
+
+export type AdminDeskGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        /**
+         * The media filter selects reports about individual image placements
+         */
+        source?: 'report' | 'signal' | 'appeal' | 'media';
+        categoryId?: number;
+        /**
+         * A specific administrator, 0 for unassigned, -1 for mine
+         */
+        assigneeId?: number;
+        status?: 'new' | 'reviewing' | 'overdue';
+        priority?: DeskPriority;
+        caseKey?: string;
+    };
+    url: '/api/admin/desk';
+};
+
+export type AdminDeskGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminDeskGetError = AdminDeskGetErrors[keyof AdminDeskGetErrors];
+
+export type AdminDeskGetResponses = {
+    /**
+     * OK
+     */
+    200: AdminDeskPage;
+};
+
+export type AdminDeskGetResponse = AdminDeskGetResponses[keyof AdminDeskGetResponses];
+
+export type AdminDeskActionData = {
+    body: DeskAction;
+    path?: never;
+    query?: never;
+    url: '/api/admin/desk/action';
+};
+
+export type AdminDeskActionErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminDeskActionError = AdminDeskActionErrors[keyof AdminDeskActionErrors];
+
+export type AdminDeskActionResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminDeskActionResponse = AdminDeskActionResponses[keyof AdminDeskActionResponses];
+
+export type AdminDeskDeadlinesData = {
+    body: DeskDeadlines;
+    path?: never;
+    query?: never;
+    url: '/api/admin/desk/deadlines';
+};
+
+export type AdminDeskDeadlinesErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminDeskDeadlinesError = AdminDeskDeadlinesErrors[keyof AdminDeskDeadlinesErrors];
+
+export type AdminDeskDeadlinesResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminDeskDeadlinesResponse = AdminDeskDeadlinesResponses[keyof AdminDeskDeadlinesResponses];
+
+export type AdminMediaListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        state?: 'active' | 'blocked' | 'unused' | 'hidden' | 'duplicates' | 'quarantine' | 'cleanup';
+        kind?: 'avatar' | 'banner' | 'post' | 'comment' | 'draft';
+        format?: 'jpeg' | 'png' | 'gif' | 'webp' | 'other';
+        since?: string;
+        until?: string;
+        minBytes?: number;
+        maxBytes?: number;
+        largest?: boolean;
+    };
+    url: '/api/admin/media';
+};
+
+export type AdminMediaListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminMediaListError = AdminMediaListErrors[keyof AdminMediaListErrors];
+
+export type AdminMediaListResponses = {
+    /**
+     * OK
+     */
+    200: AdminMediaPage;
+};
+
+export type AdminMediaListResponse = AdminMediaListResponses[keyof AdminMediaListResponses];
+
+export type AdminMediaStatsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/media/stats';
+};
+
+export type AdminMediaStatsErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminMediaStatsError = AdminMediaStatsErrors[keyof AdminMediaStatsErrors];
+
+export type AdminMediaStatsResponses = {
+    /**
+     * OK
+     */
+    200: AdminMediaStatsResult;
+};
+
+export type AdminMediaStatsResponse = AdminMediaStatsResponses[keyof AdminMediaStatsResponses];
+
+export type AdminMediaImageData = {
+    body?: never;
+    path: {
+        assetId: number;
+    };
+    query?: never;
+    url: '/api/admin/media/{assetId}/image';
+};
+
+export type AdminMediaImageErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Image not found
+     */
+    404: ErrorStringMessage;
+};
+
+export type AdminMediaImageError = AdminMediaImageErrors[keyof AdminMediaImageErrors];
+
+export type AdminMediaImageResponses = {
+    /**
+     * OK
+     */
+    200: Blob | File;
+};
+
+export type AdminMediaImageResponse = AdminMediaImageResponses[keyof AdminMediaImageResponses];
+
+export type AdminMediaPreviewData = {
+    body: AdminMediaSelection;
+    path?: never;
+    query?: never;
+    url: '/api/admin/media/preview';
+};
+
+export type AdminMediaPreviewErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminMediaPreviewError = AdminMediaPreviewErrors[keyof AdminMediaPreviewErrors];
+
+export type AdminMediaPreviewResponses = {
+    /**
+     * OK
+     */
+    200: AdminMediaPlan;
+};
+
+export type AdminMediaPreviewResponse = AdminMediaPreviewResponses[keyof AdminMediaPreviewResponses];
+
+export type AdminMediaApplyData = {
+    body: AdminMediaConfirmation;
+    path?: never;
+    query?: never;
+    url: '/api/admin/media/apply';
+};
+
+export type AdminMediaApplyErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminMediaApplyError = AdminMediaApplyErrors[keyof AdminMediaApplyErrors];
+
+export type AdminMediaApplyResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminMediaApplyResponse = AdminMediaApplyResponses[keyof AdminMediaApplyResponses];
+
+export type AdminAppealsListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        sourceId?: number;
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        status?: 'open' | 'new' | 'reviewing' | 'approved' | 'rejected';
+        kind?: ModerationKind;
+    };
+    url: '/api/admin/appeals';
+};
+
+export type AdminAppealsListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminAppealsListError = AdminAppealsListErrors[keyof AdminAppealsListErrors];
+
+export type AdminAppealsListResponses = {
+    /**
+     * OK
+     */
+    200: AdminAppealPage;
+};
+
+export type AdminAppealsListResponse = AdminAppealsListResponses[keyof AdminAppealsListResponses];
+
+export type AdminAppealReviewData = {
+    body: AppealReview;
+    path: {
+        appealId: number;
+    };
+    query?: never;
+    url: '/api/admin/appeals/{appealId}';
+};
+
+export type AdminAppealReviewErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminAppealReviewError = AdminAppealReviewErrors[keyof AdminAppealReviewErrors];
+
+export type AdminAppealReviewResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminAppealReviewResponse = AdminAppealReviewResponses[keyof AdminAppealReviewResponses];
+
+export type AdminTemplatesListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/templates';
+};
+
+export type AdminTemplatesListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminTemplatesListError = AdminTemplatesListErrors[keyof AdminTemplatesListErrors];
+
+export type AdminTemplatesListResponses = {
+    /**
+     * OK
+     */
+    200: AdminTemplates;
+};
+
+export type AdminTemplatesListResponse = AdminTemplatesListResponses[keyof AdminTemplatesListResponses];
+
+export type AdminTemplateCreateData = {
+    body: AdminTemplateInput;
+    path?: never;
+    query?: never;
+    url: '/api/admin/templates';
+};
+
+export type AdminTemplateCreateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminTemplateCreateError = AdminTemplateCreateErrors[keyof AdminTemplateCreateErrors];
+
+export type AdminTemplateCreateResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminTemplateCreateResponse = AdminTemplateCreateResponses[keyof AdminTemplateCreateResponses];
+
+export type AdminTemplateDeleteData = {
+    body?: never;
+    path: {
+        templateId: number;
+    };
+    query: {
+        revision: number;
+    };
+    url: '/api/admin/templates/{templateId}';
+};
+
+export type AdminTemplateDeleteErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminTemplateDeleteError = AdminTemplateDeleteErrors[keyof AdminTemplateDeleteErrors];
+
+export type AdminTemplateDeleteResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminTemplateDeleteResponse = AdminTemplateDeleteResponses[keyof AdminTemplateDeleteResponses];
+
+export type AdminTemplateUpdateData = {
+    body: AdminTemplateInput;
+    path: {
+        templateId: number;
+    };
+    query: {
+        revision: number;
+    };
+    url: '/api/admin/templates/{templateId}';
+};
+
+export type AdminTemplateUpdateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminTemplateUpdateError = AdminTemplateUpdateErrors[keyof AdminTemplateUpdateErrors];
+
+export type AdminTemplateUpdateResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminTemplateUpdateResponse = AdminTemplateUpdateResponses[keyof AdminTemplateUpdateResponses];
+
+export type AdminUsersSearchData = {
+    body: AdminUserSearch;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/users/search';
+};
+
+export type AdminUsersSearchErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminUsersSearchError = AdminUsersSearchErrors[keyof AdminUsersSearchErrors];
+
+export type AdminUsersSearchResponses = {
+    /**
+     * Matching accounts, newest first
+     */
+    200: AdminUserPage;
+};
+
+export type AdminUsersSearchResponse = AdminUsersSearchResponses[keyof AdminUsersSearchResponses];
+
+export type AdminUserGetData = {
+    body?: never;
+    path: {
+        userId: number;
+    };
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/users/{userId}';
+};
+
+export type AdminUserGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * The target account does not exist
+     */
+    404: ErrorStringMessage;
+};
+
+export type AdminUserGetError = AdminUserGetErrors[keyof AdminUserGetErrors];
+
+export type AdminUserGetResponses = {
+    /**
+     * Account details and decisions, newest first
+     */
+    200: AdminUserDetails;
+};
+
+export type AdminUserGetResponse = AdminUserGetResponses[keyof AdminUserGetResponses];
+
+export type AdminUserActData = {
+    body: AdminUserActionInputWritable;
+    path: {
+        userId: number;
+    };
+    query?: never;
+    url: '/api/admin/users/{userId}/actions';
+};
+
+export type AdminUserActErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * The target account does not exist
+     */
+    404: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AdminUserActError = AdminUserActErrors[keyof AdminUserActErrors];
+
+export type AdminUserActResponses = {
+    /**
+     * Decision saved
+     */
+    204: void;
+};
+
+export type AdminUserActResponse = AdminUserActResponses[keyof AdminUserActResponses];
+
+export type AdminOverviewGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/overview';
+};
+
+export type AdminOverviewGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminOverviewGetError = AdminOverviewGetErrors[keyof AdminOverviewGetErrors];
+
+export type AdminOverviewGetResponses = {
+    /**
+     * OK
+     */
+    200: AdminOverview;
+};
+
+export type AdminOverviewGetResponse = AdminOverviewGetResponses[keyof AdminOverviewGetResponses];
+
+export type AdminCategoryCreateData = {
+    body: AdminCategoryInput;
+    path?: never;
+    query?: never;
+    url: '/api/admin/categories';
+};
+
+export type AdminCategoryCreateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminCategoryCreateError = AdminCategoryCreateErrors[keyof AdminCategoryCreateErrors];
+
+export type AdminCategoryCreateResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminCategoryCreateResponse = AdminCategoryCreateResponses[keyof AdminCategoryCreateResponses];
+
+export type AdminCategoryDeleteData = {
+    body?: never;
+    path: {
+        categoryId: number;
+    };
+    query: {
+        revision: number;
+    };
+    url: '/api/admin/categories/{categoryId}';
+};
+
+export type AdminCategoryDeleteErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminCategoryDeleteError = AdminCategoryDeleteErrors[keyof AdminCategoryDeleteErrors];
+
+export type AdminCategoryDeleteResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminCategoryDeleteResponse = AdminCategoryDeleteResponses[keyof AdminCategoryDeleteResponses];
+
+export type AdminCategoryUpdateData = {
+    body: AdminCategoryInput;
+    path: {
+        categoryId: number;
+    };
+    query: {
+        revision: number;
+    };
+    url: '/api/admin/categories/{categoryId}';
+};
+
+export type AdminCategoryUpdateErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminCategoryUpdateError = AdminCategoryUpdateErrors[keyof AdminCategoryUpdateErrors];
+
+export type AdminCategoryUpdateResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminCategoryUpdateResponse = AdminCategoryUpdateResponses[keyof AdminCategoryUpdateResponses];
+
+export type AdminCategoryOrderData = {
+    body: AdminOrder;
+    path?: never;
+    query?: never;
+    url: '/api/admin/categories/order';
+};
+
+export type AdminCategoryOrderErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminCategoryOrderError = AdminCategoryOrderErrors[keyof AdminCategoryOrderErrors];
+
+export type AdminCategoryOrderResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminCategoryOrderResponse = AdminCategoryOrderResponses[keyof AdminCategoryOrderResponses];
+
+export type AdminPostsListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        state?: 'pinned' | 'locked';
+        kind?: 'post' | 'comment';
+        /**
+         * Hidden items require explicit all or hidden. Review means a pending report.
+         */
+        visibility?: 'all' | 'published' | 'review' | 'hidden';
+        oldest?: boolean;
+        categoryId?: number;
+    };
+    url: '/api/admin/posts';
+};
+
+export type AdminPostsListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminPostsListError = AdminPostsListErrors[keyof AdminPostsListErrors];
+
+export type AdminPostsListResponses = {
+    /**
+     * OK
+     */
+    200: AdminPostPage;
+};
+
+export type AdminPostsListResponse = AdminPostsListResponses[keyof AdminPostsListResponses];
+
+export type AdminPostEditData = {
+    body: AdminPostEdit;
+    path: {
+        postId: number;
+    };
+    query?: never;
+    url: '/api/admin/posts/{postId}';
+};
+
+export type AdminPostEditErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminPostEditError = AdminPostEditErrors[keyof AdminPostEditErrors];
+
+export type AdminPostEditResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminPostEditResponse = AdminPostEditResponses[keyof AdminPostEditResponses];
+
+export type AdminPolicyGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/automod';
+};
+
+export type AdminPolicyGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminPolicyGetError = AdminPolicyGetErrors[keyof AdminPolicyGetErrors];
+
+export type AdminPolicyGetResponses = {
+    /**
+     * OK
+     */
+    200: AdminPolicy;
+};
+
+export type AdminPolicyGetResponse = AdminPolicyGetResponses[keyof AdminPolicyGetResponses];
+
+export type AdminPolicySaveData = {
+    body: AdminPolicy;
+    path?: never;
+    query?: never;
+    url: '/api/admin/automod';
+};
+
+export type AdminPolicySaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminPolicySaveError = AdminPolicySaveErrors[keyof AdminPolicySaveErrors];
+
+export type AdminPolicySaveResponses = {
+    /**
+     * OK
+     */
+    200: AdminPolicy;
+};
+
+export type AdminPolicySaveResponse = AdminPolicySaveResponses[keyof AdminPolicySaveResponses];
+
+export type AdminSignalsListData = {
+    body?: never;
+    path?: never;
+    query: {
+        sourceId?: number;
+        page?: number;
+        limit?: number;
+        status: 'pending' | 'confirmed' | 'falsePositive';
+        kind?: 'post' | 'comment' | 'report';
+        rule?: 'postInterval' | 'commentInterval' | 'postsHour' | 'reportsHour' | 'duplicate' | 'newAccountLink' | 'phrase' | 'blockedDomain' | 'suspiciousLink';
+    };
+    url: '/api/admin/automod/signals';
+};
+
+export type AdminSignalsListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminSignalsListError = AdminSignalsListErrors[keyof AdminSignalsListErrors];
+
+export type AdminSignalsListResponses = {
+    /**
+     * OK
+     */
+    200: AdminSignalPage;
+};
+
+export type AdminSignalsListResponse = AdminSignalsListResponses[keyof AdminSignalsListResponses];
+
+export type AdminSignalReviewData = {
+    body: AdminVerdict;
+    path: {
+        signalId: number;
+    };
+    query?: never;
+    url: '/api/admin/automod/signals/{signalId}';
+};
+
+export type AdminSignalReviewErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminSignalReviewError = AdminSignalReviewErrors[keyof AdminSignalReviewErrors];
+
+export type AdminSignalReviewResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminSignalReviewResponse = AdminSignalReviewResponses[keyof AdminSignalReviewResponses];
+
+export type AdminStatsGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * UTC days up to now, including today (1, 7, 30 or 365 days respectively)
+         */
+        period: 'today' | 'week' | 'month' | 'year';
+    };
+    url: '/api/admin/automod/stats';
+};
+
+export type AdminStatsGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminStatsGetError = AdminStatsGetErrors[keyof AdminStatsGetErrors];
+
+export type AdminStatsGetResponses = {
+    /**
+     * OK
+     */
+    200: AdminStats;
+};
+
+export type AdminStatsGetResponse = AdminStatsGetResponses[keyof AdminStatsGetResponses];
+
+export type AdminItemsListData = {
+    body?: never;
+    path?: never;
+    query: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        action: 'hide' | 'restore' | 'dismiss';
+        kind?: 'post' | 'comment' | 'report';
+        authorId?: number;
+        hours?: number;
+        batchId?: number;
+    };
+    url: '/api/admin/automod/items';
+};
+
+export type AdminItemsListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminItemsListError = AdminItemsListErrors[keyof AdminItemsListErrors];
+
+export type AdminItemsListResponses = {
+    /**
+     * OK
+     */
+    200: AdminItemPage;
+};
+
+export type AdminItemsListResponse = AdminItemsListResponses[keyof AdminItemsListResponses];
+
+export type AdminBatchPreviewData = {
+    body: AdminSelection;
+    path?: never;
+    query?: never;
+    url: '/api/admin/automod/preview';
+};
+
+export type AdminBatchPreviewErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminBatchPreviewError = AdminBatchPreviewErrors[keyof AdminBatchPreviewErrors];
+
+export type AdminBatchPreviewResponses = {
+    /**
+     * OK
+     */
+    200: AdminPreview;
+};
+
+export type AdminBatchPreviewResponse = AdminBatchPreviewResponses[keyof AdminBatchPreviewResponses];
+
+export type AdminBatchApplyData = {
+    body: AdminConfirmationWritable;
+    path?: never;
+    query?: never;
+    url: '/api/admin/automod/batch';
+};
+
+export type AdminBatchApplyErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminBatchApplyError = AdminBatchApplyErrors[keyof AdminBatchApplyErrors];
+
+export type AdminBatchApplyResponses = {
+    /**
+     * OK
+     */
+    200: AdminBatchResult;
+};
+
+export type AdminBatchApplyResponse = AdminBatchApplyResponses[keyof AdminBatchApplyResponses];
+
+export type AdminJournalListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+        /**
+         * Case-insensitive literal substring, in post title, content or tag for posts and username or display name for members
+         */
+        q?: string;
+        scope?: 'categories' | 'posts' | 'accounts' | 'reports' | 'automod' | 'appeals' | 'media' | 'desk' | 'staff' | 'support' | 'site';
+    };
+    url: '/api/admin/journal';
+};
+
+export type AdminJournalListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminJournalListError = AdminJournalListErrors[keyof AdminJournalListErrors];
+
+export type AdminJournalListResponses = {
+    /**
+     * OK
+     */
+    200: AdminJournalPage;
+};
+
+export type AdminJournalListResponse = AdminJournalListResponses[keyof AdminJournalListResponses];
+
+export type AdminReportsListData = {
+    body?: never;
+    path?: never;
+    query: {
+        sourceId?: number;
+        queue: 'pending' | 'hidden' | 'history';
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/admin/reports';
+};
+
+export type AdminReportsListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+};
+
+export type AdminReportsListError = AdminReportsListErrors[keyof AdminReportsListErrors];
+
+export type AdminReportsListResponses = {
+    /**
+     * OK
+     */
+    200: AdminReportPage;
+};
+
+export type AdminReportsListResponse = AdminReportsListResponses[keyof AdminReportsListResponses];
+
+export type AdminReportDecideData = {
+    body: AdminDecisionInputWritable;
+    path: {
+        reportId: number;
+    };
+    query?: never;
+    url: '/api/admin/reports/{reportId}/decision';
+};
+
+export type AdminReportDecideErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminReportDecideError = AdminReportDecideErrors[keyof AdminReportDecideErrors];
+
+export type AdminReportDecideResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminReportDecideResponse = AdminReportDecideResponses[keyof AdminReportDecideResponses];
+
+export type AdminReportRestoreData = {
+    body: AdminRestoreInput;
+    path: {
+        reportId: number;
+    };
+    query?: never;
+    url: '/api/admin/reports/{reportId}/restore';
+};
+
+export type AdminReportRestoreErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+};
+
+export type AdminReportRestoreError = AdminReportRestoreErrors[keyof AdminReportRestoreErrors];
+
+export type AdminReportRestoreResponses = {
+    /**
+     * Saved
+     */
+    204: void;
+};
+
+export type AdminReportRestoreResponse = AdminReportRestoreResponses[keyof AdminReportRestoreResponses];
 
 export type CategoriesListData = {
     body?: never;
@@ -1348,6 +7248,10 @@ export type PostCreateErrors = {
      */
     401: string;
     /**
+     * Publishing or login is restricted for the authenticated account
+     */
+    403: AccountRestriction;
+    /**
      * Error in request with string description (for log, not for user).
      */
     500: string;
@@ -1465,6 +7369,76 @@ export type PostViewResponses = {
 
 export type PostViewResponse = PostViewResponses[keyof PostViewResponses];
 
+export type CommentReportData = {
+    body: PostReportRequest;
+    path: {
+        commentId: number;
+    };
+    query?: never;
+    url: '/api/comments/{commentId}/report';
+};
+
+export type CommentReportErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Post does not exist
+     */
+    404: ErrorStringMessage;
+};
+
+export type CommentReportError = CommentReportErrors[keyof CommentReportErrors];
+
+export type CommentReportResponses = {
+    /**
+     * Report saved
+     */
+    204: void;
+};
+
+export type CommentReportResponse = CommentReportResponses[keyof CommentReportResponses];
+
+export type ProfileReportData = {
+    body: PostReportRequest;
+    path: {
+        userId: number;
+    };
+    query?: never;
+    url: '/api/members/{userId}/report';
+};
+
+export type ProfileReportErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Post does not exist
+     */
+    404: ErrorStringMessage;
+};
+
+export type ProfileReportError = ProfileReportErrors[keyof ProfileReportErrors];
+
+export type ProfileReportResponses = {
+    /**
+     * Report saved
+     */
+    204: void;
+};
+
+export type ProfileReportResponse = ProfileReportResponses[keyof ProfileReportResponses];
+
 export type PostReportData = {
     body: PostReportRequest;
     path: {
@@ -1515,9 +7489,17 @@ export type PostAddCommentErrors = {
      */
     400: string;
     /**
+     * Publishing or login is restricted for the authenticated account
+     */
+    403: AccountRestriction;
+    /**
      * Post does not exist
      */
     404: ErrorStringMessage;
+    /**
+     * The discussion has been closed
+     */
+    409: ErrorStringMessage;
     /**
      * Error in request with string description (for log, not for user).
      */
@@ -1582,6 +7564,10 @@ export type AnalyticsMetricsGetErrors = {
      * Authentication required
      */
     401: ErrorStringMessage;
+    /**
+     * Missing administrator permissions or recent verification
+     */
+    403: ErrorStringMessage;
     /**
      * Error in request with string description (for log, not for user).
      */

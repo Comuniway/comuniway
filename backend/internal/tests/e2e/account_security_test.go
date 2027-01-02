@@ -29,7 +29,7 @@ func TestPasswordChange(t *testing.T) {
 			var expires time.Time
 			require.NoError(t, pool.QueryRow(ctx, "SELECT expires_at FROM sessions WHERE session_id=$1", cookieID(t, original)).Scan(&expires))
 			current := forumSession(t, original)
-			const next = "new-password-2"
+			const next = "test-new-password-2"
 			body := map[string]string{"currentPassword": user.Password, "newPassword": next}
 			expectCreate(t, globalConfig.URL).POST(changePasswordPath).WithJSON(body).Expect().Status(http.StatusUnauthorized)
 			for _, invalid := range []string{"short1", user.Password, "withoutdigits"} {
@@ -78,7 +78,7 @@ func TestRegistrationRollback(t *testing.T) {
 	_, err := pool.Exec(ctx, "UPDATE auth_passwords SET login=$1 WHERE user_id=$2", email, owner.ID)
 	require.NoError(t, err)
 	name := tests.RandomString(12)
-	body := map[string]string{"email": email, "name": name, "password": "password-123"}
+	body := map[string]string{"email": email, "name": name, "password": "unique-example-123"}
 	result := expectCreate(t, globalConfig.URL).POST(userCreatePath).WithJSON(body).Expect().Status(http.StatusBadRequest)
 	result.JSON().Object().Value("data").Array().ContainsOnly("email")
 	var users, credentials int
@@ -125,7 +125,7 @@ func TestReauthenticationLimit(t *testing.T) {
 func TestConcurrentPasswordChanges(t *testing.T) {
 	user := testUserCreateOk(t, globalConfig.URL)
 	var requests []*http.Request
-	for _, next := range []string{"password-a-1", "password-b-2"} {
+	for _, next := range []string{"secret-password-a-1", "secret-password-b-2"} {
 		cookie := testAuthLoginOk(t, globalConfig.URL, user)
 		payload, err := json.Marshal(map[string]string{"currentPassword": user.Password, "newPassword": next})
 		require.NoError(t, err)
@@ -149,7 +149,7 @@ func TestConcurrentPasswordChanges(t *testing.T) {
 func TestConcurrentRegistration(t *testing.T) {
 	name := tests.RandomString(12)
 	email := name + "@example.test"
-	payload, err := json.Marshal(map[string]string{"name": name, "email": email, "password": "signup-test-4"})
+	payload, err := json.Marshal(map[string]string{"name": name, "email": email, "password": "signup-example-test-4"})
 	require.NoError(t, err)
 	var requests []*http.Request
 	for range 2 {

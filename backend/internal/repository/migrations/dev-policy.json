@@ -1,0 +1,15 @@
+{
+  "generation": 153,
+  "minimumCore": 20,
+  "minimumAdmin": 25,
+  "controls": [
+    "admin-mfa",
+    "staff-mfa",
+    "scoped-approvals",
+    "passkey-approvals",
+    "session-revocation",
+    "operator-recovery",
+    "audit-reconciliation",
+    "incident-history"
+  ]
+}

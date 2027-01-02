@@ -23,6 +23,7 @@ import type {
 } from '@/shared/api/generated';
 import { forumOverviewOptions } from '@/shared/api/generated/@tanstack/react-query.gen';
 import { AppRouter } from '@/shared/config/app-router';
+import { useSiteSettings } from '@/shared/config/site-settings';
 import { cn } from '@/shared/lib/classNames';
 import { formatCount } from '@/shared/lib/helpers/formatCount';
 import { Button, ProfileAvatar, ViewAllLink } from '@/shared/ui';
@@ -43,7 +44,7 @@ const accents = ['bg-purple-67', 'bg-blue-3e', 'bg-green-39', 'bg-orange-ff'];
 function Categories({ categories }: { categories: ForumCategory[] }) {
   return (
     <ul className='grid gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]'>
-      {categories.map(({ id, name, postCount, commentCount }) => {
+      {categories.map(({ id, name, description, postCount, commentCount }) => {
         const Icon = name === 'Программирование' ? LuCode : BsChatFill;
         return (
           <li key={id} className='min-w-0'>
@@ -69,6 +70,11 @@ function Categories({ categories }: { categories: ForumCategory[] }) {
               <h3 className='mb-3 flex-1 text-lg font-bold wrap-anywhere'>
                 {categoryLabel(name)}
               </h3>
+              {description && (
+                <p className='mb-3 line-clamp-3 text-sm leading-5 wrap-anywhere text-slate-300'>
+                  {description}
+                </p>
+              )}
               <div className='text-gray-9e flex flex-wrap gap-x-5 gap-y-1 text-sm'>
                 <span>{formatCount(postCount, 'тема', 'темы', 'тем')}</span>
                 <span>
@@ -246,32 +252,51 @@ export function CommunityStats() {
   );
 }
 
+export function SiteName() {
+  const site = useSiteSettings();
+  return <>{site.name}</>;
+}
+
 export function HomeAction({ banner = false }: { banner?: boolean }) {
   const signedIn = useAuthStore(selectIsAuthenticated);
+  const { posts, registration, name } = useSiteSettings();
+  const browse = signedIn ? !posts : !registration;
   return (
     <>
       {banner && (
         <>
           <h2 id='cta-heading' className='mb-2 text-3xl font-bold lg:text-4xl'>
-            {signedIn
-              ? 'Есть чем поделиться?'
-              : 'Готов стать частью Comuniway?'}
+            {browse
+              ? 'Что обсуждает сообщество?'
+              : signedIn
+                ? 'Есть чем поделиться?'
+                : 'Готов стать частью ' + name + '?'}
           </h2>
           <p className='text-light mb-10'>
-            Задайте вопрос, расскажите о своём опыте или начните обсуждение.
+            {browse || !posts
+              ? 'Читайте публикации участников и находите ответы на свои вопросы.'
+              : 'Задайте вопрос, расскажите о своём опыте или начните обсуждение.'}
           </p>
         </>
       )}
       <Button
-        href={signedIn ? AppRouter.posts.new : AppRouter.auth.registration}
+        href={
+          browse
+            ? AppRouter.posts.root
+            : signedIn
+              ? AppRouter.posts.new
+              : AppRouter.auth.registration
+        }
         size={banner ? 'md' : 'sm'}
         className='gap-x-3'
       >
-        {signedIn
-          ? 'Создать пост'
-          : banner
-            ? 'Присоединиться'
-            : 'Присоединиться к сообществу'}
+        {browse
+          ? 'Перейти на форум'
+          : signedIn
+            ? 'Создать пост'
+            : banner
+              ? 'Присоединиться'
+              : 'Присоединиться к сообществу'}
         <BsArrowRight size={20} aria-hidden />
       </Button>
     </>

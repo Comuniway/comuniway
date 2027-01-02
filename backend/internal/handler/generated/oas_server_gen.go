@@ -8,9 +8,369 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// AdminAlertRead implements adminAlertRead operation.
+	//
+	// Acknowledge this exact version of an active alert.
+	//
+	// POST /api/admin/alerts/read
+	AdminAlertRead(ctx context.Context, req *AdminAlertReceipt) (AdminAlertReadRes, error)
+	// AdminAlertsConfigure implements adminAlertsConfigure operation.
+	//
+	// Configure personal service alerts.
+	//
+	// PUT /api/admin/alerts/preferences
+	AdminAlertsConfigure(ctx context.Context, req *AdminAlertSettings) (AdminAlertsConfigureRes, error)
+	// AdminAlertsList implements adminAlertsList operation.
+	//
+	// Current grouped service notices for the signed-in administrator.
+	//
+	// GET /api/admin/alerts
+	AdminAlertsList(ctx context.Context, params AdminAlertsListParams) (AdminAlertsListRes, error)
+	// AdminAppealReview implements adminAppealReview operation.
+	//
+	// Take an appeal, save a private note or resolve the decision.
+	//
+	// PUT /api/admin/appeals/{appealId}
+	AdminAppealReview(ctx context.Context, req *AppealReview, params AdminAppealReviewParams) (AdminAppealReviewRes, error)
+	// AdminAppealsList implements adminAppealsList operation.
+	//
+	// Review and filter participant appeals.
+	//
+	// GET /api/admin/appeals
+	AdminAppealsList(ctx context.Context, params AdminAppealsListParams) (AdminAppealsListRes, error)
+	// AdminBatchApply implements adminBatchApply operation.
+	//
+	// Confirm an unchanged preview once, with a reason.
+	//
+	// PUT /api/admin/automod/batch
+	AdminBatchApply(ctx context.Context, req *AdminConfirmation) (AdminBatchApplyRes, error)
+	// AdminBatchPreview implements adminBatchPreview operation.
+	//
+	// Preview a selection for ten minutes, without applying it.
+	//
+	// POST /api/admin/automod/preview
+	AdminBatchPreview(ctx context.Context, req *AdminSelection) (AdminBatchPreviewRes, error)
+	// AdminCaseGet implements adminCaseGet operation.
+	//
+	// Read incident evidence and paginated decision history.
+	//
+	// GET /api/admin/security/incidents/{id}
+	AdminCaseGet(ctx context.Context, params AdminCaseGetParams) (AdminCaseGetRes, error)
+	// AdminCaseSave implements adminCaseSave operation.
+	//
+	// Manually open or update a security incident.
+	//
+	// POST /api/admin/security/incidents
+	AdminCaseSave(ctx context.Context, req *SecurityCaseChange) (AdminCaseSaveRes, error)
+	// AdminCasesList implements adminCasesList operation.
+	//
+	// List manually opened security incidents for a superAdmin.
+	//
+	// GET /api/admin/security/incidents
+	AdminCasesList(ctx context.Context, params AdminCasesListParams) (AdminCasesListRes, error)
+	// AdminCategoryCreate implements adminCategoryCreate operation.
+	//
+	// Create a section at the end of the list.
+	//
+	// POST /api/admin/categories
+	AdminCategoryCreate(ctx context.Context, req *AdminCategoryInput) (AdminCategoryCreateRes, error)
+	// AdminCategoryDelete implements adminCategoryDelete operation.
+	//
+	// Remove an empty non-default section including a check for hidden posts.
+	//
+	// DELETE /api/admin/categories/{categoryId}
+	AdminCategoryDelete(ctx context.Context, params AdminCategoryDeleteParams) (AdminCategoryDeleteRes, error)
+	// AdminCategoryOrder implements adminCategoryOrder operation.
+	//
+	// Reorder sections with the default section pinned first.
+	//
+	// PUT /api/admin/categories/order
+	AdminCategoryOrder(ctx context.Context, req *AdminOrder) (AdminCategoryOrderRes, error)
+	// AdminCategoryUpdate implements adminCategoryUpdate operation.
+	//
+	// Update a non-default section.
+	//
+	// PUT /api/admin/categories/{categoryId}
+	AdminCategoryUpdate(ctx context.Context, req *AdminCategoryInput, params AdminCategoryUpdateParams) (AdminCategoryUpdateRes, error)
+	// AdminDashboardDetails implements adminDashboardDetails operation.
+	//
+	// List contributions to a dashboard indicator in the current UTC period.
+	//
+	// GET /api/admin/dashboard/details
+	AdminDashboardDetails(ctx context.Context, params AdminDashboardDetailsParams) (AdminDashboardDetailsRes, error)
+	// AdminDashboardGet implements adminDashboardGet operation.
+	//
+	// Compare forum activity with the previous equivalent UTC period.
+	//
+	// GET /api/admin/dashboard
+	AdminDashboardGet(ctx context.Context, params AdminDashboardGetParams) (AdminDashboardGetRes, error)
+	// AdminDeskAction implements adminDeskAction operation.
+	//
+	// Assign a reviewer, adjust urgency or add a private comment.
+	//
+	// POST /api/admin/desk/action
+	AdminDeskAction(ctx context.Context, req *DeskAction) (AdminDeskActionRes, error)
+	// AdminDeskDeadlines implements adminDeskDeadlines operation.
+	//
+	// Set review targets in hours, from critical to low.
+	//
+	// PUT /api/admin/desk/deadlines
+	AdminDeskDeadlines(ctx context.Context, req *DeskDeadlines) (AdminDeskDeadlinesRes, error)
+	// AdminDeskGet implements adminDeskGet operation.
+	//
+	// Group outstanding reports, appeals and observation signals.
+	//
+	// GET /api/admin/desk
+	AdminDeskGet(ctx context.Context, params AdminDeskGetParams) (AdminDeskGetRes, error)
+	// AdminEscalate implements adminEscalate operation.
+	//
+	// Hand off a pending case to the super administrators.
+	//
+	// POST /api/admin/workspace/escalate
+	AdminEscalate(ctx context.Context, req *EscalationInput) (AdminEscalateRes, error)
+	// AdminItemsList implements adminItemsList operation.
+	//
+	// Find material or open complaints for a manual action.
+	//
+	// GET /api/admin/automod/items
+	AdminItemsList(ctx context.Context, params AdminItemsListParams) (AdminItemsListRes, error)
+	// AdminJournalHistory implements adminJournalHistory operation.
+	//
+	// Read independently recorded dev journal checkpoints.
+	//
+	// GET /api/admin/security/journal
+	AdminJournalHistory(ctx context.Context, params AdminJournalHistoryParams) (AdminJournalHistoryRes, error)
+	// AdminJournalList implements adminJournalList operation.
+	//
+	// Read the unified history of administrator decisions.
+	//
+	// GET /api/admin/journal
+	AdminJournalList(ctx context.Context, params AdminJournalListParams) (AdminJournalListRes, error)
+	// AdminMediaApply implements adminMediaApply operation.
+	//
+	// Confirm an unchanged preview once.
+	//
+	// POST /api/admin/media/apply
+	AdminMediaApply(ctx context.Context, req *AdminMediaConfirmation) (AdminMediaApplyRes, error)
+	// AdminMediaImage implements adminMediaImage operation.
+	//
+	// Private image preview, including quarantined files.
+	//
+	// GET /api/admin/media/{assetId}/image
+	AdminMediaImage(ctx context.Context, params AdminMediaImageParams) (AdminMediaImageRes, error)
+	// AdminMediaList implements adminMediaList operation.
+	//
+	// List stored files with usages and recorded uploaders.
+	//
+	// GET /api/admin/media
+	AdminMediaList(ctx context.Context, params AdminMediaListParams) (AdminMediaListRes, error)
+	// AdminMediaPreview implements adminMediaPreview operation.
+	//
+	// Prepare a private and expiring preview of an exact selection.
+	//
+	// POST /api/admin/media/preview
+	AdminMediaPreview(ctx context.Context, req *AdminMediaSelection) (AdminMediaPreviewRes, error)
+	// AdminMediaStats implements adminMediaStats operation.
+	//
+	// Storage and upload statistics.
+	//
+	// GET /api/admin/media/stats
+	AdminMediaStats(ctx context.Context) (AdminMediaStatsRes, error)
+	// AdminOperationsGet implements adminOperationsGet operation.
+	//
+	// Read release, backup verification, incident and database history (superAdmin).
+	//
+	// GET /api/admin/operations
+	AdminOperationsGet(ctx context.Context) (AdminOperationsGetRes, error)
+	// AdminOverviewGet implements adminOverviewGet operation.
+	//
+	// Section list and moderation counters.
+	//
+	// GET /api/admin/overview
+	AdminOverviewGet(ctx context.Context) (AdminOverviewGetRes, error)
+	// AdminPolicyGet implements adminPolicyGet operation.
+	//
+	// Read observation settings.
+	//
+	// GET /api/admin/automod
+	AdminPolicyGet(ctx context.Context) (AdminPolicyGetRes, error)
+	// AdminPolicySave implements adminPolicySave operation.
+	//
+	// Replace observation settings at the expected version.
+	//
+	// PUT /api/admin/automod
+	AdminPolicySave(ctx context.Context, req *AdminPolicy) (AdminPolicySaveRes, error)
+	// AdminPostEdit implements adminPostEdit operation.
+	//
+	// Move, pin or lock a post, or undo pinning or locking.
+	//
+	// PUT /api/admin/posts/{postId}
+	AdminPostEdit(ctx context.Context, req *AdminPostEdit, params AdminPostEditParams) (AdminPostEditRes, error)
+	// AdminPostsList implements adminPostsList operation.
+	//
+	// List forum materials for moderation. Defaults to visible posts.
+	//
+	// GET /api/admin/posts
+	AdminPostsList(ctx context.Context, params AdminPostsListParams) (AdminPostsListRes, error)
+	// AdminReportDecide implements adminReportDecide operation.
+	//
+	// Review a report with an optional sanction in a single transaction.
+	//
+	// PUT /api/admin/reports/{reportId}/decision
+	AdminReportDecide(ctx context.Context, req *AdminDecisionInput, params AdminReportDecideParams) (AdminReportDecideRes, error)
+	// AdminReportRestore implements adminReportRestore operation.
+	//
+	// Restore the post or comment still hidden by this decision.
+	//
+	// PUT /api/admin/reports/{reportId}/restore
+	AdminReportRestore(ctx context.Context, req *AdminRestoreInput, params AdminReportRestoreParams) (AdminReportRestoreRes, error)
+	// AdminReportsList implements adminReportsList operation.
+	//
+	// List pending reports, hidden content or report history.
+	//
+	// GET /api/admin/reports
+	AdminReportsList(ctx context.Context, params AdminReportsListParams) (AdminReportsListRes, error)
+	// AdminSecurityGet implements adminSecurityGet operation.
+	//
+	// Security events, signals and activity for the selected period.
+	//
+	// GET /api/admin/security
+	AdminSecurityGet(ctx context.Context, params AdminSecurityGetParams) (AdminSecurityGetRes, error)
+	// AdminSignalReview implements adminSignalReview operation.
+	//
+	// Record a verdict without changing the material or account.
+	//
+	// PUT /api/admin/automod/signals/{signalId}
+	AdminSignalReview(ctx context.Context, req *AdminVerdict, params AdminSignalReviewParams) (AdminSignalReviewRes, error)
+	// AdminSignalsList implements adminSignalsList operation.
+	//
+	// List observations with matched rules and manual decisions.
+	//
+	// GET /api/admin/automod/signals
+	AdminSignalsList(ctx context.Context, params AdminSignalsListParams) (AdminSignalsListRes, error)
+	// AdminSiteAnnouncementSave implements adminSiteAnnouncementSave operation.
+	//
+	// Save a draft, publish or withdraw an announcement.
+	//
+	// PUT /api/admin/site/announcements
+	AdminSiteAnnouncementSave(ctx context.Context, req *SiteAnnouncementEdit) (AdminSiteAnnouncementSaveRes, error)
+	// AdminSiteAnnouncements implements adminSiteAnnouncements operation.
+	//
+	// List scheduled, draft, active and expired announcements.
+	//
+	// GET /api/admin/site/announcements
+	AdminSiteAnnouncements(ctx context.Context, params AdminSiteAnnouncementsParams) (AdminSiteAnnouncementsRes, error)
+	// AdminSiteDocumentGet implements adminSiteDocumentGet operation.
+	//
+	// Review the private revision history of a document.
+	//
+	// GET /api/admin/site/documents/{documentId}
+	AdminSiteDocumentGet(ctx context.Context, params AdminSiteDocumentGetParams) (AdminSiteDocumentGetRes, error)
+	// AdminSiteDocumentSave implements adminSiteDocumentSave operation.
+	//
+	// Save a draft, restore a revision, publish or withdraw a document.
+	//
+	// POST /api/admin/site/documents
+	AdminSiteDocumentSave(ctx context.Context, req *SiteDocumentChange) (AdminSiteDocumentSaveRes, error)
+	// AdminSiteDocuments implements adminSiteDocuments operation.
+	//
+	// List managed pages and help articles.
+	//
+	// GET /api/admin/site/documents
+	AdminSiteDocuments(ctx context.Context) (AdminSiteDocumentsRes, error)
+	// AdminSiteHelpCategorySave implements adminSiteHelpCategorySave operation.
+	//
+	// Create, rename or remove an empty help category.
+	//
+	// POST /api/admin/site/help/categories
+	AdminSiteHelpCategorySave(ctx context.Context, req *SiteHelpCategoryChange) (AdminSiteHelpCategorySaveRes, error)
+	// AdminSiteSettings implements adminSiteSettings operation.
+	//
+	// Get the active site configuration and recent revisions.
+	//
+	// GET /api/admin/site/settings
+	AdminSiteSettings(ctx context.Context) (AdminSiteSettingsRes, error)
+	// AdminSiteSettingsSave implements adminSiteSettingsSave operation.
+	//
+	// Apply new settings or restore a revision.
+	//
+	// PUT /api/admin/site/settings
+	AdminSiteSettingsSave(ctx context.Context, req *SiteSettingsChange) (AdminSiteSettingsSaveRes, error)
+	// AdminStatsGet implements adminStatsGet operation.
+	//
+	// Summarize moderation over one, seven or thirty UTC calendar days.
+	//
+	// GET /api/admin/automod/stats
+	AdminStatsGet(ctx context.Context, params AdminStatsGetParams) (AdminStatsGetRes, error)
+	// AdminSupportAction implements adminSupportAction operation.
+	//
+	// Update a support ticket.
+	//
+	// POST /api/admin/support/{ticketId}
+	AdminSupportAction(ctx context.Context, req *SupportAction, params AdminSupportActionParams) (AdminSupportActionRes, error)
+	// AdminSupportGet implements adminSupportGet operation.
+	//
+	// Read a support conversation.
+	//
+	// GET /api/admin/support/{ticketId}
+	AdminSupportGet(ctx context.Context, params AdminSupportGetParams) (AdminSupportGetRes, error)
+	// AdminSupportList implements adminSupportList operation.
+	//
+	// List visible support tickets.
+	//
+	// GET /api/admin/support
+	AdminSupportList(ctx context.Context, params AdminSupportListParams) (AdminSupportListRes, error)
+	// AdminTemplateCreate implements adminTemplateCreate operation.
+	//
+	// Create a reusable reply.
+	//
+	// POST /api/admin/templates
+	AdminTemplateCreate(ctx context.Context, req *AdminTemplateInput) (AdminTemplateCreateRes, error)
+	// AdminTemplateDelete implements adminTemplateDelete operation.
+	//
+	// Delete a reusable reply.
+	//
+	// DELETE /api/admin/templates/{templateId}
+	AdminTemplateDelete(ctx context.Context, params AdminTemplateDeleteParams) (AdminTemplateDeleteRes, error)
+	// AdminTemplateUpdate implements adminTemplateUpdate operation.
+	//
+	// Edit a reusable reply.
+	//
+	// PUT /api/admin/templates/{templateId}
+	AdminTemplateUpdate(ctx context.Context, req *AdminTemplateInput, params AdminTemplateUpdateParams) (AdminTemplateUpdateRes, error)
+	// AdminTemplatesList implements adminTemplatesList operation.
+	//
+	// Reusable public replies and moderation reasons.
+	//
+	// GET /api/admin/templates
+	AdminTemplatesList(ctx context.Context) (AdminTemplatesListRes, error)
+	// AdminUserAct implements adminUserAct operation.
+	//
+	// Record a reasoned moderation decision, update a role or revoke sessions.
+	//
+	// POST /api/admin/users/{userId}/actions
+	AdminUserAct(ctx context.Context, req *AdminUserActionInput, params AdminUserActParams) (AdminUserActRes, error)
+	// AdminUserGet implements adminUserGet operation.
+	//
+	// Get the current account and its moderation history.
+	//
+	// GET /api/admin/users/{userId}
+	AdminUserGet(ctx context.Context, params AdminUserGetParams) (AdminUserGetRes, error)
+	// AdminUsersSearch implements adminUsersSearch operation.
+	//
+	// Search terms stay in the request body to keep email addresses out of URL logs.
+	//
+	// POST /api/admin/users/search
+	AdminUsersSearch(ctx context.Context, req *AdminUserSearch, params AdminUsersSearchParams) (AdminUsersSearchRes, error)
+	// AdminWorkspace implements adminWorkspace operation.
+	//
+	// Pending reports and appeals in the current scope or escalations for a super administrator.
+	//
+	// GET /api/admin/workspace
+	AdminWorkspace(ctx context.Context, params AdminWorkspaceParams) (AdminWorkspaceRes, error)
 	// AnalyticsMetricsGet implements analyticsMetricsGet operation.
 	//
-	// Aggregated analytics (requires login).
+	// Aggregated analytics for superAdmin.
 	//
 	// GET /api/analytics/metrics
 	AnalyticsMetricsGet(ctx context.Context, params AnalyticsMetricsGetParams) (AnalyticsMetricsGetRes, error)
@@ -45,24 +405,180 @@ type Handler interface {
 	//
 	// POST /api/auth/logout-all
 	AuthLogoutAll(ctx context.Context) (AuthLogoutAllRes, error)
+	// AuthSecurityActivate implements authSecurityActivate operation.
+	//
+	// Verify the new authenticator and rotate sessions and recovery codes.
+	//
+	// POST /api/auth/security/activate
+	AuthSecurityActivate(ctx context.Context, req *SecurityProof) (AuthSecurityActivateRes, error)
+	// AuthSecurityActivity implements authSecurityActivity operation.
+	//
+	// Report active interaction in the unlocked panel.
+	//
+	// POST /api/auth/security/activity
+	AuthSecurityActivity(ctx context.Context) (AuthSecurityActivityRes, error)
+	// AuthSecurityAuthorize implements authSecurityAuthorize operation.
+	//
+	// Approve one exact request for the current administrator session.
+	//
+	// POST /api/auth/security/authorize
+	AuthSecurityAuthorize(ctx context.Context, req *ActionProof) (AuthSecurityAuthorizeRes, error)
+	// AuthSecurityCodes implements authSecurityCodes operation.
+	//
+	// Replace all recovery codes.
+	//
+	// POST /api/auth/security/codes
+	AuthSecurityCodes(ctx context.Context, req *SecurityProof) (AuthSecurityCodesRes, error)
+	// AuthSecurityConfirm implements authSecurityConfirm operation.
+	//
+	// Confirm an administrative session or sensitive change.
+	//
+	// POST /api/auth/security/confirm
+	AuthSecurityConfirm(ctx context.Context, req *SecurityProof) (AuthSecurityConfirmRes, error)
+	// AuthSecurityDisable implements authSecurityDisable operation.
+	//
+	// Remove an optional authenticator and revoke remaining sessions.
+	//
+	// POST /api/auth/security/disable
+	AuthSecurityDisable(ctx context.Context, req *SecurityProof) (AuthSecurityDisableRes, error)
+	// AuthSecurityGet implements authSecurityGet operation.
+	//
+	// Own devices, second factor and recent login events.
+	//
+	// GET /api/auth/security
+	AuthSecurityGet(ctx context.Context) (AuthSecurityGetRes, error)
+	// AuthSecurityKeyApprove implements authSecurityKeyApprove operation.
+	//
+	// Request a WebAuthn assertion for a specific action.
+	//
+	// POST /api/auth/security/keys/approve
+	AuthSecurityKeyApprove(ctx context.Context, req *KeyApproval) (AuthSecurityKeyApproveRes, error)
+	// AuthSecurityKeyAuthorize implements authSecurityKeyAuthorize operation.
+	//
+	// Exchange a verified action assertion for one short-lived permit.
+	//
+	// POST /api/auth/security/keys/authorize
+	AuthSecurityKeyAuthorize(ctx context.Context, req *KeyVerification) (AuthSecurityKeyAuthorizeRes, error)
+	// AuthSecurityKeyCheck implements authSecurityKeyCheck operation.
+	//
+	// Start a session-bound readiness test for one registered passkey.
+	//
+	// POST /api/auth/security/keys/check
+	AuthSecurityKeyCheck(ctx context.Context, req *KeySelection) (AuthSecurityKeyCheckRes, error)
+	// AuthSecurityKeyFinish implements authSecurityKeyFinish operation.
+	//
+	// Bind a verified public key to the current administrator.
+	//
+	// POST /api/auth/security/keys/finish
+	AuthSecurityKeyFinish(ctx context.Context, req *KeyRegistration) (AuthSecurityKeyFinishRes, error)
+	// AuthSecurityKeyLogin implements authSecurityKeyLogin operation.
+	//
+	// Verify the signed assertion and issue a new administrator session.
+	//
+	// POST /api/auth/security/keys/login
+	AuthSecurityKeyLogin(ctx context.Context, req *KeyAssertion) (AuthSecurityKeyLoginRes, error)
+	// AuthSecurityKeyOptions implements authSecurityKeyOptions operation.
+	//
+	// Start account-independent WebAuthn sign-in.
+	//
+	// POST /api/auth/security/keys/options
+	AuthSecurityKeyOptions(ctx context.Context) (AuthSecurityKeyOptionsRes, error)
+	// AuthSecurityKeyRegister implements authSecurityKeyRegister operation.
+	//
+	// Begin adding a discoverable credential after a fresh password and factor check.
+	//
+	// POST /api/auth/security/keys/register
+	AuthSecurityKeyRegister(ctx context.Context, req *SecurityProof) (AuthSecurityKeyRegisterRes, error)
+	// AuthSecurityKeyRevoke implements authSecurityKeyRevoke operation.
+	//
+	// Remove one of the signed-in administrator credentials.
+	//
+	// POST /api/auth/security/keys/revoke
+	AuthSecurityKeyRevoke(ctx context.Context, req *KeyRevocation) (AuthSecurityKeyRevokeRes, error)
+	// AuthSecurityKeyVerify implements authSecurityKeyVerify operation.
+	//
+	// Verify the selected backup key without starting or extending a session.
+	//
+	// POST /api/auth/security/keys/verify
+	AuthSecurityKeyVerify(ctx context.Context, req *KeyVerification) (AuthSecurityKeyVerifyRes, error)
+	// AuthSecurityNotice implements authSecurityNotice operation.
+	//
+	// Newest unseen account security notification.
+	//
+	// GET /api/auth/security/notice
+	AuthSecurityNotice(ctx context.Context) (AuthSecurityNoticeRes, error)
+	// AuthSecurityRead implements authSecurityRead operation.
+	//
+	// Acknowledge displayed login notices.
+	//
+	// POST /api/auth/security/read
+	AuthSecurityRead(ctx context.Context, req *SecurityReceipt) (AuthSecurityReadRes, error)
+	// AuthSecurityRecover implements authSecurityRecover operation.
+	//
+	// Reset a forgotten password with an offline code and TOTP if enrolled.
+	//
+	// POST /api/auth/security/recover
+	AuthSecurityRecover(ctx context.Context, req *SecurityRecovery) (AuthSecurityRecoverRes, error)
+	// AuthSecurityRescueFinish implements authSecurityRescueFinish operation.
+	//
+	// Replace lost factors after verifying the new TOTP device.
+	//
+	// POST /api/auth/security/rescue/finish
+	AuthSecurityRescueFinish(ctx context.Context, req *RescueProof) (AuthSecurityRescueFinishRes, error)
+	// AuthSecurityRescueStart implements authSecurityRescueStart operation.
+	//
+	// Verify an operator-issued ticket and current password to start recovery.
+	//
+	// POST /api/auth/security/rescue/start
+	AuthSecurityRescueStart(ctx context.Context, req *RescueRequest) (AuthSecurityRescueStartRes, error)
+	// AuthSecurityRevoke implements authSecurityRevoke operation.
+	//
+	// End another session of the caller by its public handle.
+	//
+	// POST /api/auth/security/revoke
+	AuthSecurityRevoke(ctx context.Context, req *SecurityRevoke) (AuthSecurityRevokeRes, error)
+	// AuthSecuritySetup implements authSecuritySetup operation.
+	//
+	// Start or replace an authenticator with a ten-minute challenge.
+	//
+	// POST /api/auth/security/setup
+	AuthSecuritySetup(ctx context.Context, req *SecurityProof) (AuthSecuritySetupRes, error)
 	// CategoriesList implements categoriesList operation.
 	//
 	// Get list of all categories.
 	//
 	// GET /api/categories
 	CategoriesList(ctx context.Context) (CategoriesListRes, error)
+	// CommentReport implements commentReport operation.
+	//
+	// Submit or update my report for a comment.
+	//
+	// PUT /api/comments/{commentId}/report
+	CommentReport(ctx context.Context, req *PostReportRequest, params CommentReportParams) (CommentReportRes, error)
 	// ForumOverview implements forumOverview operation.
 	//
 	// Public forum totals, popular categories and members.
 	//
 	// GET /api/forum/overview
 	ForumOverview(ctx context.Context) (ForumOverviewRes, error)
+	// GetStaffQuality implements getStaffQuality operation.
+	//
+	// Decision quality and unusual staff activity for the chief administrator.
+	//
+	// GET /api/admin/staff/quality
+	GetStaffQuality(ctx context.Context) (GetStaffQualityRes, error)
 	// MediaGet implements mediaGet operation.
 	//
 	// Get media file by name.
 	//
 	// GET /storage/media/{fileName}
 	MediaGet(ctx context.Context, params MediaGetParams) (MediaGetRes, error)
+	// MediaReport implements mediaReport operation.
+	//
+	// Report one visible image placement.
+	//
+	// PUT /api/media/report
+	MediaReport(ctx context.Context, req *MediaComplaint) (MediaReportRes, error)
 	// MediaUpload implements mediaUpload operation.
 	//
 	// Upload media file.
@@ -87,6 +603,12 @@ type Handler interface {
 	//
 	// GET /api/user/me/comments
 	MyComments(ctx context.Context, params MyCommentsParams) (MyCommentsRes, error)
+	// MyModeration implements myModeration operation.
+	//
+	// Personal moderation history and latest appeals.
+	//
+	// GET /api/user/me/moderation
+	MyModeration(ctx context.Context, params MyModerationParams) (MyModerationRes, error)
 	// MyNotifications implements myNotifications operation.
 	//
 	// Likes and comments on my posts and direct replies to my comments.
@@ -181,6 +703,12 @@ type Handler interface {
 	//
 	// GET /api/posts
 	PostsList(ctx context.Context, params PostsListParams) (PostsListRes, error)
+	// ProfileReport implements profileReport operation.
+	//
+	// Submit or update my report for a profile.
+	//
+	// PUT /api/members/{userId}/report
+	ProfileReport(ctx context.Context, req *PostReportRequest, params ProfileReportParams) (ProfileReportRes, error)
 	// ProfileUpdate implements profileUpdate operation.
 	//
 	// Save my public profile and optionally set or clear my private birth date.
@@ -200,6 +728,144 @@ type Handler interface {
 	//
 	// PUT /api/user/me/post-draft
 	SavePostDraft(ctx context.Context, req *PostDraftState) (SavePostDraftRes, error)
+	// SiteAnnouncementTrack implements siteAnnouncementTrack operation.
+	//
+	// Deduplicate a visible announcement impression or dismissal.
+	//
+	// POST /api/site/announcements/events
+	SiteAnnouncementTrack(ctx context.Context, req *SiteAnnouncementEvent) (SiteAnnouncementTrackRes, error)
+	// SiteAnnouncements implements siteAnnouncements operation.
+	//
+	// Read currently visible notices for this viewer.
+	//
+	// GET /api/site/announcements
+	SiteAnnouncements(ctx context.Context, params SiteAnnouncementsParams) (SiteAnnouncementsRes, error)
+	// SiteDocumentGet implements siteDocumentGet operation.
+	//
+	// Read a published site page.
+	//
+	// GET /api/site/documents/{key}
+	SiteDocumentGet(ctx context.Context, params SiteDocumentGetParams) (SiteDocumentGetRes, error)
+	// SiteHelpGet implements siteHelpGet operation.
+	//
+	// Read a published help article.
+	//
+	// GET /api/site/help/{documentId}
+	SiteHelpGet(ctx context.Context, params SiteHelpGetParams) (SiteHelpGetRes, error)
+	// SiteHelpList implements siteHelpList operation.
+	//
+	// Search the published help articles.
+	//
+	// GET /api/site/help
+	SiteHelpList(ctx context.Context, params SiteHelpListParams) (SiteHelpListRes, error)
+	// SiteHelpSuggest implements siteHelpSuggest operation.
+	//
+	// Find related articles without storing the request text.
+	//
+	// POST /api/site/help/suggest
+	SiteHelpSuggest(ctx context.Context, req *SiteHelpQuery) (SiteHelpSuggestRes, error)
+	// SiteHelpVote implements siteHelpVote operation.
+	//
+	// Vote once per published article version.
+	//
+	// PUT /api/site/help/{documentId}/vote
+	SiteHelpVote(ctx context.Context, req *SiteHelpVoteInput, params SiteHelpVoteParams) (SiteHelpVoteRes, error)
+	// SiteSettings implements siteSettings operation.
+	//
+	// Read the active site configuration.
+	//
+	// GET /api/site/settings
+	SiteSettings(ctx context.Context) (SiteSettingsRes, error)
+	// StaffAccessGet implements staffAccessGet operation.
+	//
+	// View your current permissions and category scope.
+	//
+	// GET /api/admin/access
+	StaffAccessGet(ctx context.Context) (StaffAccessGetRes, error)
+	// StaffGrantPut implements staffGrantPut operation.
+	//
+	// Assign, suspend or revoke staff powers after reauthentication.
+	//
+	// PUT /api/admin/staff/grants
+	StaffGrantPut(ctx context.Context, req *StaffGrantChange) (StaffGrantPutRes, error)
+	// StaffRolePut implements staffRolePut operation.
+	//
+	// Create, edit or remove a delegated role after reauthentication.
+	//
+	// PUT /api/admin/staff/roles
+	StaffRolePut(ctx context.Context, req *StaffRoleChange) (StaffRolePutRes, error)
+	// StaffTeamGet implements staffTeamGet operation.
+	//
+	// Review team access, role definitions and audit history.
+	//
+	// GET /api/admin/staff
+	StaffTeamGet(ctx context.Context) (StaffTeamGetRes, error)
+	// SubmitAppeal implements submitAppeal operation.
+	//
+	// Appeal a decision affecting the current participant.
+	//
+	// POST /api/user/me/appeals
+	SubmitAppeal(ctx context.Context, req *AppealInput) (SubmitAppealRes, error)
+	// SubmitBanAppeal implements submitBanAppeal operation.
+	//
+	// Appeal the verified ban without issuing a forum session.
+	//
+	// POST /api/auth/ban-appeal
+	SubmitBanAppeal(ctx context.Context, req *BanAppealInput) (SubmitBanAppealRes, error)
+	// SupportAction implements supportAction operation.
+	//
+	// Update a support ticket.
+	//
+	// POST /api/support/{ticketId}
+	SupportAction(ctx context.Context, req *SupportAction, params SupportActionParams) (SupportActionRes, error)
+	// SupportCreate implements supportCreate operation.
+	//
+	// Open a support ticket.
+	//
+	// POST /api/support
+	SupportCreate(ctx context.Context, req *SupportCreate) (SupportCreateRes, error)
+	// SupportGet implements supportGet operation.
+	//
+	// Read a support conversation.
+	//
+	// GET /api/support/{ticketId}
+	SupportGet(ctx context.Context, params SupportGetParams) (SupportGetRes, error)
+	// SupportImageGet implements supportImageGet operation.
+	//
+	// View an image with its parent message's visibility.
+	//
+	// GET /api/support/images/{imageId}
+	SupportImageGet(ctx context.Context, params SupportImageGetParams) (SupportImageGetRes, error)
+	// SupportImageUpload implements supportImageUpload operation.
+	//
+	// Upload a private ticket attachment.
+	//
+	// POST /api/support/images
+	SupportImageUpload(ctx context.Context, req *MediaUploadRequestMultipart) (SupportImageUploadRes, error)
+	// SupportList implements supportList operation.
+	//
+	// List visible support tickets.
+	//
+	// GET /api/support
+	SupportList(ctx context.Context, params SupportListParams) (SupportListRes, error)
+	// SupportStats implements supportStats operation.
+	//
+	// Support activity for tickets created in the given period.
+	//
+	// GET /api/admin/support/stats
+	SupportStats(ctx context.Context, params SupportStatsParams) (SupportStatsRes, error)
+	// SupportTemplateSave implements supportTemplateSave operation.
+	//
+	// Create, update or remove a support reply template.
+	//
+	// PUT /api/admin/support/templates
+	SupportTemplateSave(ctx context.Context, req *SupportTemplateInput) (SupportTemplateSaveRes, error)
+	// SupportTemplates implements supportTemplates operation.
+	//
+	// Shared reply templates for support agents.
+	//
+	// GET /api/admin/support/templates
+	SupportTemplates(ctx context.Context) (SupportTemplatesRes, error)
 	// TagsList implements tagsList operation.
 	//
 	// List tags by post count, optionally within a category or my favorites.

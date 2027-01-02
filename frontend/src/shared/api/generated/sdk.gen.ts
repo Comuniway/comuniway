@@ -2,7 +2,7 @@
 
 import { type Client, formDataBodySerializer, type Options as Options2, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AnalyticsMetricsGetData, AnalyticsMetricsGetErrors, AnalyticsMetricsGetResponses, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitErrors, AnalyticsVisitBatchSubmitResponses, AuthChangePasswordData, AuthChangePasswordErrors, AuthChangePasswordResponses, AuthLoginData, AuthLoginErrors, AuthLoginResponses, AuthLogoutAllData, AuthLogoutAllErrors, AuthLogoutAllResponses, AuthLogoutData, AuthLogoutResponses, CategoriesListData, CategoriesListErrors, CategoriesListResponses, ForumOverviewData, ForumOverviewErrors, ForumOverviewResponses, MediaGetData, MediaGetErrors, MediaGetResponses, MediaUploadData, MediaUploadErrors, MediaUploadResponses, MemberGetData, MemberGetErrors, MemberGetResponses, MembersListData, MembersListResponses, MyCommentsData, MyCommentsErrors, MyCommentsResponses, MyNotificationsData, MyNotificationsErrors, MyNotificationsResponses, MyPostDraftData, MyPostDraftErrors, MyPostDraftResponses, MyPostStatsData, MyPostStatsErrors, MyPostStatsResponses, PostAddCommentData, PostAddCommentErrors, PostAddCommentResponses, PostCreateData, PostCreateErrors, PostCreateResponses, PostGetData, PostGetErrors, PostGetResponses, PostReportData, PostReportErrors, PostReportResponses, PostSetReactionData, PostSetReactionErrors, PostSetReactionResponses, PostsListData, PostsListErrors, PostsListResponses, PostViewData, PostViewErrors, PostViewResponses, ProfileUpdateData, ProfileUpdateErrors, ProfileUpdateResponses, ReadNotificationsData, ReadNotificationsErrors, ReadNotificationsResponses, SavePostDraftData, SavePostDraftErrors, SavePostDraftResponses, TagsListData, TagsListErrors, TagsListResponses, UnreadNotificationsData, UnreadNotificationsErrors, UnreadNotificationsResponses, UserCreateData, UserCreateErrors, UserCreateResponses, UserDeleteData, UserDeleteResponses, UserGetData, UserGetErrors, UserGetResponses, UserMeData, UserMeErrors, UserMeResponses, UserUpdateData, UserUpdateErrors, UserUpdateResponses, VersionGetData, VersionGetErrors, VersionGetResponses } from './types.gen';
+import type { AdminAlertReadData, AdminAlertReadErrors, AdminAlertReadResponses, AdminAlertsConfigureData, AdminAlertsConfigureErrors, AdminAlertsConfigureResponses, AdminAlertsListData, AdminAlertsListErrors, AdminAlertsListResponses, AdminAppealReviewData, AdminAppealReviewErrors, AdminAppealReviewResponses, AdminAppealsListData, AdminAppealsListErrors, AdminAppealsListResponses, AdminBatchApplyData, AdminBatchApplyErrors, AdminBatchApplyResponses, AdminBatchPreviewData, AdminBatchPreviewErrors, AdminBatchPreviewResponses, AdminCaseGetData, AdminCaseGetErrors, AdminCaseGetResponses, AdminCaseSaveData, AdminCaseSaveErrors, AdminCaseSaveResponses, AdminCasesListData, AdminCasesListErrors, AdminCasesListResponses, AdminCategoryCreateData, AdminCategoryCreateErrors, AdminCategoryCreateResponses, AdminCategoryDeleteData, AdminCategoryDeleteErrors, AdminCategoryDeleteResponses, AdminCategoryOrderData, AdminCategoryOrderErrors, AdminCategoryOrderResponses, AdminCategoryUpdateData, AdminCategoryUpdateErrors, AdminCategoryUpdateResponses, AdminDashboardDetailsData, AdminDashboardDetailsErrors, AdminDashboardDetailsResponses, AdminDashboardGetData, AdminDashboardGetErrors, AdminDashboardGetResponses, AdminDeskActionData, AdminDeskActionErrors, AdminDeskActionResponses, AdminDeskDeadlinesData, AdminDeskDeadlinesErrors, AdminDeskDeadlinesResponses, AdminDeskGetData, AdminDeskGetErrors, AdminDeskGetResponses, AdminEscalateData, AdminEscalateErrors, AdminEscalateResponses, AdminItemsListData, AdminItemsListErrors, AdminItemsListResponses, AdminJournalHistoryData, AdminJournalHistoryErrors, AdminJournalHistoryResponses, AdminJournalListData, AdminJournalListErrors, AdminJournalListResponses, AdminMediaApplyData, AdminMediaApplyErrors, AdminMediaApplyResponses, AdminMediaImageData, AdminMediaImageErrors, AdminMediaImageResponses, AdminMediaListData, AdminMediaListErrors, AdminMediaListResponses, AdminMediaPreviewData, AdminMediaPreviewErrors, AdminMediaPreviewResponses, AdminMediaStatsData, AdminMediaStatsErrors, AdminMediaStatsResponses, AdminOperationsGetData, AdminOperationsGetErrors, AdminOperationsGetResponses, AdminOverviewGetData, AdminOverviewGetErrors, AdminOverviewGetResponses, AdminPolicyGetData, AdminPolicyGetErrors, AdminPolicyGetResponses, AdminPolicySaveData, AdminPolicySaveErrors, AdminPolicySaveResponses, AdminPostEditData, AdminPostEditErrors, AdminPostEditResponses, AdminPostsListData, AdminPostsListErrors, AdminPostsListResponses, AdminReportDecideData, AdminReportDecideErrors, AdminReportDecideResponses, AdminReportRestoreData, AdminReportRestoreErrors, AdminReportRestoreResponses, AdminReportsListData, AdminReportsListErrors, AdminReportsListResponses, AdminSecurityGetData, AdminSecurityGetErrors, AdminSecurityGetResponses, AdminSignalReviewData, AdminSignalReviewErrors, AdminSignalReviewResponses, AdminSignalsListData, AdminSignalsListErrors, AdminSignalsListResponses, AdminSiteAnnouncementSaveData, AdminSiteAnnouncementSaveErrors, AdminSiteAnnouncementSaveResponses, AdminSiteAnnouncementsData, AdminSiteAnnouncementsErrors, AdminSiteAnnouncementsResponses, AdminSiteDocumentGetData, AdminSiteDocumentGetErrors, AdminSiteDocumentGetResponses, AdminSiteDocumentSaveData, AdminSiteDocumentSaveErrors, AdminSiteDocumentSaveResponses, AdminSiteDocumentsData, AdminSiteDocumentsErrors, AdminSiteDocumentsResponses, AdminSiteHelpCategorySaveData, AdminSiteHelpCategorySaveErrors, AdminSiteHelpCategorySaveResponses, AdminSiteSettingsData, AdminSiteSettingsErrors, AdminSiteSettingsResponses, AdminSiteSettingsSaveData, AdminSiteSettingsSaveErrors, AdminSiteSettingsSaveResponses, AdminStatsGetData, AdminStatsGetErrors, AdminStatsGetResponses, AdminSupportActionData, AdminSupportActionErrors, AdminSupportActionResponses, AdminSupportGetData, AdminSupportGetErrors, AdminSupportGetResponses, AdminSupportListData, AdminSupportListErrors, AdminSupportListResponses, AdminTemplateCreateData, AdminTemplateCreateErrors, AdminTemplateCreateResponses, AdminTemplateDeleteData, AdminTemplateDeleteErrors, AdminTemplateDeleteResponses, AdminTemplatesListData, AdminTemplatesListErrors, AdminTemplatesListResponses, AdminTemplateUpdateData, AdminTemplateUpdateErrors, AdminTemplateUpdateResponses, AdminUserActData, AdminUserActErrors, AdminUserActResponses, AdminUserGetData, AdminUserGetErrors, AdminUserGetResponses, AdminUsersSearchData, AdminUsersSearchErrors, AdminUsersSearchResponses, AdminWorkspaceData, AdminWorkspaceErrors, AdminWorkspaceResponses, AnalyticsMetricsGetData, AnalyticsMetricsGetErrors, AnalyticsMetricsGetResponses, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitErrors, AnalyticsVisitBatchSubmitResponses, AuthChangePasswordData, AuthChangePasswordErrors, AuthChangePasswordResponses, AuthLoginData, AuthLoginErrors, AuthLoginResponses, AuthLogoutAllData, AuthLogoutAllErrors, AuthLogoutAllResponses, AuthLogoutData, AuthLogoutResponses, AuthSecurityActivateData, AuthSecurityActivateErrors, AuthSecurityActivateResponses, AuthSecurityActivityData, AuthSecurityActivityErrors, AuthSecurityActivityResponses, AuthSecurityAuthorizeData, AuthSecurityAuthorizeErrors, AuthSecurityAuthorizeResponses, AuthSecurityCodesData, AuthSecurityCodesErrors, AuthSecurityCodesResponses, AuthSecurityConfirmData, AuthSecurityConfirmErrors, AuthSecurityConfirmResponses, AuthSecurityDisableData, AuthSecurityDisableErrors, AuthSecurityDisableResponses, AuthSecurityGetData, AuthSecurityGetErrors, AuthSecurityGetResponses, AuthSecurityKeyApproveData, AuthSecurityKeyApproveErrors, AuthSecurityKeyApproveResponses, AuthSecurityKeyAuthorizeData, AuthSecurityKeyAuthorizeErrors, AuthSecurityKeyAuthorizeResponses, AuthSecurityKeyCheckData, AuthSecurityKeyCheckErrors, AuthSecurityKeyCheckResponses, AuthSecurityKeyFinishData, AuthSecurityKeyFinishErrors, AuthSecurityKeyFinishResponses, AuthSecurityKeyLoginData, AuthSecurityKeyLoginErrors, AuthSecurityKeyLoginResponses, AuthSecurityKeyOptionsData, AuthSecurityKeyOptionsErrors, AuthSecurityKeyOptionsResponses, AuthSecurityKeyRegisterData, AuthSecurityKeyRegisterErrors, AuthSecurityKeyRegisterResponses, AuthSecurityKeyRevokeData, AuthSecurityKeyRevokeErrors, AuthSecurityKeyRevokeResponses, AuthSecurityKeyVerifyData, AuthSecurityKeyVerifyErrors, AuthSecurityKeyVerifyResponses, AuthSecurityNoticeData, AuthSecurityNoticeErrors, AuthSecurityNoticeResponses, AuthSecurityReadData, AuthSecurityReadErrors, AuthSecurityReadResponses, AuthSecurityRecoverData, AuthSecurityRecoverErrors, AuthSecurityRecoverResponses, AuthSecurityRescueFinishData, AuthSecurityRescueFinishErrors, AuthSecurityRescueFinishResponses, AuthSecurityRescueStartData, AuthSecurityRescueStartErrors, AuthSecurityRescueStartResponses, AuthSecurityRevokeData, AuthSecurityRevokeErrors, AuthSecurityRevokeResponses, AuthSecuritySetupData, AuthSecuritySetupErrors, AuthSecuritySetupResponses, CategoriesListData, CategoriesListErrors, CategoriesListResponses, CommentReportData, CommentReportErrors, CommentReportResponses, ForumOverviewData, ForumOverviewErrors, ForumOverviewResponses, GetStaffQualityData, GetStaffQualityErrors, GetStaffQualityResponses, MediaGetData, MediaGetErrors, MediaGetResponses, MediaReportData, MediaReportErrors, MediaReportResponses, MediaUploadData, MediaUploadErrors, MediaUploadResponses, MemberGetData, MemberGetErrors, MemberGetResponses, MembersListData, MembersListResponses, MyCommentsData, MyCommentsErrors, MyCommentsResponses, MyModerationData, MyModerationErrors, MyModerationResponses, MyNotificationsData, MyNotificationsErrors, MyNotificationsResponses, MyPostDraftData, MyPostDraftErrors, MyPostDraftResponses, MyPostStatsData, MyPostStatsErrors, MyPostStatsResponses, PostAddCommentData, PostAddCommentErrors, PostAddCommentResponses, PostCreateData, PostCreateErrors, PostCreateResponses, PostGetData, PostGetErrors, PostGetResponses, PostReportData, PostReportErrors, PostReportResponses, PostSetReactionData, PostSetReactionErrors, PostSetReactionResponses, PostsListData, PostsListErrors, PostsListResponses, PostViewData, PostViewErrors, PostViewResponses, ProfileReportData, ProfileReportErrors, ProfileReportResponses, ProfileUpdateData, ProfileUpdateErrors, ProfileUpdateResponses, ReadNotificationsData, ReadNotificationsErrors, ReadNotificationsResponses, SavePostDraftData, SavePostDraftErrors, SavePostDraftResponses, SiteAnnouncementsData, SiteAnnouncementsErrors, SiteAnnouncementsResponses, SiteAnnouncementTrackData, SiteAnnouncementTrackErrors, SiteAnnouncementTrackResponses, SiteDocumentGetData, SiteDocumentGetErrors, SiteDocumentGetResponses, SiteHelpGetData, SiteHelpGetErrors, SiteHelpGetResponses, SiteHelpListData, SiteHelpListErrors, SiteHelpListResponses, SiteHelpSuggestData, SiteHelpSuggestErrors, SiteHelpSuggestResponses, SiteHelpVoteData, SiteHelpVoteErrors, SiteHelpVoteResponses, SiteSettingsData, SiteSettingsErrors, SiteSettingsResponses, StaffAccessGetData, StaffAccessGetErrors, StaffAccessGetResponses, StaffGrantPutData, StaffGrantPutErrors, StaffGrantPutResponses, StaffRolePutData, StaffRolePutErrors, StaffRolePutResponses, StaffTeamGetData, StaffTeamGetErrors, StaffTeamGetResponses, SubmitAppealData, SubmitAppealErrors, SubmitAppealResponses, SubmitBanAppealData, SubmitBanAppealErrors, SubmitBanAppealResponses, SupportActionData, SupportActionErrors, SupportActionResponses, SupportCreateData, SupportCreateErrors, SupportCreateResponses, SupportGetData, SupportGetErrors, SupportGetResponses, SupportImageGetData, SupportImageGetErrors, SupportImageGetResponses, SupportImageUploadData, SupportImageUploadErrors, SupportImageUploadResponses, SupportListData, SupportListErrors, SupportListResponses, SupportStatsData, SupportStatsErrors, SupportStatsResponses, SupportTemplateSaveData, SupportTemplateSaveErrors, SupportTemplateSaveResponses, SupportTemplatesData, SupportTemplatesErrors, SupportTemplatesResponses, TagsListData, TagsListErrors, TagsListResponses, UnreadNotificationsData, UnreadNotificationsErrors, UnreadNotificationsResponses, UserCreateData, UserCreateErrors, UserCreateResponses, UserDeleteData, UserDeleteResponses, UserGetData, UserGetErrors, UserGetResponses, UserMeData, UserMeErrors, UserMeResponses, UserUpdateData, UserUpdateErrors, UserUpdateResponses, VersionGetData, VersionGetErrors, VersionGetResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -213,6 +213,422 @@ export const userUpdate = <ThrowOnError extends boolean = false>(options: Option
 });
 
 /**
+ * Own devices, second factor and recent login events
+ */
+export const authSecurityGet = <ThrowOnError extends boolean = false>(options?: Options<AuthSecurityGetData, ThrowOnError>) => (options?.client ?? client).get<AuthSecurityGetResponses, AuthSecurityGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security',
+    ...options
+});
+
+/**
+ * Newest unseen account security notification
+ */
+export const authSecurityNotice = <ThrowOnError extends boolean = false>(options?: Options<AuthSecurityNoticeData, ThrowOnError>) => (options?.client ?? client).get<AuthSecurityNoticeResponses, AuthSecurityNoticeErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/notice',
+    ...options
+});
+
+/**
+ * Acknowledge displayed login notices
+ */
+export const authSecurityRead = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityReadData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityReadResponses, AuthSecurityReadErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/read',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Start or replace an authenticator with a ten-minute challenge
+ */
+export const authSecuritySetup = <ThrowOnError extends boolean = false>(options: Options<AuthSecuritySetupData, ThrowOnError>) => (options.client ?? client).post<AuthSecuritySetupResponses, AuthSecuritySetupErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/setup',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Verify the new authenticator and rotate sessions and recovery codes
+ */
+export const authSecurityActivate = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityActivateData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityActivateResponses, AuthSecurityActivateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/activate',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Replace all recovery codes
+ */
+export const authSecurityCodes = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityCodesData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityCodesResponses, AuthSecurityCodesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/codes',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove an optional authenticator and revoke remaining sessions
+ */
+export const authSecurityDisable = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityDisableData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityDisableResponses, AuthSecurityDisableErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/disable',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Confirm an administrative session or sensitive change
+ */
+export const authSecurityConfirm = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityConfirmData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityConfirmResponses, AuthSecurityConfirmErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/confirm',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Report active interaction in the unlocked panel
+ */
+export const authSecurityActivity = <ThrowOnError extends boolean = false>(options?: Options<AuthSecurityActivityData, ThrowOnError>) => (options?.client ?? client).post<AuthSecurityActivityResponses, AuthSecurityActivityErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/activity',
+    ...options
+});
+
+/**
+ * End another session of the caller by its public handle
+ */
+export const authSecurityRevoke = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityRevokeData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityRevokeResponses, AuthSecurityRevokeErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/revoke',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Reset a forgotten password with an offline code and TOTP if enrolled
+ */
+export const authSecurityRecover = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityRecoverData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityRecoverResponses, AuthSecurityRecoverErrors, ThrowOnError>({
+    url: '/api/auth/security/recover',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Approve one exact request for the current administrator session
+ */
+export const authSecurityAuthorize = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityAuthorizeData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityAuthorizeResponses, AuthSecurityAuthorizeErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/authorize',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Request a WebAuthn assertion for a specific action
+ */
+export const authSecurityKeyApprove = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityKeyApproveData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityKeyApproveResponses, AuthSecurityKeyApproveErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/keys/approve',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Exchange a verified action assertion for one short-lived permit
+ */
+export const authSecurityKeyAuthorize = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityKeyAuthorizeData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityKeyAuthorizeResponses, AuthSecurityKeyAuthorizeErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/keys/authorize',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List manually opened security incidents for a superAdmin
+ */
+export const adminCasesList = <ThrowOnError extends boolean = false>(options?: Options<AdminCasesListData, ThrowOnError>) => (options?.client ?? client).get<AdminCasesListResponses, AdminCasesListErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/security/incidents',
+    ...options
+});
+
+/**
+ * Manually open or update a security incident
+ */
+export const adminCaseSave = <ThrowOnError extends boolean = false>(options: Options<AdminCaseSaveData, ThrowOnError>) => (options.client ?? client).post<AdminCaseSaveResponses, AdminCaseSaveErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/security/incidents',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read incident evidence and paginated decision history
+ */
+export const adminCaseGet = <ThrowOnError extends boolean = false>(options: Options<AdminCaseGetData, ThrowOnError>) => (options.client ?? client).get<AdminCaseGetResponses, AdminCaseGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/security/incidents/{id}',
+    ...options
+});
+
+/**
+ * Read independently recorded dev journal checkpoints
+ */
+export const adminJournalHistory = <ThrowOnError extends boolean = false>(options?: Options<AdminJournalHistoryData, ThrowOnError>) => (options?.client ?? client).get<AdminJournalHistoryResponses, AdminJournalHistoryErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/security/journal',
+    ...options
+});
+
+/**
+ * Begin adding a discoverable credential after a fresh password and factor check
+ */
+export const authSecurityKeyRegister = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityKeyRegisterData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityKeyRegisterResponses, AuthSecurityKeyRegisterErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/keys/register',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Bind a verified public key to the current administrator
+ */
+export const authSecurityKeyFinish = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityKeyFinishData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityKeyFinishResponses, AuthSecurityKeyFinishErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/keys/finish',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Start a session-bound readiness test for one registered passkey
+ */
+export const authSecurityKeyCheck = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityKeyCheckData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityKeyCheckResponses, AuthSecurityKeyCheckErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/keys/check',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Verify the selected backup key without starting or extending a session
+ */
+export const authSecurityKeyVerify = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityKeyVerifyData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityKeyVerifyResponses, AuthSecurityKeyVerifyErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/keys/verify',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove one of the signed-in administrator credentials
+ */
+export const authSecurityKeyRevoke = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityKeyRevokeData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityKeyRevokeResponses, AuthSecurityKeyRevokeErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/security/keys/revoke',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Start account-independent WebAuthn sign-in
+ */
+export const authSecurityKeyOptions = <ThrowOnError extends boolean = false>(options?: Options<AuthSecurityKeyOptionsData, ThrowOnError>) => (options?.client ?? client).post<AuthSecurityKeyOptionsResponses, AuthSecurityKeyOptionsErrors, ThrowOnError>({ url: '/api/auth/security/keys/options', ...options });
+
+/**
+ * Verify the signed assertion and issue a new administrator session
+ */
+export const authSecurityKeyLogin = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityKeyLoginData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityKeyLoginResponses, AuthSecurityKeyLoginErrors, ThrowOnError>({
+    url: '/api/auth/security/keys/login',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Verify an operator-issued ticket and current password to start recovery
+ */
+export const authSecurityRescueStart = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityRescueStartData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityRescueStartResponses, AuthSecurityRescueStartErrors, ThrowOnError>({
+    url: '/api/auth/security/rescue/start',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Replace lost factors after verifying the new TOTP device
+ */
+export const authSecurityRescueFinish = <ThrowOnError extends boolean = false>(options: Options<AuthSecurityRescueFinishData, ThrowOnError>) => (options.client ?? client).post<AuthSecurityRescueFinishResponses, AuthSecurityRescueFinishErrors, ThrowOnError>({
+    url: '/api/auth/security/rescue/finish',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Security events, signals and activity for the selected period
+ */
+export const adminSecurityGet = <ThrowOnError extends boolean = false>(options: Options<AdminSecurityGetData, ThrowOnError>) => (options.client ?? client).get<AdminSecurityGetResponses, AdminSecurityGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/security',
+    ...options
+});
+
+/**
  * User login
  *
  * Issue an HTTP-only sid cookie. The server enforces the absolute session lifetime.
@@ -267,6 +683,1163 @@ export const authLogout = <ThrowOnError extends boolean = false>(options?: Optio
         }],
     url: '/api/auth/logout',
     ...options
+});
+
+/**
+ * Personal moderation history and latest appeals
+ */
+export const myModeration = <ThrowOnError extends boolean = false>(options?: Options<MyModerationData, ThrowOnError>) => (options?.client ?? client).get<MyModerationResponses, MyModerationErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/user/me/moderation',
+    ...options
+});
+
+/**
+ * Appeal a decision affecting the current participant
+ */
+export const submitAppeal = <ThrowOnError extends boolean = false>(options: Options<SubmitAppealData, ThrowOnError>) => (options.client ?? client).post<SubmitAppealResponses, SubmitAppealErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/user/me/appeals',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Appeal the verified ban without issuing a forum session
+ */
+export const submitBanAppeal = <ThrowOnError extends boolean = false>(options: Options<SubmitBanAppealData, ThrowOnError>) => (options.client ?? client).post<SubmitBanAppealResponses, SubmitBanAppealErrors, ThrowOnError>({
+    url: '/api/auth/ban-appeal',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Report one visible image placement
+ */
+export const mediaReport = <ThrowOnError extends boolean = false>(options: Options<MediaReportData, ThrowOnError>) => (options.client ?? client).put<MediaReportResponses, MediaReportErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/media/report',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read the active site configuration
+ */
+export const siteSettings = <ThrowOnError extends boolean = false>(options?: Options<SiteSettingsData, ThrowOnError>) => (options?.client ?? client).get<SiteSettingsResponses, SiteSettingsErrors, ThrowOnError>({ url: '/api/site/settings', ...options });
+
+/**
+ * Get the active site configuration and recent revisions
+ */
+export const adminSiteSettings = <ThrowOnError extends boolean = false>(options?: Options<AdminSiteSettingsData, ThrowOnError>) => (options?.client ?? client).get<AdminSiteSettingsResponses, AdminSiteSettingsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/site/settings',
+    ...options
+});
+
+/**
+ * Apply new settings or restore a revision
+ */
+export const adminSiteSettingsSave = <ThrowOnError extends boolean = false>(options: Options<AdminSiteSettingsSaveData, ThrowOnError>) => (options.client ?? client).put<AdminSiteSettingsSaveResponses, AdminSiteSettingsSaveErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/site/settings',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List managed pages and help articles
+ */
+export const adminSiteDocuments = <ThrowOnError extends boolean = false>(options?: Options<AdminSiteDocumentsData, ThrowOnError>) => (options?.client ?? client).get<AdminSiteDocumentsResponses, AdminSiteDocumentsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/site/documents',
+    ...options
+});
+
+/**
+ * Save a draft, restore a revision, publish or withdraw a document
+ */
+export const adminSiteDocumentSave = <ThrowOnError extends boolean = false>(options: Options<AdminSiteDocumentSaveData, ThrowOnError>) => (options.client ?? client).post<AdminSiteDocumentSaveResponses, AdminSiteDocumentSaveErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/site/documents',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Review the private revision history of a document
+ */
+export const adminSiteDocumentGet = <ThrowOnError extends boolean = false>(options: Options<AdminSiteDocumentGetData, ThrowOnError>) => (options.client ?? client).get<AdminSiteDocumentGetResponses, AdminSiteDocumentGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/site/documents/{documentId}',
+    ...options
+});
+
+/**
+ * Create, rename or remove an empty help category
+ */
+export const adminSiteHelpCategorySave = <ThrowOnError extends boolean = false>(options: Options<AdminSiteHelpCategorySaveData, ThrowOnError>) => (options.client ?? client).post<AdminSiteHelpCategorySaveResponses, AdminSiteHelpCategorySaveErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/site/help/categories',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read a published site page
+ */
+export const siteDocumentGet = <ThrowOnError extends boolean = false>(options: Options<SiteDocumentGetData, ThrowOnError>) => (options.client ?? client).get<SiteDocumentGetResponses, SiteDocumentGetErrors, ThrowOnError>({ url: '/api/site/documents/{key}', ...options });
+
+/**
+ * Search the published help articles
+ */
+export const siteHelpList = <ThrowOnError extends boolean = false>(options?: Options<SiteHelpListData, ThrowOnError>) => (options?.client ?? client).get<SiteHelpListResponses, SiteHelpListErrors, ThrowOnError>({ url: '/api/site/help', ...options });
+
+/**
+ * Find related articles without storing the request text
+ */
+export const siteHelpSuggest = <ThrowOnError extends boolean = false>(options: Options<SiteHelpSuggestData, ThrowOnError>) => (options.client ?? client).post<SiteHelpSuggestResponses, SiteHelpSuggestErrors, ThrowOnError>({
+    url: '/api/site/help/suggest',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read a published help article
+ */
+export const siteHelpGet = <ThrowOnError extends boolean = false>(options: Options<SiteHelpGetData, ThrowOnError>) => (options.client ?? client).get<SiteHelpGetResponses, SiteHelpGetErrors, ThrowOnError>({ url: '/api/site/help/{documentId}', ...options });
+
+/**
+ * Vote once per published article version
+ */
+export const siteHelpVote = <ThrowOnError extends boolean = false>(options: Options<SiteHelpVoteData, ThrowOnError>) => (options.client ?? client).put<SiteHelpVoteResponses, SiteHelpVoteErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/site/help/{documentId}/vote',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read currently visible notices for this viewer
+ */
+export const siteAnnouncements = <ThrowOnError extends boolean = false>(options?: Options<SiteAnnouncementsData, ThrowOnError>) => (options?.client ?? client).get<SiteAnnouncementsResponses, SiteAnnouncementsErrors, ThrowOnError>({ url: '/api/site/announcements', ...options });
+
+/**
+ * Deduplicate a visible announcement impression or dismissal
+ */
+export const siteAnnouncementTrack = <ThrowOnError extends boolean = false>(options: Options<SiteAnnouncementTrackData, ThrowOnError>) => (options.client ?? client).post<SiteAnnouncementTrackResponses, SiteAnnouncementTrackErrors, ThrowOnError>({
+    url: '/api/site/announcements/events',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List scheduled, draft, active and expired announcements
+ */
+export const adminSiteAnnouncements = <ThrowOnError extends boolean = false>(options?: Options<AdminSiteAnnouncementsData, ThrowOnError>) => (options?.client ?? client).get<AdminSiteAnnouncementsResponses, AdminSiteAnnouncementsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/site/announcements',
+    ...options
+});
+
+/**
+ * Save a draft, publish or withdraw an announcement
+ */
+export const adminSiteAnnouncementSave = <ThrowOnError extends boolean = false>(options: Options<AdminSiteAnnouncementSaveData, ThrowOnError>) => (options.client ?? client).put<AdminSiteAnnouncementSaveResponses, AdminSiteAnnouncementSaveErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/site/announcements',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Upload a private ticket attachment
+ */
+export const supportImageUpload = <ThrowOnError extends boolean = false>(options: Options<SupportImageUploadData, ThrowOnError>) => (options.client ?? client).post<SupportImageUploadResponses, SupportImageUploadErrors, ThrowOnError>({
+    ...formDataBodySerializer,
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/support/images',
+    ...options,
+    headers: {
+        'Content-Type': null,
+        ...options.headers
+    }
+});
+
+/**
+ * View an image with its parent message's visibility
+ */
+export const supportImageGet = <ThrowOnError extends boolean = false>(options: Options<SupportImageGetData, ThrowOnError>) => (options.client ?? client).get<SupportImageGetResponses, SupportImageGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/support/images/{imageId}',
+    ...options
+});
+
+/**
+ * Shared reply templates for support agents
+ */
+export const supportTemplates = <ThrowOnError extends boolean = false>(options?: Options<SupportTemplatesData, ThrowOnError>) => (options?.client ?? client).get<SupportTemplatesResponses, SupportTemplatesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/support/templates',
+    ...options
+});
+
+/**
+ * Create, update or remove a support reply template
+ */
+export const supportTemplateSave = <ThrowOnError extends boolean = false>(options: Options<SupportTemplateSaveData, ThrowOnError>) => (options.client ?? client).put<SupportTemplateSaveResponses, SupportTemplateSaveErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/support/templates',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Support activity for tickets created in the given period
+ */
+export const supportStats = <ThrowOnError extends boolean = false>(options: Options<SupportStatsData, ThrowOnError>) => (options.client ?? client).get<SupportStatsResponses, SupportStatsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/support/stats',
+    ...options
+});
+
+/**
+ * List visible support tickets
+ */
+export const supportList = <ThrowOnError extends boolean = false>(options?: Options<SupportListData, ThrowOnError>) => (options?.client ?? client).get<SupportListResponses, SupportListErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/support',
+    ...options
+});
+
+/**
+ * Open a support ticket
+ */
+export const supportCreate = <ThrowOnError extends boolean = false>(options: Options<SupportCreateData, ThrowOnError>) => (options.client ?? client).post<SupportCreateResponses, SupportCreateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/support',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read a support conversation
+ */
+export const supportGet = <ThrowOnError extends boolean = false>(options: Options<SupportGetData, ThrowOnError>) => (options.client ?? client).get<SupportGetResponses, SupportGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/support/{ticketId}',
+    ...options
+});
+
+/**
+ * Update a support ticket
+ */
+export const supportAction = <ThrowOnError extends boolean = false>(options: Options<SupportActionData, ThrowOnError>) => (options.client ?? client).post<SupportActionResponses, SupportActionErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/support/{ticketId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List visible support tickets
+ */
+export const adminSupportList = <ThrowOnError extends boolean = false>(options?: Options<AdminSupportListData, ThrowOnError>) => (options?.client ?? client).get<AdminSupportListResponses, AdminSupportListErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/support',
+    ...options
+});
+
+/**
+ * Read a support conversation
+ */
+export const adminSupportGet = <ThrowOnError extends boolean = false>(options: Options<AdminSupportGetData, ThrowOnError>) => (options.client ?? client).get<AdminSupportGetResponses, AdminSupportGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/support/{ticketId}',
+    ...options
+});
+
+/**
+ * Update a support ticket
+ */
+export const adminSupportAction = <ThrowOnError extends boolean = false>(options: Options<AdminSupportActionData, ThrowOnError>) => (options.client ?? client).post<AdminSupportActionResponses, AdminSupportActionErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/support/{ticketId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Decision quality and unusual staff activity for the chief administrator
+ */
+export const getStaffQuality = <ThrowOnError extends boolean = false>(options?: Options<GetStaffQualityData, ThrowOnError>) => (options?.client ?? client).get<GetStaffQualityResponses, GetStaffQualityErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/staff/quality',
+    ...options
+});
+
+/**
+ * View your current permissions and category scope
+ */
+export const staffAccessGet = <ThrowOnError extends boolean = false>(options?: Options<StaffAccessGetData, ThrowOnError>) => (options?.client ?? client).get<StaffAccessGetResponses, StaffAccessGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/access',
+    ...options
+});
+
+/**
+ * Review team access, role definitions and audit history
+ */
+export const staffTeamGet = <ThrowOnError extends boolean = false>(options?: Options<StaffTeamGetData, ThrowOnError>) => (options?.client ?? client).get<StaffTeamGetResponses, StaffTeamGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/staff',
+    ...options
+});
+
+/**
+ * Create, edit or remove a delegated role after reauthentication
+ */
+export const staffRolePut = <ThrowOnError extends boolean = false>(options: Options<StaffRolePutData, ThrowOnError>) => (options.client ?? client).put<StaffRolePutResponses, StaffRolePutErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/staff/roles',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Assign, suspend or revoke staff powers after reauthentication
+ */
+export const staffGrantPut = <ThrowOnError extends boolean = false>(options: Options<StaffGrantPutData, ThrowOnError>) => (options.client ?? client).put<StaffGrantPutResponses, StaffGrantPutErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/staff/grants',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Pending reports and appeals in the current scope or escalations for a super administrator
+ */
+export const adminWorkspace = <ThrowOnError extends boolean = false>(options?: Options<AdminWorkspaceData, ThrowOnError>) => (options?.client ?? client).get<AdminWorkspaceResponses, AdminWorkspaceErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/workspace',
+    ...options
+});
+
+/**
+ * Hand off a pending case to the super administrators
+ */
+export const adminEscalate = <ThrowOnError extends boolean = false>(options: Options<AdminEscalateData, ThrowOnError>) => (options.client ?? client).post<AdminEscalateResponses, AdminEscalateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/workspace/escalate',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Current grouped service notices for the signed-in administrator
+ */
+export const adminAlertsList = <ThrowOnError extends boolean = false>(options?: Options<AdminAlertsListData, ThrowOnError>) => (options?.client ?? client).get<AdminAlertsListResponses, AdminAlertsListErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/alerts',
+    ...options
+});
+
+/**
+ * Acknowledge this exact version of an active alert
+ */
+export const adminAlertRead = <ThrowOnError extends boolean = false>(options: Options<AdminAlertReadData, ThrowOnError>) => (options.client ?? client).post<AdminAlertReadResponses, AdminAlertReadErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/alerts/read',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Configure personal service alerts
+ */
+export const adminAlertsConfigure = <ThrowOnError extends boolean = false>(options: Options<AdminAlertsConfigureData, ThrowOnError>) => (options.client ?? client).put<AdminAlertsConfigureResponses, AdminAlertsConfigureErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/alerts/preferences',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read release, backup verification, incident and database history (superAdmin)
+ */
+export const adminOperationsGet = <ThrowOnError extends boolean = false>(options?: Options<AdminOperationsGetData, ThrowOnError>) => (options?.client ?? client).get<AdminOperationsGetResponses, AdminOperationsGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/operations',
+    ...options
+});
+
+/**
+ * Compare forum activity with the previous equivalent UTC period
+ */
+export const adminDashboardGet = <ThrowOnError extends boolean = false>(options: Options<AdminDashboardGetData, ThrowOnError>) => (options.client ?? client).get<AdminDashboardGetResponses, AdminDashboardGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/dashboard',
+    ...options
+});
+
+/**
+ * List contributions to a dashboard indicator in the current UTC period
+ */
+export const adminDashboardDetails = <ThrowOnError extends boolean = false>(options: Options<AdminDashboardDetailsData, ThrowOnError>) => (options.client ?? client).get<AdminDashboardDetailsResponses, AdminDashboardDetailsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/dashboard/details',
+    ...options
+});
+
+/**
+ * Group outstanding reports, appeals and observation signals
+ */
+export const adminDeskGet = <ThrowOnError extends boolean = false>(options?: Options<AdminDeskGetData, ThrowOnError>) => (options?.client ?? client).get<AdminDeskGetResponses, AdminDeskGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/desk',
+    ...options
+});
+
+/**
+ * Assign a reviewer, adjust urgency or add a private comment
+ */
+export const adminDeskAction = <ThrowOnError extends boolean = false>(options: Options<AdminDeskActionData, ThrowOnError>) => (options.client ?? client).post<AdminDeskActionResponses, AdminDeskActionErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/desk/action',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Set review targets in hours, from critical to low
+ */
+export const adminDeskDeadlines = <ThrowOnError extends boolean = false>(options: Options<AdminDeskDeadlinesData, ThrowOnError>) => (options.client ?? client).put<AdminDeskDeadlinesResponses, AdminDeskDeadlinesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/desk/deadlines',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List stored files with usages and recorded uploaders
+ */
+export const adminMediaList = <ThrowOnError extends boolean = false>(options?: Options<AdminMediaListData, ThrowOnError>) => (options?.client ?? client).get<AdminMediaListResponses, AdminMediaListErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/media',
+    ...options
+});
+
+/**
+ * Storage and upload statistics
+ */
+export const adminMediaStats = <ThrowOnError extends boolean = false>(options?: Options<AdminMediaStatsData, ThrowOnError>) => (options?.client ?? client).get<AdminMediaStatsResponses, AdminMediaStatsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/media/stats',
+    ...options
+});
+
+/**
+ * Private image preview, including quarantined files
+ */
+export const adminMediaImage = <ThrowOnError extends boolean = false>(options: Options<AdminMediaImageData, ThrowOnError>) => (options.client ?? client).get<AdminMediaImageResponses, AdminMediaImageErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/media/{assetId}/image',
+    ...options
+});
+
+/**
+ * Prepare a private and expiring preview of an exact selection
+ */
+export const adminMediaPreview = <ThrowOnError extends boolean = false>(options: Options<AdminMediaPreviewData, ThrowOnError>) => (options.client ?? client).post<AdminMediaPreviewResponses, AdminMediaPreviewErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/media/preview',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Confirm an unchanged preview once
+ */
+export const adminMediaApply = <ThrowOnError extends boolean = false>(options: Options<AdminMediaApplyData, ThrowOnError>) => (options.client ?? client).post<AdminMediaApplyResponses, AdminMediaApplyErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/media/apply',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Review and filter participant appeals
+ */
+export const adminAppealsList = <ThrowOnError extends boolean = false>(options?: Options<AdminAppealsListData, ThrowOnError>) => (options?.client ?? client).get<AdminAppealsListResponses, AdminAppealsListErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/appeals',
+    ...options
+});
+
+/**
+ * Take an appeal, save a private note or resolve the decision
+ */
+export const adminAppealReview = <ThrowOnError extends boolean = false>(options: Options<AdminAppealReviewData, ThrowOnError>) => (options.client ?? client).put<AdminAppealReviewResponses, AdminAppealReviewErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/appeals/{appealId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Reusable public replies and moderation reasons
+ */
+export const adminTemplatesList = <ThrowOnError extends boolean = false>(options?: Options<AdminTemplatesListData, ThrowOnError>) => (options?.client ?? client).get<AdminTemplatesListResponses, AdminTemplatesListErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/templates',
+    ...options
+});
+
+/**
+ * Create a reusable reply
+ */
+export const adminTemplateCreate = <ThrowOnError extends boolean = false>(options: Options<AdminTemplateCreateData, ThrowOnError>) => (options.client ?? client).post<AdminTemplateCreateResponses, AdminTemplateCreateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/templates',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a reusable reply
+ */
+export const adminTemplateDelete = <ThrowOnError extends boolean = false>(options: Options<AdminTemplateDeleteData, ThrowOnError>) => (options.client ?? client).delete<AdminTemplateDeleteResponses, AdminTemplateDeleteErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/templates/{templateId}',
+    ...options
+});
+
+/**
+ * Edit a reusable reply
+ */
+export const adminTemplateUpdate = <ThrowOnError extends boolean = false>(options: Options<AdminTemplateUpdateData, ThrowOnError>) => (options.client ?? client).put<AdminTemplateUpdateResponses, AdminTemplateUpdateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/templates/{templateId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Find accounts by ID, username, display name or email
+ *
+ * Search terms stay in the request body to keep email addresses out of URL logs.
+ */
+export const adminUsersSearch = <ThrowOnError extends boolean = false>(options: Options<AdminUsersSearchData, ThrowOnError>) => (options.client ?? client).post<AdminUsersSearchResponses, AdminUsersSearchErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/users/search',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get the current account and its moderation history
+ */
+export const adminUserGet = <ThrowOnError extends boolean = false>(options: Options<AdminUserGetData, ThrowOnError>) => (options.client ?? client).get<AdminUserGetResponses, AdminUserGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/users/{userId}',
+    ...options
+});
+
+/**
+ * Record a reasoned moderation decision, update a role or revoke sessions
+ */
+export const adminUserAct = <ThrowOnError extends boolean = false>(options: Options<AdminUserActData, ThrowOnError>) => (options.client ?? client).post<AdminUserActResponses, AdminUserActErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/users/{userId}/actions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Section list and moderation counters
+ */
+export const adminOverviewGet = <ThrowOnError extends boolean = false>(options?: Options<AdminOverviewGetData, ThrowOnError>) => (options?.client ?? client).get<AdminOverviewGetResponses, AdminOverviewGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/overview',
+    ...options
+});
+
+/**
+ * Create a section at the end of the list
+ */
+export const adminCategoryCreate = <ThrowOnError extends boolean = false>(options: Options<AdminCategoryCreateData, ThrowOnError>) => (options.client ?? client).post<AdminCategoryCreateResponses, AdminCategoryCreateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/categories',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove an empty non-default section including a check for hidden posts
+ */
+export const adminCategoryDelete = <ThrowOnError extends boolean = false>(options: Options<AdminCategoryDeleteData, ThrowOnError>) => (options.client ?? client).delete<AdminCategoryDeleteResponses, AdminCategoryDeleteErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/categories/{categoryId}',
+    ...options
+});
+
+/**
+ * Update a non-default section
+ */
+export const adminCategoryUpdate = <ThrowOnError extends boolean = false>(options: Options<AdminCategoryUpdateData, ThrowOnError>) => (options.client ?? client).put<AdminCategoryUpdateResponses, AdminCategoryUpdateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/categories/{categoryId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Reorder sections with the default section pinned first
+ */
+export const adminCategoryOrder = <ThrowOnError extends boolean = false>(options: Options<AdminCategoryOrderData, ThrowOnError>) => (options.client ?? client).put<AdminCategoryOrderResponses, AdminCategoryOrderErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/categories/order',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List forum materials for moderation. Defaults to visible posts.
+ */
+export const adminPostsList = <ThrowOnError extends boolean = false>(options?: Options<AdminPostsListData, ThrowOnError>) => (options?.client ?? client).get<AdminPostsListResponses, AdminPostsListErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/posts',
+    ...options
+});
+
+/**
+ * Move, pin or lock a post, or undo pinning or locking
+ */
+export const adminPostEdit = <ThrowOnError extends boolean = false>(options: Options<AdminPostEditData, ThrowOnError>) => (options.client ?? client).put<AdminPostEditResponses, AdminPostEditErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/posts/{postId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read observation settings
+ */
+export const adminPolicyGet = <ThrowOnError extends boolean = false>(options?: Options<AdminPolicyGetData, ThrowOnError>) => (options?.client ?? client).get<AdminPolicyGetResponses, AdminPolicyGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/automod',
+    ...options
+});
+
+/**
+ * Replace observation settings at the expected version
+ */
+export const adminPolicySave = <ThrowOnError extends boolean = false>(options: Options<AdminPolicySaveData, ThrowOnError>) => (options.client ?? client).put<AdminPolicySaveResponses, AdminPolicySaveErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/automod',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List observations with matched rules and manual decisions
+ */
+export const adminSignalsList = <ThrowOnError extends boolean = false>(options: Options<AdminSignalsListData, ThrowOnError>) => (options.client ?? client).get<AdminSignalsListResponses, AdminSignalsListErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/automod/signals',
+    ...options
+});
+
+/**
+ * Record a verdict without changing the material or account
+ */
+export const adminSignalReview = <ThrowOnError extends boolean = false>(options: Options<AdminSignalReviewData, ThrowOnError>) => (options.client ?? client).put<AdminSignalReviewResponses, AdminSignalReviewErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/automod/signals/{signalId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Summarize moderation over one, seven or thirty UTC calendar days
+ */
+export const adminStatsGet = <ThrowOnError extends boolean = false>(options: Options<AdminStatsGetData, ThrowOnError>) => (options.client ?? client).get<AdminStatsGetResponses, AdminStatsGetErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/automod/stats',
+    ...options
+});
+
+/**
+ * Find material or open complaints for a manual action
+ */
+export const adminItemsList = <ThrowOnError extends boolean = false>(options: Options<AdminItemsListData, ThrowOnError>) => (options.client ?? client).get<AdminItemsListResponses, AdminItemsListErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/automod/items',
+    ...options
+});
+
+/**
+ * Preview a selection for ten minutes, without applying it
+ */
+export const adminBatchPreview = <ThrowOnError extends boolean = false>(options: Options<AdminBatchPreviewData, ThrowOnError>) => (options.client ?? client).post<AdminBatchPreviewResponses, AdminBatchPreviewErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/automod/preview',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Confirm an unchanged preview once, with a reason
+ */
+export const adminBatchApply = <ThrowOnError extends boolean = false>(options: Options<AdminBatchApplyData, ThrowOnError>) => (options.client ?? client).put<AdminBatchApplyResponses, AdminBatchApplyErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/automod/batch',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read the unified history of administrator decisions
+ */
+export const adminJournalList = <ThrowOnError extends boolean = false>(options?: Options<AdminJournalListData, ThrowOnError>) => (options?.client ?? client).get<AdminJournalListResponses, AdminJournalListErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/journal',
+    ...options
+});
+
+/**
+ * List pending reports, hidden content or report history
+ */
+export const adminReportsList = <ThrowOnError extends boolean = false>(options: Options<AdminReportsListData, ThrowOnError>) => (options.client ?? client).get<AdminReportsListResponses, AdminReportsListErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/reports',
+    ...options
+});
+
+/**
+ * Review a report with an optional sanction in a single transaction
+ */
+export const adminReportDecide = <ThrowOnError extends boolean = false>(options: Options<AdminReportDecideData, ThrowOnError>) => (options.client ?? client).put<AdminReportDecideResponses, AdminReportDecideErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/reports/{reportId}/decision',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Restore the post or comment still hidden by this decision
+ */
+export const adminReportRestore = <ThrowOnError extends boolean = false>(options: Options<AdminReportRestoreData, ThrowOnError>) => (options.client ?? client).put<AdminReportRestoreResponses, AdminReportRestoreErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/admin/reports/{reportId}/restore',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**
@@ -358,6 +1931,40 @@ export const postSetReaction = <ThrowOnError extends boolean = false>(options: O
 export const postView = <ThrowOnError extends boolean = false>(options: Options<PostViewData, ThrowOnError>) => (options.client ?? client).post<PostViewResponses, PostViewErrors, ThrowOnError>({ url: '/api/posts/{postId}/views', ...options });
 
 /**
+ * Submit or update my report for a comment
+ */
+export const commentReport = <ThrowOnError extends boolean = false>(options: Options<CommentReportData, ThrowOnError>) => (options.client ?? client).put<CommentReportResponses, CommentReportErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/comments/{commentId}/report',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Submit or update my report for a profile
+ */
+export const profileReport = <ThrowOnError extends boolean = false>(options: Options<ProfileReportData, ThrowOnError>) => (options.client ?? client).put<ProfileReportResponses, ProfileReportErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sid',
+            type: 'apiKey'
+        }],
+    url: '/api/members/{userId}/report',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Submit or update my report for a post
  */
 export const postReport = <ThrowOnError extends boolean = false>(options: Options<PostReportData, ThrowOnError>) => (options.client ?? client).put<PostReportResponses, PostReportErrors, ThrowOnError>({
@@ -408,7 +2015,7 @@ export const analyticsVisitBatchSubmit = <ThrowOnError extends boolean = false>(
 });
 
 /**
- * Aggregated analytics (requires login)
+ * Aggregated analytics for superAdmin
  */
 export const analyticsMetricsGet = <ThrowOnError extends boolean = false>(options?: Options<AnalyticsMetricsGetData, ThrowOnError>) => (options?.client ?? client).get<AnalyticsMetricsGetResponses, AnalyticsMetricsGetErrors, ThrowOnError>({
     security: [{

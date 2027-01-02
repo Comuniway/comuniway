@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { analyticsMetricsGet, analyticsVisitBatchSubmit, authChangePassword, authLogin, authLogout, authLogoutAll, categoriesList, forumOverview, mediaGet, mediaUpload, memberGet, membersList, myComments, myNotifications, myPostDraft, myPostStats, type Options, postAddComment, postCreate, postGet, postReport, postSetReaction, postsList, postView, profileUpdate, readNotifications, savePostDraft, tagsList, unreadNotifications, userCreate, userDelete, userGet, userMe, userUpdate, versionGet } from '../sdk.gen';
-import type { AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthChangePasswordData, AuthChangePasswordError, AuthChangePasswordResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutAllData, AuthLogoutAllError, AuthLogoutAllResponse, AuthLogoutData, AuthLogoutResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, ForumOverviewData, ForumOverviewError, ForumOverviewResponse, MediaGetData, MediaGetError, MediaGetResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, MemberGetData, MemberGetError, MemberGetResponse, MembersListData, MembersListResponse, MyCommentsData, MyCommentsError, MyCommentsResponse, MyNotificationsData, MyNotificationsError, MyNotificationsResponse, MyPostDraftData, MyPostDraftError, MyPostDraftResponse, MyPostStatsData, MyPostStatsError, MyPostStatsResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostReportData, PostReportError, PostReportResponse, PostSetReactionData, PostSetReactionError, PostSetReactionResponse, PostsListData, PostsListError, PostsListResponse, PostViewData, PostViewError, PostViewResponse, ProfileUpdateData, ProfileUpdateError, ProfileUpdateResponse, ReadNotificationsData, ReadNotificationsError, ReadNotificationsResponse, SavePostDraftData, SavePostDraftError, SavePostDraftResponse, TagsListData, TagsListError, TagsListResponse, UnreadNotificationsData, UnreadNotificationsError, UnreadNotificationsResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateError, UserUpdateResponse, VersionGetData, VersionGetError, VersionGetResponse } from '../types.gen';
+import { adminAlertRead, adminAlertsConfigure, adminAlertsList, adminAppealReview, adminAppealsList, adminBatchApply, adminBatchPreview, adminCaseGet, adminCaseSave, adminCasesList, adminCategoryCreate, adminCategoryDelete, adminCategoryOrder, adminCategoryUpdate, adminDashboardDetails, adminDashboardGet, adminDeskAction, adminDeskDeadlines, adminDeskGet, adminEscalate, adminItemsList, adminJournalHistory, adminJournalList, adminMediaApply, adminMediaImage, adminMediaList, adminMediaPreview, adminMediaStats, adminOperationsGet, adminOverviewGet, adminPolicyGet, adminPolicySave, adminPostEdit, adminPostsList, adminReportDecide, adminReportRestore, adminReportsList, adminSecurityGet, adminSignalReview, adminSignalsList, adminSiteAnnouncements, adminSiteAnnouncementSave, adminSiteDocumentGet, adminSiteDocuments, adminSiteDocumentSave, adminSiteHelpCategorySave, adminSiteSettings, adminSiteSettingsSave, adminStatsGet, adminSupportAction, adminSupportGet, adminSupportList, adminTemplateCreate, adminTemplateDelete, adminTemplatesList, adminTemplateUpdate, adminUserAct, adminUserGet, adminUsersSearch, adminWorkspace, analyticsMetricsGet, analyticsVisitBatchSubmit, authChangePassword, authLogin, authLogout, authLogoutAll, authSecurityActivate, authSecurityActivity, authSecurityAuthorize, authSecurityCodes, authSecurityConfirm, authSecurityDisable, authSecurityGet, authSecurityKeyApprove, authSecurityKeyAuthorize, authSecurityKeyCheck, authSecurityKeyFinish, authSecurityKeyLogin, authSecurityKeyOptions, authSecurityKeyRegister, authSecurityKeyRevoke, authSecurityKeyVerify, authSecurityNotice, authSecurityRead, authSecurityRecover, authSecurityRescueFinish, authSecurityRescueStart, authSecurityRevoke, authSecuritySetup, categoriesList, commentReport, forumOverview, getStaffQuality, mediaGet, mediaReport, mediaUpload, memberGet, membersList, myComments, myModeration, myNotifications, myPostDraft, myPostStats, type Options, postAddComment, postCreate, postGet, postReport, postSetReaction, postsList, postView, profileReport, profileUpdate, readNotifications, savePostDraft, siteAnnouncements, siteAnnouncementTrack, siteDocumentGet, siteHelpGet, siteHelpList, siteHelpSuggest, siteHelpVote, siteSettings, staffAccessGet, staffGrantPut, staffRolePut, staffTeamGet, submitAppeal, submitBanAppeal, supportAction, supportCreate, supportGet, supportImageGet, supportImageUpload, supportList, supportStats, supportTemplates, supportTemplateSave, tagsList, unreadNotifications, userCreate, userDelete, userGet, userMe, userUpdate, versionGet } from '../sdk.gen';
+import type { AdminAlertReadData, AdminAlertReadError, AdminAlertReadResponse, AdminAlertsConfigureData, AdminAlertsConfigureError, AdminAlertsConfigureResponse, AdminAlertsListData, AdminAlertsListError, AdminAlertsListResponse, AdminAppealReviewData, AdminAppealReviewError, AdminAppealReviewResponse, AdminAppealsListData, AdminAppealsListError, AdminAppealsListResponse, AdminBatchApplyData, AdminBatchApplyError, AdminBatchApplyResponse, AdminBatchPreviewData, AdminBatchPreviewError, AdminBatchPreviewResponse, AdminCaseGetData, AdminCaseGetError, AdminCaseGetResponse, AdminCaseSaveData, AdminCaseSaveError, AdminCaseSaveResponse, AdminCasesListData, AdminCasesListError, AdminCasesListResponse, AdminCategoryCreateData, AdminCategoryCreateError, AdminCategoryCreateResponse, AdminCategoryDeleteData, AdminCategoryDeleteError, AdminCategoryDeleteResponse, AdminCategoryOrderData, AdminCategoryOrderError, AdminCategoryOrderResponse, AdminCategoryUpdateData, AdminCategoryUpdateError, AdminCategoryUpdateResponse, AdminDashboardDetailsData, AdminDashboardDetailsError, AdminDashboardDetailsResponse, AdminDashboardGetData, AdminDashboardGetError, AdminDashboardGetResponse, AdminDeskActionData, AdminDeskActionError, AdminDeskActionResponse, AdminDeskDeadlinesData, AdminDeskDeadlinesError, AdminDeskDeadlinesResponse, AdminDeskGetData, AdminDeskGetError, AdminDeskGetResponse, AdminEscalateData, AdminEscalateError, AdminEscalateResponse, AdminItemsListData, AdminItemsListError, AdminItemsListResponse, AdminJournalHistoryData, AdminJournalHistoryError, AdminJournalHistoryResponse, AdminJournalListData, AdminJournalListError, AdminJournalListResponse, AdminMediaApplyData, AdminMediaApplyError, AdminMediaApplyResponse, AdminMediaImageData, AdminMediaImageError, AdminMediaImageResponse, AdminMediaListData, AdminMediaListError, AdminMediaListResponse, AdminMediaPreviewData, AdminMediaPreviewError, AdminMediaPreviewResponse, AdminMediaStatsData, AdminMediaStatsError, AdminMediaStatsResponse, AdminOperationsGetData, AdminOperationsGetError, AdminOperationsGetResponse, AdminOverviewGetData, AdminOverviewGetError, AdminOverviewGetResponse, AdminPolicyGetData, AdminPolicyGetError, AdminPolicyGetResponse, AdminPolicySaveData, AdminPolicySaveError, AdminPolicySaveResponse, AdminPostEditData, AdminPostEditError, AdminPostEditResponse, AdminPostsListData, AdminPostsListError, AdminPostsListResponse, AdminReportDecideData, AdminReportDecideError, AdminReportDecideResponse, AdminReportRestoreData, AdminReportRestoreError, AdminReportRestoreResponse, AdminReportsListData, AdminReportsListError, AdminReportsListResponse, AdminSecurityGetData, AdminSecurityGetError, AdminSecurityGetResponse, AdminSignalReviewData, AdminSignalReviewError, AdminSignalReviewResponse, AdminSignalsListData, AdminSignalsListError, AdminSignalsListResponse, AdminSiteAnnouncementSaveData, AdminSiteAnnouncementSaveError, AdminSiteAnnouncementSaveResponse, AdminSiteAnnouncementsData, AdminSiteAnnouncementsError, AdminSiteAnnouncementsResponse, AdminSiteDocumentGetData, AdminSiteDocumentGetError, AdminSiteDocumentGetResponse, AdminSiteDocumentSaveData, AdminSiteDocumentSaveError, AdminSiteDocumentSaveResponse, AdminSiteDocumentsData, AdminSiteDocumentsError, AdminSiteDocumentsResponse, AdminSiteHelpCategorySaveData, AdminSiteHelpCategorySaveError, AdminSiteHelpCategorySaveResponse, AdminSiteSettingsData, AdminSiteSettingsError, AdminSiteSettingsResponse, AdminSiteSettingsSaveData, AdminSiteSettingsSaveError, AdminSiteSettingsSaveResponse, AdminStatsGetData, AdminStatsGetError, AdminStatsGetResponse, AdminSupportActionData, AdminSupportActionError, AdminSupportActionResponse, AdminSupportGetData, AdminSupportGetError, AdminSupportGetResponse, AdminSupportListData, AdminSupportListError, AdminSupportListResponse, AdminTemplateCreateData, AdminTemplateCreateError, AdminTemplateCreateResponse, AdminTemplateDeleteData, AdminTemplateDeleteError, AdminTemplateDeleteResponse, AdminTemplatesListData, AdminTemplatesListError, AdminTemplatesListResponse, AdminTemplateUpdateData, AdminTemplateUpdateError, AdminTemplateUpdateResponse, AdminUserActData, AdminUserActError, AdminUserActResponse, AdminUserGetData, AdminUserGetError, AdminUserGetResponse, AdminUsersSearchData, AdminUsersSearchError, AdminUsersSearchResponse, AdminWorkspaceData, AdminWorkspaceError, AdminWorkspaceResponse, AnalyticsMetricsGetData, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, AnalyticsVisitBatchSubmitData, AnalyticsVisitBatchSubmitError, AnalyticsVisitBatchSubmitResponse, AuthChangePasswordData, AuthChangePasswordError, AuthChangePasswordResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthLogoutAllData, AuthLogoutAllError, AuthLogoutAllResponse, AuthLogoutData, AuthLogoutResponse, AuthSecurityActivateData, AuthSecurityActivateError, AuthSecurityActivateResponse, AuthSecurityActivityData, AuthSecurityActivityError, AuthSecurityActivityResponse, AuthSecurityAuthorizeData, AuthSecurityAuthorizeError, AuthSecurityAuthorizeResponse, AuthSecurityCodesData, AuthSecurityCodesError, AuthSecurityCodesResponse, AuthSecurityConfirmData, AuthSecurityConfirmError, AuthSecurityConfirmResponse, AuthSecurityDisableData, AuthSecurityDisableError, AuthSecurityDisableResponse, AuthSecurityGetData, AuthSecurityGetError, AuthSecurityGetResponse, AuthSecurityKeyApproveData, AuthSecurityKeyApproveError, AuthSecurityKeyApproveResponse, AuthSecurityKeyAuthorizeData, AuthSecurityKeyAuthorizeError, AuthSecurityKeyAuthorizeResponse, AuthSecurityKeyCheckData, AuthSecurityKeyCheckError, AuthSecurityKeyCheckResponse, AuthSecurityKeyFinishData, AuthSecurityKeyFinishError, AuthSecurityKeyFinishResponse, AuthSecurityKeyLoginData, AuthSecurityKeyLoginError, AuthSecurityKeyLoginResponse, AuthSecurityKeyOptionsData, AuthSecurityKeyOptionsError, AuthSecurityKeyOptionsResponse, AuthSecurityKeyRegisterData, AuthSecurityKeyRegisterError, AuthSecurityKeyRegisterResponse, AuthSecurityKeyRevokeData, AuthSecurityKeyRevokeError, AuthSecurityKeyRevokeResponse, AuthSecurityKeyVerifyData, AuthSecurityKeyVerifyError, AuthSecurityKeyVerifyResponse, AuthSecurityNoticeData, AuthSecurityNoticeError, AuthSecurityNoticeResponse, AuthSecurityReadData, AuthSecurityReadError, AuthSecurityReadResponse, AuthSecurityRecoverData, AuthSecurityRecoverError, AuthSecurityRecoverResponse, AuthSecurityRescueFinishData, AuthSecurityRescueFinishError, AuthSecurityRescueFinishResponse, AuthSecurityRescueStartData, AuthSecurityRescueStartError, AuthSecurityRescueStartResponse, AuthSecurityRevokeData, AuthSecurityRevokeError, AuthSecurityRevokeResponse, AuthSecuritySetupData, AuthSecuritySetupError, AuthSecuritySetupResponse, CategoriesListData, CategoriesListError, CategoriesListResponse2, CommentReportData, CommentReportError, CommentReportResponse, ForumOverviewData, ForumOverviewError, ForumOverviewResponse, GetStaffQualityData, GetStaffQualityError, GetStaffQualityResponse, MediaGetData, MediaGetError, MediaGetResponse, MediaReportData, MediaReportError, MediaReportResponse, MediaUploadData, MediaUploadError, MediaUploadResponse2, MemberGetData, MemberGetError, MemberGetResponse, MembersListData, MembersListResponse, MyCommentsData, MyCommentsError, MyCommentsResponse, MyModerationData, MyModerationError, MyModerationResponse, MyNotificationsData, MyNotificationsError, MyNotificationsResponse, MyPostDraftData, MyPostDraftError, MyPostDraftResponse, MyPostStatsData, MyPostStatsError, MyPostStatsResponse2, PostAddCommentData, PostAddCommentError, PostAddCommentResponse, PostCreateData, PostCreateError, PostCreateResponse, PostGetData, PostGetError, PostGetResponse, PostReportData, PostReportError, PostReportResponse, PostSetReactionData, PostSetReactionError, PostSetReactionResponse, PostsListData, PostsListError, PostsListResponse, PostViewData, PostViewError, PostViewResponse, ProfileReportData, ProfileReportError, ProfileReportResponse, ProfileUpdateData, ProfileUpdateError, ProfileUpdateResponse, ReadNotificationsData, ReadNotificationsError, ReadNotificationsResponse, SavePostDraftData, SavePostDraftError, SavePostDraftResponse, SiteAnnouncementsData, SiteAnnouncementsError, SiteAnnouncementsResponse, SiteAnnouncementTrackData, SiteAnnouncementTrackError, SiteAnnouncementTrackResponse, SiteDocumentGetData, SiteDocumentGetError, SiteDocumentGetResponse, SiteHelpGetData, SiteHelpGetError, SiteHelpGetResponse, SiteHelpListData, SiteHelpListError, SiteHelpListResponse, SiteHelpSuggestData, SiteHelpSuggestError, SiteHelpSuggestResponse, SiteHelpVoteData, SiteHelpVoteError, SiteHelpVoteResponse, SiteSettingsData, SiteSettingsError, SiteSettingsResponse, StaffAccessGetData, StaffAccessGetError, StaffAccessGetResponse, StaffGrantPutData, StaffGrantPutError, StaffGrantPutResponse, StaffRolePutData, StaffRolePutError, StaffRolePutResponse, StaffTeamGetData, StaffTeamGetError, StaffTeamGetResponse, SubmitAppealData, SubmitAppealError, SubmitAppealResponse, SubmitBanAppealData, SubmitBanAppealError, SubmitBanAppealResponse, SupportActionData, SupportActionError, SupportActionResponse, SupportCreateData, SupportCreateError, SupportCreateResponse, SupportGetData, SupportGetError, SupportGetResponse, SupportImageGetData, SupportImageGetError, SupportImageGetResponse, SupportImageUploadData, SupportImageUploadError, SupportImageUploadResponse, SupportListData, SupportListError, SupportListResponse, SupportStatsData, SupportStatsError, SupportStatsResponse, SupportTemplateSaveData, SupportTemplateSaveError, SupportTemplateSaveResponse, SupportTemplatesData, SupportTemplatesError, SupportTemplatesResponse, TagsListData, TagsListError, TagsListResponse, UnreadNotificationsData, UnreadNotificationsError, UnreadNotificationsResponse, UserCreateData, UserCreateError, UserCreateResponse2, UserDeleteData, UserDeleteResponse, UserGetData, UserGetError, UserGetResponse2, UserMeData, UserMeError, UserMeResponse, UserUpdateData, UserUpdateError, UserUpdateResponse, VersionGetData, VersionGetError, VersionGetResponse } from '../types.gen';
 
 /**
  * Create a new user
@@ -413,6 +413,596 @@ export const userUpdateMutation = (options?: Partial<Options<UserUpdateData>>): 
     return mutationOptions;
 };
 
+export const authSecurityGetQueryKey = (options?: Options<AuthSecurityGetData>) => createQueryKey('authSecurityGet', options);
+
+/**
+ * Own devices, second factor and recent login events
+ */
+export const authSecurityGetOptions = (options?: Options<AuthSecurityGetData>) => queryOptions<AuthSecurityGetResponse, AuthSecurityGetError, AuthSecurityGetResponse, ReturnType<typeof authSecurityGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await authSecurityGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: authSecurityGetQueryKey(options)
+});
+
+export const authSecurityNoticeQueryKey = (options?: Options<AuthSecurityNoticeData>) => createQueryKey('authSecurityNotice', options);
+
+/**
+ * Newest unseen account security notification
+ */
+export const authSecurityNoticeOptions = (options?: Options<AuthSecurityNoticeData>) => queryOptions<AuthSecurityNoticeResponse, AuthSecurityNoticeError, AuthSecurityNoticeResponse, ReturnType<typeof authSecurityNoticeQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await authSecurityNotice({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: authSecurityNoticeQueryKey(options)
+});
+
+/**
+ * Acknowledge displayed login notices
+ */
+export const authSecurityReadMutation = (options?: Partial<Options<AuthSecurityReadData>>): UseMutationOptions<AuthSecurityReadResponse, AuthSecurityReadError, Options<AuthSecurityReadData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityReadResponse, AuthSecurityReadError, Options<AuthSecurityReadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityRead({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Start or replace an authenticator with a ten-minute challenge
+ */
+export const authSecuritySetupMutation = (options?: Partial<Options<AuthSecuritySetupData>>): UseMutationOptions<AuthSecuritySetupResponse, AuthSecuritySetupError, Options<AuthSecuritySetupData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecuritySetupResponse, AuthSecuritySetupError, Options<AuthSecuritySetupData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecuritySetup({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Verify the new authenticator and rotate sessions and recovery codes
+ */
+export const authSecurityActivateMutation = (options?: Partial<Options<AuthSecurityActivateData>>): UseMutationOptions<AuthSecurityActivateResponse, AuthSecurityActivateError, Options<AuthSecurityActivateData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityActivateResponse, AuthSecurityActivateError, Options<AuthSecurityActivateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityActivate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Replace all recovery codes
+ */
+export const authSecurityCodesMutation = (options?: Partial<Options<AuthSecurityCodesData>>): UseMutationOptions<AuthSecurityCodesResponse, AuthSecurityCodesError, Options<AuthSecurityCodesData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityCodesResponse, AuthSecurityCodesError, Options<AuthSecurityCodesData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityCodes({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Remove an optional authenticator and revoke remaining sessions
+ */
+export const authSecurityDisableMutation = (options?: Partial<Options<AuthSecurityDisableData>>): UseMutationOptions<AuthSecurityDisableResponse, AuthSecurityDisableError, Options<AuthSecurityDisableData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityDisableResponse, AuthSecurityDisableError, Options<AuthSecurityDisableData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityDisable({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Confirm an administrative session or sensitive change
+ */
+export const authSecurityConfirmMutation = (options?: Partial<Options<AuthSecurityConfirmData>>): UseMutationOptions<AuthSecurityConfirmResponse, AuthSecurityConfirmError, Options<AuthSecurityConfirmData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityConfirmResponse, AuthSecurityConfirmError, Options<AuthSecurityConfirmData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityConfirm({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Report active interaction in the unlocked panel
+ */
+export const authSecurityActivityMutation = (options?: Partial<Options<AuthSecurityActivityData>>): UseMutationOptions<AuthSecurityActivityResponse, AuthSecurityActivityError, Options<AuthSecurityActivityData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityActivityResponse, AuthSecurityActivityError, Options<AuthSecurityActivityData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityActivity({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * End another session of the caller by its public handle
+ */
+export const authSecurityRevokeMutation = (options?: Partial<Options<AuthSecurityRevokeData>>): UseMutationOptions<AuthSecurityRevokeResponse, AuthSecurityRevokeError, Options<AuthSecurityRevokeData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityRevokeResponse, AuthSecurityRevokeError, Options<AuthSecurityRevokeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityRevoke({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Reset a forgotten password with an offline code and TOTP if enrolled
+ */
+export const authSecurityRecoverMutation = (options?: Partial<Options<AuthSecurityRecoverData>>): UseMutationOptions<AuthSecurityRecoverResponse, AuthSecurityRecoverError, Options<AuthSecurityRecoverData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityRecoverResponse, AuthSecurityRecoverError, Options<AuthSecurityRecoverData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityRecover({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Approve one exact request for the current administrator session
+ */
+export const authSecurityAuthorizeMutation = (options?: Partial<Options<AuthSecurityAuthorizeData>>): UseMutationOptions<AuthSecurityAuthorizeResponse, AuthSecurityAuthorizeError, Options<AuthSecurityAuthorizeData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityAuthorizeResponse, AuthSecurityAuthorizeError, Options<AuthSecurityAuthorizeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityAuthorize({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Request a WebAuthn assertion for a specific action
+ */
+export const authSecurityKeyApproveMutation = (options?: Partial<Options<AuthSecurityKeyApproveData>>): UseMutationOptions<AuthSecurityKeyApproveResponse, AuthSecurityKeyApproveError, Options<AuthSecurityKeyApproveData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityKeyApproveResponse, AuthSecurityKeyApproveError, Options<AuthSecurityKeyApproveData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityKeyApprove({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Exchange a verified action assertion for one short-lived permit
+ */
+export const authSecurityKeyAuthorizeMutation = (options?: Partial<Options<AuthSecurityKeyAuthorizeData>>): UseMutationOptions<AuthSecurityKeyAuthorizeResponse, AuthSecurityKeyAuthorizeError, Options<AuthSecurityKeyAuthorizeData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityKeyAuthorizeResponse, AuthSecurityKeyAuthorizeError, Options<AuthSecurityKeyAuthorizeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityKeyAuthorize({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminCasesListQueryKey = (options?: Options<AdminCasesListData>) => createQueryKey('adminCasesList', options);
+
+/**
+ * List manually opened security incidents for a superAdmin
+ */
+export const adminCasesListOptions = (options?: Options<AdminCasesListData>) => queryOptions<AdminCasesListResponse, AdminCasesListError, AdminCasesListResponse, ReturnType<typeof adminCasesListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminCasesList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminCasesListQueryKey(options)
+});
+
+export const adminCasesListInfiniteQueryKey = (options?: Options<AdminCasesListData>): QueryKey<Options<AdminCasesListData>> => createQueryKey('adminCasesList', options, true);
+
+/**
+ * List manually opened security incidents for a superAdmin
+ */
+export const adminCasesListInfiniteOptions = (options?: Options<AdminCasesListData>) => infiniteQueryOptions<AdminCasesListResponse, AdminCasesListError, InfiniteData<AdminCasesListResponse>, QueryKey<Options<AdminCasesListData>>, number | Pick<QueryKey<Options<AdminCasesListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminCasesListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminCasesList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminCasesListInfiniteQueryKey(options)
+});
+
+/**
+ * Manually open or update a security incident
+ */
+export const adminCaseSaveMutation = (options?: Partial<Options<AdminCaseSaveData>>): UseMutationOptions<AdminCaseSaveResponse, AdminCaseSaveError, Options<AdminCaseSaveData>> => {
+    const mutationOptions: UseMutationOptions<AdminCaseSaveResponse, AdminCaseSaveError, Options<AdminCaseSaveData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminCaseSave({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminCaseGetQueryKey = (options: Options<AdminCaseGetData>) => createQueryKey('adminCaseGet', options);
+
+/**
+ * Read incident evidence and paginated decision history
+ */
+export const adminCaseGetOptions = (options: Options<AdminCaseGetData>) => queryOptions<AdminCaseGetResponse, AdminCaseGetError, AdminCaseGetResponse, ReturnType<typeof adminCaseGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminCaseGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminCaseGetQueryKey(options)
+});
+
+export const adminCaseGetInfiniteQueryKey = (options: Options<AdminCaseGetData>): QueryKey<Options<AdminCaseGetData>> => createQueryKey('adminCaseGet', options, true);
+
+/**
+ * Read incident evidence and paginated decision history
+ */
+export const adminCaseGetInfiniteOptions = (options: Options<AdminCaseGetData>) => infiniteQueryOptions<AdminCaseGetResponse, AdminCaseGetError, InfiniteData<AdminCaseGetResponse>, QueryKey<Options<AdminCaseGetData>>, number | Pick<QueryKey<Options<AdminCaseGetData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminCaseGetData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminCaseGet({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminCaseGetInfiniteQueryKey(options)
+});
+
+export const adminJournalHistoryQueryKey = (options?: Options<AdminJournalHistoryData>) => createQueryKey('adminJournalHistory', options);
+
+/**
+ * Read independently recorded dev journal checkpoints
+ */
+export const adminJournalHistoryOptions = (options?: Options<AdminJournalHistoryData>) => queryOptions<AdminJournalHistoryResponse, AdminJournalHistoryError, AdminJournalHistoryResponse, ReturnType<typeof adminJournalHistoryQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminJournalHistory({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminJournalHistoryQueryKey(options)
+});
+
+export const adminJournalHistoryInfiniteQueryKey = (options?: Options<AdminJournalHistoryData>): QueryKey<Options<AdminJournalHistoryData>> => createQueryKey('adminJournalHistory', options, true);
+
+/**
+ * Read independently recorded dev journal checkpoints
+ */
+export const adminJournalHistoryInfiniteOptions = (options?: Options<AdminJournalHistoryData>) => infiniteQueryOptions<AdminJournalHistoryResponse, AdminJournalHistoryError, InfiniteData<AdminJournalHistoryResponse>, QueryKey<Options<AdminJournalHistoryData>>, number | Pick<QueryKey<Options<AdminJournalHistoryData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminJournalHistoryData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminJournalHistory({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminJournalHistoryInfiniteQueryKey(options)
+});
+
+/**
+ * Begin adding a discoverable credential after a fresh password and factor check
+ */
+export const authSecurityKeyRegisterMutation = (options?: Partial<Options<AuthSecurityKeyRegisterData>>): UseMutationOptions<AuthSecurityKeyRegisterResponse, AuthSecurityKeyRegisterError, Options<AuthSecurityKeyRegisterData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityKeyRegisterResponse, AuthSecurityKeyRegisterError, Options<AuthSecurityKeyRegisterData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityKeyRegister({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Bind a verified public key to the current administrator
+ */
+export const authSecurityKeyFinishMutation = (options?: Partial<Options<AuthSecurityKeyFinishData>>): UseMutationOptions<AuthSecurityKeyFinishResponse, AuthSecurityKeyFinishError, Options<AuthSecurityKeyFinishData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityKeyFinishResponse, AuthSecurityKeyFinishError, Options<AuthSecurityKeyFinishData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityKeyFinish({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Start a session-bound readiness test for one registered passkey
+ */
+export const authSecurityKeyCheckMutation = (options?: Partial<Options<AuthSecurityKeyCheckData>>): UseMutationOptions<AuthSecurityKeyCheckResponse, AuthSecurityKeyCheckError, Options<AuthSecurityKeyCheckData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityKeyCheckResponse, AuthSecurityKeyCheckError, Options<AuthSecurityKeyCheckData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityKeyCheck({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Verify the selected backup key without starting or extending a session
+ */
+export const authSecurityKeyVerifyMutation = (options?: Partial<Options<AuthSecurityKeyVerifyData>>): UseMutationOptions<AuthSecurityKeyVerifyResponse, AuthSecurityKeyVerifyError, Options<AuthSecurityKeyVerifyData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityKeyVerifyResponse, AuthSecurityKeyVerifyError, Options<AuthSecurityKeyVerifyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityKeyVerify({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Remove one of the signed-in administrator credentials
+ */
+export const authSecurityKeyRevokeMutation = (options?: Partial<Options<AuthSecurityKeyRevokeData>>): UseMutationOptions<AuthSecurityKeyRevokeResponse, AuthSecurityKeyRevokeError, Options<AuthSecurityKeyRevokeData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityKeyRevokeResponse, AuthSecurityKeyRevokeError, Options<AuthSecurityKeyRevokeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityKeyRevoke({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Start account-independent WebAuthn sign-in
+ */
+export const authSecurityKeyOptionsMutation = (options?: Partial<Options<AuthSecurityKeyOptionsData>>): UseMutationOptions<AuthSecurityKeyOptionsResponse, AuthSecurityKeyOptionsError, Options<AuthSecurityKeyOptionsData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityKeyOptionsResponse, AuthSecurityKeyOptionsError, Options<AuthSecurityKeyOptionsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityKeyOptions({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Verify the signed assertion and issue a new administrator session
+ */
+export const authSecurityKeyLoginMutation = (options?: Partial<Options<AuthSecurityKeyLoginData>>): UseMutationOptions<AuthSecurityKeyLoginResponse, AuthSecurityKeyLoginError, Options<AuthSecurityKeyLoginData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityKeyLoginResponse, AuthSecurityKeyLoginError, Options<AuthSecurityKeyLoginData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityKeyLogin({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Verify an operator-issued ticket and current password to start recovery
+ */
+export const authSecurityRescueStartMutation = (options?: Partial<Options<AuthSecurityRescueStartData>>): UseMutationOptions<AuthSecurityRescueStartResponse, AuthSecurityRescueStartError, Options<AuthSecurityRescueStartData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityRescueStartResponse, AuthSecurityRescueStartError, Options<AuthSecurityRescueStartData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityRescueStart({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Replace lost factors after verifying the new TOTP device
+ */
+export const authSecurityRescueFinishMutation = (options?: Partial<Options<AuthSecurityRescueFinishData>>): UseMutationOptions<AuthSecurityRescueFinishResponse, AuthSecurityRescueFinishError, Options<AuthSecurityRescueFinishData>> => {
+    const mutationOptions: UseMutationOptions<AuthSecurityRescueFinishResponse, AuthSecurityRescueFinishError, Options<AuthSecurityRescueFinishData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await authSecurityRescueFinish({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminSecurityGetQueryKey = (options: Options<AdminSecurityGetData>) => createQueryKey('adminSecurityGet', options);
+
+/**
+ * Security events, signals and activity for the selected period
+ */
+export const adminSecurityGetOptions = (options: Options<AdminSecurityGetData>) => queryOptions<AdminSecurityGetResponse, AdminSecurityGetError, AdminSecurityGetResponse, ReturnType<typeof adminSecurityGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminSecurityGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminSecurityGetQueryKey(options)
+});
+
+export const adminSecurityGetInfiniteQueryKey = (options: Options<AdminSecurityGetData>): QueryKey<Options<AdminSecurityGetData>> => createQueryKey('adminSecurityGet', options, true);
+
+/**
+ * Security events, signals and activity for the selected period
+ */
+export const adminSecurityGetInfiniteOptions = (options: Options<AdminSecurityGetData>) => infiniteQueryOptions<AdminSecurityGetResponse, AdminSecurityGetError, InfiniteData<AdminSecurityGetResponse>, QueryKey<Options<AdminSecurityGetData>>, number | Pick<QueryKey<Options<AdminSecurityGetData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminSecurityGetData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminSecurityGet({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminSecurityGetInfiniteQueryKey(options)
+});
+
 /**
  * User login
  *
@@ -473,6 +1063,1884 @@ export const authLogoutMutation = (options?: Partial<Options<AuthLogoutData>>): 
     const mutationOptions: UseMutationOptions<AuthLogoutResponse, DefaultError, Options<AuthLogoutData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await authLogout({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const myModerationQueryKey = (options?: Options<MyModerationData>) => createQueryKey('myModeration', options);
+
+/**
+ * Personal moderation history and latest appeals
+ */
+export const myModerationOptions = (options?: Options<MyModerationData>) => queryOptions<MyModerationResponse, MyModerationError, MyModerationResponse, ReturnType<typeof myModerationQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await myModeration({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: myModerationQueryKey(options)
+});
+
+export const myModerationInfiniteQueryKey = (options?: Options<MyModerationData>): QueryKey<Options<MyModerationData>> => createQueryKey('myModeration', options, true);
+
+/**
+ * Personal moderation history and latest appeals
+ */
+export const myModerationInfiniteOptions = (options?: Options<MyModerationData>) => infiniteQueryOptions<MyModerationResponse, MyModerationError, InfiniteData<MyModerationResponse>, QueryKey<Options<MyModerationData>>, number | Pick<QueryKey<Options<MyModerationData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<MyModerationData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await myModeration({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: myModerationInfiniteQueryKey(options)
+});
+
+/**
+ * Appeal a decision affecting the current participant
+ */
+export const submitAppealMutation = (options?: Partial<Options<SubmitAppealData>>): UseMutationOptions<SubmitAppealResponse, SubmitAppealError, Options<SubmitAppealData>> => {
+    const mutationOptions: UseMutationOptions<SubmitAppealResponse, SubmitAppealError, Options<SubmitAppealData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await submitAppeal({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Appeal the verified ban without issuing a forum session
+ */
+export const submitBanAppealMutation = (options?: Partial<Options<SubmitBanAppealData>>): UseMutationOptions<SubmitBanAppealResponse, SubmitBanAppealError, Options<SubmitBanAppealData>> => {
+    const mutationOptions: UseMutationOptions<SubmitBanAppealResponse, SubmitBanAppealError, Options<SubmitBanAppealData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await submitBanAppeal({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Report one visible image placement
+ */
+export const mediaReportMutation = (options?: Partial<Options<MediaReportData>>): UseMutationOptions<MediaReportResponse, MediaReportError, Options<MediaReportData>> => {
+    const mutationOptions: UseMutationOptions<MediaReportResponse, MediaReportError, Options<MediaReportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await mediaReport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const siteSettingsQueryKey = (options?: Options<SiteSettingsData>) => createQueryKey('siteSettings', options);
+
+/**
+ * Read the active site configuration
+ */
+export const siteSettingsOptions = (options?: Options<SiteSettingsData>) => queryOptions<SiteSettingsResponse, SiteSettingsError, SiteSettingsResponse, ReturnType<typeof siteSettingsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await siteSettings({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: siteSettingsQueryKey(options)
+});
+
+export const adminSiteSettingsQueryKey = (options?: Options<AdminSiteSettingsData>) => createQueryKey('adminSiteSettings', options);
+
+/**
+ * Get the active site configuration and recent revisions
+ */
+export const adminSiteSettingsOptions = (options?: Options<AdminSiteSettingsData>) => queryOptions<AdminSiteSettingsResponse, AdminSiteSettingsError, AdminSiteSettingsResponse, ReturnType<typeof adminSiteSettingsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminSiteSettings({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminSiteSettingsQueryKey(options)
+});
+
+/**
+ * Apply new settings or restore a revision
+ */
+export const adminSiteSettingsSaveMutation = (options?: Partial<Options<AdminSiteSettingsSaveData>>): UseMutationOptions<AdminSiteSettingsSaveResponse, AdminSiteSettingsSaveError, Options<AdminSiteSettingsSaveData>> => {
+    const mutationOptions: UseMutationOptions<AdminSiteSettingsSaveResponse, AdminSiteSettingsSaveError, Options<AdminSiteSettingsSaveData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminSiteSettingsSave({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminSiteDocumentsQueryKey = (options?: Options<AdminSiteDocumentsData>) => createQueryKey('adminSiteDocuments', options);
+
+/**
+ * List managed pages and help articles
+ */
+export const adminSiteDocumentsOptions = (options?: Options<AdminSiteDocumentsData>) => queryOptions<AdminSiteDocumentsResponse, AdminSiteDocumentsError, AdminSiteDocumentsResponse, ReturnType<typeof adminSiteDocumentsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminSiteDocuments({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminSiteDocumentsQueryKey(options)
+});
+
+/**
+ * Save a draft, restore a revision, publish or withdraw a document
+ */
+export const adminSiteDocumentSaveMutation = (options?: Partial<Options<AdminSiteDocumentSaveData>>): UseMutationOptions<AdminSiteDocumentSaveResponse, AdminSiteDocumentSaveError, Options<AdminSiteDocumentSaveData>> => {
+    const mutationOptions: UseMutationOptions<AdminSiteDocumentSaveResponse, AdminSiteDocumentSaveError, Options<AdminSiteDocumentSaveData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminSiteDocumentSave({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminSiteDocumentGetQueryKey = (options: Options<AdminSiteDocumentGetData>) => createQueryKey('adminSiteDocumentGet', options);
+
+/**
+ * Review the private revision history of a document
+ */
+export const adminSiteDocumentGetOptions = (options: Options<AdminSiteDocumentGetData>) => queryOptions<AdminSiteDocumentGetResponse, AdminSiteDocumentGetError, AdminSiteDocumentGetResponse, ReturnType<typeof adminSiteDocumentGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminSiteDocumentGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminSiteDocumentGetQueryKey(options)
+});
+
+/**
+ * Create, rename or remove an empty help category
+ */
+export const adminSiteHelpCategorySaveMutation = (options?: Partial<Options<AdminSiteHelpCategorySaveData>>): UseMutationOptions<AdminSiteHelpCategorySaveResponse, AdminSiteHelpCategorySaveError, Options<AdminSiteHelpCategorySaveData>> => {
+    const mutationOptions: UseMutationOptions<AdminSiteHelpCategorySaveResponse, AdminSiteHelpCategorySaveError, Options<AdminSiteHelpCategorySaveData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminSiteHelpCategorySave({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const siteDocumentGetQueryKey = (options: Options<SiteDocumentGetData>) => createQueryKey('siteDocumentGet', options);
+
+/**
+ * Read a published site page
+ */
+export const siteDocumentGetOptions = (options: Options<SiteDocumentGetData>) => queryOptions<SiteDocumentGetResponse, SiteDocumentGetError, SiteDocumentGetResponse, ReturnType<typeof siteDocumentGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await siteDocumentGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: siteDocumentGetQueryKey(options)
+});
+
+export const siteHelpListQueryKey = (options?: Options<SiteHelpListData>) => createQueryKey('siteHelpList', options);
+
+/**
+ * Search the published help articles
+ */
+export const siteHelpListOptions = (options?: Options<SiteHelpListData>) => queryOptions<SiteHelpListResponse, SiteHelpListError, SiteHelpListResponse, ReturnType<typeof siteHelpListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await siteHelpList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: siteHelpListQueryKey(options)
+});
+
+export const siteHelpListInfiniteQueryKey = (options?: Options<SiteHelpListData>): QueryKey<Options<SiteHelpListData>> => createQueryKey('siteHelpList', options, true);
+
+/**
+ * Search the published help articles
+ */
+export const siteHelpListInfiniteOptions = (options?: Options<SiteHelpListData>) => infiniteQueryOptions<SiteHelpListResponse, SiteHelpListError, InfiniteData<SiteHelpListResponse>, QueryKey<Options<SiteHelpListData>>, number | Pick<QueryKey<Options<SiteHelpListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<SiteHelpListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await siteHelpList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: siteHelpListInfiniteQueryKey(options)
+});
+
+/**
+ * Find related articles without storing the request text
+ */
+export const siteHelpSuggestMutation = (options?: Partial<Options<SiteHelpSuggestData>>): UseMutationOptions<SiteHelpSuggestResponse, SiteHelpSuggestError, Options<SiteHelpSuggestData>> => {
+    const mutationOptions: UseMutationOptions<SiteHelpSuggestResponse, SiteHelpSuggestError, Options<SiteHelpSuggestData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await siteHelpSuggest({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const siteHelpGetQueryKey = (options: Options<SiteHelpGetData>) => createQueryKey('siteHelpGet', options);
+
+/**
+ * Read a published help article
+ */
+export const siteHelpGetOptions = (options: Options<SiteHelpGetData>) => queryOptions<SiteHelpGetResponse, SiteHelpGetError, SiteHelpGetResponse, ReturnType<typeof siteHelpGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await siteHelpGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: siteHelpGetQueryKey(options)
+});
+
+/**
+ * Vote once per published article version
+ */
+export const siteHelpVoteMutation = (options?: Partial<Options<SiteHelpVoteData>>): UseMutationOptions<SiteHelpVoteResponse, SiteHelpVoteError, Options<SiteHelpVoteData>> => {
+    const mutationOptions: UseMutationOptions<SiteHelpVoteResponse, SiteHelpVoteError, Options<SiteHelpVoteData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await siteHelpVote({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const siteAnnouncementsQueryKey = (options?: Options<SiteAnnouncementsData>) => createQueryKey('siteAnnouncements', options);
+
+/**
+ * Read currently visible notices for this viewer
+ */
+export const siteAnnouncementsOptions = (options?: Options<SiteAnnouncementsData>) => queryOptions<SiteAnnouncementsResponse, SiteAnnouncementsError, SiteAnnouncementsResponse, ReturnType<typeof siteAnnouncementsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await siteAnnouncements({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: siteAnnouncementsQueryKey(options)
+});
+
+/**
+ * Deduplicate a visible announcement impression or dismissal
+ */
+export const siteAnnouncementTrackMutation = (options?: Partial<Options<SiteAnnouncementTrackData>>): UseMutationOptions<SiteAnnouncementTrackResponse, SiteAnnouncementTrackError, Options<SiteAnnouncementTrackData>> => {
+    const mutationOptions: UseMutationOptions<SiteAnnouncementTrackResponse, SiteAnnouncementTrackError, Options<SiteAnnouncementTrackData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await siteAnnouncementTrack({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminSiteAnnouncementsQueryKey = (options?: Options<AdminSiteAnnouncementsData>) => createQueryKey('adminSiteAnnouncements', options);
+
+/**
+ * List scheduled, draft, active and expired announcements
+ */
+export const adminSiteAnnouncementsOptions = (options?: Options<AdminSiteAnnouncementsData>) => queryOptions<AdminSiteAnnouncementsResponse, AdminSiteAnnouncementsError, AdminSiteAnnouncementsResponse, ReturnType<typeof adminSiteAnnouncementsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminSiteAnnouncements({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminSiteAnnouncementsQueryKey(options)
+});
+
+export const adminSiteAnnouncementsInfiniteQueryKey = (options?: Options<AdminSiteAnnouncementsData>): QueryKey<Options<AdminSiteAnnouncementsData>> => createQueryKey('adminSiteAnnouncements', options, true);
+
+/**
+ * List scheduled, draft, active and expired announcements
+ */
+export const adminSiteAnnouncementsInfiniteOptions = (options?: Options<AdminSiteAnnouncementsData>) => infiniteQueryOptions<AdminSiteAnnouncementsResponse, AdminSiteAnnouncementsError, InfiniteData<AdminSiteAnnouncementsResponse>, QueryKey<Options<AdminSiteAnnouncementsData>>, number | Pick<QueryKey<Options<AdminSiteAnnouncementsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminSiteAnnouncementsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminSiteAnnouncements({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminSiteAnnouncementsInfiniteQueryKey(options)
+});
+
+/**
+ * Save a draft, publish or withdraw an announcement
+ */
+export const adminSiteAnnouncementSaveMutation = (options?: Partial<Options<AdminSiteAnnouncementSaveData>>): UseMutationOptions<AdminSiteAnnouncementSaveResponse, AdminSiteAnnouncementSaveError, Options<AdminSiteAnnouncementSaveData>> => {
+    const mutationOptions: UseMutationOptions<AdminSiteAnnouncementSaveResponse, AdminSiteAnnouncementSaveError, Options<AdminSiteAnnouncementSaveData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminSiteAnnouncementSave({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Upload a private ticket attachment
+ */
+export const supportImageUploadMutation = (options?: Partial<Options<SupportImageUploadData>>): UseMutationOptions<SupportImageUploadResponse, SupportImageUploadError, Options<SupportImageUploadData>> => {
+    const mutationOptions: UseMutationOptions<SupportImageUploadResponse, SupportImageUploadError, Options<SupportImageUploadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await supportImageUpload({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const supportImageGetQueryKey = (options: Options<SupportImageGetData>) => createQueryKey('supportImageGet', options);
+
+/**
+ * View an image with its parent message's visibility
+ */
+export const supportImageGetOptions = (options: Options<SupportImageGetData>) => queryOptions<SupportImageGetResponse, SupportImageGetError, SupportImageGetResponse, ReturnType<typeof supportImageGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await supportImageGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: supportImageGetQueryKey(options)
+});
+
+export const supportTemplatesQueryKey = (options?: Options<SupportTemplatesData>) => createQueryKey('supportTemplates', options);
+
+/**
+ * Shared reply templates for support agents
+ */
+export const supportTemplatesOptions = (options?: Options<SupportTemplatesData>) => queryOptions<SupportTemplatesResponse, SupportTemplatesError, SupportTemplatesResponse, ReturnType<typeof supportTemplatesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await supportTemplates({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: supportTemplatesQueryKey(options)
+});
+
+/**
+ * Create, update or remove a support reply template
+ */
+export const supportTemplateSaveMutation = (options?: Partial<Options<SupportTemplateSaveData>>): UseMutationOptions<SupportTemplateSaveResponse, SupportTemplateSaveError, Options<SupportTemplateSaveData>> => {
+    const mutationOptions: UseMutationOptions<SupportTemplateSaveResponse, SupportTemplateSaveError, Options<SupportTemplateSaveData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await supportTemplateSave({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const supportStatsQueryKey = (options: Options<SupportStatsData>) => createQueryKey('supportStats', options);
+
+/**
+ * Support activity for tickets created in the given period
+ */
+export const supportStatsOptions = (options: Options<SupportStatsData>) => queryOptions<SupportStatsResponse, SupportStatsError, SupportStatsResponse, ReturnType<typeof supportStatsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await supportStats({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: supportStatsQueryKey(options)
+});
+
+export const supportListQueryKey = (options?: Options<SupportListData>) => createQueryKey('supportList', options);
+
+/**
+ * List visible support tickets
+ */
+export const supportListOptions = (options?: Options<SupportListData>) => queryOptions<SupportListResponse, SupportListError, SupportListResponse, ReturnType<typeof supportListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await supportList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: supportListQueryKey(options)
+});
+
+export const supportListInfiniteQueryKey = (options?: Options<SupportListData>): QueryKey<Options<SupportListData>> => createQueryKey('supportList', options, true);
+
+/**
+ * List visible support tickets
+ */
+export const supportListInfiniteOptions = (options?: Options<SupportListData>) => infiniteQueryOptions<SupportListResponse, SupportListError, InfiniteData<SupportListResponse>, QueryKey<Options<SupportListData>>, number | Pick<QueryKey<Options<SupportListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<SupportListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await supportList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: supportListInfiniteQueryKey(options)
+});
+
+/**
+ * Open a support ticket
+ */
+export const supportCreateMutation = (options?: Partial<Options<SupportCreateData>>): UseMutationOptions<SupportCreateResponse, SupportCreateError, Options<SupportCreateData>> => {
+    const mutationOptions: UseMutationOptions<SupportCreateResponse, SupportCreateError, Options<SupportCreateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await supportCreate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const supportGetQueryKey = (options: Options<SupportGetData>) => createQueryKey('supportGet', options);
+
+/**
+ * Read a support conversation
+ */
+export const supportGetOptions = (options: Options<SupportGetData>) => queryOptions<SupportGetResponse, SupportGetError, SupportGetResponse, ReturnType<typeof supportGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await supportGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: supportGetQueryKey(options)
+});
+
+/**
+ * Update a support ticket
+ */
+export const supportActionMutation = (options?: Partial<Options<SupportActionData>>): UseMutationOptions<SupportActionResponse, SupportActionError, Options<SupportActionData>> => {
+    const mutationOptions: UseMutationOptions<SupportActionResponse, SupportActionError, Options<SupportActionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await supportAction({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminSupportListQueryKey = (options?: Options<AdminSupportListData>) => createQueryKey('adminSupportList', options);
+
+/**
+ * List visible support tickets
+ */
+export const adminSupportListOptions = (options?: Options<AdminSupportListData>) => queryOptions<AdminSupportListResponse, AdminSupportListError, AdminSupportListResponse, ReturnType<typeof adminSupportListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminSupportList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminSupportListQueryKey(options)
+});
+
+export const adminSupportListInfiniteQueryKey = (options?: Options<AdminSupportListData>): QueryKey<Options<AdminSupportListData>> => createQueryKey('adminSupportList', options, true);
+
+/**
+ * List visible support tickets
+ */
+export const adminSupportListInfiniteOptions = (options?: Options<AdminSupportListData>) => infiniteQueryOptions<AdminSupportListResponse, AdminSupportListError, InfiniteData<AdminSupportListResponse>, QueryKey<Options<AdminSupportListData>>, number | Pick<QueryKey<Options<AdminSupportListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminSupportListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminSupportList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminSupportListInfiniteQueryKey(options)
+});
+
+export const adminSupportGetQueryKey = (options: Options<AdminSupportGetData>) => createQueryKey('adminSupportGet', options);
+
+/**
+ * Read a support conversation
+ */
+export const adminSupportGetOptions = (options: Options<AdminSupportGetData>) => queryOptions<AdminSupportGetResponse, AdminSupportGetError, AdminSupportGetResponse, ReturnType<typeof adminSupportGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminSupportGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminSupportGetQueryKey(options)
+});
+
+/**
+ * Update a support ticket
+ */
+export const adminSupportActionMutation = (options?: Partial<Options<AdminSupportActionData>>): UseMutationOptions<AdminSupportActionResponse, AdminSupportActionError, Options<AdminSupportActionData>> => {
+    const mutationOptions: UseMutationOptions<AdminSupportActionResponse, AdminSupportActionError, Options<AdminSupportActionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminSupportAction({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getStaffQualityQueryKey = (options?: Options<GetStaffQualityData>) => createQueryKey('getStaffQuality', options);
+
+/**
+ * Decision quality and unusual staff activity for the chief administrator
+ */
+export const getStaffQualityOptions = (options?: Options<GetStaffQualityData>) => queryOptions<GetStaffQualityResponse, GetStaffQualityError, GetStaffQualityResponse, ReturnType<typeof getStaffQualityQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getStaffQuality({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getStaffQualityQueryKey(options)
+});
+
+export const staffAccessGetQueryKey = (options?: Options<StaffAccessGetData>) => createQueryKey('staffAccessGet', options);
+
+/**
+ * View your current permissions and category scope
+ */
+export const staffAccessGetOptions = (options?: Options<StaffAccessGetData>) => queryOptions<StaffAccessGetResponse, StaffAccessGetError, StaffAccessGetResponse, ReturnType<typeof staffAccessGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await staffAccessGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: staffAccessGetQueryKey(options)
+});
+
+export const staffTeamGetQueryKey = (options?: Options<StaffTeamGetData>) => createQueryKey('staffTeamGet', options);
+
+/**
+ * Review team access, role definitions and audit history
+ */
+export const staffTeamGetOptions = (options?: Options<StaffTeamGetData>) => queryOptions<StaffTeamGetResponse, StaffTeamGetError, StaffTeamGetResponse, ReturnType<typeof staffTeamGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await staffTeamGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: staffTeamGetQueryKey(options)
+});
+
+/**
+ * Create, edit or remove a delegated role after reauthentication
+ */
+export const staffRolePutMutation = (options?: Partial<Options<StaffRolePutData>>): UseMutationOptions<StaffRolePutResponse, StaffRolePutError, Options<StaffRolePutData>> => {
+    const mutationOptions: UseMutationOptions<StaffRolePutResponse, StaffRolePutError, Options<StaffRolePutData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await staffRolePut({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Assign, suspend or revoke staff powers after reauthentication
+ */
+export const staffGrantPutMutation = (options?: Partial<Options<StaffGrantPutData>>): UseMutationOptions<StaffGrantPutResponse, StaffGrantPutError, Options<StaffGrantPutData>> => {
+    const mutationOptions: UseMutationOptions<StaffGrantPutResponse, StaffGrantPutError, Options<StaffGrantPutData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await staffGrantPut({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminWorkspaceQueryKey = (options?: Options<AdminWorkspaceData>) => createQueryKey('adminWorkspace', options);
+
+/**
+ * Pending reports and appeals in the current scope or escalations for a super administrator
+ */
+export const adminWorkspaceOptions = (options?: Options<AdminWorkspaceData>) => queryOptions<AdminWorkspaceResponse, AdminWorkspaceError, AdminWorkspaceResponse, ReturnType<typeof adminWorkspaceQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminWorkspace({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminWorkspaceQueryKey(options)
+});
+
+export const adminWorkspaceInfiniteQueryKey = (options?: Options<AdminWorkspaceData>): QueryKey<Options<AdminWorkspaceData>> => createQueryKey('adminWorkspace', options, true);
+
+/**
+ * Pending reports and appeals in the current scope or escalations for a super administrator
+ */
+export const adminWorkspaceInfiniteOptions = (options?: Options<AdminWorkspaceData>) => infiniteQueryOptions<AdminWorkspaceResponse, AdminWorkspaceError, InfiniteData<AdminWorkspaceResponse>, QueryKey<Options<AdminWorkspaceData>>, number | Pick<QueryKey<Options<AdminWorkspaceData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminWorkspaceData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminWorkspace({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminWorkspaceInfiniteQueryKey(options)
+});
+
+/**
+ * Hand off a pending case to the super administrators
+ */
+export const adminEscalateMutation = (options?: Partial<Options<AdminEscalateData>>): UseMutationOptions<AdminEscalateResponse, AdminEscalateError, Options<AdminEscalateData>> => {
+    const mutationOptions: UseMutationOptions<AdminEscalateResponse, AdminEscalateError, Options<AdminEscalateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminEscalate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminAlertsListQueryKey = (options?: Options<AdminAlertsListData>) => createQueryKey('adminAlertsList', options);
+
+/**
+ * Current grouped service notices for the signed-in administrator
+ */
+export const adminAlertsListOptions = (options?: Options<AdminAlertsListData>) => queryOptions<AdminAlertsListResponse, AdminAlertsListError, AdminAlertsListResponse, ReturnType<typeof adminAlertsListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminAlertsList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminAlertsListQueryKey(options)
+});
+
+export const adminAlertsListInfiniteQueryKey = (options?: Options<AdminAlertsListData>): QueryKey<Options<AdminAlertsListData>> => createQueryKey('adminAlertsList', options, true);
+
+/**
+ * Current grouped service notices for the signed-in administrator
+ */
+export const adminAlertsListInfiniteOptions = (options?: Options<AdminAlertsListData>) => infiniteQueryOptions<AdminAlertsListResponse, AdminAlertsListError, InfiniteData<AdminAlertsListResponse>, QueryKey<Options<AdminAlertsListData>>, number | Pick<QueryKey<Options<AdminAlertsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminAlertsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminAlertsList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminAlertsListInfiniteQueryKey(options)
+});
+
+/**
+ * Acknowledge this exact version of an active alert
+ */
+export const adminAlertReadMutation = (options?: Partial<Options<AdminAlertReadData>>): UseMutationOptions<AdminAlertReadResponse, AdminAlertReadError, Options<AdminAlertReadData>> => {
+    const mutationOptions: UseMutationOptions<AdminAlertReadResponse, AdminAlertReadError, Options<AdminAlertReadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminAlertRead({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Configure personal service alerts
+ */
+export const adminAlertsConfigureMutation = (options?: Partial<Options<AdminAlertsConfigureData>>): UseMutationOptions<AdminAlertsConfigureResponse, AdminAlertsConfigureError, Options<AdminAlertsConfigureData>> => {
+    const mutationOptions: UseMutationOptions<AdminAlertsConfigureResponse, AdminAlertsConfigureError, Options<AdminAlertsConfigureData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminAlertsConfigure({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminOperationsGetQueryKey = (options?: Options<AdminOperationsGetData>) => createQueryKey('adminOperationsGet', options);
+
+/**
+ * Read release, backup verification, incident and database history (superAdmin)
+ */
+export const adminOperationsGetOptions = (options?: Options<AdminOperationsGetData>) => queryOptions<AdminOperationsGetResponse, AdminOperationsGetError, AdminOperationsGetResponse, ReturnType<typeof adminOperationsGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminOperationsGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminOperationsGetQueryKey(options)
+});
+
+export const adminDashboardGetQueryKey = (options: Options<AdminDashboardGetData>) => createQueryKey('adminDashboardGet', options);
+
+/**
+ * Compare forum activity with the previous equivalent UTC period
+ */
+export const adminDashboardGetOptions = (options: Options<AdminDashboardGetData>) => queryOptions<AdminDashboardGetResponse, AdminDashboardGetError, AdminDashboardGetResponse, ReturnType<typeof adminDashboardGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminDashboardGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminDashboardGetQueryKey(options)
+});
+
+export const adminDashboardDetailsQueryKey = (options: Options<AdminDashboardDetailsData>) => createQueryKey('adminDashboardDetails', options);
+
+/**
+ * List contributions to a dashboard indicator in the current UTC period
+ */
+export const adminDashboardDetailsOptions = (options: Options<AdminDashboardDetailsData>) => queryOptions<AdminDashboardDetailsResponse, AdminDashboardDetailsError, AdminDashboardDetailsResponse, ReturnType<typeof adminDashboardDetailsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminDashboardDetails({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminDashboardDetailsQueryKey(options)
+});
+
+export const adminDashboardDetailsInfiniteQueryKey = (options: Options<AdminDashboardDetailsData>): QueryKey<Options<AdminDashboardDetailsData>> => createQueryKey('adminDashboardDetails', options, true);
+
+/**
+ * List contributions to a dashboard indicator in the current UTC period
+ */
+export const adminDashboardDetailsInfiniteOptions = (options: Options<AdminDashboardDetailsData>) => infiniteQueryOptions<AdminDashboardDetailsResponse, AdminDashboardDetailsError, InfiniteData<AdminDashboardDetailsResponse>, QueryKey<Options<AdminDashboardDetailsData>>, number | Pick<QueryKey<Options<AdminDashboardDetailsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminDashboardDetailsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminDashboardDetails({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminDashboardDetailsInfiniteQueryKey(options)
+});
+
+export const adminDeskGetQueryKey = (options?: Options<AdminDeskGetData>) => createQueryKey('adminDeskGet', options);
+
+/**
+ * Group outstanding reports, appeals and observation signals
+ */
+export const adminDeskGetOptions = (options?: Options<AdminDeskGetData>) => queryOptions<AdminDeskGetResponse, AdminDeskGetError, AdminDeskGetResponse, ReturnType<typeof adminDeskGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminDeskGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminDeskGetQueryKey(options)
+});
+
+export const adminDeskGetInfiniteQueryKey = (options?: Options<AdminDeskGetData>): QueryKey<Options<AdminDeskGetData>> => createQueryKey('adminDeskGet', options, true);
+
+/**
+ * Group outstanding reports, appeals and observation signals
+ */
+export const adminDeskGetInfiniteOptions = (options?: Options<AdminDeskGetData>) => infiniteQueryOptions<AdminDeskGetResponse, AdminDeskGetError, InfiniteData<AdminDeskGetResponse>, QueryKey<Options<AdminDeskGetData>>, number | Pick<QueryKey<Options<AdminDeskGetData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminDeskGetData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminDeskGet({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminDeskGetInfiniteQueryKey(options)
+});
+
+/**
+ * Assign a reviewer, adjust urgency or add a private comment
+ */
+export const adminDeskActionMutation = (options?: Partial<Options<AdminDeskActionData>>): UseMutationOptions<AdminDeskActionResponse, AdminDeskActionError, Options<AdminDeskActionData>> => {
+    const mutationOptions: UseMutationOptions<AdminDeskActionResponse, AdminDeskActionError, Options<AdminDeskActionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminDeskAction({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Set review targets in hours, from critical to low
+ */
+export const adminDeskDeadlinesMutation = (options?: Partial<Options<AdminDeskDeadlinesData>>): UseMutationOptions<AdminDeskDeadlinesResponse, AdminDeskDeadlinesError, Options<AdminDeskDeadlinesData>> => {
+    const mutationOptions: UseMutationOptions<AdminDeskDeadlinesResponse, AdminDeskDeadlinesError, Options<AdminDeskDeadlinesData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminDeskDeadlines({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminMediaListQueryKey = (options?: Options<AdminMediaListData>) => createQueryKey('adminMediaList', options);
+
+/**
+ * List stored files with usages and recorded uploaders
+ */
+export const adminMediaListOptions = (options?: Options<AdminMediaListData>) => queryOptions<AdminMediaListResponse, AdminMediaListError, AdminMediaListResponse, ReturnType<typeof adminMediaListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminMediaList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminMediaListQueryKey(options)
+});
+
+export const adminMediaListInfiniteQueryKey = (options?: Options<AdminMediaListData>): QueryKey<Options<AdminMediaListData>> => createQueryKey('adminMediaList', options, true);
+
+/**
+ * List stored files with usages and recorded uploaders
+ */
+export const adminMediaListInfiniteOptions = (options?: Options<AdminMediaListData>) => infiniteQueryOptions<AdminMediaListResponse, AdminMediaListError, InfiniteData<AdminMediaListResponse>, QueryKey<Options<AdminMediaListData>>, number | Pick<QueryKey<Options<AdminMediaListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminMediaListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminMediaList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminMediaListInfiniteQueryKey(options)
+});
+
+export const adminMediaStatsQueryKey = (options?: Options<AdminMediaStatsData>) => createQueryKey('adminMediaStats', options);
+
+/**
+ * Storage and upload statistics
+ */
+export const adminMediaStatsOptions = (options?: Options<AdminMediaStatsData>) => queryOptions<AdminMediaStatsResponse, AdminMediaStatsError, AdminMediaStatsResponse, ReturnType<typeof adminMediaStatsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminMediaStats({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminMediaStatsQueryKey(options)
+});
+
+export const adminMediaImageQueryKey = (options: Options<AdminMediaImageData>) => createQueryKey('adminMediaImage', options);
+
+/**
+ * Private image preview, including quarantined files
+ */
+export const adminMediaImageOptions = (options: Options<AdminMediaImageData>) => queryOptions<AdminMediaImageResponse, AdminMediaImageError, AdminMediaImageResponse, ReturnType<typeof adminMediaImageQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminMediaImage({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminMediaImageQueryKey(options)
+});
+
+/**
+ * Prepare a private and expiring preview of an exact selection
+ */
+export const adminMediaPreviewMutation = (options?: Partial<Options<AdminMediaPreviewData>>): UseMutationOptions<AdminMediaPreviewResponse, AdminMediaPreviewError, Options<AdminMediaPreviewData>> => {
+    const mutationOptions: UseMutationOptions<AdminMediaPreviewResponse, AdminMediaPreviewError, Options<AdminMediaPreviewData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminMediaPreview({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Confirm an unchanged preview once
+ */
+export const adminMediaApplyMutation = (options?: Partial<Options<AdminMediaApplyData>>): UseMutationOptions<AdminMediaApplyResponse, AdminMediaApplyError, Options<AdminMediaApplyData>> => {
+    const mutationOptions: UseMutationOptions<AdminMediaApplyResponse, AdminMediaApplyError, Options<AdminMediaApplyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminMediaApply({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminAppealsListQueryKey = (options?: Options<AdminAppealsListData>) => createQueryKey('adminAppealsList', options);
+
+/**
+ * Review and filter participant appeals
+ */
+export const adminAppealsListOptions = (options?: Options<AdminAppealsListData>) => queryOptions<AdminAppealsListResponse, AdminAppealsListError, AdminAppealsListResponse, ReturnType<typeof adminAppealsListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminAppealsList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminAppealsListQueryKey(options)
+});
+
+export const adminAppealsListInfiniteQueryKey = (options?: Options<AdminAppealsListData>): QueryKey<Options<AdminAppealsListData>> => createQueryKey('adminAppealsList', options, true);
+
+/**
+ * Review and filter participant appeals
+ */
+export const adminAppealsListInfiniteOptions = (options?: Options<AdminAppealsListData>) => infiniteQueryOptions<AdminAppealsListResponse, AdminAppealsListError, InfiniteData<AdminAppealsListResponse>, QueryKey<Options<AdminAppealsListData>>, number | Pick<QueryKey<Options<AdminAppealsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminAppealsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminAppealsList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminAppealsListInfiniteQueryKey(options)
+});
+
+/**
+ * Take an appeal, save a private note or resolve the decision
+ */
+export const adminAppealReviewMutation = (options?: Partial<Options<AdminAppealReviewData>>): UseMutationOptions<AdminAppealReviewResponse, AdminAppealReviewError, Options<AdminAppealReviewData>> => {
+    const mutationOptions: UseMutationOptions<AdminAppealReviewResponse, AdminAppealReviewError, Options<AdminAppealReviewData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminAppealReview({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminTemplatesListQueryKey = (options?: Options<AdminTemplatesListData>) => createQueryKey('adminTemplatesList', options);
+
+/**
+ * Reusable public replies and moderation reasons
+ */
+export const adminTemplatesListOptions = (options?: Options<AdminTemplatesListData>) => queryOptions<AdminTemplatesListResponse, AdminTemplatesListError, AdminTemplatesListResponse, ReturnType<typeof adminTemplatesListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminTemplatesList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminTemplatesListQueryKey(options)
+});
+
+/**
+ * Create a reusable reply
+ */
+export const adminTemplateCreateMutation = (options?: Partial<Options<AdminTemplateCreateData>>): UseMutationOptions<AdminTemplateCreateResponse, AdminTemplateCreateError, Options<AdminTemplateCreateData>> => {
+    const mutationOptions: UseMutationOptions<AdminTemplateCreateResponse, AdminTemplateCreateError, Options<AdminTemplateCreateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminTemplateCreate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a reusable reply
+ */
+export const adminTemplateDeleteMutation = (options?: Partial<Options<AdminTemplateDeleteData>>): UseMutationOptions<AdminTemplateDeleteResponse, AdminTemplateDeleteError, Options<AdminTemplateDeleteData>> => {
+    const mutationOptions: UseMutationOptions<AdminTemplateDeleteResponse, AdminTemplateDeleteError, Options<AdminTemplateDeleteData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminTemplateDelete({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Edit a reusable reply
+ */
+export const adminTemplateUpdateMutation = (options?: Partial<Options<AdminTemplateUpdateData>>): UseMutationOptions<AdminTemplateUpdateResponse, AdminTemplateUpdateError, Options<AdminTemplateUpdateData>> => {
+    const mutationOptions: UseMutationOptions<AdminTemplateUpdateResponse, AdminTemplateUpdateError, Options<AdminTemplateUpdateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminTemplateUpdate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Find accounts by ID, username, display name or email
+ *
+ * Search terms stay in the request body to keep email addresses out of URL logs.
+ */
+export const adminUsersSearchMutation = (options?: Partial<Options<AdminUsersSearchData>>): UseMutationOptions<AdminUsersSearchResponse, AdminUsersSearchError, Options<AdminUsersSearchData>> => {
+    const mutationOptions: UseMutationOptions<AdminUsersSearchResponse, AdminUsersSearchError, Options<AdminUsersSearchData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminUsersSearch({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminUserGetQueryKey = (options: Options<AdminUserGetData>) => createQueryKey('adminUserGet', options);
+
+/**
+ * Get the current account and its moderation history
+ */
+export const adminUserGetOptions = (options: Options<AdminUserGetData>) => queryOptions<AdminUserGetResponse, AdminUserGetError, AdminUserGetResponse, ReturnType<typeof adminUserGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminUserGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminUserGetQueryKey(options)
+});
+
+export const adminUserGetInfiniteQueryKey = (options: Options<AdminUserGetData>): QueryKey<Options<AdminUserGetData>> => createQueryKey('adminUserGet', options, true);
+
+/**
+ * Get the current account and its moderation history
+ */
+export const adminUserGetInfiniteOptions = (options: Options<AdminUserGetData>) => infiniteQueryOptions<AdminUserGetResponse, AdminUserGetError, InfiniteData<AdminUserGetResponse>, QueryKey<Options<AdminUserGetData>>, number | Pick<QueryKey<Options<AdminUserGetData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminUserGetData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminUserGet({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminUserGetInfiniteQueryKey(options)
+});
+
+/**
+ * Record a reasoned moderation decision, update a role or revoke sessions
+ */
+export const adminUserActMutation = (options?: Partial<Options<AdminUserActData>>): UseMutationOptions<AdminUserActResponse, AdminUserActError, Options<AdminUserActData>> => {
+    const mutationOptions: UseMutationOptions<AdminUserActResponse, AdminUserActError, Options<AdminUserActData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminUserAct({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminOverviewGetQueryKey = (options?: Options<AdminOverviewGetData>) => createQueryKey('adminOverviewGet', options);
+
+/**
+ * Section list and moderation counters
+ */
+export const adminOverviewGetOptions = (options?: Options<AdminOverviewGetData>) => queryOptions<AdminOverviewGetResponse, AdminOverviewGetError, AdminOverviewGetResponse, ReturnType<typeof adminOverviewGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminOverviewGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminOverviewGetQueryKey(options)
+});
+
+/**
+ * Create a section at the end of the list
+ */
+export const adminCategoryCreateMutation = (options?: Partial<Options<AdminCategoryCreateData>>): UseMutationOptions<AdminCategoryCreateResponse, AdminCategoryCreateError, Options<AdminCategoryCreateData>> => {
+    const mutationOptions: UseMutationOptions<AdminCategoryCreateResponse, AdminCategoryCreateError, Options<AdminCategoryCreateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminCategoryCreate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Remove an empty non-default section including a check for hidden posts
+ */
+export const adminCategoryDeleteMutation = (options?: Partial<Options<AdminCategoryDeleteData>>): UseMutationOptions<AdminCategoryDeleteResponse, AdminCategoryDeleteError, Options<AdminCategoryDeleteData>> => {
+    const mutationOptions: UseMutationOptions<AdminCategoryDeleteResponse, AdminCategoryDeleteError, Options<AdminCategoryDeleteData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminCategoryDelete({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Update a non-default section
+ */
+export const adminCategoryUpdateMutation = (options?: Partial<Options<AdminCategoryUpdateData>>): UseMutationOptions<AdminCategoryUpdateResponse, AdminCategoryUpdateError, Options<AdminCategoryUpdateData>> => {
+    const mutationOptions: UseMutationOptions<AdminCategoryUpdateResponse, AdminCategoryUpdateError, Options<AdminCategoryUpdateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminCategoryUpdate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Reorder sections with the default section pinned first
+ */
+export const adminCategoryOrderMutation = (options?: Partial<Options<AdminCategoryOrderData>>): UseMutationOptions<AdminCategoryOrderResponse, AdminCategoryOrderError, Options<AdminCategoryOrderData>> => {
+    const mutationOptions: UseMutationOptions<AdminCategoryOrderResponse, AdminCategoryOrderError, Options<AdminCategoryOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminCategoryOrder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminPostsListQueryKey = (options?: Options<AdminPostsListData>) => createQueryKey('adminPostsList', options);
+
+/**
+ * List forum materials for moderation. Defaults to visible posts.
+ */
+export const adminPostsListOptions = (options?: Options<AdminPostsListData>) => queryOptions<AdminPostsListResponse, AdminPostsListError, AdminPostsListResponse, ReturnType<typeof adminPostsListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminPostsList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminPostsListQueryKey(options)
+});
+
+export const adminPostsListInfiniteQueryKey = (options?: Options<AdminPostsListData>): QueryKey<Options<AdminPostsListData>> => createQueryKey('adminPostsList', options, true);
+
+/**
+ * List forum materials for moderation. Defaults to visible posts.
+ */
+export const adminPostsListInfiniteOptions = (options?: Options<AdminPostsListData>) => infiniteQueryOptions<AdminPostsListResponse, AdminPostsListError, InfiniteData<AdminPostsListResponse>, QueryKey<Options<AdminPostsListData>>, number | Pick<QueryKey<Options<AdminPostsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminPostsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminPostsList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminPostsListInfiniteQueryKey(options)
+});
+
+/**
+ * Move, pin or lock a post, or undo pinning or locking
+ */
+export const adminPostEditMutation = (options?: Partial<Options<AdminPostEditData>>): UseMutationOptions<AdminPostEditResponse, AdminPostEditError, Options<AdminPostEditData>> => {
+    const mutationOptions: UseMutationOptions<AdminPostEditResponse, AdminPostEditError, Options<AdminPostEditData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminPostEdit({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminPolicyGetQueryKey = (options?: Options<AdminPolicyGetData>) => createQueryKey('adminPolicyGet', options);
+
+/**
+ * Read observation settings
+ */
+export const adminPolicyGetOptions = (options?: Options<AdminPolicyGetData>) => queryOptions<AdminPolicyGetResponse, AdminPolicyGetError, AdminPolicyGetResponse, ReturnType<typeof adminPolicyGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminPolicyGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminPolicyGetQueryKey(options)
+});
+
+/**
+ * Replace observation settings at the expected version
+ */
+export const adminPolicySaveMutation = (options?: Partial<Options<AdminPolicySaveData>>): UseMutationOptions<AdminPolicySaveResponse, AdminPolicySaveError, Options<AdminPolicySaveData>> => {
+    const mutationOptions: UseMutationOptions<AdminPolicySaveResponse, AdminPolicySaveError, Options<AdminPolicySaveData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminPolicySave({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminSignalsListQueryKey = (options: Options<AdminSignalsListData>) => createQueryKey('adminSignalsList', options);
+
+/**
+ * List observations with matched rules and manual decisions
+ */
+export const adminSignalsListOptions = (options: Options<AdminSignalsListData>) => queryOptions<AdminSignalsListResponse, AdminSignalsListError, AdminSignalsListResponse, ReturnType<typeof adminSignalsListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminSignalsList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminSignalsListQueryKey(options)
+});
+
+export const adminSignalsListInfiniteQueryKey = (options: Options<AdminSignalsListData>): QueryKey<Options<AdminSignalsListData>> => createQueryKey('adminSignalsList', options, true);
+
+/**
+ * List observations with matched rules and manual decisions
+ */
+export const adminSignalsListInfiniteOptions = (options: Options<AdminSignalsListData>) => infiniteQueryOptions<AdminSignalsListResponse, AdminSignalsListError, InfiniteData<AdminSignalsListResponse>, QueryKey<Options<AdminSignalsListData>>, number | Pick<QueryKey<Options<AdminSignalsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminSignalsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminSignalsList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminSignalsListInfiniteQueryKey(options)
+});
+
+/**
+ * Record a verdict without changing the material or account
+ */
+export const adminSignalReviewMutation = (options?: Partial<Options<AdminSignalReviewData>>): UseMutationOptions<AdminSignalReviewResponse, AdminSignalReviewError, Options<AdminSignalReviewData>> => {
+    const mutationOptions: UseMutationOptions<AdminSignalReviewResponse, AdminSignalReviewError, Options<AdminSignalReviewData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminSignalReview({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminStatsGetQueryKey = (options: Options<AdminStatsGetData>) => createQueryKey('adminStatsGet', options);
+
+/**
+ * Summarize moderation over one, seven or thirty UTC calendar days
+ */
+export const adminStatsGetOptions = (options: Options<AdminStatsGetData>) => queryOptions<AdminStatsGetResponse, AdminStatsGetError, AdminStatsGetResponse, ReturnType<typeof adminStatsGetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminStatsGet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminStatsGetQueryKey(options)
+});
+
+export const adminItemsListQueryKey = (options: Options<AdminItemsListData>) => createQueryKey('adminItemsList', options);
+
+/**
+ * Find material or open complaints for a manual action
+ */
+export const adminItemsListOptions = (options: Options<AdminItemsListData>) => queryOptions<AdminItemsListResponse, AdminItemsListError, AdminItemsListResponse, ReturnType<typeof adminItemsListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminItemsList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminItemsListQueryKey(options)
+});
+
+export const adminItemsListInfiniteQueryKey = (options: Options<AdminItemsListData>): QueryKey<Options<AdminItemsListData>> => createQueryKey('adminItemsList', options, true);
+
+/**
+ * Find material or open complaints for a manual action
+ */
+export const adminItemsListInfiniteOptions = (options: Options<AdminItemsListData>) => infiniteQueryOptions<AdminItemsListResponse, AdminItemsListError, InfiniteData<AdminItemsListResponse>, QueryKey<Options<AdminItemsListData>>, number | Pick<QueryKey<Options<AdminItemsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminItemsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminItemsList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminItemsListInfiniteQueryKey(options)
+});
+
+/**
+ * Preview a selection for ten minutes, without applying it
+ */
+export const adminBatchPreviewMutation = (options?: Partial<Options<AdminBatchPreviewData>>): UseMutationOptions<AdminBatchPreviewResponse, AdminBatchPreviewError, Options<AdminBatchPreviewData>> => {
+    const mutationOptions: UseMutationOptions<AdminBatchPreviewResponse, AdminBatchPreviewError, Options<AdminBatchPreviewData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminBatchPreview({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Confirm an unchanged preview once, with a reason
+ */
+export const adminBatchApplyMutation = (options?: Partial<Options<AdminBatchApplyData>>): UseMutationOptions<AdminBatchApplyResponse, AdminBatchApplyError, Options<AdminBatchApplyData>> => {
+    const mutationOptions: UseMutationOptions<AdminBatchApplyResponse, AdminBatchApplyError, Options<AdminBatchApplyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminBatchApply({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminJournalListQueryKey = (options?: Options<AdminJournalListData>) => createQueryKey('adminJournalList', options);
+
+/**
+ * Read the unified history of administrator decisions
+ */
+export const adminJournalListOptions = (options?: Options<AdminJournalListData>) => queryOptions<AdminJournalListResponse, AdminJournalListError, AdminJournalListResponse, ReturnType<typeof adminJournalListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminJournalList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminJournalListQueryKey(options)
+});
+
+export const adminJournalListInfiniteQueryKey = (options?: Options<AdminJournalListData>): QueryKey<Options<AdminJournalListData>> => createQueryKey('adminJournalList', options, true);
+
+/**
+ * Read the unified history of administrator decisions
+ */
+export const adminJournalListInfiniteOptions = (options?: Options<AdminJournalListData>) => infiniteQueryOptions<AdminJournalListResponse, AdminJournalListError, InfiniteData<AdminJournalListResponse>, QueryKey<Options<AdminJournalListData>>, number | Pick<QueryKey<Options<AdminJournalListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminJournalListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminJournalList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminJournalListInfiniteQueryKey(options)
+});
+
+export const adminReportsListQueryKey = (options: Options<AdminReportsListData>) => createQueryKey('adminReportsList', options);
+
+/**
+ * List pending reports, hidden content or report history
+ */
+export const adminReportsListOptions = (options: Options<AdminReportsListData>) => queryOptions<AdminReportsListResponse, AdminReportsListError, AdminReportsListResponse, ReturnType<typeof adminReportsListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminReportsList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminReportsListQueryKey(options)
+});
+
+export const adminReportsListInfiniteQueryKey = (options: Options<AdminReportsListData>): QueryKey<Options<AdminReportsListData>> => createQueryKey('adminReportsList', options, true);
+
+/**
+ * List pending reports, hidden content or report history
+ */
+export const adminReportsListInfiniteOptions = (options: Options<AdminReportsListData>) => infiniteQueryOptions<AdminReportsListResponse, AdminReportsListError, InfiniteData<AdminReportsListResponse>, QueryKey<Options<AdminReportsListData>>, number | Pick<QueryKey<Options<AdminReportsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+// @ts-ignore
+{
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<AdminReportsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            query: {
+                page: pageParam
+            }
+        };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await adminReportsList({
+            ...options,
+            ...params,
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminReportsListInfiniteQueryKey(options)
+});
+
+/**
+ * Review a report with an optional sanction in a single transaction
+ */
+export const adminReportDecideMutation = (options?: Partial<Options<AdminReportDecideData>>): UseMutationOptions<AdminReportDecideResponse, AdminReportDecideError, Options<AdminReportDecideData>> => {
+    const mutationOptions: UseMutationOptions<AdminReportDecideResponse, AdminReportDecideError, Options<AdminReportDecideData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminReportDecide({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Restore the post or comment still hidden by this decision
+ */
+export const adminReportRestoreMutation = (options?: Partial<Options<AdminReportRestoreData>>): UseMutationOptions<AdminReportRestoreResponse, AdminReportRestoreError, Options<AdminReportRestoreData>> => {
+    const mutationOptions: UseMutationOptions<AdminReportRestoreResponse, AdminReportRestoreError, Options<AdminReportRestoreData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminReportRestore({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -698,6 +3166,40 @@ export const postViewMutation = (options?: Partial<Options<PostViewData>>): UseM
 };
 
 /**
+ * Submit or update my report for a comment
+ */
+export const commentReportMutation = (options?: Partial<Options<CommentReportData>>): UseMutationOptions<CommentReportResponse, CommentReportError, Options<CommentReportData>> => {
+    const mutationOptions: UseMutationOptions<CommentReportResponse, CommentReportError, Options<CommentReportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await commentReport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Submit or update my report for a profile
+ */
+export const profileReportMutation = (options?: Partial<Options<ProfileReportData>>): UseMutationOptions<ProfileReportResponse, ProfileReportError, Options<ProfileReportData>> => {
+    const mutationOptions: UseMutationOptions<ProfileReportResponse, ProfileReportError, Options<ProfileReportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await profileReport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
  * Submit or update my report for a post
  */
 export const postReportMutation = (options?: Partial<Options<PostReportData>>): UseMutationOptions<PostReportResponse, PostReportError, Options<PostReportData>> => {
@@ -755,7 +3257,7 @@ export const analyticsVisitBatchSubmitMutation = (options?: Partial<Options<Anal
 export const analyticsMetricsGetQueryKey = (options?: Options<AnalyticsMetricsGetData>) => createQueryKey('analyticsMetricsGet', options);
 
 /**
- * Aggregated analytics (requires login)
+ * Aggregated analytics for superAdmin
  */
 export const analyticsMetricsGetOptions = (options?: Options<AnalyticsMetricsGetData>) => queryOptions<AnalyticsMetricsGetResponse, AnalyticsMetricsGetError, AnalyticsMetricsGetResponse, ReturnType<typeof analyticsMetricsGetQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
