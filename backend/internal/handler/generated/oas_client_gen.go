@@ -64,6 +64,24 @@ type Invoker interface {
 	//
 	// POST /api/admin/automod/preview
 	AdminBatchPreview(ctx context.Context, request *AdminSelection) (AdminBatchPreviewRes, error)
+	// AdminCaseGet invokes adminCaseGet operation.
+	//
+	// Read incident evidence and paginated decision history.
+	//
+	// GET /api/admin/security/incidents/{id}
+	AdminCaseGet(ctx context.Context, params AdminCaseGetParams) (AdminCaseGetRes, error)
+	// AdminCaseSave invokes adminCaseSave operation.
+	//
+	// Manually open or update a security incident.
+	//
+	// POST /api/admin/security/incidents
+	AdminCaseSave(ctx context.Context, request *SecurityCaseChange) (AdminCaseSaveRes, error)
+	// AdminCasesList invokes adminCasesList operation.
+	//
+	// List manually opened security incidents for a superAdmin.
+	//
+	// GET /api/admin/security/incidents
+	AdminCasesList(ctx context.Context, params AdminCasesListParams) (AdminCasesListRes, error)
 	// AdminCategoryCreate invokes adminCategoryCreate operation.
 	//
 	// Create a section at the end of the list.
@@ -130,6 +148,12 @@ type Invoker interface {
 	//
 	// GET /api/admin/automod/items
 	AdminItemsList(ctx context.Context, params AdminItemsListParams) (AdminItemsListRes, error)
+	// AdminJournalHistory invokes adminJournalHistory operation.
+	//
+	// Read independently recorded dev journal checkpoints.
+	//
+	// GET /api/admin/security/journal
+	AdminJournalHistory(ctx context.Context, params AdminJournalHistoryParams) (AdminJournalHistoryRes, error)
 	// AdminJournalList invokes adminJournalList operation.
 	//
 	// Read the unified history of administrator decisions.
@@ -437,6 +461,18 @@ type Invoker interface {
 	//
 	// GET /api/auth/security
 	AuthSecurityGet(ctx context.Context) (AuthSecurityGetRes, error)
+	// AuthSecurityKeyApprove invokes authSecurityKeyApprove operation.
+	//
+	// Request a WebAuthn assertion for a specific action.
+	//
+	// POST /api/auth/security/keys/approve
+	AuthSecurityKeyApprove(ctx context.Context, request *KeyApproval) (AuthSecurityKeyApproveRes, error)
+	// AuthSecurityKeyAuthorize invokes authSecurityKeyAuthorize operation.
+	//
+	// Exchange a verified action assertion for one short-lived permit.
+	//
+	// POST /api/auth/security/keys/authorize
+	AuthSecurityKeyAuthorize(ctx context.Context, request *KeyVerification) (AuthSecurityKeyAuthorizeRes, error)
 	// AuthSecurityKeyCheck invokes authSecurityKeyCheck operation.
 	//
 	// Start a session-bound readiness test for one registered passkey.
@@ -1635,6 +1671,329 @@ func (c *Client) sendAdminBatchPreview(ctx context.Context, request *AdminSelect
 	}()
 
 	result, err := decodeAdminBatchPreviewResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminCaseGet invokes adminCaseGet operation.
+//
+// Read incident evidence and paginated decision history.
+//
+// GET /api/admin/security/incidents/{id}
+func (c *Client) AdminCaseGet(ctx context.Context, params AdminCaseGetParams) (AdminCaseGetRes, error) {
+	res, err := c.sendAdminCaseGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendAdminCaseGet(ctx context.Context, params AdminCaseGetParams) (res AdminCaseGetRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/admin/security/incidents/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.Int64ToString(params.ID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminCaseGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminCaseGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminCaseSave invokes adminCaseSave operation.
+//
+// Manually open or update a security incident.
+//
+// POST /api/admin/security/incidents
+func (c *Client) AdminCaseSave(ctx context.Context, request *SecurityCaseChange) (AdminCaseSaveRes, error) {
+	res, err := c.sendAdminCaseSave(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAdminCaseSave(ctx context.Context, request *SecurityCaseChange) (res AdminCaseSaveRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/security/incidents"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAdminCaseSaveRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminCaseSaveOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminCaseSaveResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminCasesList invokes adminCasesList operation.
+//
+// List manually opened security incidents for a superAdmin.
+//
+// GET /api/admin/security/incidents
+func (c *Client) AdminCasesList(ctx context.Context, params AdminCasesListParams) (AdminCasesListRes, error) {
+	res, err := c.sendAdminCasesList(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendAdminCasesList(ctx context.Context, params AdminCasesListParams) (res AdminCasesListRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/security/incidents"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "state" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "state",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.State.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "severity" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "severity",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Severity.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminCasesListOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminCasesListResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -2933,6 +3292,102 @@ func (c *Client) sendAdminItemsList(ctx context.Context, params AdminItemsListPa
 	}()
 
 	result, err := decodeAdminItemsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdminJournalHistory invokes adminJournalHistory operation.
+//
+// Read independently recorded dev journal checkpoints.
+//
+// GET /api/admin/security/journal
+func (c *Client) AdminJournalHistory(ctx context.Context, params AdminJournalHistoryParams) (AdminJournalHistoryRes, error) {
+	res, err := c.sendAdminJournalHistory(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendAdminJournalHistory(ctx context.Context, params AdminJournalHistoryParams) (res AdminJournalHistoryRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/admin/security/journal"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AdminJournalHistoryOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAdminJournalHistoryResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -8100,6 +8555,164 @@ func (c *Client) sendAuthSecurityGet(ctx context.Context) (res AuthSecurityGetRe
 	}()
 
 	result, err := decodeAuthSecurityGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AuthSecurityKeyApprove invokes authSecurityKeyApprove operation.
+//
+// Request a WebAuthn assertion for a specific action.
+//
+// POST /api/auth/security/keys/approve
+func (c *Client) AuthSecurityKeyApprove(ctx context.Context, request *KeyApproval) (AuthSecurityKeyApproveRes, error) {
+	res, err := c.sendAuthSecurityKeyApprove(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAuthSecurityKeyApprove(ctx context.Context, request *KeyApproval) (res AuthSecurityKeyApproveRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/security/keys/approve"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAuthSecurityKeyApproveRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AuthSecurityKeyApproveOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthSecurityKeyApproveResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AuthSecurityKeyAuthorize invokes authSecurityKeyAuthorize operation.
+//
+// Exchange a verified action assertion for one short-lived permit.
+//
+// POST /api/auth/security/keys/authorize
+func (c *Client) AuthSecurityKeyAuthorize(ctx context.Context, request *KeyVerification) (AuthSecurityKeyAuthorizeRes, error) {
+	res, err := c.sendAuthSecurityKeyAuthorize(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendAuthSecurityKeyAuthorize(ctx context.Context, request *KeyVerification) (res AuthSecurityKeyAuthorizeRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/auth/security/keys/authorize"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAuthSecurityKeyAuthorizeRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityCookieAuth(ctx, AuthSecurityKeyAuthorizeOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"CookieAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeAuthSecurityKeyAuthorizeResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

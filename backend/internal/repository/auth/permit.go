@@ -38,8 +38,8 @@ func (r *AuthRepo) Authorize(ctx context.Context, o Owner, proof Proof, fingerpr
 	err = r.verified(ctx, o, proof, func(tx pgx.Tx, mandatory bool, _ string) error {
 		var allowed bool
 		if e := tx.QueryRow(ctx, `SELECT EXISTS (
-   SELECT FROM security_sessions ss WHERE ss.session_id=$1 AND
-   (($3 AND ss.verified AND EXISTS(SELECT FROM security_admin_admissions WHERE user_id=$2))
+   SELECT FROM security_sessions ss WHERE ss.session_id=$1 AND ss.verified AND
+   (($3 AND EXISTS(SELECT FROM security_admin_admissions WHERE user_id=$2))
     OR (NOT $3 AND EXISTS(SELECT FROM admin_active_staff WHERE user_id=$2))))`, o.Session, o.ID, mandatory).Scan(&allowed); e != nil {
 			return e
 		}
@@ -50,21 +50,31 @@ func (r *AuthRepo) Authorize(ctx context.Context, o Owner, proof Proof, fingerpr
 		if e != nil {
 			return e
 		}
-		if mandatory && seed == "" {
+		if seed == "" {
 			return ErrMandatory
 		}
-		out.Token = rand.Text()
-		key := sha256.Sum256([]byte(out.Token))
-		if _, e = tx.Exec(ctx, "DELETE FROM security_action_permits WHERE expires_at<=statement_timestamp()"); e != nil {
-			return e
-		}
-		if e = tx.QueryRow(ctx, `INSERT INTO security_action_permits(token_digest,session_id,signature,expires_at)
-     VALUES($1,$2,$3,clock_timestamp()+interval '90 seconds') RETURNING expires_at`, key[:], o.Session, signPermit(out.Token, o, digest)).Scan(&out.ExpiresAt); e != nil {
-			return e
-		}
-		return audit(ctx, tx, o.ID, "action_authorized")
+		return issuePermit(ctx, tx, o, digest, &out, "action_authorized")
 	})
 	return
+}
+
+// Called under the credential lock after verifying the current factor or a
+// user-verified assertion. Both routes yield the same one-use capability.
+func issuePermit(ctx context.Context, tx pgx.Tx, o Owner, digest []byte, out *Permit, kind string) error {
+	if len(digest) != sha256.Size {
+		return ErrPermit
+	}
+	var e error
+	out.Token = rand.Text()
+	key := sha256.Sum256([]byte(out.Token))
+	if _, e = tx.Exec(ctx, "DELETE FROM security_action_permits WHERE expires_at<=statement_timestamp()"); e != nil {
+		return e
+	}
+	if e = tx.QueryRow(ctx, `INSERT INTO security_action_permits(token_digest,session_id,signature,expires_at)
+     VALUES($1,$2,$3,clock_timestamp()+interval '90 seconds') RETURNING expires_at`, key[:], o.Session, signPermit(out.Token, o, digest)).Scan(&out.ExpiresAt); e != nil {
+		return e
+	}
+	return audit(ctx, tx, o.ID, kind)
 }
 
 // Consume before starting the business transaction, including on a bad

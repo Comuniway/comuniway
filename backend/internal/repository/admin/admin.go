@@ -92,7 +92,7 @@ func (s *Store) withStaffSession(ctx context.Context, session Session, mode acce
 				return err
 			}
 			// A concurrent suspension may have finished while waiting for the lock.
-			if err = tx.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM admin_active_staff WHERE user_id=$1)", session.UserID).Scan(&active); err != nil {
+			if err = tx.QueryRow(ctx, "SELECT EXISTS(SELECT FROM admin_active_staff WHERE user_id=$1) AND EXISTS(SELECT FROM security_sessions WHERE session_id=$2 AND verified)", session.UserID, session.ID).Scan(&active); err != nil {
 				return err
 			}
 			if !active {

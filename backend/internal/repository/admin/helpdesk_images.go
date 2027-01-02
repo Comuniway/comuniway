@@ -65,19 +65,30 @@ func (s *Store) SaveSupportImage(ctx context.Context, session Session, data []by
 }
 
 func (s *Store) SupportImage(ctx context.Context, session Session, id int) (file io.ReadCloser, err error) {
-	err = s.transaction(ctx, session, read, false, func(tx pgx.Tx, _ string) error {
+	err = s.transaction(ctx, session, read, false, func(tx pgx.Tx, role string) error {
 		var key uuid.UUID
-		e := tx.QueryRow(ctx, `SELECT i.storage_key FROM support_images i
-   LEFT JOIN support_messages m ON m.id=i.message_id
-   LEFT JOIN support_tickets t ON t.id=m.ticket_id
-   WHERE i.id=$1 AND ((i.message_id IS NULL AND i.owner_id=$2)
-       OR (t.requester_id=$2 AND NOT m.private)
-       OR support_can_view($2,t.id))`, id, session.UserID).Scan(&key)
+		var personal bool
+		e := tx.QueryRow(ctx, `SELECT storage_key,personal FROM (
+     SELECT i.storage_key,t.id AS ticket_id,
+       coalesce((i.message_id IS NULL AND i.owner_id=$2)
+         OR (t.requester_id=$2 AND NOT m.private),false) AS personal
+     FROM support_images i
+     LEFT JOIN support_messages m ON m.id=i.message_id
+     LEFT JOIN support_tickets t ON t.id=m.ticket_id
+     WHERE i.id=$1
+   ) image WHERE personal OR support_can_view($2,ticket_id)`, id, session.UserID).Scan(&key, &personal)
 		if errors.Is(e, pgx.ErrNoRows) {
 			return ErrForbidden
 		}
 		if e != nil {
 			return e
+		}
+		// This endpoint is shared with forum members. Require an open panel
+		// session only when access actually depends on a staff permission.
+		if !personal {
+			if e = requireWindow(PanelRequest(ctx, false), tx, session, role, false); e != nil {
+				return e
+			}
 		}
 		file, e = s.files.ReadSupport(key)
 		return e

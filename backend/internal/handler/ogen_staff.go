@@ -39,7 +39,7 @@ func (h *OgenHandler) StaffTeamGet(ctx context.Context) (api.StaffTeamGetRes, er
 			BannerUrl: api.NewOptString(m.BannerURL), Online: api.NewOptBool(m.Online),
 			RoleId: m.RoleID, RoleName: m.RoleName, Rank: m.Rank, Permissions: m.Permissions,
 			AllCategories: m.AllCategories, CategoryIds: m.CategoryIDs, GrantedBy: m.GrantedBy,
-			Suspended: m.Suspended, Revision: m.Revision, Active: m.Active}
+			Suspended: m.Suspended, Revision: m.Revision, Active: m.Active, FactorEnabled: api.NewOptBool(m.FactorEnabled)}
 		if m.GrantedAt != nil {
 			row.GrantedAt.SetTo(*m.GrantedAt)
 		}

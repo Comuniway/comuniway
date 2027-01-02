@@ -123,3 +123,28 @@ func (h *OgenHandler) AuthSecurityKeyVerify(ctx context.Context, p *api.KeyVerif
 	}
 	return &api.AuthSecurityKeyVerifyNoContent{}, nil
 }
+
+func (h *OgenHandler) AuthSecurityKeyApprove(ctx context.Context, p *api.KeyApproval) (api.AuthSecurityKeyApproveRes, error) {
+	if e := h.allowKey(ctx); e != nil {
+		return nil, e
+	}
+	v, e := h.accounts.BeginKeyApproval(ctx, h.keys, securityOwner(ctx), p.Fingerprint)
+	if e != nil {
+		return nil, e
+	}
+	return &api.KeyChallenge{ID: uuid.UUID(v.ID), Options: v.Options}, nil
+}
+
+func (h *OgenHandler) AuthSecurityKeyAuthorize(ctx context.Context, p *api.KeyVerification) (api.AuthSecurityKeyAuthorizeRes, error) {
+	if e := h.allowKey(ctx); e != nil {
+		return nil, e
+	}
+	v, e := h.accounts.FinishKeyApproval(ctx, h.keys, securityOwner(ctx), guuid.UUID(p.ID), p.Credential)
+	if e != nil {
+		if errors.Is(e, auth.ErrKey) {
+			h.accounts.Attempt(ctx, securityOwner(ctx).ID, "factor_failed")
+		}
+		return nil, e
+	}
+	return &api.ActionPermit{Token: v.Token, ExpiresAt: v.ExpiresAt}, nil
+}

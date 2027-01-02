@@ -181,22 +181,38 @@ const memberName = (person: StaffMember) =>
 
 function MemberStatus({ person }: { person: StaffMember }) {
   return (
-    <span
-      className={cn(
-        'inline-flex min-h-[30px] w-fit items-center gap-2 rounded-[9px] px-3 text-sm font-semibold',
-        person.active
-          ? 'bg-[#62dbaf]/10 text-[#62dbaf]'
+    <span className='inline-flex flex-wrap items-center gap-2'>
+      <span
+        className={cn(
+          'inline-flex min-h-[30px] w-fit items-center gap-2 rounded-[9px] px-3 text-sm font-semibold',
+          person.active
+            ? 'bg-[#62dbaf]/10 text-[#62dbaf]'
+            : person.suspended
+              ? 'bg-[#f2b769]/10 text-[#f2b769]'
+              : 'bg-white/5 text-[#b7bbd0]',
+        )}
+      >
+        <span
+          aria-hidden
+          className='size-1.5 shrink-0 rounded-full bg-current'
+        />
+        {person.active
+          ? 'Активен'
           : person.suspended
-            ? 'bg-[#f2b769]/10 text-[#f2b769]'
-            : 'bg-white/5 text-[#b7bbd0]',
+            ? 'На паузе'
+            : 'Нет доступа'}
+      </span>
+      {person.factorEnabled !== undefined && (
+        <span
+          className={
+            person.factorEnabled
+              ? 'text-xs font-medium text-emerald-300'
+              : 'text-xs font-medium text-amber-200'
+          }
+        >
+          {person.factorEnabled ? '2FA подключена' : 'Нет 2FA'}
+        </span>
       )}
-    >
-      <span aria-hidden className='size-1.5 shrink-0 rounded-full bg-current' />
-      {person.active
-        ? 'Активен'
-        : person.suspended
-          ? 'На паузе'
-          : 'Нет доступа'}
     </span>
   );
 }
@@ -557,6 +573,11 @@ const filters = [
   ['Действующие', (m: StaffMember) => m.active],
   ['На паузе', (m: StaffMember) => m.suspended],
   ['В сети', (m: StaffMember) => m.online],
+  [
+    'Без 2FA',
+    (m: StaffMember) =>
+      m.factorEnabled === false && !!(m.roleId || m.rank === 4),
+  ],
 ] as const;
 const line =
   'grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-[18px] text-left @[740px]:grid-cols-[34%_27%_16%_1fr_16px]';

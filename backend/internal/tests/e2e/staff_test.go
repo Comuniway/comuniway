@@ -19,6 +19,22 @@ const (
 	staffGrantsPath = staffTeamPath + "/grants"
 )
 
+// Use the same enrollment and session rotation as a real staff member.
+func protectedStaffSession(t *testing.T) (ForumUser, *httpexpect.Expect) {
+	t.Helper()
+	u, c, _ := protectedStaffCodes(t)
+	return u, c
+}
+
+func protectedStaffCodes(t *testing.T) (ForumUser, *httpexpect.Expect, []string) {
+	t.Helper()
+	u := testUserCreateOk(t, globalConfig.URL)
+	cookie, _, codes := enrollAuthenticator(t, u, testAuthLoginOk(t, globalConfig.URL, u))
+	c := forumSession(t, cookie)
+	c.POST(securityURL + "/confirm").WithJSON(map[string]string{"password": u.Password, "code": codes[0]}).Expect().Status(204)
+	return u, c, codes[1:]
+}
+
 func readStaffAccess(a *httpexpect.Expect) api.StaffAccess {
 	var profile api.StaffAccess
 	res := a.GET(staffSelfPath).Expect().Status(200)
@@ -47,7 +63,7 @@ func staffPreset(t *testing.T, a *httpexpect.Expect, rank int) api.StaffRole {
 func TestAdminStaffPermissions(t *testing.T) {
 	owner, _, a := administrator(t)
 	other, _, _ := administrator(t)
-	user, c := memberSession(t)
+	user, c := protectedStaffSession(t)
 	setRole(t, user.ID, "moderator")
 	guest := expectCreate(t, globalConfig.URL)
 	guest.GET(staffSelfPath).Expect().Status(401)
@@ -76,7 +92,7 @@ func TestAdminStaffPermissions(t *testing.T) {
 
 func TestAdminStaffGrantLifecycle(t *testing.T) {
 	owner, _, a := administrator(t)
-	user, c := memberSession(t)
+	user, c := protectedStaffSession(t)
 	r := staffPreset(t, a, 3)
 	g := api.StaffGrantChange{UserId: user.ID, RoleId: r.ID, RoleRevision: r.Revision, CategoryIds: []int{0},
 		Password: owner.Password, Reason: "Помощь в разделе"}
@@ -129,7 +145,7 @@ func TestAdminStaffGrantLifecycle(t *testing.T) {
 
 func TestAdminStaffCustomRole(t *testing.T) {
 	owner, _, a := administrator(t)
-	user, c := memberSession(t)
+	user, c := protectedStaffSession(t)
 	in := api.StaffRoleChange{Name: "Помощник " + user.Name, Rank: 1, Permissions: []string{"reports", "warn"},
 		Password: owner.Password, Reason: "Поддержка форума"}
 	c.PUT(staffRolesPath).WithJSON(in).Expect().Status(403)
@@ -178,7 +194,7 @@ func TestAdminStaffRoleBoundaries(t *testing.T) {
 
 func TestAdminStaffCategoryRemoval(t *testing.T) {
 	owner, _, a := administrator(t)
-	user, c := memberSession(t)
+	user, c := protectedStaffSession(t)
 	r := staffPreset(t, a, 1)
 	var ids []int
 	for _, prefix := range []string{"Новости ", "Вопросы "} {

@@ -29,6 +29,18 @@ type AdminBatchPreviewRes interface {
 	adminBatchPreviewRes()
 }
 
+type AdminCaseGetRes interface {
+	adminCaseGetRes()
+}
+
+type AdminCaseSaveRes interface {
+	adminCaseSaveRes()
+}
+
+type AdminCasesListRes interface {
+	adminCasesListRes()
+}
+
 type AdminCategoryCreateRes interface {
 	adminCategoryCreateRes()
 }
@@ -71,6 +83,10 @@ type AdminEscalateRes interface {
 
 type AdminItemsListRes interface {
 	adminItemsListRes()
+}
+
+type AdminJournalHistoryRes interface {
+	adminJournalHistoryRes()
 }
 
 type AdminJournalListRes interface {
@@ -271,6 +287,14 @@ type AuthSecurityDisableRes interface {
 
 type AuthSecurityGetRes interface {
 	authSecurityGetRes()
+}
+
+type AuthSecurityKeyApproveRes interface {
+	authSecurityKeyApproveRes()
+}
+
+type AuthSecurityKeyAuthorizeRes interface {
+	authSecurityKeyAuthorizeRes()
 }
 
 type AuthSecurityKeyCheckRes interface {

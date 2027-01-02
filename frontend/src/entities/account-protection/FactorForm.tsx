@@ -6,6 +6,7 @@ import Image from 'next/image';
 
 import { type ActionIntent, fingerprint, permission } from './intent';
 import { fieldClass, mainAction, minorAction, timeLabel } from './model';
+import { approveAction, reason, useWebAuthn } from './Passkeys';
 
 import {
   authSecurityActivate,
@@ -35,6 +36,7 @@ export function FactorForm({
   onDone,
   inviteRequired = false,
   mandatory = false,
+  hasKey = false,
   intent,
   onCancel,
 }: {
@@ -43,6 +45,7 @@ export function FactorForm({
   onDone: (token?: string) => void;
   inviteRequired?: boolean;
   mandatory?: boolean;
+  hasKey?: boolean;
   intent?: ActionIntent;
   onCancel?: () => void;
 }) {
@@ -59,7 +62,17 @@ export function FactorForm({
     : action === 'setup' && enabled
       ? 'Заменить приложение'
       : titles[action];
-  const second = !!enrollment || enabled;
+  const { available, pendingRef } = useWebAuthn();
+  const [preferKey, setPreferKey] = useState(true);
+  const allowKey =
+    !!available &&
+    hasKey &&
+    !enrollment &&
+    (!!intent ||
+      (action === 'setup' && mandatory && enabled && !inviteRequired));
+  const byKey = allowKey && preferKey;
+  const needsPassword = !(byKey && intent);
+  const second = !!enrollment || (enabled && !byKey);
   useEffect(() => {
     if (!enrollment) return;
     const timer = window.setTimeout(
@@ -77,20 +90,27 @@ export function FactorForm({
   }, [enrollment]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || pendingRef.current) return;
     const form = event.currentTarget;
     const values = new FormData(form);
     const password = enrollment
       ? pass.current
       : String(values.get('password') ?? '');
     const code = String(values.get('code') ?? '').trim();
-    if (!password || (second && !code)) {
+    if ((needsPassword && !password) || (second && !code)) {
       setError('Заполните обязательные поля.');
       return;
     }
     setPending(true);
     setError('');
+    const controller = new AbortController();
+    pendingRef.current = controller;
+    const authorize = (digest: string) =>
+      byKey
+        ? approveAction(digest, controller.signal)
+        : permission(digest, password, code);
     const opts = {
+      signal: controller.signal,
       body: { password, code: code || undefined },
       throwOnError: true as const,
     };
@@ -109,7 +129,8 @@ export function FactorForm({
         return;
       }
       if (intent) {
-        const token = await permission(intent.fingerprint, password, code);
+        const token = await authorize(intent.fingerprint);
+        if (controller.signal.aborted) return;
         form.reset();
         onDone(token);
         return;
@@ -135,17 +156,16 @@ export function FactorForm({
         const once = mandatory && enabled && !inviteRequired;
         const body = once ? { password } : { ...opts.body, invitation };
         const token = once
-          ? await permission(
+          ? await authorize(
               await fingerprint(
                 'POST',
                 '/api/auth/security/setup',
                 JSON.stringify(body),
               ),
-              password,
-              code,
             )
           : undefined;
         const { data } = await authSecuritySetup({
+          signal: controller.signal,
           body,
           headers: token ? { 'X-Action-Proof': token } : undefined,
           throwOnError: true,
@@ -166,13 +186,15 @@ export function FactorForm({
       form.reset();
       onDone();
     } catch (err) {
-      setError(securityMessage(err));
+      if (controller.signal.aborted) return;
+      setError(byKey ? reason(err) : securityMessage(err));
       const input = form.elements.namedItem('code');
       if (input instanceof HTMLInputElement) {
         input.value = '';
         input.focus();
       }
     } finally {
+      pendingRef.current = null;
       setPending(false);
     }
   }
@@ -266,7 +288,7 @@ export function FactorForm({
             {action === 'setup' && (
               <p className='text-sm leading-6 text-slate-300'>
                 {enabled
-                  ? 'Для замены подтвердите старое приложение или используйте резервный код. Прежняя привязка сохранится до подтверждения нового устройства.'
+                  ? 'Подтвердите замену доступным способом. Прежнее приложение продолжит работать до подтверждения нового устройства.'
                   : 'Понадобится Google Authenticator или другое приложение с одноразовыми кодами.'}{' '}
                 После подключения остальные сеансы завершатся и вы получите
                 десять новых резервных кодов.
@@ -350,16 +372,57 @@ export function FactorForm({
                 доступ к панели нужно подтвердить снова.
               </p>
             )}
-            <label>
-              Текущий пароль
-              <input
-                className={fieldClass}
-                type='password'
-                name='password'
-                autoComplete='current-password'
-                required
-              />
-            </label>
+            {allowKey && (
+              <div className='grid min-w-0 gap-2'>
+                <div
+                  role='group'
+                  aria-label='Способ подтверждения'
+                  className='flex flex-wrap gap-2'
+                >
+                  <button
+                    type='button'
+                    aria-pressed={byKey}
+                    onClick={() => {
+                      setPreferKey(true);
+                      setError('');
+                    }}
+                    className={byKey ? mainAction : minorAction}
+                  >
+                    Ключ доступа
+                  </button>
+                  <button
+                    type='button'
+                    aria-pressed={!byKey}
+                    onClick={() => {
+                      setPreferKey(false);
+                      setError('');
+                    }}
+                    className={!byKey ? mainAction : minorAction}
+                  >
+                    Пароль и код
+                  </button>
+                </div>
+                {byKey && (
+                  <p className='text-sm text-slate-300'>
+                    {intent
+                      ? 'Устройство попросит подтвердить вашу личность для этой операции.'
+                      : 'Для замены приложения введите пароль и подтвердите действие ключом доступа.'}
+                  </p>
+                )}
+              </div>
+            )}
+            {needsPassword && (
+              <label>
+                Текущий пароль
+                <input
+                  className={fieldClass}
+                  type='password'
+                  name='password'
+                  autoComplete='current-password'
+                  required
+                />
+              </label>
+            )}
           </>
         )}
         {second && (
@@ -392,11 +455,13 @@ export function FactorForm({
             <LuShieldCheck aria-hidden />
             {pending
               ? 'Проверяем…'
-              : enrollment
-                ? 'Подтвердить код'
-                : action === 'setup' || action === 'rescue'
-                  ? 'Получить QR-код'
-                  : title}
+              : byKey
+                ? 'Подтвердить ключом доступа'
+                : enrollment
+                  ? 'Подтвердить код'
+                  : action === 'setup' || action === 'rescue'
+                    ? 'Получить QR-код'
+                    : title}
           </button>
           {(onCancel || enrollment) && (
             <button

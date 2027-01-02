@@ -172,6 +172,48 @@ async function passkeyLifecycle() {
     await expect(
       page.getByRole('navigation', { name: 'Управление форумом' }),
     ).toBeVisible();
+    const navigation = page.getByRole('navigation', {
+      name: 'Управление форумом',
+    });
+    await button(navigation, /^Пользователи/).click();
+    await button(page, 'Открыть карточку @' + fixture.author).click();
+    await button(
+      page.getByRole('region', { name: 'Карточка пользователя' }),
+      'Изменить роль',
+    ).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('combobox').selectOption('member');
+    await dialog
+      .getByLabel('Причина решения')
+      .fill('Одноразовое подтверждение ключом');
+    await dialog.getByLabel('Ваш пароль').fill(fixture.keyPassword);
+    await button(dialog, 'Изменить роль').click();
+    const approval = page.getByRole('dialog', {
+      name: 'Подтверждение важного действия',
+    });
+    await expect(approval.getByText(/Смена роли пользователя/)).toBeVisible();
+    await button(approval, 'Пароль и код').click();
+    await expect(
+      approval.getByLabel('Код приложения или резервный код'),
+    ).toBeVisible();
+    await button(approval, 'Ключ доступа').click();
+    await expect(
+      approval.getByLabel('Код приложения или резервный код'),
+    ).toHaveCount(0);
+    const attested = page.waitForResponse((r) =>
+      r.url().endsWith('/keys/authorize'),
+    );
+    const applied = page.waitForResponse(
+      (r) => r.url().endsWith('/actions') && r.request().method() === 'POST',
+    );
+    await button(approval, 'Подтвердить ключом доступа').click();
+    expect((await attested).status()).toBe(200);
+    expect((await applied).status()).toBe(204);
+    const status = await page.request.get('/api/auth/security');
+    expect((await status.json()).confirmSeconds).toBe(0);
+    console.log(
+      'Passkey approved one role change without a general authorization window',
+    );
     await page.goto('/profile/settings/');
     await expect(keys.getByText(/последнее использование/)).toBeVisible();
     await button(keys, 'Отозвать ключ Локальный ключ').click();
@@ -277,6 +319,71 @@ try {
       () => document.documentElement.scrollWidth <= window.innerWidth + 1,
     ),
   ).toBe(true);
+  await button(center, /^Разобрать событие №/)
+    .first()
+    .click();
+  await center
+    .getByLabel('Комментарий к инциденту')
+    .fill('Проверка назначения');
+  await center.getByLabel('Ответственный').selectOption(fixture.login);
+  await center.getByLabel('Уровень риска').selectOption('critical');
+  await button(center, 'Создать инцидент').click();
+  await expect(
+    center.getByRole('region', { name: 'Хронология инцидента' }),
+  ).toBeVisible();
+  expect(
+    await setup.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+    ),
+  ).toBe(true);
+  await center.getByLabel('Статус инцидента').selectOption('closed');
+  await center
+    .getByLabel('Комментарий к инциденту')
+    .fill('Назначение проверено');
+  await button(center, 'Сохранить решение').click();
+  await expect(
+    center.getByText('Назначение проверено', { exact: true }),
+  ).toBeVisible();
+  await button(center, 'К списку').click();
+  await center.getByLabel('Фильтр по статусу').selectOption('closed');
+  await expect(
+    center.getByText('Критический риск', { exact: true }),
+  ).toBeVisible();
+  for (const [section, title] of [
+    ['Сотрудники и 2FA', 'Защита сотрудников'],
+    ['Сверка журнала', 'Независимая сверка'],
+    ['Выкладки', 'Готовность к откату'],
+  ]) {
+    await button(center, section).click();
+    await expect(center.getByRole('heading', { name: title })).toBeVisible();
+    if (section === 'Сотрудники и 2FA') {
+      const link = center.getByRole('link', { name: /Мои устройства/ });
+      const [profile] = await Promise.all([
+        setup.context().waitForEvent('page', { timeout: 10000 }),
+        link.click({ modifiers: ['ControlOrMeta'] }),
+      ]);
+      await expect(profile).toHaveURL(/\/profile\/settings\/?#security$/);
+      await expect(
+        profile
+          .locator('#security')
+          .getByRole('heading', { name: 'Двухфакторная аутентификация' }),
+      ).toBeVisible();
+      await profile.close();
+    }
+    expect(
+      await setup.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+      ),
+    ).toBe(true);
+  }
+  const download = setup.waitForEvent('download');
+  await button(center, 'Скачать отчёт о готовности').click();
+  expect((await download).suggestedFilename()).toMatch(
+    /^dev-rollback-.*\.json$/,
+  );
+  console.log(
+    'Mobile incident timeline, manual decisions, staff factors and review reports passed',
+  );
   await setup.clock.fastForward(16 * 60 * 1000);
   await expect(setup.getByText(/Время доступа к панели истекло/)).toBeVisible();
   await expect(center).toBeHidden();

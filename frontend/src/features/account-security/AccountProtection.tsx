@@ -195,6 +195,7 @@ export function AccountProtection(props: Props) {
   function updated() {
     refresh();
     void client.invalidateQueries({ queryKey: noticeKey(String(id)) });
+    void client.invalidateQueries({ queryKey: ['staff-access', String(id)] });
   }
   function done() {
     setAction(undefined);
@@ -251,6 +252,19 @@ export function AccountProtection(props: Props) {
           >
             {state.enabled ? 'Подключена' : 'Не подключена'}
           </span>
+          {state.staffRequired && (
+            <span
+              className={
+                state.enabled
+                  ? 'text-sm text-slate-300'
+                  : 'text-sm text-amber-200'
+              }
+            >
+              {state.enabled
+                ? 'Обязательна для работы в команде'
+                : 'Подключите 2FA для доступа к рабочим разделам. Ваше назначение сохранено.'}
+            </span>
+          )}
           {state.mandatory && (
             <span className='text-sm text-slate-300'>
               Обязательна для главного администратора
@@ -284,6 +298,7 @@ export function AccountProtection(props: Props) {
               action={action}
               enabled={state.enabled}
               mandatory={state.mandatory}
+              hasKey={!!state.keys?.length}
               inviteRequired={state.inviteRequired}
               onDone={done}
               onCancel={() => setAction(undefined)}
@@ -315,7 +330,7 @@ export function AccountProtection(props: Props) {
                 ? 'Обновить резервные коды'
                 : 'Создать резервные коды'}
             </button>
-            {state.enabled && !state.mandatory && (
+            {state.enabled && !state.mandatory && !state.staffRequired && (
               <button
                 type='button'
                 className={minorAction}

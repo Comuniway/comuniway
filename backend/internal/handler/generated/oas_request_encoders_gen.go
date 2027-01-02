@@ -84,6 +84,20 @@ func encodeAdminBatchPreviewRequest(
 	return nil
 }
 
+func encodeAdminCaseSaveRequest(
+	req *SecurityCaseChange,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeAdminCategoryCreateRequest(
 	req *AdminCategoryInput,
 	r *http.Request,
@@ -492,6 +506,34 @@ func encodeAuthSecurityConfirmRequest(
 
 func encodeAuthSecurityDisableRequest(
 	req *SecurityProof,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeAuthSecurityKeyApproveRequest(
+	req *KeyApproval,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeAuthSecurityKeyAuthorizeRequest(
+	req *KeyVerification,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

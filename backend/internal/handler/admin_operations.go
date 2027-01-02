@@ -54,7 +54,7 @@ func (h *OgenHandler) AdminOperationsGet(ctx context.Context) (api.AdminOperatio
 		out.Revision.SetTo(revision)
 	}
 	for i, r := range stats.Releases {
-		out.Releases[i] = api.AdminReleaseRecord{StartedAt: r.StartedAt, Revision: r.Revision, Core: r.Core, Admin: r.Admin}
+		out.Releases[i] = api.AdminReleaseRecord{StartedAt: r.StartedAt, Revision: r.Revision, Core: r.Core, Admin: r.Admin, Protection: api.NewOptInt(r.Protection)}
 	}
 	if stats.LastBackup != nil {
 		out.LastBackup.SetTo(backupResponse(*stats.LastBackup))

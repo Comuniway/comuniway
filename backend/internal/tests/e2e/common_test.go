@@ -48,6 +48,7 @@ func postgresStart(ctx context.Context) (stop func()) {
 			"../../repository/migrations/admin/000022_visit_rollups.up.sql",
 			"../../repository/migrations/admin/000023_account_protection.up.sql",
 			"../../repository/migrations/admin/000024_admin_assurance.up.sql",
+			"../../repository/migrations/admin/000025_admin_defense.up.sql",
 		),
 		postgres.WithDatabase(globalConfig.DbName),
 		postgres.WithUsername(globalConfig.DbUser),

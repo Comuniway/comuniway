@@ -33,7 +33,7 @@ type KeyInfo struct {
 type State struct {
 	Keys                                    []KeyInfo
 	InviteRequired                          bool
-	Enabled, Mandatory                      bool
+	Enabled, Mandatory, StaffRequired       bool
 	Remaining, AdminSeconds, ConfirmSeconds int
 	Expires                                 *time.Time
 	Devices                                 []Device
@@ -70,9 +70,10 @@ func (r *AuthRepo) SecurityState(ctx context.Context, o Owner) (s State, err err
       greatest(0,floor(extract(epoch FROM ss.step_until-statement_timestamp())))::int,
       (SELECT count(*) FROM security_codes WHERE user_id=u.id AND expires_at>statement_timestamp()),
       (SELECT min(expires_at) FROM security_codes WHERE user_id=u.id AND expires_at>statement_timestamp()),
- u.role='superAdmin' AND NOT EXISTS(SELECT FROM security_admin_admissions a WHERE a.user_id=u.id)
+ u.role='superAdmin' AND NOT EXISTS(SELECT FROM security_admin_admissions a WHERE a.user_id=u.id),
+ u.role<>'superAdmin' AND security_staff_assigned(u.id)
       FROM users u LEFT JOIN security_factors f ON u.id=f.user_id LEFT JOIN security_sessions ss ON ss.session_id=$2
-      WHERE u.id=$1`, o.ID, o.Session).Scan(&s.Mandatory, &s.Enabled, &s.AdminSeconds, &s.ConfirmSeconds, &s.Remaining, &s.Expires, &s.InviteRequired)
+      WHERE u.id=$1`, o.ID, o.Session).Scan(&s.Mandatory, &s.Enabled, &s.AdminSeconds, &s.ConfirmSeconds, &s.Remaining, &s.Expires, &s.InviteRequired, &s.StaffRequired)
 		if e != nil {
 			return e
 		}
@@ -113,7 +114,7 @@ func (r *AuthRepo) SecurityState(ctx context.Context, o Owner) (s State, err err
 	return
 }
 
-const noticeKinds = `('new_device','password_recovered','factor_disabled','factor_enabled','backup_used','email_changed','invite_issued','rescue_issued','rescue_started','rescue_completed','key_added','key_revoked','factor_replaced','password_changed','codes_issued')`
+const noticeKinds = `('staff_factor_required','new_device','password_recovered','factor_disabled','factor_enabled','backup_used','email_changed','invite_issued','rescue_issued','rescue_started','rescue_completed','key_added','key_revoked','factor_replaced','password_changed','codes_issued')`
 
 func (r *AuthRepo) Notice(ctx context.Context, o Owner) (n Notice, err error) {
 	err = r.own(ctx, o, false, func(tx pgx.Tx) error {

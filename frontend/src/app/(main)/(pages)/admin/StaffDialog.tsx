@@ -66,6 +66,7 @@ export function StaffDialog({
           'admin_forbidden',
           'admin_protected_account',
           'admin_restricted_role',
+          'staff_mfa_required',
           'admin_user_not_found',
         ].includes(code)
       ) {

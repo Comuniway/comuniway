@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   LuKeyRound,
   LuLogIn,
@@ -12,9 +12,16 @@ import { useQuery } from '@tanstack/react-query';
 
 import AdminPager from './AdminPager';
 import { panel } from './AdminStatistics';
-import { AdminTitle } from './AdminTitle';
+import { AdminTabs, AdminTitle } from './AdminTitle';
 import { DashboardPeriod, type PeriodSelection } from './DashboardPeriod';
 import { useAdminQueries } from './model';
+import SecurityCases from './SecurityCases';
+import {
+  IntegrityPanel,
+  JournalReceipts,
+  ReleaseSafety,
+  StaffProtection,
+} from './SecurityEvidence';
 import TrendChart from './Trend';
 
 import { eventLabel, timeLabel } from '@/entities/account-protection';
@@ -124,7 +131,13 @@ function description(raw: string) {
   }
 }
 
-function Row({ item }: { item: SecurityEvent }) {
+function Row({
+  item,
+  review,
+}: {
+  item: SecurityEvent;
+  review: (e: SecurityEvent) => void;
+}) {
   const risk = item.level === 'warning' || item.level === 'high';
   return (
     <li className='grid gap-2 py-4 text-sm'>
@@ -162,102 +175,37 @@ function Row({ item }: { item: SecurityEvent }) {
           {[item.device, item.network].filter(Boolean).join(' · ')}
         </p>
       )}
-      {(item.previous || item.following) && (
-        <details>
-          <summary className='cursor-pointer text-violet-300'>
-            Изменения прав · {item.actor ? '@' + item.actor : 'вне панели'}
-          </summary>
-          <div className='mt-3 grid gap-2 md:grid-cols-2'>
-            {[item.previous, item.following].map((s, i) => (
-              <div key={i} className='rounded-xl bg-[#10121e] p-3 break-words'>
-                <span className='text-sm text-slate-400'>
-                  {i ? 'Стало' : 'Было'}
-                </span>
-                <p className='mt-1 leading-6'>{description(s)}</p>
-              </div>
-            ))}
-          </div>
-        </details>
-      )}
-    </li>
-  );
-}
-
-function IntegrityPanel({
-  value,
-}: {
-  value: AdminSecurityReport['integrity'];
-}) {
-  const [saved, setSaved] = useState('');
-  const point = value.archived + ':' + value.head;
-  return (
-    <section
-      aria-label='Целостность журнала'
-      className={cn(panel, 'grid min-w-0 gap-3')}
-    >
-      <div className='flex flex-wrap items-center justify-between gap-3'>
-        <h2 className='flex items-center gap-2 text-lg font-bold'>
-          <LuShieldCheck aria-hidden className='text-violet-300' />
-          Целостность журнала
-        </h2>
-        {value.checkedAt && (
-          <span className='text-sm text-slate-400'>
-            Проверено {timeLabel(value.checkedAt)}
-          </span>
-        )}
-      </div>
-      {value.problems > 0 ? (
-        <p role='alert' className='text-rose-300'>
-          Нарушена целостность журнала. Расхождений — {value.problems}. Сверьте
-          события с системным журналом dev.
-        </p>
-      ) : (
-        <p className='text-emerald-300'>
-          Расхождений в цепочке БД не обнаружено.
-        </p>
-      )}
-      <p className='text-sm leading-6 text-slate-300'>
-        Передано в системный журнал dev — {value.archived}.{' '}
-        <span className={value.pending ? 'text-amber-200' : ''}>
-          Ожидают передачи — {value.pending}.
-        </span>{' '}
-        Доставка и сохранность копии проверяются отдельно оператором.
-      </p>
-      <details className='min-w-0 text-sm'>
-        <summary className='cursor-pointer text-violet-200'>
-          Ручная сверка и экспорт
-        </summary>
-        <p className='my-3 leading-6 text-slate-300'>
-          Передайте оператору dev номер записи и контрольную сумму. Для проверки
-          и выгрузки он запускает <code>dev_audit_verify.py</code> на сервере с
-          этой контрольной точкой.
-        </p>
-        <code className='block rounded-xl bg-[#10121e] p-3 break-all select-all'>
-          {point}
-        </code>
+      {item.kind !== 'incident_updated' && (
         <button
+          className='min-h-10 w-fit text-left text-sm font-medium text-violet-200 hover:text-white'
+          onClick={() => review(item)}
           type='button'
-          className='mt-2 min-h-11 text-violet-200 underline'
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(point);
-              setSaved(point);
-            } catch {
-              setSaved('error');
-            }
-          }}
         >
-          Скопировать контрольную точку
+          Разобрать событие №{item.id}
         </button>
-        <span role='status' className='ml-3 text-slate-300'>
-          {saved === point
-            ? 'Скопировано'
-            : saved === 'error'
-              ? 'Выделите строку и скопируйте вручную.'
-              : ''}
-        </span>
-      </details>
-    </section>
+      )}
+      {item.kind !== 'incident_updated' &&
+        (item.previous || item.following) && (
+          <details>
+            <summary className='cursor-pointer text-violet-300'>
+              Изменения прав · {item.actor ? '@' + item.actor : 'вне панели'}
+            </summary>
+            <div className='mt-3 grid gap-2 md:grid-cols-2'>
+              {[item.previous, item.following].map((s, i) => (
+                <div
+                  key={i}
+                  className='rounded-xl bg-[#10121e] p-3 break-words'
+                >
+                  <span className='text-sm text-slate-400'>
+                    {i ? 'Стало' : 'Было'}
+                  </span>
+                  <p className='mt-1 leading-6'>{description(s)}</p>
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
+    </li>
   );
 }
 
@@ -376,8 +324,26 @@ function Summary({
   );
 }
 
+const sections = [
+  'Обзор',
+  'Сотрудники и 2FA',
+  'Инциденты',
+  'Сверка журнала',
+  'Выкладки',
+] as const;
+type Section = (typeof sections)[number];
+
 export default function SecurityCenter({ period, setPeriod }: PeriodSelection) {
   const { key, privateQuery } = useAdminQueries();
+  const [section, setSection] = useState<Section>('Обзор');
+  const [source, setSource] = useState<SecurityEvent>();
+  const top = useRef<HTMLElement>(null);
+  function review(item: SecurityEvent) {
+    setSource(item);
+    setSection('Инциденты');
+    top.current?.focus();
+    top.current?.scrollIntoView?.({ block: 'start' });
+  }
   const [group, setGroup] = useState<Group>('all');
   const [filters, setFilters] = useState(defaults);
   const [draft, setDraft] = useState(defaults);
@@ -403,18 +369,46 @@ export default function SecurityCenter({ period, setPeriod }: PeriodSelection) {
       ).data,
   });
   const data = result.data;
+  const recent = data?.staffChanges?.find(
+    (x) => Date.parse(x.at) >= Date.parse(data.at) - 24 * 60 * 60 * 1000,
+  );
   return (
-    <section className='grid min-w-0 gap-5' aria-label='Центр безопасности'>
+    <section
+      ref={top}
+      tabIndex={-1}
+      className='grid min-w-0 scroll-mt-24 gap-5 focus:outline-none'
+      aria-label='Центр безопасности'
+    >
       <AdminTitle title='Безопасность'>
-        <DashboardPeriod
-          period={period}
-          setPeriod={(value) => {
-            setPage(1);
-            setPeriod(value);
-          }}
-        />
+        {section === 'Обзор' ? (
+          <DashboardPeriod
+            period={period}
+            setPeriod={(value) => {
+              setPage(1);
+              setPeriod(value);
+            }}
+          />
+        ) : null}
       </AdminTitle>
-      {result.isError || result.isPaused ? (
+      <AdminTabs
+        compact
+        items={sections}
+        value={section}
+        label='Разделы безопасности'
+        onChange={(v) => {
+          if (v !== section) {
+            setSection(v);
+            setSource(undefined);
+          }
+        }}
+      />
+      {section === 'Инциденты' ? (
+        <SecurityCases source={source} clear={() => setSource(undefined)} />
+      ) : section === 'Выкладки' ? (
+        <ReleaseSafety protection={data?.protection} />
+      ) : section === 'Сверка журнала' ? (
+        <JournalReceipts />
+      ) : result.isError || result.isPaused ? (
         <div className={panel} role='alert'>
           Не удалось загрузить журнал.{' '}
           <button
@@ -425,134 +419,164 @@ export default function SecurityCenter({ period, setPeriod }: PeriodSelection) {
           </button>
         </div>
       ) : data ? (
-        <>
-          <Summary data={data} period={period} />
-          {data.integrity && <IntegrityPanel value={data.integrity} />}
-          <section className={panel}>
-            <div className='flex flex-wrap items-center justify-between gap-3'>
-              <h2 className='text-lg font-bold'>
-                Журнал безопасности · {data.total}
-              </h2>
-              <div className='flex max-w-full min-w-0 items-center gap-2'>
-                <select
-                  aria-label='Фильтр событий'
-                  value={group}
-                  onChange={(event) => {
-                    setGroup(event.target.value as Group);
-                    setPage(1);
-                  }}
-                  className='min-h-11 min-w-0 rounded-xl border border-white/10 bg-[#151925] px-3 text-sm text-white'
-                >
-                  {Object.entries(groups).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  className='grid size-11 shrink-0 place-items-center rounded-xl bg-white/5 text-violet-200'
-                  aria-label='Обновить журнал'
-                  disabled={result.isFetching}
-                  onClick={() => result.refetch()}
-                >
-                  <LuRefreshCw aria-hidden />
-                </button>
-              </div>
-            </div>
-            <form
-              aria-label='Отбор событий'
-              className='mt-4 grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4'
-              onSubmit={(event) => {
-                event.preventDefault();
-                setPage(1);
-                setFilters({
-                  ...draft,
-                  actor: draft.actor.trim().replace(/^@/, ''),
-                  operation: draft.operation.trim(),
-                });
-              }}
-            >
-              <label className='min-w-0 text-sm text-slate-300'>
-                Администратор
-                <input
-                  className={filterField}
-                  value={draft.actor}
-                  maxLength={40}
-                  placeholder='Имя пользователя'
-                  onChange={(e) =>
-                    setDraft({ ...draft, actor: e.target.value })
-                  }
-                />
-              </label>
-              <label className='min-w-0 text-sm text-slate-300'>
-                Операция
-                <input
-                  className={filterField}
-                  value={draft.operation}
-                  maxLength={80}
-                  placeholder='Например, StaffGrantPut'
-                  onChange={(e) =>
-                    setDraft({ ...draft, operation: e.target.value })
-                  }
-                />
-              </label>
-              <label className='min-w-0 text-sm text-slate-300'>
-                Важность
-                <select
-                  className={filterField}
-                  value={draft.level}
-                  onChange={(e) =>
-                    setDraft({ ...draft, level: e.target.value as Level })
-                  }
-                >
-                  {Object.entries(levels).map(([k, label]) => (
-                    <option key={k} value={k}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className='flex flex-wrap items-end gap-3'>
-                <button
-                  type='submit'
-                  className='min-h-11 rounded-xl bg-violet-700 px-4 text-sm text-white hover:bg-violet-600'
-                >
-                  Применить
-                </button>
+        section === 'Сотрудники и 2FA' ? (
+          <StaffProtection data={data} review={review} />
+        ) : (
+          <>
+            <Summary data={data} period={period} />
+            {recent && (
+              <div
+                role='status'
+                className={cn(
+                  panel,
+                  'flex flex-wrap items-center justify-between gap-3 text-sm',
+                )}
+              >
+                <div className='min-w-0 wrap-anywhere'>
+                  <p className='font-semibold text-violet-200'>
+                    Изменение защиты сотрудника за последние сутки
+                  </p>
+                  <p className='mt-1'>
+                    @{recent.subject} · {eventLabel(recent.kind)} ·{' '}
+                    {timeLabel(recent.at)}
+                  </p>
+                </div>
                 <button
                   type='button'
-                  className='min-h-11 text-sm text-violet-200'
-                  onClick={() => {
-                    setFilters(defaults);
-                    setDraft(defaults);
-                    setGroup('all');
-                    setPage(1);
-                  }}
+                  className='min-h-11 text-violet-200 underline'
+                  onClick={() => setSection('Сотрудники и 2FA')}
                 >
-                  Сбросить
+                  Посмотреть изменения
                 </button>
               </div>
-            </form>
-            <p className='mt-3 text-sm text-slate-400'>
-              Только чтение. Время событий указано по вашему часовому поясу.
-            </p>
-            <ul className='mt-3 divide-y divide-white/10'>
-              {data.events.map((item) => (
-                <Row key={item.id} item={item} />
-              ))}
-              {data.events.length === 0 && (
-                <li className='py-5 text-slate-300'>
-                  Событий с такими условиями нет.
-                </li>
-              )}
-            </ul>
-            <AdminPager
-              page={page}
-              pages={Math.max(1, Math.ceil(data.total / 25))}
-              navigate={setPage}
-            />
-          </section>
-        </>
+            )}
+            {data.integrity && <IntegrityPanel value={data.integrity} />}
+            <section className={panel}>
+              <div className='flex flex-wrap items-center justify-between gap-3'>
+                <h2 className='text-lg font-bold'>
+                  Журнал безопасности · {data.total}
+                </h2>
+                <div className='flex max-w-full min-w-0 items-center gap-2'>
+                  <select
+                    aria-label='Фильтр событий'
+                    value={group}
+                    onChange={(event) => {
+                      setGroup(event.target.value as Group);
+                      setPage(1);
+                    }}
+                    className='min-h-11 min-w-0 rounded-xl border border-white/10 bg-[#151925] px-3 text-sm text-white'
+                  >
+                    {Object.entries(groups).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    className='grid size-11 shrink-0 place-items-center rounded-xl bg-white/5 text-violet-200'
+                    aria-label='Обновить журнал'
+                    disabled={result.isFetching}
+                    onClick={() => result.refetch()}
+                  >
+                    <LuRefreshCw aria-hidden />
+                  </button>
+                </div>
+              </div>
+              <form
+                aria-label='Отбор событий'
+                className='mt-4 grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4'
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  setPage(1);
+                  setFilters({
+                    ...draft,
+                    actor: draft.actor.trim().replace(/^@/, ''),
+                    operation: draft.operation.trim(),
+                  });
+                }}
+              >
+                <label className='min-w-0 text-sm text-slate-300'>
+                  Администратор
+                  <input
+                    className={filterField}
+                    value={draft.actor}
+                    maxLength={40}
+                    placeholder='Имя пользователя'
+                    onChange={(e) =>
+                      setDraft({ ...draft, actor: e.target.value })
+                    }
+                  />
+                </label>
+                <label className='min-w-0 text-sm text-slate-300'>
+                  Операция
+                  <input
+                    className={filterField}
+                    value={draft.operation}
+                    maxLength={80}
+                    placeholder='Например, StaffGrantPut'
+                    onChange={(e) =>
+                      setDraft({ ...draft, operation: e.target.value })
+                    }
+                  />
+                </label>
+                <label className='min-w-0 text-sm text-slate-300'>
+                  Важность
+                  <select
+                    className={filterField}
+                    value={draft.level}
+                    onChange={(e) =>
+                      setDraft({ ...draft, level: e.target.value as Level })
+                    }
+                  >
+                    {Object.entries(levels).map(([k, label]) => (
+                      <option key={k} value={k}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className='flex flex-wrap items-end gap-3'>
+                  <button
+                    type='submit'
+                    className='min-h-11 rounded-xl bg-violet-700 px-4 text-sm text-white hover:bg-violet-600'
+                  >
+                    Применить
+                  </button>
+                  <button
+                    type='button'
+                    className='min-h-11 text-sm text-violet-200'
+                    onClick={() => {
+                      setFilters(defaults);
+                      setDraft(defaults);
+                      setGroup('all');
+                      setPage(1);
+                    }}
+                  >
+                    Сбросить
+                  </button>
+                </div>
+              </form>
+              <p className='mt-3 text-sm text-slate-400'>
+                Только чтение. Время событий указано по вашему часовому поясу.
+              </p>
+              <ul className='mt-3 divide-y divide-white/10'>
+                {data.events.map((item) => (
+                  <Row key={item.id} item={item} review={review} />
+                ))}
+                {data.events.length === 0 && (
+                  <li className='py-5 text-slate-300'>
+                    Событий с такими условиями нет.
+                  </li>
+                )}
+              </ul>
+              <AdminPager
+                page={page}
+                pages={Math.max(1, Math.ceil(data.total / 25))}
+                navigate={setPage}
+              />
+            </section>
+          </>
+        )
       ) : (
         <p className={panel} role='status'>
           Загружаем журнал безопасности…

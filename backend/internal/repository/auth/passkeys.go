@@ -39,6 +39,7 @@ type ceremony struct {
 	browser string
 	until   time.Time
 	session wa.SessionData
+	intent  []byte
 }
 type Challenge struct {
 	ID      uuid.UUID
@@ -63,6 +64,10 @@ func NewPasskeys(base *url.URL) (*Passkeys, error) {
 }
 
 func (p *Passkeys) save(o Owner, browser string, s *wa.SessionData, options any) (Challenge, error) {
+	return p.saveIntent(o, browser, s, options, nil)
+}
+
+func (p *Passkeys) saveIntent(o Owner, browser string, s *wa.SessionData, options any, intent []byte) (Challenge, error) {
 	raw, e := json.Marshal(options)
 	if e != nil {
 		return Challenge{}, e
@@ -79,21 +84,26 @@ func (p *Passkeys) save(o Owner, browser string, s *wa.SessionData, options any)
 		return Challenge{}, ErrKey
 	}
 	out := Challenge{ID: uuid.New(), Options: string(raw)}
-	p.pending[out.ID] = ceremony{o, browser, now.Add(keyTTL), *s}
+	p.pending[out.ID] = ceremony{owner: o, browser: browser, until: now.Add(keyTTL), session: *s, intent: intent}
 	return out, nil
 }
 func (p *Passkeys) take(id uuid.UUID, o Owner, browser string) (wa.SessionData, error) {
+	c, e := p.claim(id, o, browser)
+	return c.session, e
+}
+
+func (p *Passkeys) claim(id uuid.UUID, o Owner, purpose string) (ceremony, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	c, ok := p.pending[id]
-	if !ok || c.owner != o || c.browser != browser {
-		return wa.SessionData{}, ErrKey
+	if !ok || c.owner != o || c.browser != purpose {
+		return ceremony{}, ErrKey
 	}
 	delete(p.pending, id)
 	if !c.until.After(time.Now()) {
-		return wa.SessionData{}, ErrKey
+		return ceremony{}, ErrKey
 	}
-	return c.session, nil
+	return c, nil
 }
 
 type keyUser struct {

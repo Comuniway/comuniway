@@ -35,11 +35,12 @@ type StaffMember struct {
 	Online          bool
 	RoleID          int
 	StaffAccess
-	GrantedAt *time.Time
-	GrantedBy string
-	Suspended bool
-	Revision  int
-	Active    bool
+	GrantedAt     *time.Time
+	GrantedBy     string
+	Suspended     bool
+	Revision      int
+	Active        bool
+	FactorEnabled bool
 }
 
 type StaffEvent struct {
@@ -106,6 +107,7 @@ func (s *Store) StaffTeam(ctx context.Context, session Session) (out StaffTeam, 
             ARRAY(SELECT category_id FROM admin_staff_categories c WHERE c.user_id=u.id ORDER BY category_id),
             g.expires_at,g.granted_at,coalesce(actor.name,''),coalesce(g.suspended,false),
             coalesce(g.revision,0),a.user_id IS NOT NULL,u.role='superAdmin',u.banner_url,
+            EXISTS(SELECT FROM security_factors f WHERE f.user_id=u.id) AND (u.role<>'superAdmin' OR EXISTS(SELECT FROM security_admin_admissions a WHERE a.user_id=u.id)),
             u.id=$1 OR EXISTS (
               SELECT 1 FROM sessions s WHERE s.user_id=u.id AND s.expires_at>statement_timestamp()
                 AND (s.created_at >= statement_timestamp()-interval '5 minutes'
@@ -125,10 +127,10 @@ func (s *Store) StaffTeam(ctx context.Context, session Session) (out StaffTeam, 
 			var super bool
 			err := row.Scan(&m.UserID, &m.Name, &m.AvatarURL, &m.RoleID, &m.Rank, &m.RoleName, &m.Permissions,
 				&m.AllCategories, &m.CategoryIDs, &m.ExpiresAt, &m.GrantedAt, &m.GrantedBy, &m.Suspended,
-				&m.Revision, &m.Active, &super, &m.BannerURL, &m.Online)
+				&m.Revision, &m.Active, &super, &m.BannerURL, &m.FactorEnabled, &m.Online)
 			if super {
 				m = StaffMember{UserID: m.UserID, Name: m.Name, AvatarURL: m.AvatarURL,
-					BannerURL: m.BannerURL, Online: m.Online, StaffAccess: superAccess(), Active: true}
+					BannerURL: m.BannerURL, Online: m.Online, FactorEnabled: m.FactorEnabled, StaffAccess: superAccess(), Active: m.FactorEnabled}
 			}
 			return m, err
 		})

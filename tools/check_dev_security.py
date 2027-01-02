@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check dev release compatibility. Only accepts an empty local CI database."""
+import base64
 import hashlib
 import os
 from pathlib import Path
@@ -8,7 +9,9 @@ import subprocess
 import sys
 import tempfile
 
+import dev_release
 from dev_admin_recovery import issue
+from dev_audit_verify import PREFIX, ZERO, record_check, verify
 from dev_backup import dev_connection, sql
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,8 +52,8 @@ def compare():
         if file.parent.name == "admin":
             prior = max(prior, int(file.name.split("_")[0]))
     report(f"Migration history matches main. Main admin schema: {prior}.")
-    if prior < 24:
-        report("**Compatibility warning** — main predates stage 15.2. Deploying that revision "
+    if prior < 25:
+        report("**Compatibility warning** — main predates stage 15.3. Deploying that revision "
                "can replace the protected panel and its login checks. This gate only runs "
                "on revisions carrying this workflow. No rollback of security tables is performed.")
 
@@ -119,6 +122,61 @@ def verify_operator(env):
     report("Operator-only recovery and invitation checks passed on synthetic accounts.")
 
 
+def verify_receipts(env):
+    # Simulate the dev writer on two queued test events. No journalctl or VPS.
+    rows = sql(env, """
+    DO $$
+    DECLARE
+        item record;
+        head security_journal_head%ROWTYPE;
+    BEGIN
+        SELECT * INTO head FROM security_journal_head;
+        FOR item IN SELECT event_id,payload FROM security_journal ORDER BY event_id LIMIT 2 LOOP
+            UPDATE security_journal SET seq=head.seq+1, previous=head.digest,
+              digest=sha256(head.digest || convert_to((head.seq+1)::text || ':' || item.payload,'UTF8')),
+              emitted_at=clock_timestamp() WHERE event_id=item.event_id
+              RETURNING seq,digest INTO head.seq,head.digest;
+        END LOOP;
+        UPDATE security_journal_head SET seq=head.seq, digest=head.digest;
+    END $$;
+    SELECT seq,encode(previous,'hex'),encode(digest,'hex'),payload
+    FROM security_journal WHERE seq IS NOT NULL ORDER BY seq;
+    """).splitlines()
+    check(len(rows) == 2, "Two emitted events required")
+    anchors, lines = [], []
+    for row in rows:
+        number, previous, digest, body = row.split("|", 3)
+        encoded = base64.urlsafe_b64encode(body.encode()).decode().rstrip("=")
+        lines.append(f"{PREFIX}{number} {previous} {digest} {encoded}")
+        anchors.append((int(number), digest))
+    first, second = anchors
+    verify(lines, second)
+
+    def rejected(point, after):
+        try:
+            record_check(env, point, after, "verified")
+        except ValueError:
+            return
+        raise RuntimeError("Untrusted journal checkpoint accepted")
+
+    rejected((1, "0" * 64), ZERO)
+    rejected(second, first)
+    record_check(env, first, ZERO, "verified")
+    record_check(env, second, first, "verified")
+    record_check(env, second, ZERO, "unavailable")
+    check(sql(env, "SELECT max(expected_seq) FROM security_journal_anchors;") == "2",
+          "Temporary unavailability lost prior receipts")
+    record_check(env, second, first, "mismatch")
+    check(sql(env, "SELECT max(expected_seq) FROM security_journal_anchors;") == "1",
+          "Disputed interval still trusted")
+    record_check(env, second, ZERO, "mismatch")
+    rejected(second, first)
+    record_check(env, second, ZERO, "verified")
+    check(sql(env, "SELECT count(*) FROM security_journal_anchors;") == "1",
+          "Expected a new receipt after rechecking the entire interval")
+    report("Live receipt SQL, trusted anchors, mismatch and renewed confirmation passed on test events.")
+
+
 def main():
     report("## Dev account security compatibility")
     compare()
@@ -151,13 +209,31 @@ def main():
 
     migrate(23)
     sql(env, SEED)
-    copy_migrations((f for f in admin if int(f.name.split("_")[0]) > 23), target / "admin")
+    copy_migrations((f for f in admin if int(f.name.split("_")[0]) == 24), target / "admin")
+    migrate(24)
+    sql(env, """INSERT INTO admin_staff_grants(user_id,role_id,granted_by,all_categories)
+        SELECT u.id,r.id,a.id,true FROM users u,users a,admin_staff_roles r
+        WHERE u.name='oldMember' AND a.name='oldAdmin' AND r.preset AND r.rank=1
+          AND 'reports'=ANY(r.permissions) LIMIT 1;""")
+    check(sql(env, "SELECT count(*) FROM admin_active_staff;") == "1", "Expected an existing staff grant")
+    copy_migrations((f for f in admin if int(f.name.split("_")[0]) > 24), target / "admin")
+    copy_migrations([SCHEMA / "dev-policy.json"], target)
     current = int(admin[-1].name.split("_")[0])
     for _ in range(2):
         migrate(current)
         sql(env, ASSERTIONS)
-    report(f"Admin migration 23 → {current} and repeat invocation passed. Existing roles, factors and sessions preserved.")
+        check(sql(env, """SELECT count(*) FROM admin_staff_grants g WHERE security_staff_assigned(g.user_id)
+            AND NOT EXISTS (SELECT FROM admin_active_staff)
+            AND EXISTS (SELECT FROM security_events WHERE kind='staff_factor_required' AND subject_id=g.user_id);
+        """) == "1", "Staff without MFA must keep their grant without delegated access")
+    report(f"Admin migration 23 → 24 → {current} and repeat invocation passed. Existing roles, factors and sessions preserved.")
     verify_operator(env)
+    verify_receipts(env)
+    files = dev_release.from_disk(target)
+    result = dev_release.compare(files, files, dev_release.database_versions())
+    check(result["databaseCompared"] and result["rollback"] == "manual-review",
+          "Unexpected operator compatibility report")
+    report("Dev guard matched both installed schemas against the local test database.")
 
 
 if __name__ == "__main__":

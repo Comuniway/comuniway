@@ -42,8 +42,8 @@ func (m *serverMonitor) observeOperations(ctx context.Context, minute time.Time)
 			// happened to encounter. Otherwise an incompatible rollback could
 			// later be shown as using the current schema.
 			if revision := buildinfo.Revision(); revision != "" {
-				if _, err := tx.Exec(ctx, `INSERT INTO admin_release_history(revision,core_version,admin_version)
-                   VALUES ($1,$2,$3)`, revision, migrations.Core, migrations.Admin); err != nil {
+				if _, err := tx.Exec(ctx, `INSERT INTO admin_release_history(revision,core_version,admin_version,protection)
+                   VALUES ($1,$2,$3,$4)`, revision, migrations.Core, migrations.Admin, migrations.Protection()); err != nil {
 					return err
 				}
 			}

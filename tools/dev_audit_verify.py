@@ -31,7 +31,7 @@ def live_records():
         finally:
             process.stdout.close()
             if process.wait() != 0:
-                raise ValueError("Cannot read the dev service's journal")
+                raise RuntimeError("Cannot read the dev service's journal")
 
 
 def verify(lines, expected, after=ZERO, export=None):
@@ -86,6 +86,65 @@ def save(path, records):
         out.writelines(records)
 
 
+def record_check(env, expected, after, status, repeats=0):
+    """No browser writes. A successful receipt must point at an emitted DB link."""
+    from dev_backup import sql
+    if not 0 <= after[0] < expected[0] or status not in {"verified", "mismatch", "unavailable"}:
+        raise ValueError("Invalid live check range or status")
+    result = sql(env, """
+    INSERT INTO security_journal_checks(status,expected_seq,expected_digest,after_seq,repeats)
+    SELECT :'status',:'seq',decode(:'digest','hex'),:'start',:'repeats'
+    WHERE :'status'<>'verified' OR (
+        EXISTS (SELECT FROM security_journal WHERE seq=:'seq'
+          AND emitted_at IS NOT NULL AND digest=decode(:'digest','hex'))
+        AND (:'start'::bigint=0 OR EXISTS (
+          SELECT FROM security_journal_anchors
+          WHERE expected_seq=:'start' AND expected_digest=decode(:'prior','hex'))))
+    RETURNING id;""", status=status, seq=expected[0], digest=expected[1],
+                 start=after[0], prior=after[1], repeats=repeats)
+    if not result.isdigit():
+        raise ValueError("Unconfirmed prior anchor or DB checkpoint. No receipt issued.")
+
+
+def remaining(lines, after):
+    """A rotated live journal can still include the end of the last verified range."""
+    started = False
+    for line in lines:
+        if not started and after[0]:
+            fields = line.rstrip("\r\n").split(" ")
+            if (len(fields) == 5 and fields[0] == PREFIX.strip()
+                    and re.fullmatch(r"[1-9][0-9]*", fields[1])):
+                index = int(fields[1])
+                if index == after[0] and fields[3] != after[1]:
+                    raise ValueError("Retained anchor differs from the verified checkpoint")
+                if index <= after[0]:
+                    continue
+        started = True
+        yield line
+    if not started:
+        raise RuntimeError("No visible records for the requested interval")
+
+
+def check_live(expected, after, records, record):
+    env = None
+    if record:
+        from dev_backup import dev_connection
+        if after[0] >= expected[0] or (after[0] == 0 and after != ZERO):
+            raise ValueError("Select a nonempty interval after a trusted checkpoint")
+        env = dev_connection()
+    try:
+        result = verify(remaining(live_records(), after), expected, after, records)
+    except (OSError, RuntimeError, ValueError) as error:
+        if env is not None:
+            record_check(env, expected, after, "mismatch" if isinstance(error, ValueError) else "unavailable")
+        raise
+    if env is not None:
+        # Only the operator's selected checkpoint is confirmed. Later events
+        # can arrive while journalctl is running and have no supplied DB anchor.
+        record_check(env, expected, after, "verified", result[2])
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--expect", type=checkpoint, required=True)
@@ -93,13 +152,16 @@ def main():
                         help="Trusted prior checkpoint immediately preceding a rotated journal")
     parser.add_argument("--input", help="Previously exported records instead of local journalctl")
     parser.add_argument("--export", help="New private file for the verified records")
+    parser.add_argument("--record", action="store_true", help="Record a live verification in the local dev database")
     args = parser.parse_args()
+    if args.input and args.record:
+        parser.error("--record requires the live system journal, never --input")
     records = [] if args.export else None
     if args.input:
         with open(args.input, encoding="ascii") as stream:
             result = verify(stream, args.expect, args.after, records)
     else:
-        result = verify(live_records(), args.expect, args.after, records)
+        result = check_live(args.expect, args.after, records, args.record)
     if args.export:
         save(args.export, records)
     number, digest, repeats = result

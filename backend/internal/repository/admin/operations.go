@@ -20,6 +20,7 @@ type ReleaseRecord struct {
 	StartedAt   time.Time
 	Revision    string
 	Core, Admin int64
+	Protection  int
 }
 type BackupCheck struct {
 	StartedAt                  time.Time
@@ -65,8 +66,8 @@ func schemaState(ctx context.Context, tx pgx.Tx, table string, expected int64) (
 	return
 }
 
-func operationRows[T any](ctx context.Context, tx pgx.Tx, sql string) ([]T, error) {
-	rows, err := tx.Query(ctx, sql)
+func operationRows[T any](ctx context.Context, tx pgx.Tx, sql string, args ...any) ([]T, error) {
+	rows, err := tx.Query(ctx, sql, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -99,7 +100,7 @@ func (s *Store) Operations(ctx context.Context, session Session) (o Operations, 
 		if !o.HistoryAvailable {
 			return nil
 		}
-		if o.Releases, e = operationRows[ReleaseRecord](ctx, tx, `SELECT started_at,revision,core_version,admin_version FROM admin_release_history ORDER BY started_at DESC LIMIT 10`); e != nil {
+		if o.Releases, e = operationRows[ReleaseRecord](ctx, tx, `SELECT started_at,revision,core_version,admin_version,coalesce((to_jsonb(h)->>'protection')::integer,0) FROM admin_release_history h ORDER BY started_at DESC LIMIT 10`); e != nil {
 			return e
 		}
 		const backup = `SELECT started_at,completed_at,state,db_bytes,media_bytes,files,checked_at,restored FROM admin_backup_checks`

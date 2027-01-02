@@ -21,6 +21,8 @@ import (
 	"github.com/comuniway/comuniway/backend/internal/repository/sqlc/db"
 )
 
+var ErrStaffFactor = errors.New("staff_mfa_required")
+
 type StaffChange struct {
 	Password, Reason string
 }
@@ -159,6 +161,20 @@ func (s *Store) EditStaffRole(ctx context.Context, session Session, role StaffRo
 				return ErrConflict
 			}
 		}
+		expanded := role.Rank > previous.Rank
+		for _, p := range role.Permissions {
+			expanded = expanded || !slices.Contains(previous.Permissions, p)
+		}
+		if expanded {
+			var missing bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT FROM admin_staff_grants g WHERE g.role_id=$1
+              AND security_staff_assigned(g.user_id) AND NOT EXISTS (SELECT FROM security_factors f WHERE f.user_id=g.user_id))`, role.ID).Scan(&missing); err != nil {
+				return err
+			}
+			if missing {
+				return ErrStaffFactor
+			}
+		}
 		h.action, h.detail = "editRole", previous.summary()+" → "+role.summary()
 		_, err := tx.Exec(ctx, `UPDATE admin_staff_roles SET name=$2,rank=$3,permissions=$4,
             revision=revision+1 WHERE id=$1`, role.ID, role.Name, role.Rank, role.Permissions)
@@ -212,6 +228,20 @@ func (s *Store) EditStaffGrant(ctx context.Context, session Session, in StaffGra
 				return ErrRestrictedRole
 			}
 			if err = prepareStaffGrant(ctx, tx, in, h); err != nil {
+				return err
+			}
+			var enrolled bool
+			if err = tx.QueryRow(ctx, "SELECT EXISTS(SELECT FROM security_factors WHERE user_id=$1)", in.UserID).Scan(&enrolled); err != nil {
+				return err
+			}
+			if !enrolled {
+				if oldRole != in.RoleID || !in.Suspended || suspended {
+					return ErrStaffFactor
+				}
+				// For an existing assignment with no factor only suspend it.
+				// Do not silently change its scope or grant a longer expiry.
+				h.action, h.detail = "suspend", "Приостановка без изменения полномочий"
+				_, err = tx.Exec(ctx, "UPDATE admin_staff_grants SET suspended=true,revision=revision+1 WHERE user_id=$1", in.UserID)
 				return err
 			}
 			switch {

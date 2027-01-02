@@ -25,12 +25,27 @@ jobs:
   deploy:
     # this will use the build artifacts from the reusable workflow
     needs: [build, security_compatibility]
+    concurrency:
+      group: comuniway-dev-install
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
+      - name: Read revision history for dev compatibility
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
       - name: Download build
         uses: actions/download-artifact@v8
         with:
           name: comuniway_bin
+
+      - name: Compare release against running dev before sending the archive
+        run: |
+          set -euo pipefail
+          current=$(curl -fsS --connect-timeout 10 --max-time 30 --retry 2 https://dev.comuniway.com/api/version | jq -er '.commit')
+          python3 -I -B tools/dev_release.py --archive ./comuniway_bin.tar.xz --live-commit "$current"
 
       - name: Deploy archive to server
         run: |

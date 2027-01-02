@@ -41,8 +41,8 @@ jobs:
           PGUSER: fixture
           PGPASSWORD: local_fixture
         run: python3 -B tools/check_dev_security.py
-      - name: Check journal verification and manual export
-        run: python3 -B -m unittest discover -s tools -p 'test_dev_audit.py'
+      - name: Check dev rollback policy, live journal receipts and manual export
+        run: python3 -B -m unittest discover -s tools -p 'test_dev_*.py'
       - name: Check mandatory 2FA, permissions and session revocation
         working-directory: backend
         shell: bash
@@ -54,6 +54,7 @@ jobs:
           for test in SecurityAdminWindows SecurityAdminFirstLoginFromSecondBrowser \
             SecurityDevicesAndEmail SecurityInvitation SecurityActionProof SecurityActionBinding \
             SecurityOperatorRescue SecurityKeyCeremonies SecurityIntegrityAndDenials \
+            SecurityCases SecurityJournalReceipts SecurityStaffFactor SecurityApprovalChallenge \
             AdminAccess LogoutScope SessionLifetimeAndCleanup; do
             if ! grep -Fq -- "--- PASS: Test$test (" "$RUNNER_TEMP/dev-access.log"; then
               echo "Missing or skipped security check: Test$test" >> "$GITHUB_STEP_SUMMARY"

@@ -75,10 +75,10 @@ func authorizeAction(t *testing.T, c *httpexpect.Expect, pass, code, method, pat
 	require.Len(t, permit.Token, 26)
 	return permit.Token
 }
-func approvedDecision(t *testing.T, c *httpexpect.Expect, pass, path string, v any) *httpexpect.Response {
+func approvedDecision(t *testing.T, c *httpexpect.Expect, pass, code, path string, v any) *httpexpect.Response {
 	t.Helper()
 	body, e := json.Marshal(v)
 	require.NoError(t, e)
-	token := authorizeAction(t, c, pass, "", "PUT", path, body)
+	token := authorizeAction(t, c, pass, code, "PUT", path, body)
 	return c.PUT(path).WithHeader("X-Action-Proof", token).WithHeader("Content-Type", "application/json").WithBytes(body).Expect()
 }

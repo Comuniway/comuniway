@@ -37,7 +37,7 @@ func TestAdminWorkspace(t *testing.T) {
 	category := all[len(all)-1].ID
 
 	grant := func(rank int) (ForumUser, *httpexpect.Expect) {
-		person, c := memberSession(t)
+		person, c := protectedStaffSession(t)
 		c.GET(workspacePath).Expect().Status(403)
 		_, err := db.Exec(t.Context(), `INSERT INTO admin_staff_grants (user_id,role_id,granted_by)
             SELECT $1,id,$2 FROM admin_staff_roles WHERE preset AND rank=$3 AND 'reports'=ANY(permissions)`, person.ID, chief.ID, rank)
@@ -125,17 +125,17 @@ func TestAdminWorkspaceSanctions(t *testing.T) {
 	a.POST(sections).WithJSON(api.AdminCategoryInput{Name: category}).Expect().Status(204)
 	all := overview(a).Categories
 	sectionID := all[len(all)-1].ID
-	grant := func(rank int) (ForumUser, *httpexpect.Expect) {
-		person, c := memberSession(t)
+	grant := func(rank int) (ForumUser, *httpexpect.Expect, []string) {
+		person, c, codes := protectedStaffCodes(t)
 		role := staffPreset(t, a, rank)
 		change := api.StaffGrantChange{UserId: person.ID, RoleId: role.ID, RoleRevision: role.Revision,
 			CategoryIds: []int{sectionID}, Password: chief.Password, Reason: "Проверка прав"}
 		a.PUT(staffGrantsPath).WithJSON(&change).Expect().Status(204)
-		return person, c
+		return person, c, codes
 	}
-	admin, senior := grant(3)
-	peer, colleague := grant(3)
-	junior, moderator := grant(1)
+	admin, senior, codes := grant(3)
+	peer, colleague, _ := grant(3)
+	junior, moderator, _ := grant(1)
 	report := func(c *httpexpect.Expect) {
 		post := taggedPost(c, category, "sanctions")
 		reader.PUT(reportPost, post).WithJSON(map[string]string{"reason": "Спам"}).Expect().Status(204)
@@ -178,14 +178,14 @@ func TestAdminWorkspaceSanctions(t *testing.T) {
 	senior.PUT(decide, item.ID).WithJSON(ban).Expect().Status(403)
 	ban["password"] = admin.Password
 	senior.PUT(decide, item.ID).WithJSON(ban).Expect().Status(403).JSON().Object().Value("message").IsEqual("action_proof_required")
-	senior.POST(securityURL + "/confirm").WithJSON(map[string]string{"password": admin.Password}).Expect().Status(204)
+	moderator.POST(securityURL + "/confirm").WithJSON(map[string]string{"password": junior.Password}).Expect().Status(403)
 	path := fmt.Sprintf("%s/%d/decision", reports, item.ID)
 	ban["password"] = "wrong"
-	approvedDecision(t, senior, admin.Password, path, ban).Status(403)
+	approvedDecision(t, senior, admin.Password, codes[1], path, ban).Status(403)
 	require.Empty(t, adminDetails(a, author.ID).History)
 	require.Len(t, workspacePage(senior).Items, 1)
 	ban["password"] = admin.Password
-	approvedDecision(t, senior, admin.Password, path, ban).Status(204)
+	approvedDecision(t, senior, admin.Password, codes[2], path, ban).Status(204)
 	account := adminDetails(a, author.ID).Account
 	require.True(t, account.Ban.Set)
 	require.False(t, account.Ban.Value.ExpiresAt.Set)

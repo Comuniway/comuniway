@@ -76,6 +76,33 @@ func (UnimplementedHandler) AdminBatchPreview(ctx context.Context, req *AdminSel
 	return r, ht.ErrNotImplemented
 }
 
+// AdminCaseGet implements adminCaseGet operation.
+//
+// Read incident evidence and paginated decision history.
+//
+// GET /api/admin/security/incidents/{id}
+func (UnimplementedHandler) AdminCaseGet(ctx context.Context, params AdminCaseGetParams) (r AdminCaseGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminCaseSave implements adminCaseSave operation.
+//
+// Manually open or update a security incident.
+//
+// POST /api/admin/security/incidents
+func (UnimplementedHandler) AdminCaseSave(ctx context.Context, req *SecurityCaseChange) (r AdminCaseSaveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminCasesList implements adminCasesList operation.
+//
+// List manually opened security incidents for a superAdmin.
+//
+// GET /api/admin/security/incidents
+func (UnimplementedHandler) AdminCasesList(ctx context.Context, params AdminCasesListParams) (r AdminCasesListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdminCategoryCreate implements adminCategoryCreate operation.
 //
 // Create a section at the end of the list.
@@ -172,6 +199,15 @@ func (UnimplementedHandler) AdminEscalate(ctx context.Context, req *EscalationIn
 //
 // GET /api/admin/automod/items
 func (UnimplementedHandler) AdminItemsList(ctx context.Context, params AdminItemsListParams) (r AdminItemsListRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdminJournalHistory implements adminJournalHistory operation.
+//
+// Read independently recorded dev journal checkpoints.
+//
+// GET /api/admin/security/journal
+func (UnimplementedHandler) AdminJournalHistory(ctx context.Context, params AdminJournalHistoryParams) (r AdminJournalHistoryRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -632,6 +668,24 @@ func (UnimplementedHandler) AuthSecurityDisable(ctx context.Context, req *Securi
 //
 // GET /api/auth/security
 func (UnimplementedHandler) AuthSecurityGet(ctx context.Context) (r AuthSecurityGetRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyApprove implements authSecurityKeyApprove operation.
+//
+// Request a WebAuthn assertion for a specific action.
+//
+// POST /api/auth/security/keys/approve
+func (UnimplementedHandler) AuthSecurityKeyApprove(ctx context.Context, req *KeyApproval) (r AuthSecurityKeyApproveRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AuthSecurityKeyAuthorize implements authSecurityKeyAuthorize operation.
+//
+// Exchange a verified action assertion for one short-lived permit.
+//
+// POST /api/auth/security/keys/authorize
+func (UnimplementedHandler) AuthSecurityKeyAuthorize(ctx context.Context, req *KeyVerification) (r AuthSecurityKeyAuthorizeRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

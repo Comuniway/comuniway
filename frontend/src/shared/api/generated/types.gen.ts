@@ -387,6 +387,7 @@ export type StaffMember = {
     suspended: boolean;
     revision: number;
     active: boolean;
+    factorEnabled?: boolean;
 };
 
 export type StaffEvent = {
@@ -585,6 +586,7 @@ export type AdminReleaseRecord = {
     revision: string;
     core: number;
     admin: number;
+    protection?: number;
 };
 
 export type AdminBackupCheck = {
@@ -1602,6 +1604,79 @@ export type ChangePasswordRequest = {
     newPassword: string;
 };
 
+export type KeyApproval = {
+    fingerprint: string;
+};
+
+export type SecurityCase = {
+    id: number;
+    eventId: number;
+    kind: string;
+    subject: string;
+    revision: number;
+    state: string;
+    severity: string;
+    assignee: string;
+    updatedAt: string;
+};
+
+export type SecurityCaseNote = {
+    revision: number;
+    actor: string;
+    assignee: string;
+    at: string;
+    state: string;
+    severity: string;
+    note: string;
+};
+
+export type SecurityCaseChange = {
+    id: number;
+    revision: number;
+    eventId: number;
+    state: 'new' | 'investigating' | 'closed' | 'falsePositive';
+    severity: 'low' | 'medium' | 'high' | 'critical';
+    assignee: string;
+    note: string;
+};
+
+export type SecurityCaseList = {
+    cases: Array<SecurityCase>;
+    total: number;
+    owners: Array<string>;
+};
+
+export type SecurityCaseDetail = {
+    item: SecurityCase;
+    events: Array<SecurityEvent>;
+    history: Array<SecurityCaseNote>;
+    totalNotes: number;
+};
+
+export type JournalCheck = {
+    id: number;
+    checkedAt: string;
+    status: string;
+    through: number;
+    after: number;
+    head: string;
+    repeats: number;
+};
+
+export type JournalHistory = {
+    checks: Array<JournalCheck>;
+    latest?: JournalCheck;
+    integrity: SecurityIntegrity;
+    /**
+     * An operator reported a discrepancy and has not reverified the affected interval
+     */
+    reviewRequired: boolean;
+    total: number;
+    confirmed: number;
+    outstanding: number;
+    consistent: boolean;
+};
+
 export type ActionProof = {
     password: string;
     code?: string;
@@ -1723,6 +1798,7 @@ export type AccountSecurityState = {
     codesExpireAt?: string;
     adminSeconds: number;
     confirmSeconds: number;
+    staffRequired?: boolean;
     inviteRequired: boolean;
     keys: Array<SecurityKey>;
     sessions: Array<SecurityDevice>;
@@ -1768,6 +1844,8 @@ export type AdminSecurityReport = {
     events: Array<SecurityEvent>;
     total: number;
     alerts: Array<SecurityAlert>;
+    protection?: number;
+    staffChanges?: Array<SecurityEvent>;
     admins: number;
     protectedAdmins: number;
 };
@@ -3239,6 +3317,242 @@ export type AuthSecurityAuthorizeResponses = {
 };
 
 export type AuthSecurityAuthorizeResponse = AuthSecurityAuthorizeResponses[keyof AuthSecurityAuthorizeResponses];
+
+export type AuthSecurityKeyApproveData = {
+    body: KeyApproval;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/approve';
+};
+
+export type AuthSecurityKeyApproveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyApproveError = AuthSecurityKeyApproveErrors[keyof AuthSecurityKeyApproveErrors];
+
+export type AuthSecurityKeyApproveResponses = {
+    /**
+     * Private response
+     */
+    200: KeyChallenge;
+};
+
+export type AuthSecurityKeyApproveResponse = AuthSecurityKeyApproveResponses[keyof AuthSecurityKeyApproveResponses];
+
+export type AuthSecurityKeyAuthorizeData = {
+    body: KeyVerificationWritable;
+    path?: never;
+    query?: never;
+    url: '/api/auth/security/keys/authorize';
+};
+
+export type AuthSecurityKeyAuthorizeErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AuthSecurityKeyAuthorizeError = AuthSecurityKeyAuthorizeErrors[keyof AuthSecurityKeyAuthorizeErrors];
+
+export type AuthSecurityKeyAuthorizeResponses = {
+    /**
+     * Private response
+     */
+    200: ActionPermit;
+};
+
+export type AuthSecurityKeyAuthorizeResponse = AuthSecurityKeyAuthorizeResponses[keyof AuthSecurityKeyAuthorizeResponses];
+
+export type AdminCasesListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        state?: 'all' | 'new' | 'investigating' | 'closed' | 'falsePositive';
+        severity?: 'all' | 'low' | 'medium' | 'high' | 'critical';
+    };
+    url: '/api/admin/security/incidents';
+};
+
+export type AdminCasesListErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AdminCasesListError = AdminCasesListErrors[keyof AdminCasesListErrors];
+
+export type AdminCasesListResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityCaseList;
+};
+
+export type AdminCasesListResponse = AdminCasesListResponses[keyof AdminCasesListResponses];
+
+export type AdminCaseSaveData = {
+    body: SecurityCaseChange;
+    path?: never;
+    query?: never;
+    url: '/api/admin/security/incidents';
+};
+
+export type AdminCaseSaveErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Conflict with the current sections, report or post state
+     */
+    409: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AdminCaseSaveError = AdminCaseSaveErrors[keyof AdminCaseSaveErrors];
+
+export type AdminCaseSaveResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityCase;
+};
+
+export type AdminCaseSaveResponse = AdminCaseSaveResponses[keyof AdminCaseSaveResponses];
+
+export type AdminCaseGetData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: {
+        page?: number;
+    };
+    url: '/api/admin/security/incidents/{id}';
+};
+
+export type AdminCaseGetErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AdminCaseGetError = AdminCaseGetErrors[keyof AdminCaseGetErrors];
+
+export type AdminCaseGetResponses = {
+    /**
+     * Private response
+     */
+    200: SecurityCaseDetail;
+};
+
+export type AdminCaseGetResponse = AdminCaseGetResponses[keyof AdminCaseGetResponses];
+
+export type AdminJournalHistoryData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+    };
+    url: '/api/admin/security/journal';
+};
+
+export type AdminJournalHistoryErrors = {
+    /**
+     * Invalid request data
+     */
+    400: ErrorStringMessage;
+    /**
+     * A valid session is required
+     */
+    401: ErrorStringMessage;
+    /**
+     * Access denied, second factor required, or verification failed
+     */
+    403: ErrorStringMessage;
+    /**
+     * Too many attempts. Retry after the indicated number of seconds.
+     */
+    429: RateLimitError;
+};
+
+export type AdminJournalHistoryError = AdminJournalHistoryErrors[keyof AdminJournalHistoryErrors];
+
+export type AdminJournalHistoryResponses = {
+    /**
+     * Private response
+     */
+    200: JournalHistory;
+};
+
+export type AdminJournalHistoryResponse = AdminJournalHistoryResponses[keyof AdminJournalHistoryResponses];
 
 export type AuthSecurityKeyRegisterData = {
     body: SecurityProof;

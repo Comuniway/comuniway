@@ -271,7 +271,7 @@ func TestSecuritySingleUse(t *testing.T) {
 
 func TestSecurityPermissionJournal(t *testing.T) {
 	owner, _, a := administrator(t)
-	user, c := memberSession(t)
+	user, c := protectedStaffSession(t)
 	grant := staffPreset(t, a, 1)
 	request := api.StaffGrantChange{UserId: user.ID, RoleId: grant.ID, RoleRevision: grant.Revision, CategoryIds: []int{0}, Password: owner.Password, Reason: "Закрытое пояснение для журнала назначений"}
 	a.PUT(staffGrantsPath).WithJSON(&request).Expect().Status(204)

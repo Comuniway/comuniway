@@ -135,7 +135,7 @@ func securityScope(ctx context.Context, accounts *auth.AuthRepo, op api.Operatio
 }
 
 func writeSecurityError(w http.ResponseWriter, err error) bool {
-	for _, e := range []error{auth.ErrPermit, auth.ErrInvite, auth.ErrKey, auth.ErrCodeRequired, auth.ErrCode, auth.ErrExpired, auth.ErrMandatory, auth.ErrRepeatMail, auth.ErrRecovery, auth.ErrRevoked, auth.ErrLocked, auth.ErrWeak, admin.ErrStep, apperror.IncorrectPasswordError} {
+	for _, e := range []error{admin.ErrStaffFactor, auth.ErrPermit, auth.ErrInvite, auth.ErrKey, auth.ErrCodeRequired, auth.ErrCode, auth.ErrExpired, auth.ErrMandatory, auth.ErrRepeatMail, auth.ErrRecovery, auth.ErrRevoked, auth.ErrLocked, auth.ErrWeak, admin.ErrStep, apperror.IncorrectPasswordError} {
 		if !errors.Is(err, e) {
 			continue
 		}

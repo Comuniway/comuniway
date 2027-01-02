@@ -11,6 +11,8 @@ import { LuFingerprint, LuKeyRound } from 'react-icons/lu';
 import { fieldClass, mainAction, minorAction, timeLabel } from './model';
 
 import {
+  authSecurityKeyApprove,
+  authSecurityKeyAuthorize,
   authSecurityKeyCheck,
   authSecurityKeyFinish,
   authSecurityKeyLogin,
@@ -34,7 +36,7 @@ function canUseKeys() {
     typeof PublicKeyCredential.prototype.toJSON === 'function'
   );
 }
-function useWebAuthn() {
+export function useWebAuthn() {
   const available = useSyncExternalStore(
     subscribe,
     canUseKeys,
@@ -48,7 +50,7 @@ function useWebAuthn() {
   return { available, pendingRef };
 }
 
-function reason(error: unknown) {
+export function reason(error: unknown) {
   if (error instanceof DOMException) {
     if (error.name === 'InvalidStateError')
       return 'Этот ключ уже привязан. Выберите другое устройство.';
@@ -62,6 +64,25 @@ function serialize(cred: Credential | null) {
   if (!(cred instanceof PublicKeyCredential))
     throw new DOMException('', 'NotAllowedError');
   return JSON.stringify(cred.toJSON());
+}
+
+export async function approveAction(fingerprint: string, signal: AbortSignal) {
+  const options = { signal, throwOnError: true as const };
+  const challenge = await authSecurityKeyApprove({
+    ...options,
+    body: { fingerprint },
+  });
+  const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(
+    JSON.parse(challenge.data.options),
+  );
+  const assertion = await navigator.credentials.get({ publicKey, signal });
+  signal.throwIfAborted();
+  const result = await authSecurityKeyAuthorize({
+    ...options,
+    body: { id: challenge.data.id, credential: serialize(assertion) },
+  });
+  signal.throwIfAborted();
+  return result.data.token;
 }
 
 export function PasskeyLogin({

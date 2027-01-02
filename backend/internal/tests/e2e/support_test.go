@@ -39,7 +39,7 @@ func getHelpTicket(c *httpexpect.Expect, path string, id int) api.SupportThread 
 
 func supportAgent(t *testing.T, owner int) (ForumUser, *httpexpect.Expect) {
 	t.Helper()
-	person, c := memberSession(t)
+	person, c := protectedStaffSession(t)
 	_, err := accountDB(t).Exec(t.Context(), `INSERT INTO admin_staff_grants(user_id,role_id,granted_by)
     SELECT $1,id,$2 FROM admin_staff_roles WHERE preset AND 'supportTechnical'=ANY(permissions)`, person.ID, owner)
 	require.NoError(t, err)
@@ -182,7 +182,7 @@ func TestSupportResolutionRatingAndReopen(t *testing.T) {
 func TestSupportCategoryAndRateLimits(t *testing.T) {
 	owner, _, _ := administrator(t)
 	user, c := memberSession(t)
-	agent, b := memberSession(t)
+	agent, b := protectedStaffSession(t)
 	db := accountDB(t)
 	_, err := db.Exec(t.Context(), `WITH r AS (
         INSERT INTO admin_staff_roles(name,rank,permissions)

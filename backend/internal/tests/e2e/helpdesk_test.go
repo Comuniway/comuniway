@@ -60,6 +60,22 @@ func TestHelpDeskAttachments(t *testing.T) {
 	db := accountDB(t)
 	require.NoError(t, db.QueryRow(t.Context(), "SELECT storage_key::text FROM support_images WHERE id=$1", note).Scan(&key))
 	guest.GET("/storage/media/{name}", key).Expect().Status(404)
+	// Unconfirmed staff sessions cannot use the shared attachment route.
+	setVerified := func(uid int, verified bool) {
+		t.Helper()
+		_, e := db.Exec(t.Context(), "UPDATE security_sessions SET verified=$2 WHERE session_id IN (SELECT session_id FROM sessions WHERE user_id=$1)", uid, verified)
+		require.NoError(t, e)
+	}
+	setVerified(worker.ID, false)
+	m.GET(attachmentFile, id).Expect().Status(403)
+	m.GET(attachmentFile, note).Expect().Status(403)
+	c.GET(attachmentFile, id).Expect().Status(200)
+	setVerified(worker.ID, true)
+	m.GET(attachmentFile, id).Expect().Status(200)
+	setVerified(owner.ID, false)
+	a.GET(attachmentFile, note).Expect().Status(403)
+	setVerified(owner.ID, true)
+	a.GET(attachmentFile, note).Expect().Status(200)
 	_, err := db.Exec(t.Context(), "UPDATE admin_staff_grants SET suspended=true WHERE user_id=$1", worker.ID)
 	require.NoError(t, err)
 	m.GET(attachmentFile, id).Expect().Status(403)
@@ -69,7 +85,7 @@ func TestHelpDeskAttachments(t *testing.T) {
 
 func TestHelpDeskRolesTemplates(t *testing.T) {
 	chief, _, a := administrator(t)
-	person, m := memberSession(t)
+	person, m := protectedStaffSession(t)
 	var role api.StaffRole
 	for _, r := range readStaffTeam(a).Roles {
 		if r.Preset && slices.Contains(r.Permissions, "supportTechnical") {

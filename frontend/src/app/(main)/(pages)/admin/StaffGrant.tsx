@@ -205,7 +205,9 @@ export function StaffGrantDialog({
             ? 'Полномочия приостановлены'
             : 'Доступ сохранён'
       }
-      disabled={!revoke && invalid}
+      disabled={
+        !revoke && (invalid || (person.factorEnabled === false && !suspended))
+      }
       confirm={(auth) =>
         staffGrantPut({
           throwOnError: true,
@@ -230,6 +232,19 @@ export function StaffGrantDialog({
       <p className='font-semibold wrap-anywhere text-violet-200'>
         @{person.name} · #{person.userId}
       </p>
+      {!revoke && (
+        <p
+          className={
+            person.factorEnabled === false
+              ? 'text-sm text-amber-200'
+              : 'text-sm text-slate-300'
+          }
+        >
+          {person.factorEnabled === false
+            ? 'У сотрудника нет 2FA. Можно приостановить или отозвать доступ.'
+            : 'Права доступны только после подключения 2FA в профиле сотрудника.'}
+        </p>
+      )}
       {revoke ? (
         <p>
           Пользователь сразу потеряет доступ к панели. Аккаунт и история решений

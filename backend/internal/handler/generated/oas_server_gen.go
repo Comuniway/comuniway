@@ -50,6 +50,24 @@ type Handler interface {
 	//
 	// POST /api/admin/automod/preview
 	AdminBatchPreview(ctx context.Context, req *AdminSelection) (AdminBatchPreviewRes, error)
+	// AdminCaseGet implements adminCaseGet operation.
+	//
+	// Read incident evidence and paginated decision history.
+	//
+	// GET /api/admin/security/incidents/{id}
+	AdminCaseGet(ctx context.Context, params AdminCaseGetParams) (AdminCaseGetRes, error)
+	// AdminCaseSave implements adminCaseSave operation.
+	//
+	// Manually open or update a security incident.
+	//
+	// POST /api/admin/security/incidents
+	AdminCaseSave(ctx context.Context, req *SecurityCaseChange) (AdminCaseSaveRes, error)
+	// AdminCasesList implements adminCasesList operation.
+	//
+	// List manually opened security incidents for a superAdmin.
+	//
+	// GET /api/admin/security/incidents
+	AdminCasesList(ctx context.Context, params AdminCasesListParams) (AdminCasesListRes, error)
 	// AdminCategoryCreate implements adminCategoryCreate operation.
 	//
 	// Create a section at the end of the list.
@@ -116,6 +134,12 @@ type Handler interface {
 	//
 	// GET /api/admin/automod/items
 	AdminItemsList(ctx context.Context, params AdminItemsListParams) (AdminItemsListRes, error)
+	// AdminJournalHistory implements adminJournalHistory operation.
+	//
+	// Read independently recorded dev journal checkpoints.
+	//
+	// GET /api/admin/security/journal
+	AdminJournalHistory(ctx context.Context, params AdminJournalHistoryParams) (AdminJournalHistoryRes, error)
 	// AdminJournalList implements adminJournalList operation.
 	//
 	// Read the unified history of administrator decisions.
@@ -423,6 +447,18 @@ type Handler interface {
 	//
 	// GET /api/auth/security
 	AuthSecurityGet(ctx context.Context) (AuthSecurityGetRes, error)
+	// AuthSecurityKeyApprove implements authSecurityKeyApprove operation.
+	//
+	// Request a WebAuthn assertion for a specific action.
+	//
+	// POST /api/auth/security/keys/approve
+	AuthSecurityKeyApprove(ctx context.Context, req *KeyApproval) (AuthSecurityKeyApproveRes, error)
+	// AuthSecurityKeyAuthorize implements authSecurityKeyAuthorize operation.
+	//
+	// Exchange a verified action assertion for one short-lived permit.
+	//
+	// POST /api/auth/security/keys/authorize
+	AuthSecurityKeyAuthorize(ctx context.Context, req *KeyVerification) (AuthSecurityKeyAuthorizeRes, error)
 	// AuthSecurityKeyCheck implements authSecurityKeyCheck operation.
 	//
 	// Start a session-bound readiness test for one registered passkey.

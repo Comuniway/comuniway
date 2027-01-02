@@ -123,6 +123,7 @@ type AccountSecurityState struct {
 	CodesExpireAt  OptDateTime      `json:"codesExpireAt"`
 	AdminSeconds   int              `json:"adminSeconds"`
 	ConfirmSeconds int              `json:"confirmSeconds"`
+	StaffRequired  OptBool          `json:"staffRequired"`
 	InviteRequired bool             `json:"inviteRequired"`
 	Keys           []SecurityKey    `json:"keys"`
 	Sessions       []SecurityDevice `json:"sessions"`
@@ -157,6 +158,11 @@ func (s *AccountSecurityState) GetAdminSeconds() int {
 // GetConfirmSeconds returns the value of ConfirmSeconds.
 func (s *AccountSecurityState) GetConfirmSeconds() int {
 	return s.ConfirmSeconds
+}
+
+// GetStaffRequired returns the value of StaffRequired.
+func (s *AccountSecurityState) GetStaffRequired() OptBool {
+	return s.StaffRequired
 }
 
 // GetInviteRequired returns the value of InviteRequired.
@@ -207,6 +213,11 @@ func (s *AccountSecurityState) SetAdminSeconds(val int) {
 // SetConfirmSeconds sets the value of ConfirmSeconds.
 func (s *AccountSecurityState) SetConfirmSeconds(val int) {
 	s.ConfirmSeconds = val
+}
+
+// SetStaffRequired sets the value of StaffRequired.
+func (s *AccountSecurityState) SetStaffRequired(val OptBool) {
+	s.StaffRequired = val
 }
 
 // SetInviteRequired sets the value of InviteRequired.
@@ -306,7 +317,8 @@ func (s *ActionPermit) SetExpiresAt(val time.Time) {
 	s.ExpiresAt = val
 }
 
-func (*ActionPermit) authSecurityAuthorizeRes() {}
+func (*ActionPermit) authSecurityAuthorizeRes()    {}
+func (*ActionPermit) authSecurityKeyAuthorizeRes() {}
 
 // Ref: #/components/schemas/ActionProof
 type ActionProof struct {
@@ -1419,6 +1431,170 @@ func (s *AdminBatchResult) SetCount(val int) {
 }
 
 func (*AdminBatchResult) adminBatchApplyRes() {}
+
+type AdminCaseGetBadRequest ErrorStringMessage
+
+func (*AdminCaseGetBadRequest) adminCaseGetRes() {}
+
+type AdminCaseGetForbidden ErrorStringMessage
+
+func (*AdminCaseGetForbidden) adminCaseGetRes() {}
+
+type AdminCaseGetUnauthorized ErrorStringMessage
+
+func (*AdminCaseGetUnauthorized) adminCaseGetRes() {}
+
+type AdminCaseSaveBadRequest ErrorStringMessage
+
+func (*AdminCaseSaveBadRequest) adminCaseSaveRes() {}
+
+type AdminCaseSaveConflict ErrorStringMessage
+
+func (*AdminCaseSaveConflict) adminCaseSaveRes() {}
+
+type AdminCaseSaveForbidden ErrorStringMessage
+
+func (*AdminCaseSaveForbidden) adminCaseSaveRes() {}
+
+type AdminCaseSaveUnauthorized ErrorStringMessage
+
+func (*AdminCaseSaveUnauthorized) adminCaseSaveRes() {}
+
+type AdminCasesListBadRequest ErrorStringMessage
+
+func (*AdminCasesListBadRequest) adminCasesListRes() {}
+
+type AdminCasesListForbidden ErrorStringMessage
+
+func (*AdminCasesListForbidden) adminCasesListRes() {}
+
+type AdminCasesListSeverity string
+
+const (
+	AdminCasesListSeverityAll      AdminCasesListSeverity = "all"
+	AdminCasesListSeverityLow      AdminCasesListSeverity = "low"
+	AdminCasesListSeverityMedium   AdminCasesListSeverity = "medium"
+	AdminCasesListSeverityHigh     AdminCasesListSeverity = "high"
+	AdminCasesListSeverityCritical AdminCasesListSeverity = "critical"
+)
+
+// AllValues returns all AdminCasesListSeverity values.
+func (AdminCasesListSeverity) AllValues() []AdminCasesListSeverity {
+	return []AdminCasesListSeverity{
+		AdminCasesListSeverityAll,
+		AdminCasesListSeverityLow,
+		AdminCasesListSeverityMedium,
+		AdminCasesListSeverityHigh,
+		AdminCasesListSeverityCritical,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminCasesListSeverity) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminCasesListSeverityAll:
+		return []byte(s), nil
+	case AdminCasesListSeverityLow:
+		return []byte(s), nil
+	case AdminCasesListSeverityMedium:
+		return []byte(s), nil
+	case AdminCasesListSeverityHigh:
+		return []byte(s), nil
+	case AdminCasesListSeverityCritical:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminCasesListSeverity) UnmarshalText(data []byte) error {
+	switch AdminCasesListSeverity(data) {
+	case AdminCasesListSeverityAll:
+		*s = AdminCasesListSeverityAll
+		return nil
+	case AdminCasesListSeverityLow:
+		*s = AdminCasesListSeverityLow
+		return nil
+	case AdminCasesListSeverityMedium:
+		*s = AdminCasesListSeverityMedium
+		return nil
+	case AdminCasesListSeverityHigh:
+		*s = AdminCasesListSeverityHigh
+		return nil
+	case AdminCasesListSeverityCritical:
+		*s = AdminCasesListSeverityCritical
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminCasesListState string
+
+const (
+	AdminCasesListStateAll           AdminCasesListState = "all"
+	AdminCasesListStateNew           AdminCasesListState = "new"
+	AdminCasesListStateInvestigating AdminCasesListState = "investigating"
+	AdminCasesListStateClosed        AdminCasesListState = "closed"
+	AdminCasesListStateFalsePositive AdminCasesListState = "falsePositive"
+)
+
+// AllValues returns all AdminCasesListState values.
+func (AdminCasesListState) AllValues() []AdminCasesListState {
+	return []AdminCasesListState{
+		AdminCasesListStateAll,
+		AdminCasesListStateNew,
+		AdminCasesListStateInvestigating,
+		AdminCasesListStateClosed,
+		AdminCasesListStateFalsePositive,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdminCasesListState) MarshalText() ([]byte, error) {
+	switch s {
+	case AdminCasesListStateAll:
+		return []byte(s), nil
+	case AdminCasesListStateNew:
+		return []byte(s), nil
+	case AdminCasesListStateInvestigating:
+		return []byte(s), nil
+	case AdminCasesListStateClosed:
+		return []byte(s), nil
+	case AdminCasesListStateFalsePositive:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdminCasesListState) UnmarshalText(data []byte) error {
+	switch AdminCasesListState(data) {
+	case AdminCasesListStateAll:
+		*s = AdminCasesListStateAll
+		return nil
+	case AdminCasesListStateNew:
+		*s = AdminCasesListStateNew
+		return nil
+	case AdminCasesListStateInvestigating:
+		*s = AdminCasesListStateInvestigating
+		return nil
+	case AdminCasesListStateClosed:
+		*s = AdminCasesListStateClosed
+		return nil
+	case AdminCasesListStateFalsePositive:
+		*s = AdminCasesListStateFalsePositive
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdminCasesListUnauthorized ErrorStringMessage
+
+func (*AdminCasesListUnauthorized) adminCasesListRes() {}
 
 // Ref: #/components/schemas/AdminCategory
 type AdminCategory struct {
@@ -4056,6 +4232,18 @@ func (s *AdminJournalEntrySubject) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type AdminJournalHistoryBadRequest ErrorStringMessage
+
+func (*AdminJournalHistoryBadRequest) adminJournalHistoryRes() {}
+
+type AdminJournalHistoryForbidden ErrorStringMessage
+
+func (*AdminJournalHistoryForbidden) adminJournalHistoryRes() {}
+
+type AdminJournalHistoryUnauthorized ErrorStringMessage
+
+func (*AdminJournalHistoryUnauthorized) adminJournalHistoryRes() {}
 
 type AdminJournalListBadRequest ErrorStringMessage
 
@@ -6772,10 +6960,11 @@ func (s *AdminQueue) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/AdminReleaseRecord
 type AdminReleaseRecord struct {
-	StartedAt time.Time `json:"startedAt"`
-	Revision  string    `json:"revision"`
-	Core      int64     `json:"core"`
-	Admin     int64     `json:"admin"`
+	StartedAt  time.Time `json:"startedAt"`
+	Revision   string    `json:"revision"`
+	Core       int64     `json:"core"`
+	Admin      int64     `json:"admin"`
+	Protection OptInt    `json:"protection"`
 }
 
 // GetStartedAt returns the value of StartedAt.
@@ -6798,6 +6987,11 @@ func (s *AdminReleaseRecord) GetAdmin() int64 {
 	return s.Admin
 }
 
+// GetProtection returns the value of Protection.
+func (s *AdminReleaseRecord) GetProtection() OptInt {
+	return s.Protection
+}
+
 // SetStartedAt sets the value of StartedAt.
 func (s *AdminReleaseRecord) SetStartedAt(val time.Time) {
 	s.StartedAt = val
@@ -6816,6 +7010,11 @@ func (s *AdminReleaseRecord) SetCore(val int64) {
 // SetAdmin sets the value of Admin.
 func (s *AdminReleaseRecord) SetAdmin(val int64) {
 	s.Admin = val
+}
+
+// SetProtection sets the value of Protection.
+func (s *AdminReleaseRecord) SetProtection(val OptInt) {
+	s.Protection = val
 }
 
 // Ref: #/components/schemas/AdminReport
@@ -7903,6 +8102,8 @@ type AdminSecurityReport struct {
 	Events          []SecurityEvent   `json:"events"`
 	Total           int               `json:"total"`
 	Alerts          []SecurityAlert   `json:"alerts"`
+	Protection      OptInt            `json:"protection"`
+	StaffChanges    []SecurityEvent   `json:"staffChanges"`
 	Admins          int               `json:"admins"`
 	ProtectedAdmins int               `json:"protectedAdmins"`
 }
@@ -7940,6 +8141,16 @@ func (s *AdminSecurityReport) GetTotal() int {
 // GetAlerts returns the value of Alerts.
 func (s *AdminSecurityReport) GetAlerts() []SecurityAlert {
 	return s.Alerts
+}
+
+// GetProtection returns the value of Protection.
+func (s *AdminSecurityReport) GetProtection() OptInt {
+	return s.Protection
+}
+
+// GetStaffChanges returns the value of StaffChanges.
+func (s *AdminSecurityReport) GetStaffChanges() []SecurityEvent {
+	return s.StaffChanges
 }
 
 // GetAdmins returns the value of Admins.
@@ -7985,6 +8196,16 @@ func (s *AdminSecurityReport) SetTotal(val int) {
 // SetAlerts sets the value of Alerts.
 func (s *AdminSecurityReport) SetAlerts(val []SecurityAlert) {
 	s.Alerts = val
+}
+
+// SetProtection sets the value of Protection.
+func (s *AdminSecurityReport) SetProtection(val OptInt) {
+	s.Protection = val
+}
+
+// SetStaffChanges sets the value of StaffChanges.
+func (s *AdminSecurityReport) SetStaffChanges(val []SecurityEvent) {
+	s.StaffChanges = val
 }
 
 // SetAdmins sets the value of Admins.
@@ -12303,6 +12524,30 @@ type AuthSecurityGetUnauthorized ErrorStringMessage
 
 func (*AuthSecurityGetUnauthorized) authSecurityGetRes() {}
 
+type AuthSecurityKeyApproveBadRequest ErrorStringMessage
+
+func (*AuthSecurityKeyApproveBadRequest) authSecurityKeyApproveRes() {}
+
+type AuthSecurityKeyApproveForbidden ErrorStringMessage
+
+func (*AuthSecurityKeyApproveForbidden) authSecurityKeyApproveRes() {}
+
+type AuthSecurityKeyApproveUnauthorized ErrorStringMessage
+
+func (*AuthSecurityKeyApproveUnauthorized) authSecurityKeyApproveRes() {}
+
+type AuthSecurityKeyAuthorizeBadRequest ErrorStringMessage
+
+func (*AuthSecurityKeyAuthorizeBadRequest) authSecurityKeyAuthorizeRes() {}
+
+type AuthSecurityKeyAuthorizeForbidden ErrorStringMessage
+
+func (*AuthSecurityKeyAuthorizeForbidden) authSecurityKeyAuthorizeRes() {}
+
+type AuthSecurityKeyAuthorizeUnauthorized ErrorStringMessage
+
+func (*AuthSecurityKeyAuthorizeUnauthorized) authSecurityKeyAuthorizeRes() {}
+
 type AuthSecurityKeyCheckBadRequest ErrorStringMessage
 
 func (*AuthSecurityKeyCheckBadRequest) authSecurityKeyCheckRes() {}
@@ -13999,6 +14244,197 @@ type GetStaffQualityUnauthorized ErrorStringMessage
 
 func (*GetStaffQualityUnauthorized) getStaffQualityRes() {}
 
+// Ref: #/components/schemas/JournalCheck
+type JournalCheck struct {
+	ID        int64     `json:"id"`
+	CheckedAt time.Time `json:"checkedAt"`
+	Status    string    `json:"status"`
+	Through   int64     `json:"through"`
+	After     int64     `json:"after"`
+	Head      string    `json:"head"`
+	Repeats   int64     `json:"repeats"`
+}
+
+// GetID returns the value of ID.
+func (s *JournalCheck) GetID() int64 {
+	return s.ID
+}
+
+// GetCheckedAt returns the value of CheckedAt.
+func (s *JournalCheck) GetCheckedAt() time.Time {
+	return s.CheckedAt
+}
+
+// GetStatus returns the value of Status.
+func (s *JournalCheck) GetStatus() string {
+	return s.Status
+}
+
+// GetThrough returns the value of Through.
+func (s *JournalCheck) GetThrough() int64 {
+	return s.Through
+}
+
+// GetAfter returns the value of After.
+func (s *JournalCheck) GetAfter() int64 {
+	return s.After
+}
+
+// GetHead returns the value of Head.
+func (s *JournalCheck) GetHead() string {
+	return s.Head
+}
+
+// GetRepeats returns the value of Repeats.
+func (s *JournalCheck) GetRepeats() int64 {
+	return s.Repeats
+}
+
+// SetID sets the value of ID.
+func (s *JournalCheck) SetID(val int64) {
+	s.ID = val
+}
+
+// SetCheckedAt sets the value of CheckedAt.
+func (s *JournalCheck) SetCheckedAt(val time.Time) {
+	s.CheckedAt = val
+}
+
+// SetStatus sets the value of Status.
+func (s *JournalCheck) SetStatus(val string) {
+	s.Status = val
+}
+
+// SetThrough sets the value of Through.
+func (s *JournalCheck) SetThrough(val int64) {
+	s.Through = val
+}
+
+// SetAfter sets the value of After.
+func (s *JournalCheck) SetAfter(val int64) {
+	s.After = val
+}
+
+// SetHead sets the value of Head.
+func (s *JournalCheck) SetHead(val string) {
+	s.Head = val
+}
+
+// SetRepeats sets the value of Repeats.
+func (s *JournalCheck) SetRepeats(val int64) {
+	s.Repeats = val
+}
+
+// Ref: #/components/schemas/JournalHistory
+type JournalHistory struct {
+	Checks    []JournalCheck    `json:"checks"`
+	Latest    OptJournalCheck   `json:"latest"`
+	Integrity SecurityIntegrity `json:"integrity"`
+	// An operator reported a discrepancy and has not reverified the affected interval.
+	ReviewRequired bool  `json:"reviewRequired"`
+	Total          int   `json:"total"`
+	Confirmed      int64 `json:"confirmed"`
+	Outstanding    int64 `json:"outstanding"`
+	Consistent     bool  `json:"consistent"`
+}
+
+// GetChecks returns the value of Checks.
+func (s *JournalHistory) GetChecks() []JournalCheck {
+	return s.Checks
+}
+
+// GetLatest returns the value of Latest.
+func (s *JournalHistory) GetLatest() OptJournalCheck {
+	return s.Latest
+}
+
+// GetIntegrity returns the value of Integrity.
+func (s *JournalHistory) GetIntegrity() SecurityIntegrity {
+	return s.Integrity
+}
+
+// GetReviewRequired returns the value of ReviewRequired.
+func (s *JournalHistory) GetReviewRequired() bool {
+	return s.ReviewRequired
+}
+
+// GetTotal returns the value of Total.
+func (s *JournalHistory) GetTotal() int {
+	return s.Total
+}
+
+// GetConfirmed returns the value of Confirmed.
+func (s *JournalHistory) GetConfirmed() int64 {
+	return s.Confirmed
+}
+
+// GetOutstanding returns the value of Outstanding.
+func (s *JournalHistory) GetOutstanding() int64 {
+	return s.Outstanding
+}
+
+// GetConsistent returns the value of Consistent.
+func (s *JournalHistory) GetConsistent() bool {
+	return s.Consistent
+}
+
+// SetChecks sets the value of Checks.
+func (s *JournalHistory) SetChecks(val []JournalCheck) {
+	s.Checks = val
+}
+
+// SetLatest sets the value of Latest.
+func (s *JournalHistory) SetLatest(val OptJournalCheck) {
+	s.Latest = val
+}
+
+// SetIntegrity sets the value of Integrity.
+func (s *JournalHistory) SetIntegrity(val SecurityIntegrity) {
+	s.Integrity = val
+}
+
+// SetReviewRequired sets the value of ReviewRequired.
+func (s *JournalHistory) SetReviewRequired(val bool) {
+	s.ReviewRequired = val
+}
+
+// SetTotal sets the value of Total.
+func (s *JournalHistory) SetTotal(val int) {
+	s.Total = val
+}
+
+// SetConfirmed sets the value of Confirmed.
+func (s *JournalHistory) SetConfirmed(val int64) {
+	s.Confirmed = val
+}
+
+// SetOutstanding sets the value of Outstanding.
+func (s *JournalHistory) SetOutstanding(val int64) {
+	s.Outstanding = val
+}
+
+// SetConsistent sets the value of Consistent.
+func (s *JournalHistory) SetConsistent(val bool) {
+	s.Consistent = val
+}
+
+func (*JournalHistory) adminJournalHistoryRes() {}
+
+// Ref: #/components/schemas/KeyApproval
+type KeyApproval struct {
+	Fingerprint string `json:"fingerprint"`
+}
+
+// GetFingerprint returns the value of Fingerprint.
+func (s *KeyApproval) GetFingerprint() string {
+	return s.Fingerprint
+}
+
+// SetFingerprint sets the value of Fingerprint.
+func (s *KeyApproval) SetFingerprint(val string) {
+	s.Fingerprint = val
+}
+
 // Ref: #/components/schemas/KeyAssertion
 type KeyAssertion struct {
 	ID         uuid.UUID `json:"id"`
@@ -14063,6 +14499,7 @@ func (s *KeyChallenge) SetOptions(val string) {
 	s.Options = val
 }
 
+func (*KeyChallenge) authSecurityKeyApproveRes()  {}
 func (*KeyChallenge) authSecurityKeyCheckRes()    {}
 func (*KeyChallenge) authSecurityKeyOptionsRes()  {}
 func (*KeyChallenge) authSecurityKeyRegisterRes() {}
@@ -15755,6 +16192,98 @@ func (o OptAdminBackupCheck) Get() (v AdminBackupCheck, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptAdminBackupCheck) Or(d AdminBackupCheck) AdminBackupCheck {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminCasesListSeverity returns new OptAdminCasesListSeverity with value set to v.
+func NewOptAdminCasesListSeverity(v AdminCasesListSeverity) OptAdminCasesListSeverity {
+	return OptAdminCasesListSeverity{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminCasesListSeverity is optional AdminCasesListSeverity.
+type OptAdminCasesListSeverity struct {
+	Value AdminCasesListSeverity
+	Set   bool
+}
+
+// IsSet returns true if OptAdminCasesListSeverity was set.
+func (o OptAdminCasesListSeverity) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminCasesListSeverity) Reset() {
+	var v AdminCasesListSeverity
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminCasesListSeverity) SetTo(v AdminCasesListSeverity) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminCasesListSeverity) Get() (v AdminCasesListSeverity, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminCasesListSeverity) Or(d AdminCasesListSeverity) AdminCasesListSeverity {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdminCasesListState returns new OptAdminCasesListState with value set to v.
+func NewOptAdminCasesListState(v AdminCasesListState) OptAdminCasesListState {
+	return OptAdminCasesListState{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdminCasesListState is optional AdminCasesListState.
+type OptAdminCasesListState struct {
+	Value AdminCasesListState
+	Set   bool
+}
+
+// IsSet returns true if OptAdminCasesListState was set.
+func (o OptAdminCasesListState) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdminCasesListState) Reset() {
+	var v AdminCasesListState
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdminCasesListState) SetTo(v AdminCasesListState) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdminCasesListState) Get() (v AdminCasesListState, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdminCasesListState) Or(d AdminCasesListState) AdminCasesListState {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -17549,6 +18078,52 @@ func (o OptInt64) Get() (v int64, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInt64) Or(d int64) int64 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptJournalCheck returns new OptJournalCheck with value set to v.
+func NewOptJournalCheck(v JournalCheck) OptJournalCheck {
+	return OptJournalCheck{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptJournalCheck is optional JournalCheck.
+type OptJournalCheck struct {
+	Value JournalCheck
+	Set   bool
+}
+
+// IsSet returns true if OptJournalCheck was set.
+func (o OptJournalCheck) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptJournalCheck) Reset() {
+	var v JournalCheck
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptJournalCheck) SetTo(v JournalCheck) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptJournalCheck) Get() (v JournalCheck, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptJournalCheck) Or(d JournalCheck) JournalCheck {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -19921,6 +20496,10 @@ func (s *RateLimitedHeaders) SetResponse(val RateLimitError) {
 	s.Response = val
 }
 
+func (*RateLimitedHeaders) adminCaseGetRes()             {}
+func (*RateLimitedHeaders) adminCaseSaveRes()            {}
+func (*RateLimitedHeaders) adminCasesListRes()           {}
+func (*RateLimitedHeaders) adminJournalHistoryRes()      {}
 func (*RateLimitedHeaders) adminSecurityGetRes()         {}
 func (*RateLimitedHeaders) adminUserActRes()             {}
 func (*RateLimitedHeaders) authChangePasswordRes()       {}
@@ -19932,6 +20511,8 @@ func (*RateLimitedHeaders) authSecurityCodesRes()        {}
 func (*RateLimitedHeaders) authSecurityConfirmRes()      {}
 func (*RateLimitedHeaders) authSecurityDisableRes()      {}
 func (*RateLimitedHeaders) authSecurityGetRes()          {}
+func (*RateLimitedHeaders) authSecurityKeyApproveRes()   {}
+func (*RateLimitedHeaders) authSecurityKeyAuthorizeRes() {}
 func (*RateLimitedHeaders) authSecurityKeyCheckRes()     {}
 func (*RateLimitedHeaders) authSecurityKeyFinishRes()    {}
 func (*RateLimitedHeaders) authSecurityKeyLoginRes()     {}
@@ -20213,6 +20794,472 @@ func (s *SecurityBucket) SetFailures(val int64) {
 // SetLimited sets the value of Limited.
 func (s *SecurityBucket) SetLimited(val int64) {
 	s.Limited = val
+}
+
+// Ref: #/components/schemas/SecurityCase
+type SecurityCase struct {
+	ID        int64     `json:"id"`
+	EventId   int64     `json:"eventId"`
+	Kind      string    `json:"kind"`
+	Subject   string    `json:"subject"`
+	Revision  int       `json:"revision"`
+	State     string    `json:"state"`
+	Severity  string    `json:"severity"`
+	Assignee  string    `json:"assignee"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SecurityCase) GetID() int64 {
+	return s.ID
+}
+
+// GetEventId returns the value of EventId.
+func (s *SecurityCase) GetEventId() int64 {
+	return s.EventId
+}
+
+// GetKind returns the value of Kind.
+func (s *SecurityCase) GetKind() string {
+	return s.Kind
+}
+
+// GetSubject returns the value of Subject.
+func (s *SecurityCase) GetSubject() string {
+	return s.Subject
+}
+
+// GetRevision returns the value of Revision.
+func (s *SecurityCase) GetRevision() int {
+	return s.Revision
+}
+
+// GetState returns the value of State.
+func (s *SecurityCase) GetState() string {
+	return s.State
+}
+
+// GetSeverity returns the value of Severity.
+func (s *SecurityCase) GetSeverity() string {
+	return s.Severity
+}
+
+// GetAssignee returns the value of Assignee.
+func (s *SecurityCase) GetAssignee() string {
+	return s.Assignee
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SecurityCase) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SecurityCase) SetID(val int64) {
+	s.ID = val
+}
+
+// SetEventId sets the value of EventId.
+func (s *SecurityCase) SetEventId(val int64) {
+	s.EventId = val
+}
+
+// SetKind sets the value of Kind.
+func (s *SecurityCase) SetKind(val string) {
+	s.Kind = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SecurityCase) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SecurityCase) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetState sets the value of State.
+func (s *SecurityCase) SetState(val string) {
+	s.State = val
+}
+
+// SetSeverity sets the value of Severity.
+func (s *SecurityCase) SetSeverity(val string) {
+	s.Severity = val
+}
+
+// SetAssignee sets the value of Assignee.
+func (s *SecurityCase) SetAssignee(val string) {
+	s.Assignee = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SecurityCase) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+func (*SecurityCase) adminCaseSaveRes() {}
+
+// Ref: #/components/schemas/SecurityCaseChange
+type SecurityCaseChange struct {
+	ID       int64                      `json:"id"`
+	Revision int                        `json:"revision"`
+	EventId  int64                      `json:"eventId"`
+	State    SecurityCaseChangeState    `json:"state"`
+	Severity SecurityCaseChangeSeverity `json:"severity"`
+	Assignee string                     `json:"assignee"`
+	Note     string                     `json:"note"`
+}
+
+// GetID returns the value of ID.
+func (s *SecurityCaseChange) GetID() int64 {
+	return s.ID
+}
+
+// GetRevision returns the value of Revision.
+func (s *SecurityCaseChange) GetRevision() int {
+	return s.Revision
+}
+
+// GetEventId returns the value of EventId.
+func (s *SecurityCaseChange) GetEventId() int64 {
+	return s.EventId
+}
+
+// GetState returns the value of State.
+func (s *SecurityCaseChange) GetState() SecurityCaseChangeState {
+	return s.State
+}
+
+// GetSeverity returns the value of Severity.
+func (s *SecurityCaseChange) GetSeverity() SecurityCaseChangeSeverity {
+	return s.Severity
+}
+
+// GetAssignee returns the value of Assignee.
+func (s *SecurityCaseChange) GetAssignee() string {
+	return s.Assignee
+}
+
+// GetNote returns the value of Note.
+func (s *SecurityCaseChange) GetNote() string {
+	return s.Note
+}
+
+// SetID sets the value of ID.
+func (s *SecurityCaseChange) SetID(val int64) {
+	s.ID = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SecurityCaseChange) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetEventId sets the value of EventId.
+func (s *SecurityCaseChange) SetEventId(val int64) {
+	s.EventId = val
+}
+
+// SetState sets the value of State.
+func (s *SecurityCaseChange) SetState(val SecurityCaseChangeState) {
+	s.State = val
+}
+
+// SetSeverity sets the value of Severity.
+func (s *SecurityCaseChange) SetSeverity(val SecurityCaseChangeSeverity) {
+	s.Severity = val
+}
+
+// SetAssignee sets the value of Assignee.
+func (s *SecurityCaseChange) SetAssignee(val string) {
+	s.Assignee = val
+}
+
+// SetNote sets the value of Note.
+func (s *SecurityCaseChange) SetNote(val string) {
+	s.Note = val
+}
+
+type SecurityCaseChangeSeverity string
+
+const (
+	SecurityCaseChangeSeverityLow      SecurityCaseChangeSeverity = "low"
+	SecurityCaseChangeSeverityMedium   SecurityCaseChangeSeverity = "medium"
+	SecurityCaseChangeSeverityHigh     SecurityCaseChangeSeverity = "high"
+	SecurityCaseChangeSeverityCritical SecurityCaseChangeSeverity = "critical"
+)
+
+// AllValues returns all SecurityCaseChangeSeverity values.
+func (SecurityCaseChangeSeverity) AllValues() []SecurityCaseChangeSeverity {
+	return []SecurityCaseChangeSeverity{
+		SecurityCaseChangeSeverityLow,
+		SecurityCaseChangeSeverityMedium,
+		SecurityCaseChangeSeverityHigh,
+		SecurityCaseChangeSeverityCritical,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SecurityCaseChangeSeverity) MarshalText() ([]byte, error) {
+	switch s {
+	case SecurityCaseChangeSeverityLow:
+		return []byte(s), nil
+	case SecurityCaseChangeSeverityMedium:
+		return []byte(s), nil
+	case SecurityCaseChangeSeverityHigh:
+		return []byte(s), nil
+	case SecurityCaseChangeSeverityCritical:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SecurityCaseChangeSeverity) UnmarshalText(data []byte) error {
+	switch SecurityCaseChangeSeverity(data) {
+	case SecurityCaseChangeSeverityLow:
+		*s = SecurityCaseChangeSeverityLow
+		return nil
+	case SecurityCaseChangeSeverityMedium:
+		*s = SecurityCaseChangeSeverityMedium
+		return nil
+	case SecurityCaseChangeSeverityHigh:
+		*s = SecurityCaseChangeSeverityHigh
+		return nil
+	case SecurityCaseChangeSeverityCritical:
+		*s = SecurityCaseChangeSeverityCritical
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SecurityCaseChangeState string
+
+const (
+	SecurityCaseChangeStateNew           SecurityCaseChangeState = "new"
+	SecurityCaseChangeStateInvestigating SecurityCaseChangeState = "investigating"
+	SecurityCaseChangeStateClosed        SecurityCaseChangeState = "closed"
+	SecurityCaseChangeStateFalsePositive SecurityCaseChangeState = "falsePositive"
+)
+
+// AllValues returns all SecurityCaseChangeState values.
+func (SecurityCaseChangeState) AllValues() []SecurityCaseChangeState {
+	return []SecurityCaseChangeState{
+		SecurityCaseChangeStateNew,
+		SecurityCaseChangeStateInvestigating,
+		SecurityCaseChangeStateClosed,
+		SecurityCaseChangeStateFalsePositive,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SecurityCaseChangeState) MarshalText() ([]byte, error) {
+	switch s {
+	case SecurityCaseChangeStateNew:
+		return []byte(s), nil
+	case SecurityCaseChangeStateInvestigating:
+		return []byte(s), nil
+	case SecurityCaseChangeStateClosed:
+		return []byte(s), nil
+	case SecurityCaseChangeStateFalsePositive:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SecurityCaseChangeState) UnmarshalText(data []byte) error {
+	switch SecurityCaseChangeState(data) {
+	case SecurityCaseChangeStateNew:
+		*s = SecurityCaseChangeStateNew
+		return nil
+	case SecurityCaseChangeStateInvestigating:
+		*s = SecurityCaseChangeStateInvestigating
+		return nil
+	case SecurityCaseChangeStateClosed:
+		*s = SecurityCaseChangeStateClosed
+		return nil
+	case SecurityCaseChangeStateFalsePositive:
+		*s = SecurityCaseChangeStateFalsePositive
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SecurityCaseDetail
+type SecurityCaseDetail struct {
+	Item       SecurityCase       `json:"item"`
+	Events     []SecurityEvent    `json:"events"`
+	History    []SecurityCaseNote `json:"history"`
+	TotalNotes int                `json:"totalNotes"`
+}
+
+// GetItem returns the value of Item.
+func (s *SecurityCaseDetail) GetItem() SecurityCase {
+	return s.Item
+}
+
+// GetEvents returns the value of Events.
+func (s *SecurityCaseDetail) GetEvents() []SecurityEvent {
+	return s.Events
+}
+
+// GetHistory returns the value of History.
+func (s *SecurityCaseDetail) GetHistory() []SecurityCaseNote {
+	return s.History
+}
+
+// GetTotalNotes returns the value of TotalNotes.
+func (s *SecurityCaseDetail) GetTotalNotes() int {
+	return s.TotalNotes
+}
+
+// SetItem sets the value of Item.
+func (s *SecurityCaseDetail) SetItem(val SecurityCase) {
+	s.Item = val
+}
+
+// SetEvents sets the value of Events.
+func (s *SecurityCaseDetail) SetEvents(val []SecurityEvent) {
+	s.Events = val
+}
+
+// SetHistory sets the value of History.
+func (s *SecurityCaseDetail) SetHistory(val []SecurityCaseNote) {
+	s.History = val
+}
+
+// SetTotalNotes sets the value of TotalNotes.
+func (s *SecurityCaseDetail) SetTotalNotes(val int) {
+	s.TotalNotes = val
+}
+
+func (*SecurityCaseDetail) adminCaseGetRes() {}
+
+// Ref: #/components/schemas/SecurityCaseList
+type SecurityCaseList struct {
+	Cases  []SecurityCase `json:"cases"`
+	Total  int            `json:"total"`
+	Owners []string       `json:"owners"`
+}
+
+// GetCases returns the value of Cases.
+func (s *SecurityCaseList) GetCases() []SecurityCase {
+	return s.Cases
+}
+
+// GetTotal returns the value of Total.
+func (s *SecurityCaseList) GetTotal() int {
+	return s.Total
+}
+
+// GetOwners returns the value of Owners.
+func (s *SecurityCaseList) GetOwners() []string {
+	return s.Owners
+}
+
+// SetCases sets the value of Cases.
+func (s *SecurityCaseList) SetCases(val []SecurityCase) {
+	s.Cases = val
+}
+
+// SetTotal sets the value of Total.
+func (s *SecurityCaseList) SetTotal(val int) {
+	s.Total = val
+}
+
+// SetOwners sets the value of Owners.
+func (s *SecurityCaseList) SetOwners(val []string) {
+	s.Owners = val
+}
+
+func (*SecurityCaseList) adminCasesListRes() {}
+
+// Ref: #/components/schemas/SecurityCaseNote
+type SecurityCaseNote struct {
+	Revision int       `json:"revision"`
+	Actor    string    `json:"actor"`
+	Assignee string    `json:"assignee"`
+	At       time.Time `json:"at"`
+	State    string    `json:"state"`
+	Severity string    `json:"severity"`
+	Note     string    `json:"note"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SecurityCaseNote) GetRevision() int {
+	return s.Revision
+}
+
+// GetActor returns the value of Actor.
+func (s *SecurityCaseNote) GetActor() string {
+	return s.Actor
+}
+
+// GetAssignee returns the value of Assignee.
+func (s *SecurityCaseNote) GetAssignee() string {
+	return s.Assignee
+}
+
+// GetAt returns the value of At.
+func (s *SecurityCaseNote) GetAt() time.Time {
+	return s.At
+}
+
+// GetState returns the value of State.
+func (s *SecurityCaseNote) GetState() string {
+	return s.State
+}
+
+// GetSeverity returns the value of Severity.
+func (s *SecurityCaseNote) GetSeverity() string {
+	return s.Severity
+}
+
+// GetNote returns the value of Note.
+func (s *SecurityCaseNote) GetNote() string {
+	return s.Note
+}
+
+// SetRevision sets the value of Revision.
+func (s *SecurityCaseNote) SetRevision(val int) {
+	s.Revision = val
+}
+
+// SetActor sets the value of Actor.
+func (s *SecurityCaseNote) SetActor(val string) {
+	s.Actor = val
+}
+
+// SetAssignee sets the value of Assignee.
+func (s *SecurityCaseNote) SetAssignee(val string) {
+	s.Assignee = val
+}
+
+// SetAt sets the value of At.
+func (s *SecurityCaseNote) SetAt(val time.Time) {
+	s.At = val
+}
+
+// SetState sets the value of State.
+func (s *SecurityCaseNote) SetState(val string) {
+	s.State = val
+}
+
+// SetSeverity sets the value of Severity.
+func (s *SecurityCaseNote) SetSeverity(val string) {
+	s.Severity = val
+}
+
+// SetNote sets the value of Note.
+func (s *SecurityCaseNote) SetNote(val string) {
+	s.Note = val
 }
 
 // Ref: #/components/schemas/SecurityCodeList
@@ -22655,6 +23702,7 @@ type StaffMember struct {
 	Suspended     bool        `json:"suspended"`
 	Revision      int         `json:"revision"`
 	Active        bool        `json:"active"`
+	FactorEnabled OptBool     `json:"factorEnabled"`
 }
 
 // GetUserId returns the value of UserId.
@@ -22742,6 +23790,11 @@ func (s *StaffMember) GetActive() bool {
 	return s.Active
 }
 
+// GetFactorEnabled returns the value of FactorEnabled.
+func (s *StaffMember) GetFactorEnabled() OptBool {
+	return s.FactorEnabled
+}
+
 // SetUserId sets the value of UserId.
 func (s *StaffMember) SetUserId(val int) {
 	s.UserId = val
@@ -22825,6 +23878,11 @@ func (s *StaffMember) SetRevision(val int) {
 // SetActive sets the value of Active.
 func (s *StaffMember) SetActive(val bool) {
 	s.Active = val
+}
+
+// SetFactorEnabled sets the value of FactorEnabled.
+func (s *StaffMember) SetFactorEnabled(val OptBool) {
+	s.FactorEnabled = val
 }
 
 // Ref: #/components/schemas/StaffMetrics

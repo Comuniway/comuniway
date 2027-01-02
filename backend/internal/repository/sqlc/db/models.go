@@ -221,6 +221,7 @@ type AdminReleaseHistory struct {
 	Revision     string
 	CoreVersion  int64
 	AdminVersion int64
+	Protection   int32
 }
 
 type AdminReportItem struct {
@@ -870,6 +871,32 @@ type SecurityAdminAdmission struct {
 	UserID int32
 }
 
+type SecurityCase struct {
+	ID         int64
+	EventID    int64
+	Revision   int32
+	Severity   string
+	State      string
+	AssigneeID pgtype.Int4
+	UpdatedAt  pgtype.Timestamptz
+}
+
+type SecurityCaseEvent struct {
+	CaseID  int64
+	EventID int64
+}
+
+type SecurityCaseHistory struct {
+	CaseID     int64
+	Revision   int32
+	At         pgtype.Timestamptz
+	ActorID    int32
+	AssigneeID pgtype.Int4
+	Severity   string
+	State      string
+	Note       string
+}
+
 type SecurityCode struct {
 	UserID    int32
 	Digest    []byte
@@ -918,6 +945,23 @@ type SecurityJournal struct {
 	Previous  []byte
 	Digest    []byte
 	EmittedAt pgtype.Timestamptz
+}
+
+type SecurityJournalAnchor struct {
+	ID             int64
+	ExpectedSeq    int64
+	ExpectedDigest []byte
+}
+
+type SecurityJournalCheck struct {
+	ID             int64
+	CheckedAt      pgtype.Timestamptz
+	Status         string
+	ExpectedSeq    int64
+	ExpectedDigest []byte
+	AfterSeq       int64
+	Repeats        int64
+	OperatorName   string
 }
 
 type SecurityJournalHead struct {

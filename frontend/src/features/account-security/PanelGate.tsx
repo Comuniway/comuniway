@@ -38,6 +38,8 @@ export function PanelGate({ children }: { children: ReactNode }) {
   const [screen, setScreen] = useState<Screen>('checking');
   const [generation, setGeneration] = useState(0);
   const [enabled, setEnabled] = useState(false);
+  const [hasKey, setHasKey] = useState(false);
+  const [staff, setStaff] = useState(false);
   const [ask, setAsk] = useState<ActionIntent | 'window'>();
   const [inviteRequired, setInviteRequired] = useState(false);
   const [recheck, setRecheck] = useState(false);
@@ -62,11 +64,13 @@ export function PanelGate({ children }: { children: ReactNode }) {
     }
     session.current = handle;
     setEnabled(v.enabled);
+    setHasKey(!!v.keys?.length);
+    setStaff(!!v.staffRequired);
     setInviteRequired(v.inviteRequired);
     idle.current = Date.now() + v.adminSeconds * 1000;
     proof.current = Date.now() + v.confirmSeconds * 1000;
     setScreen(
-      v.mandatory && (!v.enabled || v.inviteRequired)
+      (v.mandatory || v.staffRequired) && (!v.enabled || v.inviteRequired)
         ? 'setup'
         : v.adminSeconds > 0
           ? 'open'
@@ -251,7 +255,9 @@ export function PanelGate({ children }: { children: ReactNode }) {
     return (
       <Card>
         <p className='text-sm leading-6 text-slate-300'>
-          Для главного администратора обязательна двухфакторная аутентификация.
+          {staff
+            ? 'Для работы в команде подключите двухфакторную аутентификацию. Обычный форум доступен и без неё.'
+            : 'Для главного администратора обязательна двухфакторная аутентификация.'}
           Настройте её перед первым входом в панель.
         </p>
         <FactorForm
@@ -290,6 +296,7 @@ export function PanelGate({ children }: { children: ReactNode }) {
           <FactorForm
             enabled={enabled}
             action='confirm'
+            hasKey={hasKey}
             intent={ask === 'window' ? undefined : ask}
             onCancel={() => closeProof(false)}
             onDone={confirmed}

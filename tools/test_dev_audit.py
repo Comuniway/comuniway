@@ -6,6 +6,9 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+
+import dev_audit_verify as audit
 
 from dev_audit_verify import PREFIX, ZERO, checkpoint, save, verify
 
@@ -51,6 +54,33 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(verify([self.two], self.expected, (1, self.start)), (2, self.end, 0))
         with self.assertRaises(ValueError):
             verify([self.two], self.expected, (1, "a" * 64))
+
+    def test_receipt_requires_live_source(self):
+        with patch("sys.argv", ["verify", "--record", "--input", "saved",
+                               "--expect", "2:" + self.end]), patch("sys.stderr"), \
+                self.assertRaises(SystemExit) as exc:
+            audit.main()
+        self.assertEqual(exc.exception.code, 2)
+
+    def test_operator_records_only_the_selected_checkpoint(self):
+        third, _ = record(3, self.end)
+        with patch("dev_backup.dev_connection", return_value={}), \
+                patch.object(audit, "record_check") as write, \
+                patch.object(audit, "live_records", return_value=[self.one, self.two, third]):
+            audit.check_live(self.expected, (1, self.start), None, True)
+            write.assert_called_once_with({}, self.expected, (1, self.start), "verified", 0)
+
+    def test_failed_checks_are_not_receipts(self):
+        for records, failure in [([], "unavailable"), ([self.two], "mismatch"),
+                                 ([self.one], "mismatch")]:
+            with patch("dev_backup.dev_connection", return_value={}), \
+                    patch.object(audit, "record_check") as write, \
+                    patch.object(audit, "live_records", return_value=records):
+                with self.assertRaises((ValueError, RuntimeError)):
+                    audit.check_live(self.expected, ZERO, None, True)
+                write.assert_called_once_with({}, self.expected, ZERO, failure)
+        with self.assertRaises(ValueError):
+            audit.check_live(self.expected, self.expected, None, True)
 
     def test_exclusive_private_export(self):
         with tempfile.TemporaryDirectory() as work:

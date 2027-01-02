@@ -6,6 +6,7 @@ package migrations
 
 import (
 	"embed"
+	"encoding/json"
 	"strconv"
 	"strings"
 )
@@ -28,6 +29,21 @@ func latest(dir string) int64 {
 		}
 	}
 	return version
+}
+
+// The same policy ships in the migration directory for the external dev guard.
+//
+//go:embed dev-policy.json
+var policy []byte
+
+func Protection() int {
+	var p struct {
+		Generation int `json:"generation"`
+	}
+	if json.Unmarshal(policy, &p) != nil {
+		return 0
+	}
+	return p.Generation
 }
 
 var Core, Admin = latest("."), latest("admin")

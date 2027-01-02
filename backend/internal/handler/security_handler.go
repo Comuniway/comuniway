@@ -11,6 +11,7 @@ import (
 	api "github.com/comuniway/comuniway/backend/internal/handler/generated"
 	"github.com/comuniway/comuniway/backend/internal/repository/admin"
 	"github.com/comuniway/comuniway/backend/internal/repository/auth"
+	"github.com/comuniway/comuniway/backend/internal/repository/migrations"
 )
 
 func securityOwner(ctx context.Context) auth.Owner {
@@ -153,7 +154,7 @@ func (h *OgenHandler) AuthSecurityGet(ctx context.Context) (api.AuthSecurityGetR
 	if e != nil {
 		return nil, e
 	}
-	out := &api.AccountSecurityState{Enabled: v.Enabled, Mandatory: v.Mandatory, Remaining: v.Remaining, AdminSeconds: v.AdminSeconds, ConfirmSeconds: v.ConfirmSeconds,
+	out := &api.AccountSecurityState{Enabled: v.Enabled, Mandatory: v.Mandatory, StaffRequired: api.NewOptBool(v.StaffRequired), Remaining: v.Remaining, AdminSeconds: v.AdminSeconds, ConfirmSeconds: v.ConfirmSeconds,
 		InviteRequired: v.InviteRequired, Keys: make([]api.SecurityKey, 0, len(v.Keys)), Sessions: make([]api.SecurityDevice, 0, len(v.Devices)), Events: make([]api.SecurityEvent, 0, len(v.Events))}
 	if v.Expires != nil {
 		out.CodesExpireAt.SetTo(*v.Expires)
@@ -181,8 +182,12 @@ func (h *OgenHandler) AdminSecurityGet(ctx context.Context, p api.AdminSecurityG
 	}
 	out := &api.AdminSecurityReport{At: v.At, Since: v.Since, Admins: v.Admins, ProtectedAdmins: v.ProtectedAdmins, Total: v.Total,
 		Alerts: make([]api.SecurityAlert, 0, len(v.Alerts)), Events: make([]api.SecurityEvent, 0, len(v.Events)), Series: make([]api.SecurityBucket, 0, len(v.Series))}
-	out.Integrity = api.SecurityIntegrity{Archived: v.Integrity.Archived, Pending: v.Integrity.Pending, Problems: v.Integrity.Problems, Head: v.Integrity.Head}
-	out.Integrity.CheckedAt.SetTo(v.Integrity.CheckedAt)
+	out.Protection = api.NewOptInt(migrations.Protection())
+	out.StaffChanges = make([]api.SecurityEvent, 0, len(v.StaffChanges))
+	for _, item := range v.StaffChanges {
+		out.StaffChanges = append(out.StaffChanges, event(item))
+	}
+	out.Integrity = securityIntegrity(v.Integrity)
 	for _, item := range v.Alerts {
 		out.Alerts = append(out.Alerts, api.SecurityAlert(item))
 	}

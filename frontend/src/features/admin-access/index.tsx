@@ -81,6 +81,17 @@ export function AdminAccess({
               ? 'Этот раздел доступен только главному администратору и назначенным сотрудникам.'
               : 'Этот раздел доступен только главному администратору.'}
         </p>
+        {viewerId && allowedHost && allowStaff && !failed && (
+          <div className='grid justify-items-center gap-2 text-sm text-slate-300'>
+            <p>
+              Если вам уже назначили служебные права, подключите 2FA в профиле и
+              войдите с кодом приложения.
+            </p>
+            <Button href={AppRouter.profile.settings + '/#security'}>
+              Проверить настройки 2FA
+            </Button>
+          </div>
+        )}
         {!viewerId ? (
           <Button href={AppRouter.auth.login + '&from=admin'}>Войти</Button>
         ) : failed ? (

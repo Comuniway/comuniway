@@ -13,7 +13,7 @@ const qualityURL = "/api/admin/staff/quality"
 
 func TestAdminTeamQuality(t *testing.T) {
 	chief, _, a := administrator(t)
-	worker, m := memberSession(t)
+	worker, m := protectedStaffSession(t)
 	author, owner := memberSession(t)
 	defer archiveTestActivity(t, author.ID)
 	_, reader := memberSession(t)
@@ -81,7 +81,7 @@ func TestAdminTeamQuality(t *testing.T) {
 
 func TestAdminTeamSitePermissions(t *testing.T) {
 	chief, _, a := administrator(t)
-	person, m := memberSession(t)
+	person, m := protectedStaffSession(t)
 	role := staffPreset(t, a, 3)
 	change := api.StaffGrantChange{UserId: person.ID, RoleId: role.ID, RoleRevision: role.Revision, Password: chief.Password,
 		CategoryIds: []int{0}, Reason: "Модерация"}

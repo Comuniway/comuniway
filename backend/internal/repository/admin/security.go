@@ -74,7 +74,7 @@ type SecurityReport struct {
 	Integrity                      Integrity
 	At, Since                      time.Time
 	Series                         []SecurityBucket
-	Events                         []auth.Event
+	Events, StaffChanges           []auth.Event
 	Alerts                         []SecurityAlert
 	Total, Admins, ProtectedAdmins int
 }
@@ -121,7 +121,7 @@ func (s *Store) Security(ctx context.Context, session Session, period, group str
 		"all":         "true",
 		"logins":      "kind IN ('login','new_device','logout_all','session_revoked','key_login')",
 		"denied":      "kind='admin_denied'",
-		"factors":     "kind IN ('key_added','key_revoked','key_verified','factor_replaced','rescue_started','rescue_completed','rescue_issued','invite_issued','action_authorized','factor_enabled','factor_disabled','admin_confirmed','password_changed','email_changed','codes_issued','password_recovered','backup_used')",
+		"factors":     "kind IN ('key_added','key_revoked','key_verified','factor_replaced','rescue_started','rescue_completed','rescue_issued','invite_issued','staff_factor_required','key_action_authorized','action_authorized','factor_enabled','factor_disabled','admin_confirmed','password_changed','email_changed','codes_issued','password_recovered','backup_used')",
 		"permissions": "kind IN ('forum_role','staff_grant','staff_scope','staff_role')",
 		"risk":        "kind IN ('failed','factor_failed','recovery_failed','new_device','backup_used','password_recovered','factor_disabled','rescue_started','rescue_completed','admin_denied')",
 	}[group]
@@ -157,6 +157,15 @@ func (s *Store) Security(ctx context.Context, session Session, period, group str
 			return e
 		}
 		out.Alerts, e = pgx.CollectRows(rows, pgx.RowToStructByPos[SecurityAlert])
+		if e != nil {
+			return e
+		}
+		// Staff notifications are separate from the chart's period and filters.
+		out.StaffChanges, e = operationRows[auth.Event](ctx, tx, `SELECT e.id,e.at,e.kind,e.device,e.network,u.name,'','','',e.operation,e.level
+          FROM security_events e JOIN users u ON e.subject_id=u.id
+          WHERE e.kind IN ('staff_factor_required','factor_enabled','factor_replaced','factor_disabled','key_added','key_revoked','rescue_completed','codes_issued')
+            AND (u.role='superAdmin' OR security_staff_assigned(u.id))
+          ORDER BY e.id DESC LIMIT 10`)
 		if e != nil {
 			return e
 		}

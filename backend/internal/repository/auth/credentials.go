@@ -195,7 +195,13 @@ func (r *AuthRepo) ReplaceCodes(ctx context.Context, o Owner, p Proof) (out Code
 
 func (r *AuthRepo) Disable(ctx context.Context, o Owner, p Proof) (current model.Session, err error) {
 	err = r.verified(ctx, o, p, func(tx pgx.Tx, mandatory bool, _ string) error {
-		if mandatory {
+		// The user lock taken by verified serializes this check with edits
+		// to the assignment. A staff account may replace the factor in place.
+		var assigned bool
+		if e := tx.QueryRow(ctx, "SELECT security_staff_assigned($1)", o.ID).Scan(&assigned); e != nil {
+			return e
+		}
+		if mandatory || assigned {
 			return ErrMandatory
 		}
 		seed, e := prove(ctx, tx, o.ID, p.Password, p.Code)
@@ -245,7 +251,7 @@ func (r *AuthRepo) Activity(ctx context.Context, o Owner) error {
  FROM sessions s JOIN users u ON u.id=s.user_id WHERE a.session_id=s.session_id AND s.session_id=$1 AND s.user_id=$2
  AND s.expires_at>statement_timestamp() AND a.admin_until>statement_timestamp()
  AND ((u.role='superAdmin' AND a.verified AND EXISTS(SELECT FROM security_factors f WHERE f.user_id=u.id))
- OR (u.role<>'superAdmin' AND EXISTS(SELECT FROM admin_active_staff st WHERE st.user_id=s.user_id)))`, o.Session, o.ID)
+ OR (u.role<>'superAdmin' AND a.verified AND EXISTS(SELECT FROM admin_active_staff st WHERE st.user_id=s.user_id)))`, o.Session, o.ID)
 	if err != nil {
 		return err
 	}
