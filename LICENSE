@@ -1,21 +1,30 @@
-MIT License
+Comuniway Read-Only License 1.0
 
-Copyright (c) 2026 Pro100Simpleton
+Scope
+This license covers original code and documentation that the respective
+copyright holders release under these terms, including new contributions
+to this repository unless separately licensed ("Covered Material").
+Each contributor retains copyright in their own work.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Permission
+You may view and study the Covered Material and make the copies reasonably
+necessary for that purpose. Keep all copyright and license notices intact.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Restrictions
+Unless the relevant copyright holders give you prior written permission,
+you may not modify, create derivative works of, build, run, deploy, publish,
+distribute, sublicense, sell, incorporate into another project, or otherwise
+use the Covered Material beyond the permission above. These restrictions
+apply to both commercial and noncommercial activities.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Exceptions and prior licenses
+Nothing here limits rights granted by applicable law, separate agreements,
+or the GitHub Terms of Service, including the right to fork public
+repositories on GitHub.
+
+Material previously released under the MIT License remains available under
+that license. See LICENSE-MIT for the original notice and terms. Those
+terms do not extend to new material solely because it appears alongside
+MIT-licensed material. Third-party material retains its own license.
+
+All rights not expressly granted are reserved.
