@@ -1,32 +1,30 @@
 # Comuniway
 
-Код открыт для просмотра и изучения. По условиям [Comuniway Read-Only License](LICENSE) для запуска, изменения и распространения кода требуется письменное разрешение правообладателей. Для материалов, ранее опубликованных под [MIT](LICENSE-MIT), сохраняются условия MIT.
+**Comuniway** is a full-stack platform for forums and online communities. It includes built-in analytics for tracking visits and user activity.
 
-> **Статус:** проект находится в активной разработке. Ниже отдельно указаны уже реализованные возможности и запланированные функции.
+[Comuniway](https://comuniway.com) · [Contact us on Telegram](https://t.me/Mohatma)
 
-**Comuniway** — fullstack-платформа форума/сообществ с аналитикой поведения пользователей. Это монорепозиторий с тремя основными зонами: `frontend/`, `backend/`, `config/`. Ниже — разбор технологий, подходов и архитектуры.
+> **Status** — Comuniway is under active development. The features below are available today. The final section outlines planned changes to the data model.
 
-[Comuniway](https://comuniway.com) · [Связаться в Telegram](https://t.me/Mohatma)
-
----
-
-## Возможности
-
-### Реализовано
-
-- регистрация, вход, выход и серверные пользовательские сессии;
-- управление пользователями и профилями;
-- темы форума, публикации и теги;
-- Markdown-контент с подсветкой синтаксиса и санитизацией HTML;
-- загрузка медиафайлов с дедупликацией по SHA-256;
-- batch-сбор метрик посещений и активности пользователей;
-- единый типобезопасный API-контракт для frontend и backend;
-- интеграционные и E2E-тесты API с изолированной PostgreSQL;
-- автоматизированные проверки, сборка и production-деплой.
+You can read and study the source code. Under the [Comuniway Read-Only License](LICENSE), you need written permission from the copyright holders to run, modify, or distribute the code. Material previously released under the [MIT License](LICENSE-MIT) remains subject to its terms.
 
 ---
 
-## Архитектура
+## Features
+
+- Account registration, sign-in, sign-out, and server-side sessions
+- User and profile management
+- Forum topics, posts, and tags
+- Markdown rendering with syntax highlighting and HTML sanitization
+- Media uploads with SHA-256 deduplication
+- Batch collection of visit and user activity metrics
+- A shared, type-safe API contract for the frontend and backend
+- Integration and end-to-end API tests with an isolated PostgreSQL instance
+- Automated checks, builds, and production deployments
+
+---
+
+## Architecture
 
 ```mermaid
 flowchart TD
@@ -53,128 +51,128 @@ flowchart TD
   Ogen --> Service --> Repository --> Database
 ```
 
-Проект представляет собой модульный монолит в монорепозитории с тремя основными зонами:
+Comuniway is a modular monolith. The monorepo has three main directories.
 
 ```text
 comuniway/
-├── frontend/                 # Next.js-приложение
-├── backend/                  # Go API и бизнес-логика
-└── config/                   # OpenAPI, dev- и deploy-конфигурация
+├── frontend/                 # Next.js application
+├── backend/                  # Go API and business logic
+└── config/                   # OpenAPI specification and configuration for development and deployment
 ```
 
-### Contract-First API
+### Contract-first API
 
-Единый источник правды — спецификация **OpenAPI 3.1.2**:
+The **OpenAPI 3.1.2** specification defines the API contract for both the frontend and backend.
 
 ```text
 config/comuniway-api.yaml
 ```
 
-Из неё автоматически генерируются:
-
-| Сторона | Инструмент | Результат |
+| Component | Generator | Generated code |
 | --- | --- | --- |
-| Backend | `ogen` | HTTP-сервер, роутинг, модели, валидация и security handlers |
-| Frontend | `@hey-api/openapi-ts` | Fetch-клиент, TypeScript-типы и интеграция с TanStack Query |
+| Backend | `ogen` | HTTP server, routing, models, validation, and security handlers |
+| Frontend | `@hey-api/openapi-ts` | Fetch client, TypeScript types, and TanStack Query integration |
 
-Изменения сетевого контракта начинаются с OpenAPI-спецификации. Сгенерированный код не редактируется вручную.
+To change the API, update the specification first and regenerate the code. Avoid editing generated files by hand.
 
 ---
 
-## Технологический стек
+## Technology stack
 
 ### Frontend
 
-Frontend построен по методологии **Feature-Sliced Design**:
+The frontend follows **Feature-Sliced Design**.
 
 ```text
 app → widgets → features → entities → shared
 ```
 
-Архитектурные границы контролируются с помощью `eslint-plugin-fsd-lint`: импорты между слоями и slices выполняются через public API, а бизнес-логика отделена от UI.
+`eslint-plugin-fsd-lint` enforces architectural boundaries. Imports across layers and slices go through public APIs. Business logic stays separate from the UI.
 
-| Категория | Технологии | Назначение |
+| Area | Technologies | Purpose |
 | --- | --- | --- |
-| Core | `Next.js 16.1.x`, `React 19`, `TypeScript 5` | App Router, компонентный UI и строгая типизация |
-| Сборка | Static Export (`output: 'export'`) | Статическая сборка в `frontend/out/` |
-| Server state | `TanStack Query v5` | Запросы, кэширование и синхронизация данных сервера |
-| Client state | `Zustand`, `Immer` | Состояние сессии и локальный client state |
-| API | `@hey-api/openapi-ts`, Fetch API | Сгенерированный типобезопасный клиент без Axios |
-| Формы | `react-hook-form`, `Zod v4` | Управление формами и UI-валидация пользовательского ввода |
-| Стили | `Tailwind CSS v4`, `PostCSS` | Утилитарная стилизация и кастомная тема |
-| Контент | `markdown-it`, `highlight.js`, `isomorphic-dompurify` | Markdown, подсветка кода и защита от XSS |
-| Mock API | `MSW 2.x` | Изолированная frontend-разработка |
-| Качество | `ESLint 9`, `Prettier`, `Stylelint`, `Husky` | Статические проверки и pre-commit hooks |
+| Core | `Next.js 16.1.x`, `React 19`, `TypeScript 5` | App Router, component-based UI, and strict typing |
+| Build | Static export (`output: 'export'`) | Generate static files in `frontend/out/` |
+| Server state | `TanStack Query v5` | Fetch, cache, and synchronize server data |
+| Client state | `Zustand`, `Immer` | Manage session and local UI state |
+| API | `@hey-api/openapi-ts`, Fetch API | Generate a type-safe client that uses Fetch directly |
+| Forms | `react-hook-form`, `Zod v4` | Manage forms and validate user input |
+| Styling | `Tailwind CSS v4`, `PostCSS` | Apply utility classes and a custom theme |
+| Content | `markdown-it`, `highlight.js`, `isomorphic-dompurify` | Render Markdown, highlight code, and sanitize HTML to prevent XSS |
+| Mock API | `MSW 2.x` | Develop the frontend independently of the backend |
+| Code quality | `ESLint 9`, `Prettier`, `Stylelint`, `Husky` | Run static checks and pre-commit hooks |
 
-> Zod используется для правил конкретных форм. Типы сетевых запросов и ответов поступают из OpenAPI и не описываются вручную второй раз.
+> Zod handles form-specific validation. The OpenAPI generator supplies request and response types, so there is no need to define them twice.
 
 ### Backend
 
-Backend построен на стандартной библиотеке Go без Gin, Echo или Fiber. Внутри используется layered-архитектура:
+The backend uses Go’s standard library for HTTP, without frameworks such as Gin, Echo, or Fiber. Each request passes through the following layers.
 
 ```text
 HTTP → Handler → Service → Repository → PostgreSQL
 ```
 
-| Категория | Технологии | Назначение |
+| Area | Technologies | Purpose |
 | --- | --- | --- |
-| Core | `Go 1.27`, `net/http` | HTTP-сервер и управление жизненным циклом приложения |
-| API | `ogen` | Генерация сервера, моделей, валидации и security handlers |
-| База данных | `PostgreSQL 18`, `pgx/v5`, `sqlc` | Типобезопасные SQL-запросы и пул соединений |
-| Миграции | `golang-migrate` | Миграции через отдельное Go-приложение с общим TOML-конфигом |
-| Конфигурация | TOML, CLI flags, environment variables | Приоритет настроек: CLI → env → TOML |
-| Безопасность | `Argon2id`, HttpOnly cookie | Хеширование паролей и серверные UUID-сессии без JWT |
-| Медиа | SHA-256 file storage | Дедупликация загружаемых файлов |
-| Автоматизация | `just` | Сборка, тестирование, линтинг и кодогенерация |
-| Тестирование | `testcontainers-go`, `httpexpect`, `testify` | Интеграционные и E2E-тесты API |
+| Core | `Go 1.27`, `net/http` | Serve HTTP requests and manage the application lifecycle |
+| API | `ogen` | Generate the server, models, validation logic, and security handlers |
+| Database | `PostgreSQL 18`, `pgx/v5`, `sqlc` | Run type-safe SQL queries and pool connections |
+| Migrations | `golang-migrate` | Run migrations through a separate Go application that shares the API’s TOML configuration |
+| Configuration | TOML, CLI flags, environment variables | Resolve settings in order of precedence (CLI → environment → TOML) |
+| Security | `Argon2id`, HttpOnly cookies | Hash passwords and manage UUID-based server-side sessions without JWTs |
+| Media | SHA-256 file storage | Deduplicate uploaded files |
+| Automation | `just` | Build, test, lint, and generate code |
+| Testing | `testcontainers-go`, `httpexpect`, `testify` | Run integration and end-to-end API tests |
 
-Основные backend-слои:
+#### Backend directory structure
 
 ```text
 backend/
 ├── cmd/
-│   ├── comuniway/           # точка входа API
-│   └── migrate/              # запуск миграций
+│   ├── comuniway/           # API entry point
+│   └── migrate/              # Migration runner
 └── internal/
-    ├── handler/              # HTTP-адаптеры и ogen handlers
-    ├── service/              # бизнес-логика
-    ├── repository/           # sqlc queries и pgx
-    ├── apperror/             # типизированные доменные ошибки
-    ├── lib/                  # конфигурация и общие утилиты
-    └── tests/e2e/            # E2E-тесты API
+    ├── handler/              # HTTP adapters and ogen handlers
+    ├── service/              # Business logic
+    ├── repository/           # sqlc queries and pgx
+    ├── apperror/             # Typed domain errors
+    ├── lib/                  # Configuration and shared utilities
+    └── tests/e2e/            # End-to-end API tests
 ```
 
 ---
 
-## Локальная разработка
+## Local development
 
-### Требования
+### Prerequisites
 
-- Node.js 22;
-- Go 1.27;
-- PostgreSQL 18;
-- Docker — для dev-окружения и testcontainers;
-- `just`;
-- `sqlc`.
+- Node.js 22
+- Go 1.27
+- PostgreSQL 18
+- Docker for the development environment and Testcontainers
+- `just`
+- `sqlc`
 
-### 1. Настройте backend
+### 1. Configure the backend
 
-Backend читает настройки из TOML-файла, environment variables и CLI-флагов:
+The backend reads settings in descending order of precedence.
 
 ```text
 CLI flags > environment variables > TOML file
 ```
 
-Доступные параметры:
+Run the following command from the repository root to see the available options.
 
 ```bash
 cd backend
 go run ./cmd/comuniway --help
 ```
 
-Перед запуском настройте подключение к PostgreSQL, адрес HTTP-сервера, разрешённый CORS origin, cookie и хранилище медиафайлов.
+Before starting the API, configure the PostgreSQL connection, HTTP server address, allowed CORS origin, cookie settings, and media storage.
 
-### 2. Примените миграции и запустите API
+### 2. Apply migrations and start the API
+
+From the repository root, run the following commands.
 
 ```bash
 cd backend
@@ -183,13 +181,15 @@ go run ./cmd/migrate
 go run ./cmd/comuniway
 ```
 
-Доступные задачи автоматизации можно посмотреть командой:
+To list available automation tasks, run this command in `backend/`.
 
 ```bash
 just --list
 ```
 
-### 3. Запустите frontend
+### 3. Start the frontend
+
+Open a second terminal at the repository root.
 
 ```bash
 cd frontend
@@ -197,39 +197,41 @@ npm ci
 npm run dev
 ```
 
-### 4. Соберите production-версию frontend
+### 4. Build the frontend for production
+
+Run the build from the repository root.
 
 ```bash
 cd frontend
 npm run build
 ```
 
-Результат static export будет сохранён в `frontend/out/`.
+Next.js writes the static export to `frontend/out/`.
 
 ---
 
-## Кодогенерация
+## Code generation
 
-При изменении `config/comuniway-api.yaml` необходимо:
+Whenever you change `config/comuniway-api.yaml`, follow these steps.
 
-1. проверить OpenAPI-схему;
-2. перегенерировать ogen-код backend;
-3. перегенерировать frontend API-клиент;
-4. запустить форматирование, typecheck и тесты;
-5. добавить изменения контракта и сгенерированного кода в один Pull Request.
+1. Validate the OpenAPI schema.
+2. Regenerate the backend code with `ogen`.
+3. Regenerate the frontend API client.
+4. Format the code, check types, and run the tests.
+5. Include the specification and generated code changes in the same pull request.
 
-После изменения SQL-запросов или схемы базы данных перегенерируйте sqlc-код:
+After changing SQL queries or the database schema, regenerate the Go code with `sqlc`.
 
 ```bash
 cd backend
 sqlc generate
 ```
 
-Точные команды проекта перечислены в `backend/justfile` и `frontend/package.json`.
+See `backend/justfile` and `frontend/package.json` for the full list of project commands.
 
 ---
 
-## Тестирование
+## Testing
 
 ### Backend
 
@@ -238,7 +240,7 @@ cd backend
 go test ./...
 ```
 
-E2E-тесты находятся в `backend/internal/tests/e2e/`. Во время запуска testcontainers поднимает изолированный экземпляр PostgreSQL, а `httpexpect` проверяет HTTP API. Для этих тестов должен быть доступен Docker daemon.
+The end-to-end tests in `backend/internal/tests/e2e/` require a running Docker daemon. Testcontainers starts an isolated PostgreSQL instance, and `httpexpect` checks the HTTP API.
 
 ### Frontend
 
@@ -248,11 +250,11 @@ npm run lint
 npm run build
 ```
 
-В dev-режиме MSW позволяет разрабатывать интерфейс независимо от доступности backend. Перед commit Husky и lint-staged запускают проверки изменённых файлов.
+In development, MSW mocks API requests so you can work on the UI while the backend is offline. Before each commit, Husky and lint-staged run checks on staged files.
 
 ---
 
-## CI/CD и production
+## CI/CD and production
 
 ```mermaid
 flowchart LR
@@ -265,26 +267,27 @@ flowchart LR
   Commit --> CI --> Checks --> Security --> Deploy
 ```
 
-GitHub Actions использует Node.js 22 и Go 1.26, собирает обе части приложения, запускает проверки и анализирует код с помощью CodeQL.
+GitHub Actions uses Node.js 22 and Go 1.26 to build the frontend and backend, run checks, and analyze the code with CodeQL.
 
-Production работает на **Ubuntu 26.04 LTS** без Docker:
+Production runs on **Ubuntu 26.04 LTS** without Docker.
 
-- Nginx раздаёт статический frontend из `frontend/out/`;
-- запросы `/api/*` проксируются на Go API;
-- systemd управляет backend-процессом;
-- миграции выполняются перед запуском новой версии;
-- backend обрабатывает `SIGINT` и `SIGTERM` и корректно завершает работу с таймаутом 10 секунд.
+- Nginx serves the static frontend from `frontend/out/` and proxies `/api/*` requests to the Go API.
+- systemd manages the backend process.
+- The deployment script applies migrations before starting the new version.
+- On `SIGINT` or `SIGTERM`, the backend initiates a graceful shutdown with a 10-second timeout.
 
-Go-бинарник собирается в CI, поэтому на production-сервере не требуется установленный Go toolchain.
+CI builds the Go binary, so the production server does not need the Go toolchain.
 
 ---
 
-## Данные
+## Data model
 
-Основные реализованные сущности:
+| Tables | Purpose |
+| --- | --- |
+| `users`, `auth_passwords`, `sessions` | User accounts and authentication |
+| `posts`, `comments`, `post_tags` | Forum content |
+| `analytics_visit_batches` | Aggregated visit metrics |
 
-- `users`, `auth_passwords`, `sessions` — пользователи и авторизация;
-- `posts`, `comments`, `post_tags` — форумный контент;
-- `analytics_visit_batches` — агрегированные метрики посещений.
+### Planned changes
 
-В рамках развития сообществ планируется добавить отдельные сущности для приватности, правил и ролевой модели участников. Для эффективного чтения глубоко вложенных комментариев рассматриваются рекурсивные SQL-запросы на основе `WITH RECURSIVE`.
+Plans for communities include separate entities for privacy settings, community rules, and member roles. The team is also considering SQL queries with `WITH RECURSIVE` to retrieve deeply nested comment threads efficiently.
