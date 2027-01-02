@@ -15,6 +15,9 @@ export type DraftStatus =
   | 'saving'
   | 'saved'
   | 'error'
+  | 'read-error'
+  | 'temporary'
+  | 'clear-error'
   | 'conflict';
 
 const guestKey = 'communicore_post_draft';
@@ -37,14 +40,18 @@ const backupSchema = z.object({
 });
 type Backup = z.infer<typeof backupSchema>;
 
-function read<T>(key: string, schema: z.ZodType<T>): T | undefined {
+// Keep a private pending edit across sign-in even if the tab storage is full.
+const memory = new Map<string, Backup | undefined>();
+
+function read<T>(key: string, schema: z.ZodType<T>): T | undefined | null {
   try {
     const value = (key === guestKey ? localStorage : sessionStorage).getItem(
       key,
     );
-    if (value) return schema.parse(JSON.parse(value));
+    if (value !== null) return schema.parse(JSON.parse(value));
   } catch {
-    // A corrupt or disabled local store must not prevent server sync.
+    // Distinguish an unreadable draft from an empty slot.
+    return null;
   }
 }
 
@@ -70,17 +77,42 @@ export function draftSession(
   let pending: Backup | undefined;
   let conflict: PostDraftState | undefined;
   let busy = false;
-  let closed = false;
+  let closed: 'unmounted' | 'signed-out' | undefined;
+  let temporary = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const show = (state: DraftStatus) => {
     if (!closed) status(state);
   };
 
+  function backup(value?: Backup) {
+    if (store(key, value)) memory.delete(key);
+    else memory.set(key, value);
+  }
+
+  function readBackup() {
+    return memory.has(key) ? memory.get(key) : read(key, backupSchema);
+  }
+
+  function syncGuest() {
+    // An empty pending draft is a deletion. Retry that operation, not a read.
+    if (pending) {
+      const { draft } = pending;
+      if (!store(guestKey, draft)) return show(draft ? 'error' : 'clear-error');
+      pending = undefined;
+      return show(draft ? 'saved' : 'idle');
+    }
+
+    const guest = read(guestKey, draftSchema);
+    if (guest === null) return show('read-error');
+    if (guest) restore(guest);
+    show(guest ? 'saved' : 'idle');
+  }
+
   function accept(server: PostDraftState) {
     pending = undefined;
     conflict = undefined;
     revision = server.revision;
-    store(key);
+    backup();
     restore(server.draft);
     show(server.draft ? 'saved' : 'idle');
   }
@@ -138,6 +170,9 @@ export function draftSession(
             signal: AbortSignal.timeout(10000),
           },
         );
+        // A PUT may finish after logout. Keep any later edit for the original
+        // author instead of sending it with the next session's cookie.
+        if (closed === 'signed-out') return;
         if (response?.status === 409) {
           revision = null;
           break;
@@ -146,12 +181,11 @@ export function draftSession(
         revision = data.revision;
         if (sent === pending) {
           pending = undefined;
-          if (JSON.stringify(read(key, backupSchema)) === JSON.stringify(sent))
-            store(key);
+          if (JSON.stringify(readBackup()) === JSON.stringify(sent)) backup();
           show(sent.draft ? 'saved' : 'idle');
         } else {
           pending.revision = revision;
-          store(key, pending);
+          backup(pending);
         }
       }
     } catch {
@@ -163,12 +197,10 @@ export function draftSession(
   }
 
   function change(draft?: CreatePostTypes) {
-    if (userId === null) {
-      show(store(guestKey, draft) ? 'idle' : 'error');
-      return;
-    }
+    if (closed || temporary) return;
     pending = { revision, draft: draft && draftSchema.parse(draft) };
-    store(key, pending);
+    if (userId === null) return syncGuest();
+    backup(pending);
     if (conflict) return;
     clearTimeout(timer);
     show('saving');
@@ -177,13 +209,8 @@ export function draftSession(
 
   return {
     start() {
-      if (userId === null) {
-        const guest = read(guestKey, draftSchema);
-        if (guest) restore(guest);
-        show('idle');
-        return;
-      }
-      pending = read(key, backupSchema);
+      if (userId === null) return syncGuest();
+      pending = readBackup() ?? undefined;
       const transferKey = transferFor(userId);
       const guest = read(transferKey, draftSchema);
       if (!pending && guest && store(key, { revision: null, draft: guest })) {
@@ -199,7 +226,13 @@ export function draftSession(
     },
     change,
     flush,
+    continueWithoutSaving() {
+      if (userId !== null) return;
+      temporary = true;
+      show('temporary');
+    },
     retry() {
+      if (userId === null) return syncGuest();
       if (revision === null) void load();
       else void flush();
     },
@@ -210,13 +243,26 @@ export function draftSession(
       conflict = undefined;
       void flush();
     },
-    close() {
-      closed = true;
+    close(signedOut = false) {
+      closed = signedOut ? 'signed-out' : 'unmounted';
       clearTimeout(timer);
-      if (revision !== null) void flush();
+      if (!signedOut && revision !== null) void flush();
     },
   };
 }
 
-export const transferDraft = (draft: CreatePostTypes) =>
-  store(guestKey, draft) && store(guestTransferKey, draft);
+export function transferDraft(draft: CreatePostTypes, temporary = false) {
+  // A blank guest form after sign-out must not compete with the account draft.
+  if (
+    !draft.category.name &&
+    draft.type === 'discussion' &&
+    !draft.title &&
+    !draft.description &&
+    !draft.tags?.length &&
+    !draft.fileUrl?.length
+  )
+    return store(guestTransferKey);
+  return (
+    (temporary || store(guestKey, draft)) && store(guestTransferKey, draft)
+  );
+}

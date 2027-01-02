@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, Ref, useRef, useState } from 'react';
+import { FormEvent, Ref, SetStateAction, useRef } from 'react';
 import { LuSend } from 'react-icons/lu';
 import Link from 'next/link';
 
@@ -16,7 +16,7 @@ import { Input } from '@/shared/ui';
 interface AddCommentFormProps {
   postId: number;
   text: string;
-  onTextChange: (text: string) => void;
+  onTextChange: (text: SetStateAction<string>) => void;
   inputRef?: Ref<HTMLTextAreaElement>;
 }
 
@@ -31,8 +31,9 @@ export function AddCommentForm({
   const currentUser = user?.user ?? null;
   const author = currentUser ? mapUserToMessageAuthor(currentUser) : null;
 
-  const { mutate, isPending } = useAddComment(postId, author);
-  const [hasError, setHasError] = useState(false);
+  const { mutate, isPending, error } = useAddComment(postId, author, (sent) => {
+    onTextChange((current) => (current.trim() === sent ? '' : current));
+  });
   const formRef = useRef<HTMLFormElement>(null);
 
   if (!isAuthenticated) {
@@ -56,18 +57,7 @@ export function AddCommentForm({
     );
     const parentCommentId = reference ? Number(reference.commentId) : undefined;
 
-    onTextChange('');
-    setHasError(false);
-
-    mutate(
-      { path: { postId }, body: { contentMd, parentCommentId } },
-      {
-        onError: () => {
-          onTextChange(contentMd);
-          setHasError(true);
-        },
-      },
-    );
+    mutate({ contentMd, parentCommentId });
   };
 
   return (
@@ -97,9 +87,9 @@ export function AddCommentForm({
         actionIconLabel='Отправить комментарий'
         onActionIconClick={() => formRef.current?.requestSubmit()}
       />
-      {hasError && (
+      {error && (
         <p role='alert' className='text-red-ff text-sm'>
-          Не удалось отправить комментарий. Попробуйте ещё раз.
+          {error}
         </p>
       )}
     </form>

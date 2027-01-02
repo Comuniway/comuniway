@@ -95,8 +95,42 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
           </button>
         </div>
       )}
+      {draft.status === 'read-error' && (
+        <div role='alert' className='flex flex-wrap gap-4 p-4'>
+          <p className='w-full'>
+            Не удалось прочитать черновик в браузере. Повторите попытку или
+            продолжите без автосохранения.
+          </p>
+          <button type='button' className='underline' onClick={draft.retry}>
+            Попробовать снова
+          </button>
+          <button
+            type='button'
+            className='underline'
+            onClick={draft.continueWithoutSaving}
+          >
+            Продолжить без сохранения
+          </button>
+          <button
+            type='button'
+            className='underline'
+            onClick={() => void draft.clear()}
+          >
+            Очистить копию в браузере
+          </button>
+        </div>
+      )}
+      {draft.status === 'temporary' && (
+        <p role='status' className='p-4'>
+          Автосохранение отключено. Скопируйте текст перед выходом.
+        </p>
+      )}
       <fieldset
-        disabled={isPublishing || draft.status === 'loading'}
+        disabled={
+          isPublishing ||
+          draft.status === 'loading' ||
+          draft.status === 'read-error'
+        }
         aria-busy={isPublishing || draft.status === 'loading'}
         className='min-w-0'
       >
@@ -120,24 +154,22 @@ export function CreatePostPanel(props: CreatePostPanelProps) {
             </>
           )}
 
-          {draft.status === 'error' && (
+          {(draft.status === 'error' || draft.status === 'clear-error') && (
             <p role='alert'>
-              Не удалось сохранить или загрузить черновик. Скопируйте текст
-              перед выходом.{' '}
-              {status === 'authenticated' && (
-                <button
-                  type='button'
-                  className='underline'
-                  onClick={draft.retry}
-                >
-                  Попробовать снова
-                </button>
-              )}
+              Не удалось сохранить или загрузить черновик.{' '}
+              {draft.status === 'clear-error'
+                ? 'Не удалось удалить копию в браузере. При следующем открытии старый текст может появиться снова.'
+                : 'Скопируйте текст перед выходом.'}{' '}
+              <button type='button' className='underline' onClick={draft.retry}>
+                Попробовать снова
+              </button>
             </p>
           )}
           {draft.status === 'saved' && (
             <p role='status' className='text-sm'>
-              Черновик сохранён в аккаунте
+              {status === 'authenticated'
+                ? 'Черновик сохранён в аккаунте'
+                : 'Черновик сохранён в этом браузере'}
             </p>
           )}
           {errors.root?.publish?.message && (

@@ -20,6 +20,8 @@ it('засчитывает только видимый пост и не приб
   const store = new QueryClient();
   const detail = [...postGetQueryKey({ path: { postId: 1 } }), '2'];
   const list = [...postsListQueryKey(), '2'];
+  const cards = [...postsListQueryKey(), '2', 'cards'];
+  store.setQueryData(cards, { posts: [{ id: 1 }] });
   store.setQueryData(detail, {
     id: 1,
     postStats: { viewsCount: 2, liked: true },
@@ -54,6 +56,9 @@ it('засчитывает только видимый пост и не приб
       { id: 1, postStats: { viewsCount: 3, favorited: true } },
       { id: 2, postStats: { viewsCount: 7 } },
     ],
+  });
+  expect(store.getQueryData(cards)).toMatchObject({
+    posts: [{ id: 1, postStats: { viewsCount: 3 } }],
   });
   hook.rerender(1);
   act(() => {

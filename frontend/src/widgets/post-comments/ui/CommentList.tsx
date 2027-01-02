@@ -5,6 +5,8 @@ import Link from 'next/link';
 
 import { PostComment } from '../model/post-comment.types';
 
+import { useCommentPending } from '@/features/add-comment';
+
 import { CommentCard } from '@/entities/comment';
 import { selectIsAuthenticated, useAuthStore } from '@/entities/session';
 import { RoleBadge, UserAvatar } from '@/entities/user';
@@ -24,6 +26,7 @@ interface CommentListProps {
 export const CommentList = memo(
   ({ comments, onReply, postId }: CommentListProps) => {
     const isAuthenticated = useAuthStore(selectIsAuthenticated);
+    const sending = useCommentPending(postId);
 
     const renderActions = (comment: PostComment) => {
       if (comment.isPending) {
@@ -41,8 +44,11 @@ export const CommentList = memo(
       return (
         <button
           type='button'
+          disabled={sending}
           onClick={() => onReply(comment)}
-          className={replyStyles}
+          className={
+            replyStyles + ' disabled:cursor-not-allowed disabled:opacity-50'
+          }
         >
           Ответить
         </button>

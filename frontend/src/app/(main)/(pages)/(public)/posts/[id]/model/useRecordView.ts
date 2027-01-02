@@ -34,7 +34,10 @@ export default function useRecordView(postId: number | undefined) {
           ...post,
           postStats: {
             ...post.postStats,
-            viewsCount: Math.max(post.postStats.viewsCount, data.viewsCount),
+            viewsCount: Math.max(
+              post.postStats?.viewsCount ?? 0,
+              data.viewsCount,
+            ),
           },
         });
         client.setQueriesData<PostWithCommentsListResponse>(

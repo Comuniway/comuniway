@@ -23,14 +23,18 @@ export const usePostsList = (
   filters?: PostsFiltrationTypes,
 ) =>
   useQuery({
-    ...postListOptions(useViewerId(), {
-      page,
-      limit: POSTS_PAGE_LIMIT,
-      category,
-      ...filters,
-      ...scope,
-      tags: tags.length ? tags : undefined,
-    }),
+    ...postListOptions(
+      useViewerId(),
+      {
+        page,
+        limit: POSTS_PAGE_LIMIT,
+        category,
+        ...filters,
+        ...scope,
+        tags: tags.length ? tags : undefined,
+      },
+      'cards',
+    ),
     select: (data) => ({
       posts: data.posts.map((post) =>
         mapPostListItem({ ...post, category: categoryLabel(post.category) }),

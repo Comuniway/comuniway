@@ -96,6 +96,40 @@ describe('Синхронизация черновика', () => {
     session.close();
   });
 
+  it('не заменяет черновик аккаунта пустым гостевым редактором при повторном входе', async () => {
+    remote.draft = draft('Личный текст');
+    expect(transferDraft(draft(''))).toBe(true);
+    completeGuestTransfer(1);
+    const { session, restore, status } = await open();
+    expect(restore).toHaveBeenCalledWith(remote.draft);
+    expect(status).toHaveBeenLastCalledWith('saved');
+    expect(api.savePostDraft).not.toHaveBeenCalled();
+    session.close();
+  });
+
+  it('при повторе после сбоя сети обнаруживает правки из другой вкладки', async () => {
+    const first = await open();
+    const second = await open();
+    first.session.change(draft('Вкладка 1'));
+    api.savePostDraft.mockRejectedValueOnce(new Error('offline'));
+    await first.session.flush();
+    expect(first.status).toHaveBeenLastCalledWith('error');
+
+    second.session.change(draft('Вкладка 2'));
+    await second.session.flush();
+    first.session.retry();
+    await waitFor(() =>
+      expect(first.status).toHaveBeenLastCalledWith('conflict'),
+    );
+    expect(remote.draft).toEqual(draft('Вкладка 2'));
+    first.session.resolve(false);
+    expect(first.restore).toHaveBeenLastCalledWith(remote.draft);
+    expect(first.status).toHaveBeenLastCalledWith('saved');
+    expect(api.savePostDraft).toHaveBeenCalledTimes(3);
+    first.session.close();
+    second.session.close();
+  });
+
   it('отклоняет старую запись, обновляет версию и сохраняет правки после выбора', async () => {
     const { session, status } = await open();
     remote = { userId: 1, revision: 7, draft: draft('Обновлено в телефоне') };
@@ -135,6 +169,24 @@ describe('Синхронизация черновика', () => {
     const own = await open();
     expect(own.restore).toHaveBeenCalledWith(draft('Личное'));
     await waitFor(() => expect(own.status).toHaveBeenLastCalledWith('saved'));
+    own.session.close();
+  });
+
+  it('не отправляет следующую правку после выхода, даже если пришёл ответ предыдущей записи', async () => {
+    const { session } = await open();
+    const gate = Promise.withResolvers<{ data: PostDraftState }>();
+    api.savePostDraft.mockReturnValueOnce(gate.promise);
+    session.change(draft('До выхода'));
+    const saving = session.flush();
+    session.change(draft('Последняя правка'));
+    session.close(true);
+    remote = { userId: 1, revision: 1, draft: draft('До выхода') };
+    gate.resolve({ data: remote });
+    await saving;
+    expect(api.savePostDraft).toHaveBeenCalledOnce();
+    const own = await open();
+    expect(own.restore).toHaveBeenCalledWith(draft('Последняя правка'));
+    expect(own.status).toHaveBeenLastCalledWith('conflict');
     own.session.close();
   });
 });

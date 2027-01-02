@@ -2,6 +2,7 @@
 
 import { Suspense } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
+import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod/dist/zod.js';
 
 import Header from './ui/Header';
@@ -15,9 +16,11 @@ import {
   CreatePostTypes,
 } from '@/features/create-post-panel';
 
-import { useViewerId } from '@/entities/session';
+import { useAuthStore, useViewerId } from '@/entities/session';
 
+import { AppRouter } from '@/shared/config/app-router';
 import { cn } from '@/shared/lib/classNames';
+import { completeGuestTransfer } from '@/shared/lib/helpers/guestDraft';
 import { Container } from '@/shared/ui';
 
 const EDITOR_MODE_PARAM = 'editor-mode';
@@ -36,14 +39,39 @@ const defaultValues = {
 } satisfies CreatePostTypes;
 
 export default function NewPostPage() {
+  const router = useRouter();
   const viewer = useViewerId();
+  const expired = useAuthStore((state) => state.sessionExpired);
   if (viewer === undefined)
     return (
       <p role='status' className='p-8'>
         Загрузка редактора…
       </p>
     );
-  return <Editor key={viewer ?? 'guest'} />;
+  return (
+    <>
+      {expired && viewer === null && (
+        <Container>
+          <p role='alert' className='pt-8'>
+            Сессия истекла. Чтобы восстановить черновик, войдите в тот же
+            аккаунт.{' '}
+            <button
+              type='button'
+              autoFocus
+              className='underline'
+              onClick={() => {
+                completeGuestTransfer(null);
+                router.push(`${AppRouter.auth.login}&from=new-post`);
+              }}
+            >
+              Войти и вернуться к черновику
+            </button>
+          </p>
+        </Container>
+      )}
+      <Editor key={viewer ?? 'guest'} />
+    </>
+  );
 }
 
 function Editor() {

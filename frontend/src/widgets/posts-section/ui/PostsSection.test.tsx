@@ -170,29 +170,61 @@ describe('Список постов', () => {
     ).toBeNull();
   });
 
-  it('предлагает повторить запрос после ошибки 500', async () => {
-    const user = userEvent.setup();
-    server.use(
-      http.get(`${api}/posts`, () => HttpResponse.json({}, { status: 500 })),
-    );
-    renderSection();
-    const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Не удалось загрузить посты');
-    respondWith([post()]);
-    await user.click(within(alert).getByRole('button', { name: 'Повторить' }));
-    expect(await screen.findByRole('article')).toBeVisible();
-    expect(screen.queryByRole('alert')).toBeNull();
-  });
-
-  it('показывает ошибку при неожиданной структуре ответа', async () => {
-    server.use(
-      http.get(`${api}/posts`, () => HttpResponse.json({ unexpected: true })),
-    );
-    renderSection();
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Не удалось загрузить посты',
-    );
-  });
+  it.each([
+    ['ошибку 500', () => HttpResponse.json({}, { status: 500 })],
+    ['сетевой сбой', () => HttpResponse.error()],
+    ['неизвестную структуру', () => HttpResponse.json({ unexpected: true })],
+    ['ответ без счётчика', () => HttpResponse.json({ posts: [] })],
+    [
+      'строку вместо списка вложений',
+      () =>
+        HttpResponse.json({
+          posts: [{ ...post(), files: 'cover.jpg' }],
+          totalCountEstimated: 1,
+        }),
+    ],
+    [
+      'некорректную дату обновления',
+      () =>
+        HttpResponse.json({
+          posts: [{ ...post(), updatedAt: 'не дата' }],
+          totalCountEstimated: 1,
+        }),
+    ],
+    [
+      'строку вместо списка тегов',
+      () =>
+        HttpResponse.json({
+          posts: [{ ...post(), tags: 'go' }],
+          totalCountEstimated: 1,
+        }),
+    ],
+    [
+      'объект вместо названия тега',
+      () =>
+        HttpResponse.json({
+          posts: [{ ...post(), tags: [{ name: 'go' }] }],
+          totalCountEstimated: 1,
+        }),
+    ],
+  ] as const)(
+    'обрабатывает %s и загружает посты при повторе',
+    async (_, reply) => {
+      const user = userEvent.setup();
+      server.use(http.get(`${api}/posts`, reply));
+      renderSection();
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('Не удалось загрузить посты');
+      expect(screen.queryByText('Постов пока нет.')).toBeNull();
+      expect(screen.queryByRole('article')).toBeNull();
+      respondWith([post()]);
+      await user.click(
+        within(alert).getByRole('button', { name: 'Повторить' }),
+      );
+      expect(await screen.findByRole('article')).toBeVisible();
+      expect(screen.queryByRole('alert')).toBeNull();
+    },
+  );
 
   it('отображает неполную запись и использует логин при пустом имени', async () => {
     const item = post(2);
@@ -212,6 +244,47 @@ describe('Список постов', () => {
     );
   });
 
+  it('не показывает кнопки реакций, если нет их состояния', async () => {
+    respondWith([{ ...post(), postStats: { viewsCount: 7 } }]);
+    renderSection();
+    const card = within(await screen.findByRole('article'));
+    expect(card.getByText('7 просмотров')).toBeInTheDocument();
+    expect(card.queryByRole('group', { name: 'Реакции на пост' })).toBeNull();
+  });
+
+  it.each([
+    {
+      path: 'categories',
+      malformed: [{ id: 1, name: { title: 'Новости' } }],
+      valid: [{ id: 1, name: 'Новости' }],
+      retry: 'Загрузить разделы повторно',
+      label: 'Новости',
+    },
+    {
+      path: 'tags',
+      malformed: [{ name: 'go', postCount: {} }],
+      valid: [{ name: 'go', postCount: 1 }],
+      retry: 'Загрузить теги повторно',
+      label: '#go',
+    },
+  ])(
+    'не теряет посты при неверном ответе $path и повторяет запрос',
+    async ({ path, malformed, valid, retry, label }) => {
+      const user = userEvent.setup();
+      respondWith([post()]);
+      server.use(
+        http.get(`${api}/${path}`, () => HttpResponse.json(malformed)),
+      );
+      renderSection();
+      const button = await screen.findByRole('button', { name: retry });
+      expect(await screen.findByRole('article')).toBeVisible();
+      server.use(http.get(`${api}/${path}`, () => HttpResponse.json(valid)));
+      await user.click(button);
+      expect(await screen.findByText(label)).toBeVisible();
+      expect(button).not.toBeInTheDocument();
+    },
+  );
+
   it('показывает доступные заглушки до готовности страницы', () => {
     render(<PostsSectionSkeleton />);
     expect(
@@ -223,35 +296,57 @@ describe('Список постов', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('независимо заменяет заглушки разделов и постов данными API', async () => {
-    const categories = Promise.withResolvers<void>();
-    const posts = Promise.withResolvers<void>();
-    server.use(
-      http.get(`${api}/categories`, async () => {
-        await categories.promise;
-        return HttpResponse.json([{ id: 1, name: 'default' }]);
-      }),
-      http.get(`${api}/posts`, async () => {
-        await posts.promise;
-        return HttpResponse.json({ posts: [post()], totalCountEstimated: 1 });
-      }),
-    );
-    renderSection();
-    expect(
-      screen.getByRole('status', { name: 'Загрузка разделов' }),
-    ).toBeVisible();
-    categories.resolve();
-    expect(
-      await screen.findByRole('button', { name: 'Общее обсуждение' }),
-    ).toBeVisible();
-    expect(screen.queryByLabelText('Загрузка разделов')).toBeNull();
-    expect(
-      screen.getByRole('status', { name: 'Загрузка постов' }),
-    ).toBeVisible();
-    posts.resolve();
-    expect(await screen.findByRole('article')).toBeVisible();
-    expect(screen.queryByLabelText('Загрузка постов')).toBeNull();
-  });
+  it.each(['разделы', 'посты'])(
+    'независимо заменяет заглушки, если первыми загружены %s',
+    async (first) => {
+      const categories = Promise.withResolvers<void>();
+      const posts = Promise.withResolvers<void>();
+      server.use(
+        http.get(`${api}/categories`, async () => {
+          await categories.promise;
+          return HttpResponse.json([
+            { id: 0, name: 'default' },
+            { id: 1, name: 'Программирование' },
+          ]);
+        }),
+        http.get(`${api}/posts`, async () => {
+          await posts.promise;
+          return HttpResponse.json({ posts: [post()], totalCountEstimated: 1 });
+        }),
+      );
+      renderSection();
+      const placeholders = screen.getByRole('status', {
+        name: 'Загрузка разделов',
+      });
+      const loadingPosts = screen.getByRole('status', {
+        name: 'Загрузка постов',
+      });
+      expect(placeholders).toBeVisible();
+      expect(loadingPosts).toBeVisible();
+      expect(screen.queryByText('Постов пока нет.')).toBeNull();
+      if (first === 'разделы') {
+        categories.resolve();
+        expect(
+          await screen.findByRole('button', { name: 'Общее обсуждение' }),
+        ).toBeVisible();
+        expect(loadingPosts).toBeVisible();
+        expect(screen.queryByText('Постов пока нет.')).toBeNull();
+        posts.resolve();
+      } else {
+        posts.resolve();
+        expect(await screen.findByRole('article')).toBeVisible();
+        expect(placeholders).toBeVisible();
+        categories.resolve();
+      }
+      const list = await screen.findByRole('list', { name: 'Разделы форума' });
+      expect(within(list).getAllByRole('button')).toHaveLength(
+        placeholders.childElementCount,
+      );
+      expect(await screen.findByRole('article')).toBeVisible();
+      expect(screen.queryByLabelText('Загрузка разделов')).toBeNull();
+      expect(screen.queryByLabelText('Загрузка постов')).toBeNull();
+    },
+  );
 });
 
 describe('Пагинация и фильтры', () => {

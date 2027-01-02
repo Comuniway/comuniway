@@ -21,7 +21,7 @@ import { Button, ProfileAvatar, Tag, ViewAllLink } from '@/shared/ui';
 
 export default function LatestPosts() {
   const { data, isPending, refetch } = useQuery(
-    postListOptions(useViewerId(), { limit: 5 }),
+    postListOptions(useViewerId(), { limit: 5 }, 'home'),
   );
 
   return (

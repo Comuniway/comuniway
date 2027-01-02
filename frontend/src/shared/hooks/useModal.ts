@@ -63,8 +63,9 @@ export const useModal = (
     if (!closeByEsc || !modalOpen) return;
 
     const handlerEsc = (event: KeyboardEvent) => {
-      const { code } = event;
-      if (modalOpen && code === 'Escape') {
+      // A nested control may already have handled this Escape.
+      if (event.defaultPrevented || event.isComposing) return;
+      if (event.key === 'Escape' || event.code === 'Escape') {
         setModalOpen(false);
       }
     };
